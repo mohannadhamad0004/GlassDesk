@@ -77,6 +77,8 @@ default = bind(user, "DefWindowProcW", L, P, U, W.WPARAM, W.LPARAM)
 destroy = bind(user, "DestroyWindow", BOOL, P)
 show_window = bind(user, "ShowWindow", BOOL, P, I)
 animate_window = bind(user, "AnimateWindow", BOOL, P, U, U)
+update_window = bind(user, "UpdateWindow", BOOL, P)
+flush_gdi = bind(gdi, "GdiFlush", BOOL)
 set_pos = bind(user, "SetWindowPos", BOOL, P, P, I, I, I, I, U)
 set_region = bind(user, "SetWindowRgn", I, P, P, BOOL)
 round_region = bind(gdi, "CreateRoundRectRgn", P, I, I, I, I, I, I)
@@ -470,19 +472,24 @@ class Surface:
 
     def place(self, x, y, w, h, scale, topmost):
         bounds = x, y, round(w * scale), round(h * scale), scale, topmost
+        resize = False
         if self.bounds != bounds or not self.visible:
             resize = self.bounds is None or self.bounds[2:5] != bounds[2:5]
             was_visible = self.visible
             self.bounds, self.scale = bounds, scale
             if resize:
                 self.clip()
-            set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x10)
+            flags = 0x10 | (0x100 if resize else 0)  # NOACTIVATE, and discard pixels from the old size.
+            set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], flags)
             self.position = bounds[:4]
             if not was_visible:
                 if not animate_window(self.hwnd, 140, 0x40004):
                     show_window(self.hwnd, 4)
             self.visible = True
         self.redraw()
+        if resize:
+            update_window(self.hwnd)
+            flush_gdi()
 
     def hide(self):
         if self.visible:
@@ -501,12 +508,10 @@ class Surface:
             rect = W.RECT()
             client_rect(self.hwnd, C.byref(rect))
             w, h = rect.right, rect.bottom
-            direct = self.glass
-            if not direct:
-                mem = make_dc(dc)
-                bmp = bitmap(dc, w, h) if mem and w and h else None
-                old = select(mem, bmp) if bmp else None
-            canvas = Canvas(dc if direct or not old else mem, self.scale, w / self.scale, h / self.scale)
+            mem = make_dc(dc)
+            bmp = bitmap(dc, w, h) if mem and w and h else None
+            old = select(mem, bmp) if bmp else None
+            canvas = Canvas(mem if old else dc, self.scale, w / self.scale, h / self.scale)
             try:
                 self.render(self, canvas)
                 self.hits = canvas.hits

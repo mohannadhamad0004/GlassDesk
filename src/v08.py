@@ -65,6 +65,7 @@ class Desktop:
             settings.save(self.cfg, self.path)
         self.summoned = safe or not self.cfg["on_demand"]
         self.expanded = False
+        self.dock_page = 0
         self.prefs = None
         self.status = ""
         self.hotkey_registered = False
@@ -140,16 +141,19 @@ class Desktop:
             backend = self.backend or ("accent" if style[0] else "solid")
             surface.style(*style, backend=backend)
         self.place_dock()
-        w, h = (322, 152) if self.expanded else (240, 44)
-        edge = self.cfg["island_edge"]
-        inset = 82 if self.dock.visible and self.cfg["dock_position"] == edge and self.cfg["island_align"] == "center" else 12
-        self.place(self.island, self.cfg["notch"], w, h, edge, self.cfg["island_align"], inset)
+        self.place_island()
         h = 92 if self.cfg["clock_mode"] == "expanded" else 64
         self.place(self.clock, self.cfg["widget"], 196, h,
                    "right" if self.cfg["clock_side"] == "right" else "left", "start", 22,
                    topmost=self.cfg["clock_topmost"])
         x, y = edge_position(self.area, self.scale, 44, 22, "bottom", "end", 8)
         self.recovery.place(x, y, 44, 22, self.scale, True)
+
+    def place_island(self):
+        w, h = (322, 152) if self.expanded else (240, 44)
+        edge = self.cfg["island_edge"]
+        inset = 82 if self.dock.visible and self.cfg["dock_position"] == edge and self.cfg["island_align"] == "center" else 12
+        self.place(self.island, self.cfg["notch"], w, h, edge, self.cfg["island_align"], inset)
 
     def place(self, surface, visible, w, h, edge, align="center", inset=12, topmost=None):
         if not visible or not self.summoned:
@@ -165,8 +169,22 @@ class Desktop:
             items = [(name, (action, None), glyph) for name, action, glyph in BUILTINS] + items
         return items
 
+    def dock_items(self):
+        items = self.entries()
+        left, top, right, bottom = self.area
+        horizontal = self.cfg["dock_position"] in ("top", "bottom")
+        span = (right - left if horizontal else bottom - top) / self.scale
+        slots = max(3, min(13, int((span - 40) // 50)))
+        if len(items) + 1 > slots:
+            capacity = slots - 2  # Reserve the page selector and Settings.
+            pages = (len(items) + capacity - 1) // capacity
+            page = self.dock_page % pages
+            items = items[page * capacity:(page + 1) * capacity]
+            items.append(("Next page", ("dock_page", page + 1), f"{page + 1}/{pages}"))
+        return items + [("Settings", ("setup", None), "\ue713")]
+
     def place_dock(self):
-        count = min(8, len(self.entries())) + 1
+        count = len(self.dock_items())
         edge = self.cfg["dock_position"]
         w, h = (count * 50 + 16, 62) if edge in ("top", "bottom") else (62, count * 50 + 16)
         self.place(self.dock, self.cfg["dock"], w, h, edge)
@@ -281,7 +299,7 @@ class Desktop:
     def paint_dock(self, surface, canvas):
         self.background(surface, canvas)
         vertical = self.cfg["dock_position"] in ("left", "right")
-        for i, (_, target, glyph) in enumerate(self.entries()[:8] + [("Settings", ("setup", None), "\ue713")]):
+        for i, (_, target, glyph) in enumerate(self.dock_items()):
             x, y = (9, 9 + i * 50) if vertical else (9 + i * 50, 9)
             action, path = target
             windows = self.app_windows(path) if action == "custom" and path else []
@@ -318,7 +336,7 @@ class Desktop:
 
     def expand(self):
         self.expanded = not self.expanded
-        self.layout()
+        self.place_island()
 
     def toggle(self):
         self.summoned = not self.summoned
@@ -345,6 +363,10 @@ class Desktop:
             self.root.after(10000, lambda: menu.destroy() if not menu.winfo_ismapped() else None)
 
     def launch(self, action, target=None):
+        if action == "dock_page":
+            self.dock_page = target
+            self.place_dock()
+            return
         if action == "setup":
             self.open_settings()
             return

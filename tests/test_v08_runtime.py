@@ -11,6 +11,31 @@ import window_tracker
 
 
 class V08ParityTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
+    def test_dock_pages_keep_builtins_and_all_pins_reachable(self):
+        from v08 import BUILTINS, Desktop
+
+        desktop = Desktop.__new__(Desktop)
+        pins = [{"name": f"Pin {i}", "path": rf"C:\Apps\Pin{i}.exe"} for i in range(24)]
+        desktop.cfg = {"builtins": True, "dock_position": "top", "shortcuts": pins[:7]}
+        desktop.area, desktop.scale, desktop.dock_page = (0, 0, 1920, 1080), 1, 0
+        self.assertEqual([name for name, _, _ in desktop.dock_items()],
+                         [name for name, _, _ in BUILTINS] + [pin["name"] for pin in pins[:7]] + ["Settings"])
+
+        desktop.cfg.update(shortcuts=pins, dock_position="left")
+        desktop.area, desktop.scale = (0, 0, 800, 760), 2
+        expected = [name for name, _, _ in desktop.entries()]
+        seen = []
+        while len(seen) < len(expected):
+            items = desktop.dock_items()
+            self.assertEqual(items[-1][0], "Settings")
+            self.assertLessEqual(len(items) * 50 + 16 + 24, 760 / 2)
+            seen.extend(name for name, _, _ in items[:-2])
+            self.assertGreater(len(items), 2)
+            desktop.dock_page = items[-2][1][1]
+        self.assertEqual(seen, expected)
+        self.assertEqual(desktop.dock_items()[0][0], expected[0])
+
     def test_import_preserves_legacy_settings_and_seven_pins(self):
         with TemporaryDirectory() as folder:
             legacy_path = Path(folder) / "settings.json"
