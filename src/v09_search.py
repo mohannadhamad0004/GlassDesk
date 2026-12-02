@@ -95,9 +95,10 @@ class SearchPanel:
         d = self.desktop
         left, top, right, bottom = d.area
         scale = d.scale
-        width = min(536, (right - left) / scale - 16)
-        height = min(468, (bottom - top) / scale - 16)
-        self.page_size = max(1, int((height - 83) / 52))
+        width = min(524, (right - left) / scale - 16)
+        row_count = min(6, max(2, len(self.results)))
+        height = min(91 + row_count * 44, (bottom - top) / scale - 16)
+        self.page_size = max(1, int((height - 88) / 44))
         anchor = d.dock.position if d.dock.visible else None
         if not anchor:
             edge = d.cfg["dock_position"]
@@ -106,9 +107,9 @@ class SearchPanel:
             anchor = x, y, 0, 0
         x, y = placement(d.area, anchor, d.cfg["dock_position"], scale, width, height)
         self.surface.place(x, y, width, height, scale, True)
-        n.set_pos(self.edit, None, round(42 * scale), round(38 * scale), round((width - 64) * scale),
-                  round(24 * scale), 0x14)
-        self.send(self.edit, 0x30, n.font(round(16 * scale), 400, "Segoe UI"), 1)
+        n.set_pos(self.edit, None, round(53 * scale), round(22 * scale), round((width - 77) * scale),
+                  round(27 * scale), 0x14)
+        self.send(self.edit, 0x30, n.font(round(21 * scale), 400, "Segoe UI"), 1)
 
     def hide(self):
         self.surface.hide()
@@ -125,7 +126,7 @@ class SearchPanel:
             self.desktop.defer(self.changed, text.value)
             return 0
         if msg == 0x133 and lp == self.edit:
-            color = self.desktop.colors["tile"]
+            color = self.desktop.colors["field"]
             if color != self.brush_color:
                 if self.brush:
                     n.delete(self.brush)
@@ -192,6 +193,8 @@ class SearchPanel:
         cfg = self.desktop.cfg
         self.results = results_for(self.query, cfg["shortcuts"], self.catalog, self.indexed,
                                    self.recent if cfg["search_recent"] else (), cfg["search_web"])
+        if self.surface.visible:
+            self.position()
         self.selected = self.results.index(selected) if selected in self.results else 0
         self.navigate(0)
 
@@ -227,25 +230,27 @@ class SearchPanel:
         color = d.colors
         d.background(surface, canvas)
         width, height = canvas.width, canvas.height
-        canvas.text(18, 5, width - 28, 24, "Search", 15, color["text"], 600)
-        canvas.box(13, 33, width - 26, 34, color["tile"], 8)
-        canvas.text(17, 33, 23, 34, "\ue721", 16, color["text"], 400, True, True)
+        canvas.plate(13, 12, width - 26, 45, color["field"], 11, 255)
+        canvas.text(20, 12, 28, 45, "\ue721", 19, color["accent"], 400, True, True)
         if not self.results:
             label = "Loading installed apps…" if self.loading else "No matching items"
-            canvas.text(22, 81, width - 44, 36, label, 14, color["muted"])
+            canvas.text(23, 70, width - 46, 34, label, 14, color["muted"])
         for i, item in enumerate(self.results[self.offset:self.offset + self.page_size], self.offset):
-            y = 74 + (i - self.offset) * 52
+            y = 65 + (i - self.offset) * 44
             if i == self.selected or surface.hover == i:
-                canvas.box(13, y, width - 26, 49, color["tile"], 9)
+                canvas.plate(13, y, width - 26, 41, color["tile"], 9, 178 if i == self.selected else 104)
+            if i == self.selected:
+                canvas.plate(15, y + 13, 2, 15, color["accent"], 1, 220)
             handle = self.icons.get(item.target)
             if handle:
-                canvas.icon(23, y + 11, 28, handle)
+                canvas.icon(26, y + 8, 25, handle)
             else:
                 glyph = {"Web": "\ue774", "Windows settings": "\ue713"}.get(item.category, "\ue8b7")
-                canvas.text(20, y, 34, 46, glyph, 17, color["muted"], 400, True, True)
-            canvas.text(64, y + 2, width - 79, 23, item.name, 14, color["text"], 600)
-            canvas.text(64, y + 25, width - 80, 17, item.category, 10, color["muted"])
-            canvas.hit(13, y, width - 26, 49, lambda item=item: d.defer(self.open, item),
+                canvas.text(21, y, 35, 41, glyph, 17, color["muted"], 400, True, True)
+            side = min(120, width * .28)
+            canvas.text(63, y, width - side - 70, 41, item.name, 14, color["text"], 600)
+            canvas.text(width - side - 12, y, side - 6, 41, item.category, 10, color["muted"], center=True)
+            canvas.hit(13, y, width - 26, 41, lambda item=item: d.defer(self.open, item),
                        lambda item=item: d.defer(self.context, item), i)
         info = "Windows index unavailable" if not self.index_available else "↑ ↓  Navigate     Enter  Open     Esc  Close"
         canvas.text(18, height - 25, width - 36, 19, info, 10, color["muted"])

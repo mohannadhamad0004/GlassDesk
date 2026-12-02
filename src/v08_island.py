@@ -12,8 +12,8 @@ import v08_shell as shell
 import v08_telemetry as telemetry
 
 
-COMPACT = (248, 46)
-EXPANDED = (406, 211)
+COMPACT = (206, 40)
+EXPANDED = (416, 202)
 
 
 def timestamp(seconds):
@@ -153,64 +153,82 @@ class Island:
         d.background(surface, canvas)
         width, height = canvas.width, canvas.height
         data = self.media.playback if d.cfg["media_enabled"] else v08_media.Playback()
+        colors = d.colors
+        accent = colors["accent"]
+        expanded_body = height >= 106
         title = (data.title or "Now playing") if data.session else "GlassDesk"
-        accent = "#78ded7" if not d.light else "#195e64"
-        canvas.ellipse(13, 19, 7, accent if data.playing else d.colors["rim"])
-        canvas.text(28, 0, width - 143, 45, title, 14, d.colors["text"], 600)
-        time = clock_model.time_text(datetime.now(), d.cfg["clock_format"], False)
-        canvas.text(width - 125, 0, 57, 45, time, 12, d.colors["muted"], 500, True)
-        d.button(canvas, width - 64, 7, 28, 30, "−" if self.expanded else "+", self.toggle, surface)
-        d.button(canvas, width - 34, 7, 25, 30, "×", lambda: d.change("notch", False), surface)
-        canvas.hit(0, 0, width - 68, 44, lambda: d.defer(self.toggle),
+        if expanded_body:
+            title = "Now playing" if data.session else "Overview"
+        compact_art = data.session and not expanded_body and canvas.artwork(10, 9, 22, self.media.art, 5)
+        if not compact_art:
+            canvas.plate(10, 9, 22, 22, colors["tile"], 7, 130)
+            canvas.text(10, 9, 22, 22, "\ue189" if data.session else "\ue80f",
+                        12, accent if data.playing else colors["muted"], 400, True, True)
+        show_time = expanded_body or not data.session
+        clock_width = 46 if d.cfg["clock_format"] == "12" else 35
+        clock_x = width - 52 - clock_width
+        canvas.text(39, 0, clock_x - 41 if show_time else width - 99, 40, title, 12,
+                    colors["muted"] if expanded_body else colors["text"], 600)
+        if show_time:
+            clock = clock_model.time_text(datetime.now(), d.cfg["clock_format"], False)
+            canvas.text(clock_x, 0, clock_width, 40, clock, 10 if d.cfg["clock_format"] == "12" else 11,
+                        colors["muted"], center=True)
+        d.button(canvas, width - 55, 5, 25, 30, "⌃" if self.expanded else "⌄", self.toggle, surface)
+        d.button(canvas, width - 29, 5, 21, 30, "×", lambda: d.change("notch", False), surface)
+        canvas.hit(0, 0, width - 56, 40, lambda: d.defer(self.toggle),
                    lambda: d.defer(self.notification_list))
-        if height < 112:
+        if not expanded_body:
             return
-        canvas.line(16, 45, width - 16, 45, d.colors["rim"])
-        if not data.session or not canvas.artwork(16, 56, 51, self.media.art):
-            canvas.box(16, 56, 51, 51, d.colors["tile"], 9)
-            canvas.text(16, 56, 51, 51, "\ue189", 23, accent, 400, True, True)
-        canvas.text(80, 51, width - 232, 29, data.title or ("Untitled track" if data.session else "No media playing"),
-                    15, d.colors["text"], 600)
+        if not data.session or not canvas.artwork(17, 43, 57, self.media.art, 11):
+            canvas.plate(17, 43, 57, 57, colors["tile"], 11, 155)
+            canvas.text(17, 43, 57, 57, "\ue189", 21, accent, 400, True, True)
+        canvas.text(86, 46, width - 219, 27, data.title or ("Untitled track" if data.session else "No media playing"),
+                    19, colors["text"], 600)
         subtitle = data.artist if data.session else ("Windows media" if data.available else "Media session unavailable")
-        canvas.text(80, 79, width - 228, 24, subtitle, 12, d.colors["muted"])
+        canvas.text(87, 73, width - 221, 20, subtitle, 12, colors["muted"])
         for i, (action, glyph) in enumerate((("previous", "\ue100"),
                                             ("toggle", "\ue103" if data.playing else "\ue102"),
                                             ("next", "\ue101"))):
-            x = width - 122 + i * 35
-            color = d.colors["text"] if getattr(data, action) else d.colors["muted"]
-            canvas.text(x, 61, 31, 34, glyph, 19, color, 500, True, True)
-            if getattr(data, action):
-                canvas.hit(x, 61, 31, 34, lambda action=action: d.defer(self.media.action, action))
-        if height < 153:
+            x = width - 128 + i * 37
+            available = getattr(data, action)
+            color = colors["text"] if available else colors["muted"]
+            if i == 1:
+                canvas.plate(x + 1, 52, 34, 34, colors["tile"], 17, 210 if available else 100)
+            if surface.hover == action:
+                canvas.plate(x + 1, 52, 34, 34, colors["rim"], 17, 120)
+            canvas.text(x, 52, 36, 34, glyph, 17, color, 500, True, True)
+            if available:
+                canvas.hit(x, 52, 36, 34, lambda action=action: d.defer(self.media.action, action), key=action)
+        if height < 140:
             return
-        edge = width - 16
-        y = 123
-        canvas.line(16, y, edge, y, d.colors["rim"], 2)
+        left, right, y = 17, width - 17, 113
+        canvas.plate(left, y, right - left, 2.4, colors["line"], 1.2, 150)
         if data.duration:
             ratio = data.elapsed() / data.duration
-            canvas.line(16, y, 16 + (edge - 16) * ratio, y, accent, 2)
+            canvas.plate(left, y, (right - left) * ratio, 2.4, accent, 1.2, 235)
         if data.playing and self.meter and self.meter.pointer:
             for i, level in enumerate(self.levels):
-                x = 16 + (edge - 16) * i / 38
-                canvas.line(x, y - 3, x, y - 3 - level * 14, accent, 2)
-        canvas.text(16, 127, 59, 18, timestamp(data.elapsed()) if data.duration else "—",
-                    10, d.colors["muted"])
-        canvas.text(edge - 58, 127, 58, 18, timestamp(data.duration) if data.duration else "—",
-                    10, d.colors["muted"], center=True)
-        if height < 195:
+                if level > .025:
+                    x = left + (right - left) * i / len(self.levels)
+                    canvas.line(x, y - 3, x, y - 3 - level * 11, accent, 1)
+        if data.duration:
+            canvas.text(left, 117, 49, 17, timestamp(data.elapsed()), 10, colors["muted"])
+            canvas.text(right - 35, 117, 35, 17, timestamp(data.duration), 10, colors["muted"], center=True)
+        if height < 190:
             return
         cpu, ram, gpu, battery, charging, _ = self.samples
-        labels = [f"{name} {value}%" if value is not None else f"{name} —"
-                  for name, value in (("CPU", cpu), ("GPU", gpu), ("RAM", ram), ("Battery", battery))]
-        if charging:
-            labels[-1] += " +"
-        for i, label in enumerate(labels):
-            x = 16 + i * (width - 32) / 4
-            canvas.text(x, 149, (width - 32) / 4, 20, label, 11, d.colors["text"], 600)
+        canvas.plate(left, 139, right - left, 35, colors["tile"], 10, 90)
+        for i, (label, value) in enumerate((("CPU", cpu), ("GPU", gpu), ("RAM", ram), ("Battery", battery))):
+            span = (right - left) / 4
+            x = left + i * span + 9
+            canvas.text(x, 140, span - 11, 12, label, 9, colors["muted"])
+            metric = f"{value}%" if value is not None else "—"
+            canvas.text(x, 153, span - 11, 19, metric + (" +" if i == 3 and charging else ""),
+                        13, colors["text"], 600)
         footer = " · ".join(self.agents) + " running" if self.agents else "No agent processes"
-        canvas.text(16, 177, width - 135, 23, footer, 11, d.colors["muted"])
+        canvas.text(left, 178, width - 138, 18, footer, 10, colors["muted"])
         label = f"Notices ({len(self.notices)})" if self.notices else "Notices"
-        d.button(canvas, width - 107, 174, 92, 28, label, self.notification_list, surface)
+        d.button(canvas, width - 101, 175, 88, 23, label, self.notification_list, surface)
 
     def close(self):
         self.worker.close()

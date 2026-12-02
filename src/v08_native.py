@@ -160,6 +160,21 @@ try:
     gdip_load_image = bind(gdiplus, "GdipLoadImageFromStream", I, P, C.POINTER(P))
     gdip_delete_image = bind(gdiplus, "GdipDisposeImage", I, P)
     gdip_draw_image = bind(gdiplus, "GdipDrawImageRectI", I, P, P, I, I, I, I)
+    gdip_path = bind(gdiplus, "GdipCreatePath", I, I, C.POINTER(P))
+    gdip_arc = bind(gdiplus, "GdipAddPathArcI", I, P, I, I, I, I, C.c_float, C.c_float)
+    gdip_finish_path = bind(gdiplus, "GdipClosePathFigure", I, P)
+    gdip_delete_path = bind(gdiplus, "GdipDeletePath", I, P)
+    gdip_fill_path = bind(gdiplus, "GdipFillPath", I, P, P, P)
+    gdip_draw_path = bind(gdiplus, "GdipDrawPath", I, P, P, P)
+    gdip_gradient = bind(gdiplus, "GdipCreateLineBrushI", I, C.POINTER(W.POINT),
+                         C.POINTER(W.POINT), D, D, I, C.POINTER(P))
+    gdip_gradient_stops = bind(gdiplus, "GdipSetLinePresetBlend", I, P, C.POINTER(D),
+                               C.POINTER(C.c_float), I)
+    gdip_pen = bind(gdiplus, "GdipCreatePen2", I, P, C.c_float, I, C.POINTER(P))
+    gdip_delete_pen = bind(gdiplus, "GdipDeletePen", I, P)
+    gdip_save = bind(gdiplus, "GdipSaveGraphics", I, P, C.POINTER(U))
+    gdip_restore = bind(gdiplus, "GdipRestoreGraphics", I, P, U)
+    gdip_clip_path = bind(gdiplus, "GdipSetClipPath", I, P, P, I)
 except (AttributeError, OSError):
     gdiplus = None
 
@@ -182,9 +197,9 @@ def rgb(value):
     return red | green << 8 | blue << 16
 
 
-def argb(value):
+def argb(value, opacity=255):
     red, green, blue = bytes.fromhex(value.removeprefix("#"))
-    return 0xFF000000 | red << 16 | green << 8 | blue
+    return opacity << 24 | red << 16 | green << 8 | blue
 
 
 def set_desktop_acrylic(hwnd, enabled):
@@ -329,6 +344,54 @@ class Canvas:
         if brush:
             delete(brush)
 
+    def rounded_path(self, x, y, w, h, radius):
+        path = P()
+        x, y, w, h = self.px(x), self.px(y), self.px(w), self.px(h)
+        diameter = min(self.px(radius * 2), w, h)
+        if diameter < 1 or gdip_path(0, C.byref(path)):
+            return None
+        for xx, yy, angle in ((x, y, 180), (x + w - diameter, y, 270),
+                              (x + w - diameter, y + h - diameter, 0), (x, y + h - diameter, 90)):
+            gdip_arc(path, xx, yy, diameter, diameter, angle, 90)
+        gdip_finish_path(path)
+        return path
+
+    def plate(self, x, y, w, h, color, radius=8, opacity=180):
+        path = self.rounded_path(x, y, w, h, radius) if self.graphics else None
+        if not path:
+            if w > 0 and h > 0:
+                self.box(x, y, w, h, color, radius)
+            return
+        brush = P()
+        try:
+            if not gdip_create_brush(argb(color, opacity), C.byref(brush)):
+                gdip_fill_path(self.graphics, brush, path)
+        finally:
+            if brush:
+                gdip_delete_brush(brush)
+            gdip_delete_path(path)
+
+    def glass_rim(self, radius, highlight, shade):
+        path = self.rounded_path(1, 1, self.width - 2, self.height - 2, radius) if self.graphics else None
+        if not path:
+            self.box(1, 1, self.width - 2, self.height - 2, None, radius, shade)
+            return
+        brush, pen = P(), P()
+        top, bottom = W.POINT(0, self.px(1)), W.POINT(0, max(2, self.px(self.height - 1)))
+        colors = (D * 3)(argb(highlight, 142), argb(shade, 85), argb(shade, 116))
+        stops = (C.c_float * 3)(0, .47, 1)
+        try:
+            if not gdip_gradient(C.byref(top), C.byref(bottom), colors[0], colors[2], 0, C.byref(brush)):
+                gdip_gradient_stops(brush, colors, stops, len(stops))
+                if not gdip_pen(brush, max(1, self.scale * .8), 2, C.byref(pen)):
+                    gdip_draw_path(self.graphics, pen, path)
+        finally:
+            if pen:
+                gdip_delete_pen(pen)
+            if brush:
+                gdip_delete_brush(brush)
+            gdip_delete_path(path)
+
     def line(self, x, y, xx, yy, color, width=1):
         pen = make_pen(0, self.px(width), rgb(color))
         old = select(self.dc, pen)
@@ -393,11 +456,22 @@ class Canvas:
     def icon(self, x, y, size, handle):
         draw_icon(self.dc, self.px(x), self.px(y), handle, self.px(size), self.px(size), 0, None, 3)
 
-    def artwork(self, x, y, size, artwork):
+    def artwork(self, x, y, size, artwork, radius=0):
         if not self.graphics or not artwork.image:
             return False
-        return gdip_draw_image(self.graphics, artwork.image, self.px(x), self.px(y),
-                               self.px(size), self.px(size)) == 0
+        clip = self.rounded_path(x, y, size, size, radius) if radius else None
+        state = U()
+        saved = clip and gdip_save(self.graphics, C.byref(state)) == 0
+        try:
+            if saved:
+                gdip_clip_path(self.graphics, clip, 1)
+            return gdip_draw_image(self.graphics, artwork.image, self.px(x), self.px(y),
+                                   self.px(size), self.px(size)) == 0
+        finally:
+            if saved:
+                gdip_restore(self.graphics, state)
+            if clip:
+                gdip_delete_path(clip)
 
     def hit(self, x, y, w, h, action, context=None, key=None):
         self.hits.append((x, y, x + w, y + h, action, context, key))

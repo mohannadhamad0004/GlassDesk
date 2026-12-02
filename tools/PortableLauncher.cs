@@ -11,7 +11,9 @@ internal static class PortableLauncher
     {
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string python = Path.Combine(root, "runtime", "pythonw.exe");
-#if GLASSDESK09
+#if GLASSDESK10
+        string script = Path.Combine(root, "src", "v10.py");
+#elif GLASSDESK09
         string script = Path.Combine(root, "src", "v09.py");
 #else
         string script = Path.Combine(root, "src", "v08.py");

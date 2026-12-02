@@ -26,7 +26,7 @@ class V08ParityTests(unittest.TestCase):
         from v08_media import Playback
 
         island = Island.__new__(Island)
-        for percentage, expected in ((0, COMPACT), (1, EXPANDED), (.5, (327, 128))):
+        for percentage, expected in ((0, COMPACT), (1, EXPANDED), (.5, (311, 121))):
             island.progress = percentage
             self.assertEqual(island.dimensions(), expected)
         with patch("v08_media.monotonic", return_value=130):
@@ -45,6 +45,21 @@ class V08ParityTests(unittest.TestCase):
         self.assertFalse(move_pin(pins, r"C:\Apps\A.exe", r"C:\Apps\A.exe"))
         self.assertTrue(move_pin(pins, r"C:\Apps\D.exe", r"C:\Apps\C.exe"))
         self.assertEqual([pin["name"] for pin in pins], ["B", "D", "C", "A"])
+
+    @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
+    def test_dock_controls_stay_inside_compact_hit_rectangles(self):
+        from v08_dock import geometry
+
+        items = [("App", ("custom", "app.exe"), "A"), ("Search", ("search", None), "S"),
+                 ("Clock", ("setup", None), "C")]
+        for vertical in (False, True):
+            (width, height), boxes, divider = geometry(items, vertical)
+            for x, y, w, h in boxes:
+                self.assertLessEqual(x + w, width)
+                self.assertLessEqual(y + h, height)
+            axis = int(vertical)
+            self.assertGreater(divider, boxes[0][axis] + boxes[0][axis + 2])
+            self.assertLess(divider, boxes[1][axis])
 
     @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
     def test_dock_pages_keep_builtins_and_all_pins_reachable(self):

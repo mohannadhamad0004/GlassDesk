@@ -9,7 +9,7 @@ import v09_settings
 import v09_taskbar
 
 
-if __name__ == "__main__":
+def main(version="0.9"):
     if sys.argv[1:] == ["--restore-taskbar"]:
         try:
             v09_taskbar.restore_now()
@@ -24,6 +24,10 @@ if __name__ == "__main__":
             root.withdraw()
             messagebox.showerror("GlassDesk taskbar recovery", str(error), parent=root)
             root.destroy()
-            sys.exit(1)
-        sys.exit(0)
-    sys.exit(v08.main(v09_settings))
+            return 1
+        return 0
+    return v08.main(v09_settings, version)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

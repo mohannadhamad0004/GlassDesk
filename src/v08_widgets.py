@@ -185,7 +185,7 @@ class Widgets:
         if d.cfg["clock_face"] == "analog":
             r = min(canvas.width * .24, (canvas.height - (52 if expanded else 34)) / 2)
             x, y = canvas.width / 2, 27 + r
-            canvas.ellipse(x - r, y - r, r * 2, d.colors["tile"])
+            canvas.plate(x - r, y - r, r * 2, r * 2, d.colors["tile"], r, 169)
             for i in range(12):
                 angle = pi * i / 6
                 distance = r - 5
@@ -214,7 +214,7 @@ class Widgets:
         sunday = d.cfg["week_sunday"]
         width = (canvas.width - 22) / 7
         step = (canvas.height - 58) / 6
-        canvas.text(12, 25, canvas.width - 90, 23, f"{calendar.month_abbr[month]} {year}", 15, d.colors["text"], 600)
+        canvas.text(13, 23, canvas.width - 90, 24, f"{calendar.month_abbr[month]} {year}", 17, d.colors["text"], 600)
         d.button(canvas, canvas.width - 68, 20, 26, 27, "‹", lambda: self.shift(-1), surface)
         d.button(canvas, canvas.width - 38, 20, 26, 27, "›", lambda: self.shift(1), surface)
         weekdays = "SMTWTFS" if sunday else "MTWTFSS"
@@ -227,9 +227,9 @@ class Widgets:
                 x, y = 11 + i * width, 58 + row_index * step
                 today = (year, month, day) == (now.year, now.month, now.day)
                 if today or self.selected_day == day:
-                    canvas.box(x + 2, y + 1, width - 4, step - 2, d.colors["tile"], 6)
+                    canvas.plate(x + 3, y + 1, width - 6, step - 2, d.colors["tile"], 9, 190)
                 canvas.text(x, y, width, step, str(day), 11 if step > 13 else 8,
-                            d.colors["text"], 700 if today else 400, True)
+                            d.colors["accent"] if today else d.colors["text"], 700 if today else 400, True)
                 canvas.hit(x, y, width, step, lambda day=day: d.defer(self.select, day))
 
     def shift(self, delta):
@@ -246,18 +246,18 @@ class Widgets:
         media = d.island_controller.media
         data = media.playback
         playing = d.cfg["media_enabled"] and data.session
-        if not playing or not canvas.artwork(14, 31, 49, media.art):
-            canvas.box(14, 31, 49, 49, d.colors["tile"], 7)
+        if not playing or not canvas.artwork(14, 31, 49, media.art, 9):
+            canvas.plate(14, 31, 49, 49, d.colors["tile"], 9, 145)
             canvas.text(14, 31, 49, 49, "\ue189", 22, d.colors["text"], 500, True, True)
         canvas.text(74, 30, canvas.width - 85, 25, data.title if playing else "No media playing",
                     14, d.colors["text"], 600)
         if playing:
             canvas.text(74, 53, canvas.width - 85, 20, data.artist, 11, d.colors["muted"])
         bar_y = canvas.height - 40
-        canvas.line(73, bar_y - 7, canvas.width - 14, bar_y - 7, d.colors["rim"])
+        canvas.plate(73, bar_y - 7, canvas.width - 87, 2, d.colors["line"], 1, 125)
         if playing and data.duration:
-            canvas.line(73, bar_y - 7, 73 + (canvas.width - 87) * data.elapsed() / data.duration,
-                        bar_y - 7, "#78ded7", 2)
+            canvas.plate(73, bar_y - 7, (canvas.width - 87) * data.elapsed() / data.duration,
+                         2, d.colors["accent"], 1, 228)
         for i, (action, glyph) in enumerate((("previous", "\ue100"), ("toggle", "\ue103" if data.playing else "\ue102"),
                                             ("next", "\ue101"))):
             if playing and getattr(data, action):
@@ -270,15 +270,15 @@ class Widgets:
         width = canvas.width - 30
         if name == "Performance":
             step = (canvas.height - 37) / 3
-            for i, (label, value, color) in enumerate((("CPU", cpu, "#78ded7"), ("GPU", gpu, "#b2a4ee"),
-                                                       ("RAM", ram, "#e2ba80"))):
+            for i, (label, value) in enumerate((("CPU", cpu), ("GPU", gpu), ("RAM", ram))):
                 y = 26 + i * step
                 canvas.text(15, y, width - 50, 17, label, 11, d.colors["text"], 600)
                 canvas.text(canvas.width - 55, y, 40, 17, "—" if value is None else f"{value}%",
                             11, d.colors["muted"], center=True)
-                canvas.line(16, y + step - 8, 15 + width, y + step - 8, d.colors["rim"], 3)
+                canvas.plate(16, y + step - 8, width - 1, 2.4, d.colors["line"], 1.2, 110)
                 if value is not None:
-                    canvas.line(16, y + step - 8, 16 + (width - 1) * value / 100, y + step - 8, color, 3)
+                    canvas.plate(16, y + step - 8, (width - 1) * value / 100, 2.4,
+                                 d.colors["accent"], 1.2, 218)
         else:
             if name == "Battery":
                 value = "Unavailable" if battery is None else f"{battery}%"

@@ -31,8 +31,10 @@ import window_tracker
 
 
 PALETTES = {
-    False: {"solid": "#151b2a", "tile": "#303c54", "text": "#f5f7ff", "muted": "#bcc9df", "rim": "#65748f"},
-    True: {"solid": "#e6edf7", "tile": "#c5d4eb", "text": "#18243a", "muted": "#334868", "rim": "#8299ba"},
+    False: {"solid": "#111827", "tile": "#34415b", "text": "#f5f8ff", "muted": "#bdc9df",
+            "rim": "#8a9cb9", "highlight": "#e0ecff", "accent": "#a3dbfa", "line": "#657894", "field": "#222e42"},
+    True: {"solid": "#eaf0f8", "tile": "#c7d7eb", "text": "#172238", "muted": "#314763",
+           "rim": "#5e7697", "highlight": "#ffffff", "accent": "#205c82", "line": "#8da1bd", "field": "#e1eaf6"},
 }
 TINTS = {"Midnight": ("#222c42", "#d9e6f9"), "Ocean": ("#153746", "#c5efec"),
          "Violet": ("#382b4a", "#e5dcfa")}
@@ -201,11 +203,14 @@ class Desktop:
         self.light = appearance == "Light" or (appearance == "System" and personalize("AppsUseLightTheme", False))
         self.colors = PALETTES[self.light].copy()
         contrast = high_contrast()
+        self.contrast = contrast
         if contrast:
             system = native.bind(native.user, "GetSysColor", native.D, native.I)
             for key, index in (("solid", 5), ("tile", 15), ("text", 8), ("muted", 8), ("rim", 8)):
                 value = system(index)
                 self.colors[key] = "#" + bytes((value & 255, value >> 8 & 255, value >> 16 & 255)).hex()
+            self.colors.update(accent=self.colors["text"], highlight=self.colors["text"],
+                               line=self.colors["rim"], field=self.colors["solid"])
         tint = self.cfg["tint"] or TINTS[self.cfg["theme"]][self.light]
         acrylic = not self.safe and not contrast and self.cfg["material"] != "Solid" and personalize("EnableTransparency", True)
         intensity = round(self.cfg["intensity"] * self.cfg["opacity"] / 100)
@@ -244,7 +249,8 @@ class Desktop:
     def place_island(self):
         w, h = self.island_controller.dimensions()
         edge = self.cfg["island_edge"]
-        inset = 82 if self.dock.visible and self.cfg["dock_position"] == edge and self.cfg["island_align"] == "center" else 12
+        same_edge = self.dock.visible and self.cfg["dock_position"] == edge and self.cfg["island_align"] == "center"
+        inset = v08_dock.THICKNESS + 22 if same_edge else 12
         w = min(w, max(180, round((self.area[2] - self.area[0]) / self.scale) - 2 * inset))
         self.place(self.island, self.cfg["notch"] and not self.island_controller.fullscreen,
                    w, h, edge, self.cfg["island_align"], inset)
@@ -282,10 +288,8 @@ class Desktop:
         return items + [("Settings", ("setup", None), "\ue713")]
 
     def place_dock(self):
-        count = len(self.dock_items())
-        edge = self.cfg["dock_position"]
-        w, h = (count * 50 + 16, 62) if edge in ("top", "bottom") else (62, count * 50 + 16)
-        self.dock_controller.place(w, h)
+        dimensions, _, _ = v08_dock.geometry(self.dock_items(), self.dock_controller.vertical)
+        self.dock_controller.place(*dimensions)
 
     def app_windows(self, target):
         if not target:
@@ -406,13 +410,16 @@ class Desktop:
             canvas.box(0, 0, canvas.width, canvas.height, "#000000")
         else:
             canvas.box(0, 0, canvas.width, canvas.height, self.colors["solid"])
-        radius = min(self.cfg["radius"], canvas.width / 2, canvas.height / 2)
-        canvas.box(1, 1, canvas.width - 1, canvas.height - 1, None, radius, self.colors["rim"])
+        radius = min(self.cfg["radius"], (canvas.width - 2) / 2, (canvas.height - 2) / 2)
+        if self.contrast:
+            canvas.box(1, 1, canvas.width - 2, canvas.height - 2, None, radius, self.colors["rim"])
+        else:
+            canvas.glass_rim(radius, self.colors["highlight"], self.colors["rim"])
 
     def button(self, canvas, x, y, w, h, label, action, surface, key=None, glyph=False, context=None):
         key = label if key is None else key
         if surface.hover == key:
-            canvas.box(x, y, w, h, self.colors["tile"], 8)
+            canvas.plate(x + 1, y + 1, w - 2, h - 2, self.colors["tile"], 8, 180)
         canvas.text(x + 2, y, w - 4, h, label, 19 if glyph else 13, self.colors["text"], 600, True, glyph)
         canvas.hit(x, y, w, h, lambda: self.defer(action),
                    (lambda: self.defer(context)) if context else None, key)
@@ -532,20 +539,37 @@ class Desktop:
             return
         win = self.prefs = tk.Toplevel(self.root)
         win.title("GlassDesk Settings")
-        win.minsize(565, 455)
+        win.minsize(665, 470)
+        win.geometry("700x530")
         self.style_settings()
         body = ttk.Frame(win, padding=(22, 14))
         body.pack(fill="both", expand=True)
         ttk.Label(body, text="GlassDesk", font=("Segoe UI", 23, "bold")).pack(anchor="w")
-        tabs = ttk.Notebook(body)
-        tabs.pack(fill="both", expand=True, pady=(10, 0))
+        layout = ttk.Frame(body)
+        layout.pack(fill="both", expand=True, pady=(16, 0))
+        navigation = ttk.Frame(layout)
+        navigation.pack(side="left", fill="y", padx=(0, 13))
+        tabs = ttk.Notebook(layout, style="GlassDesk.TNotebook")
+        tabs.pack(side="left", fill="both", expand=True)
         pages = {}
+        section_buttons = {}
+
+        def select_section(title):
+            tabs.select(pages[title])
+            for key, button in section_buttons.items():
+                button.state(("selected",) if key == title else ("!selected",))
+
         titles = ("Appearance", "Placement", "Widgets", "Clock", "Startup & Recovery")
         if self.search_panel:
             titles += ("Search & Taskbar",)
         for title in titles:
-            pages[title] = ttk.Frame(tabs, padding=16)
+            pages[title] = ttk.Frame(tabs, padding=(15, 12))
             tabs.add(pages[title], text=title)
+            button = section_buttons[title] = ttk.Button(
+                navigation, text=title, style="Section.TButton", width=19,
+                command=lambda title=title: select_section(title))
+            button.pack(fill="x", pady=(0, 3))
+        select_section(titles[0])
         self.pref_values = {}
 
         def option(page, key, label, choices):
@@ -570,7 +594,8 @@ class Desktop:
             variable = self.pref_values[key] = tk.IntVar(win, self.cfg[key])
             ttk.Label(row, textvariable=variable, width=4).pack(side="right")
             ttk.Scale(row, from_=start, to=end, variable=variable,
-                      command=lambda value: self.change(key, round(float(value)))).pack(side="right")
+                      style="GlassDesk.Horizontal.TScale", length=122,
+                      command=lambda value: self.change(key, round(float(value)))).pack(side="right", padx=(0, 6))
 
         option("Appearance", "appearance", "Color mode", ("System", "Dark", "Light"))
         option("Appearance", "theme", "Tint preset", tuple(TINTS))
@@ -678,14 +703,40 @@ class Desktop:
         colors = self.colors
         background, foreground = colors["solid"], colors["text"]
         style.configure(".", font=("Segoe UI", 10), background=background, foreground=foreground,
-                        fieldbackground=colors["tile"], bordercolor=colors["rim"])
-        style.configure("TButton", padding=(9, 5))
-        style.configure("TNotebook.Tab", padding=(11, 7))
-        style.map("TNotebook.Tab", background=[("selected", colors["tile"])])
+                        fieldbackground=colors["field"], bordercolor=colors["line"],
+                        lightcolor=background, darkcolor=background, troughcolor=colors["field"],
+                        arrowcolor=foreground)
+        style.configure("TButton", padding=(12, 7), background=colors["tile"], borderwidth=1)
+        style.map("TButton", background=[("active", colors["field"])])
+        style.configure("Section.TButton", anchor="w", padding=(11, 9), background=background, borderwidth=0,
+                        bordercolor=background)
+        style.map("Section.TButton", background=[("selected", colors["tile"]), ("active", colors["field"])],
+                  foreground=[("selected", foreground), ("!selected", colors["muted"])])
+        style.configure("GlassDesk.TNotebook", tabmargins=0, borderwidth=1)
+        style.layout("GlassDesk.TNotebook.Tab", [])
+        style.configure("TCheckbutton", indicatorbackground=colors["field"], indicatorforeground=colors["accent"])
+        self.style_slider(style)
         style.map("TCombobox", fieldbackground=[("readonly", colors["tile"])],
                   foreground=[("readonly", foreground)])
         style.map("TCheckbutton", background=[("active", colors["tile"])])
         self.prefs.configure(background=background)
+
+    def style_slider(self, style):
+        if not hasattr(self, "slider_images"):
+            track, thumb = (tk.PhotoImage(master=self.root, width=14, height=14) for _ in range(2))
+            self.slider_images = track, thumb
+            style.element_create("GlassDesk.Scale.trough", "image", track, sticky="ew", border=0)
+            style.element_create("GlassDesk.Scale.slider", "image", thumb, sticky="", border=0)
+            style.layout("GlassDesk.Horizontal.TScale", [
+                ("GlassDesk.Scale.trough", {"sticky": "ew", "children": [
+                    ("GlassDesk.Scale.slider", {"side": "left", "sticky": ""}),
+                ]}),
+            ])
+        track, thumb = self.slider_images
+        track.put(self.colors["line"], to=(0, 6, 14, 8))
+        for row in range(2, 12):
+            span = int((25 - (row - 6.5) ** 2) ** .5)
+            thumb.put(self.colors["accent"], to=(7 - span, row, 7 + span, row + 1))
 
     def sync_widget_controls(self):
         if self.prefs and self.prefs.winfo_exists():
@@ -745,8 +796,8 @@ class Desktop:
         self.root.destroy()
 
 
-def main(edition=settings):
-    parser = argparse.ArgumentParser(description="GlassDesk v0.9" if edition is v09_settings else "GlassDesk v0.8")
+def main(edition=settings, version="0.8"):
+    parser = argparse.ArgumentParser(description=f"GlassDesk v{version}")
     parser.add_argument("--settings", type=Path, default=edition.path())
     parser.add_argument("--safe", action="store_true")
     parser.add_argument("--show-settings", action="store_true", help="open Settings on launch")

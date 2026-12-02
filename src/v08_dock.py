@@ -17,6 +17,26 @@ import v08_shell as shell
 import window_tracker
 
 
+THICKNESS = 54
+
+
+def geometry(items, vertical):
+    """Size and hit rectangles share one layout at every orientation."""
+    offset = 7
+    rectangles = []
+    divider = None
+    for _, (action, _), _ in items:
+        if action in ("search", "setup") and divider is None and rectangles:
+            divider = offset + 4
+            offset += 8
+        length = 42 if vertical or action != "setup" else 66
+        rectangles.append((5, offset, THICKNESS - 10, length) if vertical
+                          else (offset, 5, length, THICKNESS - 10))
+        offset += length
+    size = (THICKNESS, offset + 7) if vertical else (offset + 7, THICKNESS)
+    return size, rectangles, divider
+
+
 def move_pin(pins, source, destination):
     """Move a pin to the destination's former position without touching other pins."""
     paths = [app_catalog.path_key(item["path"]) for item in pins]
@@ -112,9 +132,11 @@ class Dock:
         self.timer = None
         x, y = native.cursor()
         surfaces = [surface for surface in (self.surface, self.preview) if surface.visible]
-        near = (self.open_menu is not None and self.open_menu.winfo_ismapped()) or bool(self.drag) or any(
+        search = self.desktop.search_panel
+        near = (bool(search and search.surface.visible) or
+                (self.open_menu is not None and self.open_menu.winfo_ismapped()) or bool(self.drag) or any(
             l - 10 <= x <= l + w + 10 and t - 10 <= y <= t + h + 10
-            for l, t, w, h in (surface.position for surface in surfaces))
+            for l, t, w, h in (surface.position for surface in surfaces)))
         if not near:
             self.dismiss_previews()
         d = self.desktop
@@ -199,30 +221,38 @@ class Dock:
     def paint(self, surface, canvas):
         d = self.desktop
         d.background(surface, canvas)
-        for i, (name, target, glyph) in enumerate(d.dock_items()):
-            x, y = (9, 9 + i * 50) if self.vertical else (9 + i * 50, 9)
+        items = d.dock_items()
+        _, rectangles, divider = geometry(items, self.vertical)
+        if divider is not None:
+            if self.vertical:
+                canvas.plate(16, divider, 22, 1.2, d.colors["line"], .6, 135)
+            else:
+                canvas.plate(divider, 17, 1.2, 20, d.colors["line"], .6, 135)
+        for (name, target, glyph), (x, y, w, h) in zip(items, rectangles):
             action, path = target
             source = path if action == "custom" else self.builtins.get(action)
             windows = d.app_windows(source)
             level = self.levels.get(target, 0) if d.cfg["magnification"] else 0
             if surface.hover == target or (self.dragging and self.drag and self.drag[0] == path):
-                canvas.box(x, y, 44, 44, d.colors["tile"], 10)
+                canvas.plate(x + 2, y + 2, w - 4, h - 4, d.colors["tile"], 11, 160)
             if action == "setup":
-                hour = clock_model.time_text(datetime.now(), d.cfg["clock_format"], False)
-                canvas.text(x - 2, y + 1, 48, 31, hour, 11 if d.cfg["clock_format"] == "12" else 14,
+                now = datetime.now()
+                hour = clock_model.time_text(now, d.cfg["clock_format"], False)
+                canvas.text(x, y + 4, w, 22, hour, 11 if self.vertical or d.cfg["clock_format"] == "12" else 14,
                             d.colors["text"], 600, True)
-                canvas.line(x + 16, y + 34, x + 28, y + 34, d.colors["muted"])
+                canvas.text(x, y + 25, w, 13, now.strftime("%d %b"), 9, d.colors["muted"], center=True)
             elif handle := self.icons.get(target):
-                size = 30 + 10 * level
-                canvas.icon(x + (44 - size) / 2, y + (42 - size) / 2, size, handle)
+                size = 29 + 8 * level
+                canvas.icon(x + (w - size) / 2, y + (h - size) / 2 - 1 - 2 * level, size, handle)
             else:
                 if action == "custom":
                     glyph = "\ue774" if app_catalog.is_web_link(path) else "\ue7b8"
-                canvas.text(x, y, 44, 42, glyph, 22 + 4 * level, d.colors["text"], 500, True,
+                canvas.text(x, y - 1, w, h - 1, glyph, 19 + 3 * level, d.colors["text"], 500, True,
                             len(glyph) == 1 and ord(glyph) > 0xE000)
             if windows:
-                canvas.line(x + 19, y + 41, x + (28 if len(windows) > 1 else 25), y + 41, "#70d8c4", 2)
-            canvas.hit(x, y, 44, 44,
+                length = 9 if len(windows) > 1 else 4
+                canvas.plate(x + (w - length) / 2, y + h - 3, length, 2.4, d.colors["accent"], 1.2, 220)
+            canvas.hit(x, y, w, h,
                        lambda target=target, source=source: d.defer(self.activate, target, source),
                        lambda name=name, target=target, source=source: d.defer(
                            self.context, name, target, source), target)
@@ -242,6 +272,9 @@ class Dock:
             self.desktop.launch(*target)
 
     def popup(self, menu):
+        colors = self.desktop.colors
+        menu.configure(font=("Segoe UI", 10), background=colors["solid"], foreground=colors["text"],
+                       activebackground=colors["tile"], activeforeground=colors["text"])
         self.open_menu = menu
         try:
             menu.tk_popup(*native.cursor())
