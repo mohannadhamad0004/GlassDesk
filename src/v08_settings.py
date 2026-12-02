@@ -114,12 +114,16 @@ def save(values, location):
     location = Path(location)
     if location.resolve() == config.config_path().resolve():
         raise ValueError("Choose a separate settings file for GlassDesk v0.8.")
+    save_normalized(normalize(values), location)
+
+
+def save_normalized(values, location):
     location.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
         with NamedTemporaryFile(mode="w", dir=location.parent, encoding="utf-8", delete=False) as output:
             temporary = Path(output.name)
-            json.dump(normalize(values), output, indent=2, ensure_ascii=False)
+            json.dump(values, output, indent=2, ensure_ascii=False)
             output.write("\n")
         os.replace(temporary, location)
     finally:

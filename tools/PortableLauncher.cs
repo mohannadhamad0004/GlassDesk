@@ -11,7 +11,11 @@ internal static class PortableLauncher
     {
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string python = Path.Combine(root, "runtime", "pythonw.exe");
+#if GLASSDESK09
+        string script = Path.Combine(root, "src", "v09.py");
+#else
         string script = Path.Combine(root, "src", "v08.py");
+#endif
         if (!File.Exists(python) || !File.Exists(script))
         {
             MessageBox.Show("Extract the full GlassDesk archive before starting the app.",

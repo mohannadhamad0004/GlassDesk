@@ -78,7 +78,7 @@ def launch(action, target=None):
                 if WINDOWS: return os.startfile(target)
                 raise OSError('Microsoft Store requires Windows.')
             return webbrowser.open(target)
-        if not Path(target).is_file(): raise OSError('Shortcut file is missing.')
+        if not Path(target).exists(): raise OSError('Shortcut target is missing.')
         if WINDOWS: return os.startfile(target)
         return subprocess.Popen([target])
     raise ValueError('Unknown action')

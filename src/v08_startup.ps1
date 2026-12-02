@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = New-Object Text.UTF8Encoding($false)
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $data = ConvertFrom-Json ([Console]::In.ReadToEnd())
-$path = Join-Path $data.directory 'GlassDesk v0.8.lnk'
+$path = Join-Path $data.directory ('GlassDesk v' + $data.edition + '.lnk')
 $shell = New-Object -ComObject WScript.Shell
-$marker = 'GlassDesk v0.8 startup launcher'
+$marker = 'GlassDesk v' + $data.edition + ' startup launcher'
 $exists = [IO.File]::Exists($path)
 if ($exists -and $shell.CreateShortcut($path).Description -ne $marker) {
     throw 'The startup shortcut name is already in use.'

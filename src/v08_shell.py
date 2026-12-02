@@ -66,7 +66,7 @@ def get_icon(path):
         if app_catalog.is_app_id(path):
             if parse(path, None, C.byref(identifier), 0, None) >= 0 and identifier:
                 get_file_info(identifier, 0, C.byref(info), C.sizeof(info), 0x108)
-        elif Path(path).is_file():
+        elif Path(path).exists():
             get_file_info(C.cast(C.c_wchar_p(path), n.P), 0, C.byref(info), C.sizeof(info), 0x100)
         return info.icon
     finally:

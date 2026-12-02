@@ -25,15 +25,16 @@ def runtime_files(runtime):
                 yield item
 
 
-def compile_launcher(output):
+def compile_launcher(output, version):
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    define = ["/define:GLASSDESK09"] if version == "0.9" else []
     subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
-                    "/reference:System.Windows.Forms.dll", f"/out:{output}",
+                    "/reference:System.Windows.Forms.dll", *define, f"/out:{output}",
                     str(ROOT / "tools/PortableLauncher.cs")], check=True)
 
 
-def package(out, source):
-    tag = "GlassDesk-v0.8"
+def package(out, source, version="0.8"):
+    tag = f"GlassDesk-v{version}"
     runtime = Path(sys.base_prefix)
     if sys.platform != "win32" or platform.machine().upper() not in ("AMD64", "X86_64"):
         raise SystemExit("Build on Windows x64 with full CPython and Tcl/Tk.")
@@ -44,15 +45,18 @@ def package(out, source):
     files = [file for file in files if file and "__pycache__" not in file and not file.endswith(".pyc")]
     dirty = subprocess.check_output(["git", "diff", "HEAD", "--name-only", "--", *files], cwd=ROOT, text=True)
     source_id = f"{commit} (working-tree build)" if dirty.strip() else commit
+    docs = ("README-v08.md", "Restore-Taskbar-Settings.cmd")
+    if version == "0.9":
+        docs += ("README-v09.md", "Start-GlassDesk-v09-Safe.cmd", "Restore-GlassDesk-Taskbar.cmd")
     with TemporaryDirectory(prefix="GlassDeskBuild-") as temp:
         launcher = Path(temp) / "GlassDesk.exe"
-        compile_launcher(launcher)
+        compile_launcher(launcher, version)
         with ZipFile(out, "x", compression=ZIP_DEFLATED, compresslevel=6) as bundle:
             bundle.write(launcher, f"{tag}/GlassDesk.exe")
             for item in runtime_files(runtime):
                 bundle.write(item, f"{tag}/runtime/{item.relative_to(runtime).as_posix()}")
             for file in files:
-                if file.startswith("src/") or file in ("README-v08.md", "Restore-Taskbar-Settings.cmd"):
+                if file.startswith("src/") or file in docs:
                     bundle.write(ROOT / file, f"{tag}/{file}")
             bundle.writestr(f"{tag}/BUILD.txt", f"Source: {source_id}\nCPython: {sys.version}\n")
         if source:
@@ -66,5 +70,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--version", choices=("0.8", "0.9"), default="0.8")
     args = parser.parse_args()
-    package(args.output, args.source)
+    package(args.output, args.source, args.version)

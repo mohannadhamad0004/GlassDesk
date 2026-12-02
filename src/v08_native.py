@@ -409,7 +409,7 @@ class Surface:
     callback = None
     class_name = "GlassDesk.v08.Surface"
 
-    def __init__(self, title, render, event=None, on_tray=None):
+    def __init__(self, title, render, event=None, on_tray=None, *, activating=False, message_hook=None):
         if not Surface.instance:
             Surface.instance = get_module(None)
             Surface.callback = WNDPROC(Surface.dispatch)
@@ -418,6 +418,7 @@ class Surface:
             if not bind(user, "RegisterClassW", W.ATOM, C.POINTER(WindowClass))(C.byref(wc)):
                 raise C.WinError()
         self.render, self.event, self.on_tray = render, event, on_tray
+        self.message_hook = message_hook
         self.hits = []
         self.scale = 1
         self.appearance = None
@@ -430,7 +431,7 @@ class Surface:
         self.hover = self.pressed = None
         self.tray = None
         # TOOLWINDOW | NOACTIVATE, using an ordinary, non-layered top-level HWND.
-        self.hwnd = create(0x08000080, self.class_name, title, 0x80000000,
+        self.hwnd = create(0x80 if activating else 0x08000080, self.class_name, title, 0x80000000,
                            0, 0, 1, 1, None, None, self.instance, None)
         if not self.hwnd:
             raise C.WinError()
@@ -449,15 +450,24 @@ class Surface:
         return default(hwnd, msg, wp, lp)
 
     def message(self, msg, wp, lp):
+        if self.message_hook is not None:
+            result = self.message_hook(msg, wp, lp)
+            if result is not None:
+                return result
         if msg == 0x233 and getattr(self, "on_drop", None):
             self.on_drop(wp)
             return 0
         if msg == 0x10 and getattr(self, "on_close", None):
             self.on_close()
             return 0
-        if msg == 0x312 and wp == 1 and getattr(self, "on_hotkey", None):
-            self.on_hotkey()
-            return 0
+        if msg == 0x312:
+            handler = getattr(self, "hotkey_handlers", {}).get(wp)
+            if handler:
+                handler()
+                return 0
+            if wp == 1 and getattr(self, "on_hotkey", None):
+                self.on_hotkey()
+                return 0
         if msg == 0x0F:
             self.paint()
             return 0

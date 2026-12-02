@@ -6,6 +6,7 @@ import ctypes as C
 from datetime import datetime
 from pathlib import Path
 import queue
+import subprocess
 import sys
 import threading
 import tkinter as tk
@@ -23,6 +24,9 @@ import v08_native as native
 import v08_settings as settings
 import v08_startup
 import v08_widgets
+import v09_search
+import v09_settings
+import v09_taskbar
 import window_tracker
 
 
@@ -63,11 +67,12 @@ def edge_position(area, scale, w, h, edge, align="center", inset=12):
 
 
 class Desktop:
-    def __init__(self, root, path, safe=False, backend=None, show_settings=False):
+    def __init__(self, root, path, safe=False, backend=None, show_settings=False, edition=settings):
         self.root, self.path, self.safe, self.backend = root, Path(path), safe, backend
-        self.cfg = settings.load(path)
+        self.edition = edition
+        self.cfg = edition.load(path)
         if not self.path.exists():
-            settings.save(self.cfg, self.path)
+            edition.save(self.cfg, self.path)
         self.summoned = safe or not self.cfg["on_demand"]
         self.dock_page = 0
         self.prefs = None
@@ -89,18 +94,32 @@ class Desktop:
         self.select_display(primary=True)
         self.dock_controller = v08_dock.Dock(self)
         self.dock = self.dock_controller.surface
+        self.search_panel = v09_search.SearchPanel(self) if edition is v09_settings else None
+        self.taskbar = v09_taskbar.Manager() if self.search_panel else None
+        self.taskbar_allowed = bool(self.taskbar and self.path.resolve() == edition.path().resolve() and not safe)
+        self.emergency_registered = False
         self.island_controller = v08_island.Island(self)
         self.island = self.island_controller.surface
         self.widgets = v08_widgets.Widgets(self)
         self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action)
         self.surfaces = [self.dock, self.dock_controller.reveal, self.dock_controller.preview,
                          self.island, *self.widgets.surfaces.values(), self.recovery]
+        if self.search_panel:
+            self.surfaces.append(self.search_panel.surface)
         self.recovery.add_tray()
         self.recovery.on_close = lambda: self.defer(self.close)
         self.hotkeys = hotkeys.Hotkeys()
         self.hotkeys.start(self.cfg["win_tap"] and not safe, fallback=False)
         self.refresh_hotkey()
         self.layout(startup=True)
+        if self.taskbar and self.path.resolve() == edition.path().resolve():
+            if v09_taskbar.journal_path().exists():
+                try:
+                    v09_taskbar.restore_now(signal=safe)
+                except (OSError, ValueError) as error:
+                    self.status = f"Taskbar recovery: {error}"
+            if self.taskbar_allowed:
+                self.apply_taskbar()
         self.root.after(1000, self.tick)
         self.root.after(25, self.poll_hotkeys)
         self.root.after(500, self.scan_windows)
@@ -118,6 +137,44 @@ class Desktop:
         self.recovery.on_hotkey = lambda: self.defer(self.toggle)
         if not self.hotkey_registered:
             self.status = f"{key} is in use. Use the tray or the screen-edge button."
+        if self.search_panel:
+            unregister(self.recovery.hwnd, 2)
+            shortcut = v09_settings.SEARCH_HOTKEYS[self.cfg["search_hotkey"]]
+            if shortcut and not self.safe and not register(self.recovery.hwnd, 2, 0x4000 | shortcut[0], shortcut[1]):
+                self.status = "The search shortcut is in use. Use the dock search button or tray menu."
+            if not self.emergency_registered:
+                self.emergency_registered = bool(register(self.recovery.hwnd, 3, 0x4007, 0x47))
+            self.recovery.hotkey_handlers = {
+                2: lambda: self.defer(self.open_search),
+                3: lambda: self.defer(self.restore_taskbar),
+            }
+
+    def apply_taskbar(self):
+        mode = self.cfg["taskbar_mode"]
+        try:
+            if mode == v09_taskbar.DEFAULT:
+                self.taskbar.stop()
+            elif self.taskbar_allowed and self.emergency_registered:
+                self.taskbar.start(mode)
+            else:
+                raise OSError("Taskbar modes require the standard v0.9 profile and an available recovery shortcut.")
+        except (OSError, subprocess.SubprocessError) as error:
+            self.status = str(error)
+            return False
+        return True
+
+    def restore_taskbar(self):
+        try:
+            self.taskbar.stop()
+            v09_taskbar.restore_now()
+        except (OSError, subprocess.SubprocessError, ValueError) as error:
+            self.status = f"Taskbar recovery: {error}"
+        self.change("taskbar_mode", v09_taskbar.DEFAULT, apply=False)
+
+    def open_search(self):
+        if self.search_panel:
+            self.dock_controller.dismiss_previews()
+            self.search_panel.show()
 
     def surface_event(self, event, surface, x, y):
         if event == "display" and not self.layout_pending:
@@ -168,6 +225,11 @@ class Desktop:
         self.place_island()
         self.widgets.layout()
         self.place_recovery()
+        if self.search_panel and self.search_panel.surface.visible:
+            if self.island_controller.fullscreen:
+                self.search_panel.hide()
+            else:
+                self.search_panel.position()
         if startup:
             for surface in self.surfaces:
                 surface.animation_speed = speed
@@ -206,13 +268,17 @@ class Desktop:
         left, top, right, bottom = self.area
         horizontal = self.cfg["dock_position"] in ("top", "bottom")
         span = (right - left if horizontal else bottom - top) / self.scale
-        slots = max(3, min(13, int((span - 40) // 50)))
-        if len(items) + 1 > slots:
-            capacity = slots - 2  # Reserve the page selector and Settings.
+        search = bool(getattr(self, "search_panel", None))
+        controls = 2 if search else 1
+        slots = max(controls + 2, min(13, int((span - 40) // 50)))
+        if len(items) + controls > slots:
+            capacity = slots - controls - 1
             pages = (len(items) + capacity - 1) // capacity
             page = self.dock_page % pages
             items = items[page * capacity:(page + 1) * capacity]
             items.append(("Next page", ("dock_page", page + 1), f"{page + 1}/{pages}"))
+        if search:
+            items.append(("Search", ("search", None), "\ue721"))
         return items + [("Settings", ("setup", None), "\ue713")]
 
     def place_dock(self):
@@ -289,6 +355,12 @@ class Desktop:
         if not self.running:
             return
         self.poll_windows()
+        if self.taskbar:
+            event = self.taskbar.event()
+            if event in ("emergency", "exit") or (event and event.startswith("error:")):
+                if self.cfg["taskbar_mode"] != v09_taskbar.DEFAULT:
+                    self.status = event[6:] if event.startswith("error:") else "Windows taskbar management stopped."
+                    self.change("taskbar_mode", v09_taskbar.DEFAULT, apply=False)
         while True:
             try:
                 event = self.hotkeys.events.get_nowait()
@@ -302,7 +374,8 @@ class Desktop:
                 self.status = "The fallback shortcut is in use. Use the screen edge button."
         if self.prefs and self.prefs.winfo_exists():
             self.pref_status.set(self.status)
-        self.root.after(25 if self.summoned else 60, self.poll_hotkeys)
+        searching = self.search_panel and self.search_panel.surface.visible
+        self.root.after(25 if self.summoned or searching else 60, self.poll_hotkeys)
 
     def show_windows(self, action, target):
         windows = self.app_windows(target) if action == "custom" else []
@@ -350,6 +423,8 @@ class Desktop:
 
     def toggle(self):
         self.summoned = not self.summoned
+        if not self.summoned and self.search_panel:
+            self.search_panel.hide()
         if self.summoned:
             self.select_display()
             self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
@@ -362,6 +437,9 @@ class Desktop:
         menu = tk.Menu(self.root, tearoff=False)
         menu.add_command(label="Hide overlays" if self.summoned else "Show overlays", command=self.toggle)
         menu.add_command(label="Settings", command=self.open_settings)
+        if self.search_panel:
+            menu.add_command(label="Search", command=self.open_search)
+            menu.add_command(label="Restore Windows taskbar", command=self.restore_taskbar)
         menu.add_separator()
         for key, label in (("dock", "Dock"), ("notch", "Dynamic Island"), ("widget", "Widgets")):
             menu.add_command(label=("Hide " if self.cfg[key] else "Show ") + label,
@@ -374,6 +452,9 @@ class Desktop:
             self.root.after(10000, lambda: menu.destroy() if not menu.winfo_ismapped() else None)
 
     def launch(self, action, target=None, new=False):
+        if action == "search":
+            self.open_search()
+            return
         if action == "dock_page":
             self.dock_page = target
             self.place_dock()
@@ -408,16 +489,22 @@ class Desktop:
                 self.island.redraw()
         self.root.after(1000, self.tick)
 
-    def change(self, key, value):
+    def change(self, key, value, *, apply=True):
         self.cfg[key] = value
+        if key == "taskbar_mode" and apply and not self.apply_taskbar():
+            value = self.cfg[key] = v09_taskbar.DEFAULT
         try:
-            settings.save(self.cfg, self.path)
+            self.edition.save(self.cfg, self.path)
         except OSError as exc:
             self.status = f"Settings could not be saved. {exc}"
         if key == "on_demand":
             self.summoned = not value
-        if key == "overlay_hotkey":
+        if key in ("overlay_hotkey", "search_hotkey"):
             self.refresh_hotkey()
+        if self.search_panel and key in ("search_recent", "search_web"):
+            if key == "search_recent":
+                self.search_panel.catalog_until = 0
+            self.search_panel.rebuild()
         if key == "win_tap":
             enabled = value and not self.safe
             if enabled and not self.hotkeys.thread:
@@ -453,7 +540,10 @@ class Desktop:
         tabs = ttk.Notebook(body)
         tabs.pack(fill="both", expand=True, pady=(10, 0))
         pages = {}
-        for title in ("Appearance", "Placement", "Widgets", "Clock", "Startup & Recovery"):
+        titles = ("Appearance", "Placement", "Widgets", "Clock", "Startup & Recovery")
+        if self.search_panel:
+            titles += ("Search & Taskbar",)
+        for title in titles:
             pages[title] = ttk.Frame(tabs, padding=16)
             tabs.add(pages[title], text=title)
         self.pref_values = {}
@@ -463,7 +553,8 @@ class Desktop:
             row.pack(fill="x", pady=4)
             ttk.Label(row, text=label).pack(side="left")
             variable = self.pref_values[key] = tk.StringVar(win, self.cfg[key])
-            combo = ttk.Combobox(row, textvariable=variable, state="readonly", values=choices, width=21)
+            combo = ttk.Combobox(row, textvariable=variable, state="readonly", values=choices,
+                                 width=max(21, min(32, max(map(len, choices)))))
             combo.pack(side="right")
             combo.bind("<<ComboboxSelected>>", lambda _: self.change(key, variable.get()))
 
@@ -540,10 +631,19 @@ class Desktop:
                                               variable=self.startup_var, command=self.change_startup)
         self.startup_button.pack(anchor="w", pady=3)
         self.startup_button.state(("disabled",))
-        if self.path.resolve() == settings.path().resolve() and not self.safe:
+        if self.path.resolve() == self.edition.path().resolve() and not self.safe:
             self.update_startup("read")
         ttk.Button(pages[recovery], text="Show or hide overlays", command=self.toggle).pack(anchor="w", pady=8)
         ttk.Button(pages[recovery], text="Exit GlassDesk", command=self.close).pack(anchor="w")
+        if self.search_panel:
+            page = "Search & Taskbar"
+            option(page, "taskbar_mode", "Windows taskbar",
+                   v09_taskbar.MODES if self.taskbar_allowed else (v09_taskbar.DEFAULT,))
+            ttk.Button(pages[page], text="Restore Windows taskbar  ·  Ctrl+Alt+Shift+G",
+                       command=self.restore_taskbar).pack(anchor="w", pady=(4, 12))
+            option(page, "search_hotkey", "Search shortcut", tuple(v09_settings.SEARCH_HOTKEYS))
+            check(page, "search_recent", "Include recent items")
+            check(page, "search_web", "Offer web search")
         self.add_settings_tabs(tabs, pages, option, check)
         self.pref_status = tk.StringVar(win, self.status)
         ttk.Label(body, textvariable=self.pref_status, wraplength=500).pack(anchor="w", pady=(7, 0))
@@ -612,7 +712,8 @@ class Desktop:
             variable.set(result)
             button.state(("!disabled",))
 
-        self.dock_controller.worker.submit(lambda: v08_startup.shortcut(mode), received)
+        self.dock_controller.worker.submit(lambda: v08_startup.shortcut(
+            mode, edition="09" if self.search_panel else "08"), received)
 
     def change_startup(self):
         self.update_startup("enable" if self.startup_var.get() else "disable")
@@ -629,6 +730,13 @@ class Desktop:
         if not self.running:
             return
         self.running = False
+        if self.taskbar:
+            try:
+                self.taskbar.stop()
+            except (OSError, subprocess.SubprocessError):
+                pass  # EOF was sent. The separate recovery launcher can retry a retained journal.
+        if self.search_panel:
+            self.search_panel.close()
         self.hotkeys.close()
         self.dock_controller.close()
         self.island_controller.close()
@@ -637,9 +745,9 @@ class Desktop:
         self.root.destroy()
 
 
-def main():
-    parser = argparse.ArgumentParser(description="GlassDesk v0.8")
-    parser.add_argument("--settings", type=Path, default=settings.path())
+def main(edition=settings):
+    parser = argparse.ArgumentParser(description="GlassDesk v0.9" if edition is v09_settings else "GlassDesk v0.8")
+    parser.add_argument("--settings", type=Path, default=edition.path())
     parser.add_argument("--safe", action="store_true")
     parser.add_argument("--show-settings", action="store_true", help="open Settings on launch")
     parser.add_argument("--experimental-backdrop", choices=("desktop", "accent", "solid"),
@@ -649,7 +757,7 @@ def main():
     root = tk.Tk()
     root.withdraw()
     ttk.Style(root).theme_use("vista")
-    Desktop(root, args.settings, args.safe, args.experimental_backdrop, args.show_settings)
+    Desktop(root, args.settings, args.safe, args.experimental_backdrop, args.show_settings, edition)
     root.mainloop()
 
 
