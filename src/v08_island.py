@@ -62,6 +62,8 @@ class Island:
         if fullscreen != self.fullscreen:
             self.fullscreen = fullscreen
             d.place_island()
+            if hasattr(d, "widgets"):
+                d.widgets.layout()
         widgets = getattr(d, "widgets", None)
         music_visible = widgets is not None and widgets.visible("Music")
         telemetry_visible = widgets is not None and widgets.telemetry_visible()
@@ -138,8 +140,9 @@ class Island:
 
     def animate(self, start, initial):
         target = float(self.expanded)
-        duration = .23
-        elapsed = min(1.0, (monotonic() - start) / duration)
+        speed = self.desktop.cfg["animation_speed"]
+        duration = min(.6, .23 * 100 / speed) if speed else 0
+        elapsed = min(1.0, (monotonic() - start) / duration) if duration else 1.0
         t = elapsed * elapsed * (3 - 2 * elapsed)
         self.progress = initial + (target - initial) * t
         self.desktop.place_island()

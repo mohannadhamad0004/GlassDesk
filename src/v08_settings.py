@@ -21,6 +21,9 @@ DEFAULTS = {
     "island_edge": "top",
     "island_align": "center",
     "media_enabled": True,
+    "clock_face": "digital",
+    "animation_speed": 100,
+    "startup_animation": True,
     "overlay_hotkey": "Ctrl+Alt+G",
     "widgets_locked": True,
     "widget_layout": {},
@@ -53,7 +56,8 @@ def normalize(raw, legacy=False):
             result["notch"] = raw["notch"]
         for key, options in {
             "appearance": ("System", "Dark", "Light"),
-            "material": ("Acrylic", "Solid"),
+            "material": ("Acrylic", "Blur", "Solid"),
+            "clock_face": ("digital", "analog"),
             "dock_position": EDGES,
             "island_edge": EDGES,
             "island_align": ("start", "center", "end"),
@@ -61,10 +65,10 @@ def normalize(raw, legacy=False):
         }.items():
             if raw.get(key) in options:
                 result[key] = raw[key]
-        for key in ("dock_autohide", "media_enabled", "widgets_locked"):
+        for key in ("dock_autohide", "media_enabled", "widgets_locked", "startup_animation"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
-        for key, low, high in (("radius", 4, 40), ("intensity", 40, 95)):
+        for key, low, high in (("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200)):
             if type(raw.get(key)) is int:
                 result[key] = max(low, min(high, raw[key]))
         tint = raw.get("tint")

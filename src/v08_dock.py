@@ -184,7 +184,9 @@ class Dock:
         for key in keys:
             goal = float(key == hover)
             value = self.levels.get(key, 0)
-            next_value = goal if abs(goal - value) < .035 else value + (goal - value) * .29
+            speed = self.desktop.cfg["animation_speed"]
+            step = max(.07, .29 * speed / 100) if speed else 1
+            next_value = goal if abs(goal - value) < .035 else value + (goal - value) * step
             moving |= next_value != goal
             if next_value:
                 self.levels[key] = next_value

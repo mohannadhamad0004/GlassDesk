@@ -9,6 +9,16 @@ import v08_settings as settings
 
 
 class SettingsTests(unittest.TestCase):
+    def test_widget_appearance_and_animation_preferences_round_trip(self):
+        raw = {"version": 8, "clock_face": "analog", "material": "Blur",
+               "startup_animation": False, "animation_speed": 0, "media_enabled": False,
+               "widget_layout": {"Clock": {"x": 43, "y": 82, "w": 250, "h": 140, "show": True},
+                                 "Network": {"show": False}}}
+        values = settings.normalize(raw)
+        for key, value in raw.items():
+            self.assertEqual(values[key], value)
+        self.assertEqual(settings.normalize({**raw, "animation_speed": 300})["animation_speed"], 200)
+
     def test_read_only_import_and_ordered_roundtrip(self):
         with TemporaryDirectory() as folder:
             old, new = (Path(folder) / name for name in ("settings.json", "settings-v08.json"))

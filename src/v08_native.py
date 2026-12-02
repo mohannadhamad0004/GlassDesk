@@ -399,6 +399,7 @@ class Surface:
         self.hits = []
         self.scale = 1
         self.appearance = None
+        self.animation_speed = 100
         self.bounds = None
         self.position = None
         self.glass = self.visible = self.tracking = False
@@ -498,7 +499,7 @@ class Surface:
         return bool(notify(0, C.byref(self.tray)))
 
     def style(self, acrylic, tint, intensity, radius, light, backend="accent"):
-        if backend not in ("accent", "desktop", "solid"):
+        if backend not in ("accent", "blur", "desktop", "solid"):
             raise ValueError(f"Unknown glass backend: {backend}")
         value = acrylic, tint, intensity, radius, light, backend
         if self.appearance == value:
@@ -508,11 +509,12 @@ class Surface:
         if acrylic and backend == "desktop":
             self.glass = set_desktop_acrylic(self.hwnd, True)
             self.backdrop = "desktop" if self.glass else "solid"
-        elif acrylic and backend == "accent":
-            policy = Accent(4, 0, rgb(tint) | round(intensity * 2.55) << 24, 0)
+        elif acrylic and backend in ("accent", "blur"):
+            material = 4 if backend == "accent" else 3
+            policy = Accent(material, 0, rgb(tint) | round(intensity * 2.55) << 24, 0)
             self.glass = bool(set_accent and set_accent(
                 self.hwnd, C.byref(CompositionData(19, C.addressof(policy), C.sizeof(policy)))))
-            self.backdrop = "accent" if self.glass else "solid"
+            self.backdrop = backend if self.glass else "solid"
         else:
             self.glass = False
             set_desktop_acrylic(self.hwnd, False)
@@ -550,7 +552,7 @@ class Surface:
             set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], flags)
             self.position = bounds[:4]
             if not was_visible:
-                if not animate_window(self.hwnd, 140, 0x40004):
+                if not self.animate(140, 0x40004):
                     show_window(self.hwnd, 4)
             self.visible = True
         self.redraw()
@@ -560,9 +562,13 @@ class Surface:
 
     def hide(self):
         if self.visible:
-            if not animate_window(self.hwnd, 120, 0x00050008):
+            if not self.animate(120, 0x00050008):
                 show_window(self.hwnd, 0)
             self.visible = False
+
+    def animate(self, duration, flags):
+        return self.animation_speed and animate_window(
+            self.hwnd, min(320, round(duration * 100 / self.animation_speed)), flags)
 
     def redraw(self):
         invalidate(self.hwnd, None, False)

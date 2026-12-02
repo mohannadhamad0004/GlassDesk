@@ -28,6 +28,16 @@ The island's edge, alignment, and Windows media access are independent of the do
 
 The isolated Windows recording used owned synthetic artwork and a track fixture in the running Windows interface. It exercised 12 distinct expansion and collapse sizes and verified island-only hiding. The installed Windows media-session API and telemetry adapters responded on the host. Live transport actions against another application were excluded.
 
+## Widgets and appearance
+
+Enable individual widgets in **Settings > Widgets**. Unlock widgets to move a card by its title strip or resize it from its marked lower-right corner. Moving and resizing saves the card's position and size. **Reset widget positions** restores the default arrangement and retains selections.
+
+Choose a digital or analog clock, optional seconds, 12- or 24-hour time, and a date format in **Clock**. The calendar supports month navigation and day selection. Music shares the island's media session. Performance, Battery, and Network use local system data.
+
+In **Appearance**, choose Acrylic, Blur, or Solid, and adjust the tint, opacity, corner radius, and animation speed. Windows controls the blur radius for each glass material. Appearance changes update visible overlays immediately. **Startup & Recovery** includes optional launch at Windows sign-in. It creates a single GlassDesk shortcut in the current user's Startup folder only when enabled, and removes it when disabled. Startup changes are disabled for alternate settings profiles and during safe mode.
+
+The Windows checks used a synthetic music fixture, actual telemetry, and a disposable widget layout. Moving and resizing the analog clock persisted, the calendar moved to the next month, and the Appearance tab and Blur material rendered. Startup shortcut creation, replacement, and removal were exercised in a temporary folder.
+
 ## M1 Windows validation
 
 The default acrylic renderer remains the Win32 Accent Acrylic policy, with an opaque solid surface used when acrylic is unavailable or disabled. On the Windows 11 test host (build 26300, 1920x1080 at 96 DPI), GDI+ rendered the actual foreground text while GDI drew the surface controls over an owned synthetic backdrop. A pixel-edge comparison on the same static stripe pattern reduced mean one-pixel edge contrast from about 10.4-11.0 to 1.15-1.36 (about 88-90%); the 90th-percentile contrast fell from about 29 to 2-3. The captured surface remained readable, rounded, tinted, and clickable.
@@ -49,6 +59,7 @@ The Win-key tap state machine and ordinary chord-modifier handling have automate
 - `src/v08_dock.py` owns dock rendering, pin interactions, auto-hide, and preview lifetime.
 - `src/v08_shell.py` owns shell icon handles, file-drop decoding, DWM thumbnail registration, and shell queries.
 - `src/v08_island.py` owns island presentation, animation, and local notices. `src/v08_media.py` and `src/v08_media.ps1` own Windows media sessions. `src/v08_telemetry.py` owns system and audio-level sampling.
+- `src/v08_widgets.py` owns widget rendering, geometry, visibility, and input. `src/v08_startup.py` and `src/v08_startup.ps1` own the optional sign-in shortcut.
 - `src/hotkeys.py` owns the standalone Windows-key tap state machine and keyboard-hook lifecycle.
 - `src/window_tracker.py` owns read-only window discovery, executable/AppUserModelID matching, and guarded activation.
 - `src/v08_settings.py` owns v0.8 normalization and one-way import from the v0.7 settings file; `tests/test_v08_runtime.py` and `tests/test_v08_settings.py` cover parity and schema behavior.
