@@ -30,7 +30,8 @@ class TrackingTests(unittest.TestCase):
         with patch('window_tracker.WINDOWS',False): self.assertEqual(tracker.resolve_shortcuts([p,'x.lnk']),{p:p})
 
 class DockTests(unittest.TestCase):
-    def test_animation_indicators_and_window_dispatch(self):
+    @patch.object(GlassDesk, 'scan_windows')
+    def test_animation_indicators_and_window_dispatch(self, _scan):
         with tempfile.TemporaryDirectory() as d:
             root=tk.Tk(); path=Path(d)/'settings.json'; config.save(config.normalize({'on_demand':False}),path); app=GlassDesk(root,path); root.update()
             try:
