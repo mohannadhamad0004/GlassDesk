@@ -3,7 +3,6 @@
 import ctypes as C
 from ctypes import wintypes as W
 from functools import lru_cache
-import time
 import traceback
 
 
@@ -79,8 +78,6 @@ destroy = bind(user, "DestroyWindow", BOOL, P)
 show_window = bind(user, "ShowWindow", BOOL, P, I)
 animate_window = bind(user, "AnimateWindow", BOOL, P, U, U)
 set_pos = bind(user, "SetWindowPos", BOOL, P, P, I, I, I, I, U)
-set_timer = bind(user, "SetTimer", P, P, U, U, P)
-kill_timer = bind(user, "KillTimer", BOOL, P, U)
 set_region = bind(user, "SetWindowRgn", I, P, P, BOOL)
 round_region = bind(gdi, "CreateRoundRectRgn", P, I, I, I, I, I, I)
 invalidate = bind(user, "InvalidateRect", BOOL, P, RECT, BOOL)
@@ -342,7 +339,6 @@ class Surface:
         self.appearance = None
         self.bounds = None
         self.position = None
-        self.motion = None
         self.glass = self.visible = self.tracking = False
         self.backdrop = "solid"
         self.hover = self.pressed = None
@@ -367,9 +363,6 @@ class Surface:
         return default(hwnd, msg, wp, lp)
 
     def message(self, msg, wp, lp):
-        if msg == 0x113 and wp == 1 and self.motion:
-            self.animate_frame()
-            return 0
         if msg == 0x10 and getattr(self, "on_close", None):
             self.on_close()
             return 0
@@ -479,43 +472,20 @@ class Surface:
         bounds = x, y, round(w * scale), round(h * scale), scale, topmost
         if self.bounds != bounds or not self.visible:
             resize = self.bounds is None or self.bounds[2:5] != bounds[2:5]
-            old_bounds = self.bounds
             was_visible = self.visible
             self.bounds, self.scale = bounds, scale
             if resize:
                 self.clip()
-            if was_visible and old_bounds:
-                self.motion = (time.perf_counter(), self.position or old_bounds[:4], bounds[:4], 0.18)
-                self.position = self.motion[1]
-                if not set_timer(self.hwnd, 1, 16, None):
-                    self.motion = None
-                    set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x10)
-                    self.position = bounds[:4]
-            else:
-                set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x10)
-                self.position = bounds[:4]
-                if not was_visible:
-                    if not animate_window(self.hwnd, 140, 0x40004):
-                        show_window(self.hwnd, 4)
-                self.visible = True
+            set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x10)
+            self.position = bounds[:4]
+            if not was_visible:
+                if not animate_window(self.hwnd, 140, 0x40004):
+                    show_window(self.hwnd, 4)
+            self.visible = True
         self.redraw()
-
-    def animate_frame(self):
-        started, source, target, duration = self.motion
-        progress = min(1.0, (time.perf_counter() - started) / duration)
-        eased = 1 - (1 - progress) ** 3
-        self.position = tuple(round(a + (b - a) * eased) for a, b in zip(source, target))
-        set_pos(self.hwnd, P(-1 if self.bounds[5] else -2), *self.position, 0x10)
-        self.redraw()
-        if progress >= 1:
-            kill_timer(self.hwnd, 1)
-            self.motion = None
 
     def hide(self):
         if self.visible:
-            if self.motion:
-                kill_timer(self.hwnd, 1)
-                self.motion = None
             if not animate_window(self.hwnd, 120, 0x00050008):
                 show_window(self.hwnd, 0)
             self.visible = False
