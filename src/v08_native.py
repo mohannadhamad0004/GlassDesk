@@ -3,6 +3,7 @@
 import ctypes as C
 from ctypes import wintypes as W
 from functools import lru_cache
+import os
 import traceback
 
 
@@ -22,6 +23,11 @@ def bind(lib, name, result, *args):
     fn.argtypes = args
     fn.restype = result
     return fn
+
+
+def com_call(pointer, index, result, *args):
+    entries = C.cast(pointer, C.POINTER(C.POINTER(P))).contents
+    return C.WINFUNCTYPE(result, P, *args)(entries[index])
 
 
 class WindowClass(C.Structure):
@@ -114,6 +120,7 @@ draw_text = bind(user, "DrawTextW", I, P, W.LPCWSTR, I, RECT, U)
 create_font = bind(gdi, "CreateFontW", P, *([I] * 5 + [D] * 8 + [W.LPCWSTR]))
 draw_icon = bind(user, "DrawIconEx", BOOL, P, I, I, P, I, I, U, P, U)
 dwm_attr = bind(dwm, "DwmSetWindowAttribute", C.c_long, P, D, P, D)
+flush_compositor = bind(dwm, "DwmFlush", C.c_long)
 extend_frame = bind(dwm, "DwmExtendFrameIntoClientArea", C.c_long, P, C.POINTER(FrameMargins))
 notify = bind(shell, "Shell_NotifyIconW", BOOL, D, C.POINTER(NotifyIcon))
 shell_message = bind(user, "RegisterWindowMessageW", U, W.LPCWSTR)("TaskbarCreated")
@@ -146,6 +153,9 @@ try:
     gdip_delete_format = bind(gdiplus, "GdipDeleteStringFormat", I, P)
     gdip_draw_string = bind(gdiplus, "GdipDrawString", I, P, W.LPCWSTR, I, P,
                             C.POINTER(RectF), P, P)
+    gdip_load_image = bind(gdiplus, "GdipLoadImageFromStream", I, P, C.POINTER(P))
+    gdip_delete_image = bind(gdiplus, "GdipDisposeImage", I, P)
+    gdip_draw_image = bind(gdiplus, "GdipDrawImageRectI", I, P, P, I, I, I, I)
 except (AttributeError, OSError):
     gdiplus = None
 
@@ -203,9 +213,53 @@ def enable_dpi():
     bind(user, "SetProcessDpiAwarenessContext", BOOL, P)(P(-4))
 
 
+def fullscreen_on(area):
+    foreground = bind(user, "GetForegroundWindow", P)()
+    shell_window = bind(user, "GetShellWindow", P)()
+    if not foreground or foreground == shell_window:
+        return False
+    pid = D()
+    if not bind(user, "GetWindowThreadProcessId", D, P, C.POINTER(D))(foreground, C.byref(pid)):
+        return False
+    if pid.value == os.getpid():
+        return False
+    style = bind(user, "GetWindowLongW", C.c_long, P, I)(foreground, -16)
+    if style & 0x00C00000 and bind(user, "IsZoomed", BOOL, P)(foreground):
+        return False
+    left, top, right, bottom = area
+    monitor = monitor_at(W.POINT((left + right) // 2, (top + bottom) // 2), 2)
+    info = Monitor(C.sizeof(Monitor))
+    rect = W.RECT()
+    if not get_monitor(monitor, C.byref(info)):
+        return False
+    if not bind(user, "GetWindowRect", BOOL, P, RECT)(foreground, C.byref(rect)):
+        return False
+    screen = info.monitor
+    return (rect.left <= screen.left and rect.top <= screen.top and
+            rect.right >= screen.right and rect.bottom >= screen.bottom)
+
+
 @lru_cache(maxsize=None)
 def font(size, weight, family):
     return create_font(-size, 0, 0, 0, weight, 0, 0, 0, 1, 0, 0, 4, 0, family)
+
+
+class Artwork:
+    def __init__(self, data):
+        self.image, self.stream = P(), None
+        if data and gdiplus_ready():
+            stream = bind(C.windll.shlwapi, "SHCreateMemStream", P, P, U)
+            self.stream = stream(C.create_string_buffer(data), len(data))
+            if self.stream:
+                gdip_load_image(self.stream, C.byref(self.image))
+
+    def close(self):
+        if self.image:
+            gdip_delete_image(self.image)
+            self.image = P()
+        if self.stream:
+            com_call(self.stream, 2, U)(self.stream)
+            self.stream = None
 
 
 class Canvas:
@@ -316,6 +370,12 @@ class Canvas:
 
     def icon(self, x, y, size, handle):
         draw_icon(self.dc, self.px(x), self.px(y), handle, self.px(size), self.px(size), 0, None, 3)
+
+    def artwork(self, x, y, size, artwork):
+        if not self.graphics or not artwork.image:
+            return False
+        return gdip_draw_image(self.graphics, artwork.image, self.px(x), self.px(y),
+                               self.px(size), self.px(size)) == 0
 
     def hit(self, x, y, w, h, action, context=None, key=None):
         self.hits.append((x, y, x + w, y + h, action, context, key))

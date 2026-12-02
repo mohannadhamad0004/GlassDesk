@@ -20,6 +20,7 @@ DEFAULTS = {
     "dock_autohide": False,
     "island_edge": "top",
     "island_align": "center",
+    "media_enabled": True,
     "overlay_hotkey": "Ctrl+Alt+G",
     "widgets_locked": True,
     "widget_layout": {},
@@ -60,7 +61,7 @@ def normalize(raw, legacy=False):
         }.items():
             if raw.get(key) in options:
                 result[key] = raw[key]
-        for key in ("dock_autohide", "widgets_locked"):
+        for key in ("dock_autohide", "media_enabled", "widgets_locked"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
         for key, low, high in (("radius", 4, 40), ("intensity", 40, 95)):

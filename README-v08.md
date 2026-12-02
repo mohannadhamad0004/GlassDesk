@@ -20,6 +20,14 @@ Set the dock edge, icon magnification, or auto-hide in **Settings > Placement**.
 
 PID-scoped Windows checks at 96 DPI covered all four dock edges, native icon rendering, simulated mouse hover, drag reorder and profile persistence, auto-hide and reveal, and two live thumbnails sourced from owned synthetic windows. Acrylic remained active over the synthetic backdrop. Store activation and launching applications or links were excluded from these isolated checks.
 
+## Dynamic Island
+
+Click the island header or its plus button to expand the media card. The card shows artwork, progress, supported transport controls, and audio output levels on devices with peak meters. It also shows CPU, GPU, RAM, battery, and whether Codex or Claude processes are running. The **Notices** button shows GlassDesk status messages. Windows notifications from other apps require notification-listener permission and are currently outside GlassDesk's scope.
+
+The island's edge, alignment, and Windows media access are independent of the dock. Close the island with **×** and restore it from the GlassDesk tray menu or Settings. GlassDesk suppresses the island when it detects a fullscreen foreground window on the same monitor.
+
+The isolated Windows recording used owned synthetic artwork and a track fixture in the running Windows interface. It exercised 12 distinct expansion and collapse sizes and verified island-only hiding. The installed Windows media-session API and telemetry adapters responded on the host. Live transport actions against another application were excluded.
+
 ## M1 Windows validation
 
 The default acrylic renderer remains the Win32 Accent Acrylic policy, with an opaque solid surface used when acrylic is unavailable or disabled. On the Windows 11 test host (build 26300, 1920x1080 at 96 DPI), GDI+ rendered the actual foreground text while GDI drew the surface controls over an owned synthetic backdrop. A pixel-edge comparison on the same static stripe pattern reduced mean one-pixel edge contrast from about 10.4-11.0 to 1.15-1.36 (about 88-90%); the 90th-percentile contrast fell from about 29 to 2-3. The captured surface remained readable, rounded, tinted, and clickable.
@@ -40,6 +48,7 @@ The Win-key tap state machine and ordinary chord-modifier handling have automate
 - `src/v08.py` owns surface layout/content, settings UI, hotkey wiring, and scheduling of window scans.
 - `src/v08_dock.py` owns dock rendering, pin interactions, auto-hide, and preview lifetime.
 - `src/v08_shell.py` owns shell icon handles, file-drop decoding, DWM thumbnail registration, and shell queries.
+- `src/v08_island.py` owns island presentation, animation, and local notices. `src/v08_media.py` and `src/v08_media.ps1` own Windows media sessions. `src/v08_telemetry.py` owns system and audio-level sampling.
 - `src/hotkeys.py` owns the standalone Windows-key tap state machine and keyboard-hook lifecycle.
 - `src/window_tracker.py` owns read-only window discovery, executable/AppUserModelID matching, and guarded activation.
 - `src/v08_settings.py` owns v0.8 normalization and one-way import from the v0.7 settings file; `tests/test_v08_runtime.py` and `tests/test_v08_settings.py` cover parity and schema behavior.

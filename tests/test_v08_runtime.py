@@ -12,6 +12,22 @@ import window_tracker
 
 class V08ParityTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
+    def test_island_geometry_and_media_progress(self):
+        from unittest.mock import patch
+        from v08_island import COMPACT, EXPANDED, Island, timestamp
+        from v08_media import Playback
+
+        island = Island.__new__(Island)
+        for percentage, expected in ((0, COMPACT), (1, EXPANDED), (.5, (327, 128))):
+            island.progress = percentage
+            self.assertEqual(island.dimensions(), expected)
+        with patch("v08_media.monotonic", return_value=130):
+            self.assertEqual(Playback(position=12, duration=120, playing=True, updated=100).elapsed(), 42)
+            self.assertEqual(Playback(position=105, duration=120, playing=True, updated=100).elapsed(), 120)
+            self.assertEqual(Playback(position=12, duration=120, updated=100).elapsed(), 12)
+        self.assertEqual(timestamp(130), "2:10")
+
+    @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
     def test_dock_drag_moves_pin_without_swapping_other_pins(self):
         from v08_dock import move_pin
 

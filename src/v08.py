@@ -17,6 +17,7 @@ import config
 import hotkeys
 import platform_api
 import v08_dock
+import v08_island
 import v08_native as native
 import v08_settings as settings
 import window_tracker
@@ -65,7 +66,6 @@ class Desktop:
         if not self.path.exists():
             settings.save(self.cfg, self.path)
         self.summoned = safe or not self.cfg["on_demand"]
-        self.expanded = False
         self.dock_page = 0
         self.prefs = None
         self.status = ""
@@ -84,7 +84,8 @@ class Desktop:
         self.area, self.scale = native.desktop(primary=True)
         self.dock_controller = v08_dock.Dock(self)
         self.dock = self.dock_controller.surface
-        self.island = native.Surface("GlassDesk Island", self.paint_island, self.surface_event)
+        self.island_controller = v08_island.Island(self)
+        self.island = self.island_controller.surface
         self.clock = native.Surface("GlassDesk Clock", self.paint_clock, self.surface_event)
         self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action)
         self.surfaces = [self.dock, self.dock_controller.reveal, self.dock_controller.preview,
@@ -157,10 +158,12 @@ class Desktop:
         self.recovery.place(x, y, 44, 22, self.scale, True)
 
     def place_island(self):
-        w, h = (322, 152) if self.expanded else (240, 44)
+        w, h = self.island_controller.dimensions()
         edge = self.cfg["island_edge"]
         inset = 82 if self.dock.visible and self.cfg["dock_position"] == edge and self.cfg["island_align"] == "center" else 12
-        self.place(self.island, self.cfg["notch"], w, h, edge, self.cfg["island_align"], inset)
+        w = min(w, max(180, round((self.area[2] - self.area[0]) / self.scale) - 2 * inset))
+        self.place(self.island, self.cfg["notch"] and not self.island_controller.fullscreen,
+                   w, h, edge, self.cfg["island_align"], inset)
 
     def place(self, surface, visible, w, h, edge, align="center", inset=12, topmost=None):
         if not visible or not self.summoned:
@@ -312,17 +315,6 @@ class Desktop:
         canvas.hit(x, y, w, h, lambda: self.defer(action),
                    (lambda: self.defer(context)) if context else None, key)
 
-    def paint_island(self, surface, canvas):
-        self.background(surface, canvas)
-        canvas.text(16, 0, canvas.width - 76, 44, "GlassDesk   ·   " + datetime.now().strftime("%H:%M"),
-                    14, self.colors["text"], 600)
-        self.button(canvas, canvas.width - 74, 4, 34, 36, "−" if self.expanded else "+", self.expand, surface)
-        self.button(canvas, canvas.width - 38, 4, 30, 36, "×", lambda: self.change("notch", False), surface)
-        if self.expanded:
-            canvas.text(16, 51, canvas.width - 32, 30, "Desktop controls", 18, self.colors["text"], 600)
-            self.button(canvas, 16, 95, 100, 36, "Settings", self.open_settings, surface)
-            self.button(canvas, 132, 95, 142, 36, "Hide overlays", self.toggle, surface)
-
     def paint_clock(self, surface, canvas):
         self.background(surface, canvas)
         now = datetime.now()
@@ -336,10 +328,6 @@ class Desktop:
     def paint_recovery(self, surface, canvas):
         self.background(surface, canvas)
         self.button(canvas, 2, 1, 40, 20, "GD", self.toggle, surface, context=self.menu)
-
-    def expand(self):
-        self.expanded = not self.expanded
-        self.place_island()
 
     def toggle(self):
         self.summoned = not self.summoned
@@ -482,6 +470,7 @@ class Desktop:
         ttk.Button(pages["Placement"], text="Manage dock pins", command=self.dock_controller.library).pack(anchor="w", pady=4)
         option("Placement", "island_edge", "Island edge", settings.EDGES)
         option("Placement", "island_align", "Island alignment", ("start", "center", "end"))
+        check("Placement", "media_enabled", "Show Windows media in the island and widgets")
         option("Clock", "clock_format", "Time format", ("12", "24"))
         option("Clock", "date_format", "Date format", ("full", "short", "iso"))
         option("Clock", "clock_mode", "Clock layout", ("compact", "expanded"))
@@ -512,6 +501,7 @@ class Desktop:
         self.running = False
         self.hotkeys.close()
         self.dock_controller.close()
+        self.island_controller.close()
         for surface in reversed(self.surfaces):
             surface.close()
         self.root.destroy()
