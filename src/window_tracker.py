@@ -102,7 +102,7 @@ def enumerate_windows(app_ids=False):
 
 def activate(window):
     """Validate HWND/PID/path before activation; respect foreground policy."""
-    if not WINDOWS: return False
+    if not same_owner(window): return False
     from ctypes import wintypes as W
     u=C.windll.user32
     valid = any(
@@ -122,3 +122,13 @@ def activate(window):
     info=Flash(C.sizeof(Flash),window.hwnd,3,3,0)
     bind(u,'FlashWindowEx',[C.POINTER(Flash)],W.BOOL)(C.byref(info))
     return False
+
+
+def same_owner(window):
+    if not WINDOWS:
+        return False
+    from ctypes import wintypes as W
+    read_owner = bind(C.windll.user32, "GetWindowThreadProcessId",
+                      [W.HWND, C.POINTER(W.DWORD)], W.DWORD)
+    pid = W.DWORD()
+    return bool(read_owner(window.hwnd, C.byref(pid)) and pid.value == window.pid)

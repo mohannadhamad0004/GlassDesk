@@ -16,6 +16,7 @@ import clock_model
 import config
 import hotkeys
 import platform_api
+import v08_dock
 import v08_native as native
 import v08_settings as settings
 import window_tracker
@@ -76,17 +77,20 @@ class Desktop:
         self.window_pending = False
         self.window_paths = None
         self.window_results = queue.SimpleQueue()
+        self.native_actions = queue.SimpleQueue()
         self.clock_minute = datetime.now().replace(second=0, microsecond=0)
         if not native.gdiplus_ready():
             self.status = "GDI+ is unavailable; using the GDI text fallback."
         self.area, self.scale = native.desktop(primary=True)
-        self.dock = native.Surface("GlassDesk Dock", self.paint_dock, self.surface_event)
+        self.dock_controller = v08_dock.Dock(self)
+        self.dock = self.dock_controller.surface
         self.island = native.Surface("GlassDesk Island", self.paint_island, self.surface_event)
         self.clock = native.Surface("GlassDesk Clock", self.paint_clock, self.surface_event)
         self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action)
-        self.surfaces = [self.dock, self.island, self.clock, self.recovery]
+        self.surfaces = [self.dock, self.dock_controller.reveal, self.dock_controller.preview,
+                         self.island, self.clock, self.recovery]
         self.recovery.add_tray()
-        self.recovery.on_close = self.close
+        self.recovery.on_close = lambda: self.defer(self.close)
         self.hotkeys = hotkeys.Hotkeys()
         self.hotkeys.start(self.cfg["win_tap"] and not safe, fallback=False)
         self.refresh_hotkey()
@@ -106,14 +110,17 @@ class Desktop:
             unregister(self.recovery.hwnd, 1)
         mods, code = settings.HOTKEYS[key]
         self.hotkey_registered = bool(register(self.recovery.hwnd, 1, 0x4000 | mods, code))
-        self.recovery.on_hotkey = self.toggle
+        self.recovery.on_hotkey = lambda: self.defer(self.toggle)
         if not self.hotkey_registered:
             self.status = f"{key} is in use. Use the tray or the screen-edge button."
 
     def surface_event(self, event, surface, x, y):
         if event == "display" and not self.layout_pending:
             self.layout_pending = True
-            self.root.after_idle(self.display_changed)
+            self.defer(self.display_changed)
+
+    def defer(self, action, *args):
+        self.native_actions.put((action, args))
 
     def display_changed(self):
         self.layout_pending = False
@@ -187,7 +194,7 @@ class Desktop:
         count = len(self.dock_items())
         edge = self.cfg["dock_position"]
         w, h = (count * 50 + 16, 62) if edge in ("top", "bottom") else (62, count * 50 + 16)
-        self.place(self.dock, self.cfg["dock"], w, h, edge)
+        self.dock_controller.place(w, h)
 
     def app_windows(self, target):
         if not target:
@@ -242,6 +249,14 @@ class Desktop:
     def poll_hotkeys(self):
         if not self.running:
             return
+        while self.running:
+            try:
+                action, args = self.native_actions.get_nowait()
+            except queue.Empty:
+                break
+            action(*args)
+        if not self.running:
+            return
         while True:
             try:
                 event = self.hotkeys.events.get_nowait()
@@ -294,20 +309,8 @@ class Desktop:
         if surface.hover == key:
             canvas.box(x, y, w, h, self.colors["tile"], 8)
         canvas.text(x + 2, y, w - 4, h, label, 19 if glyph else 13, self.colors["text"], 600, True, glyph)
-        canvas.hit(x, y, w, h, action, context, key)
-
-    def paint_dock(self, surface, canvas):
-        self.background(surface, canvas)
-        vertical = self.cfg["dock_position"] in ("left", "right")
-        for i, (_, target, glyph) in enumerate(self.dock_items()):
-            x, y = (9, 9 + i * 50) if vertical else (9 + i * 50, 9)
-            action, path = target
-            windows = self.app_windows(path) if action == "custom" and path else []
-            self.button(canvas, x, y, 44, 44, glyph, lambda target=target: self.launch(*target), surface,
-                        key=target, glyph=len(glyph) == 1 and ord(glyph) > 0xE000,
-                        context=(lambda target=target: self.show_windows(*target)) if len(windows) > 1 else None)
-            if windows:
-                canvas.ellipse(x + 33, y + 34, 6, "#70D8C4")
+        canvas.hit(x, y, w, h, lambda: self.defer(action),
+                   (lambda: self.defer(context)) if context else None, key)
 
     def paint_island(self, surface, canvas):
         self.background(surface, canvas)
@@ -345,7 +348,7 @@ class Desktop:
         self.layout()
 
     def tray_action(self, context):
-        self.root.after_idle(self.menu if context else self.toggle)
+        self.defer(self.menu if context else self.toggle)
 
     def menu(self):
         menu = tk.Menu(self.root, tearoff=False)
@@ -362,7 +365,7 @@ class Desktop:
             menu.grab_release()
             self.root.after(10000, lambda: menu.destroy() if not menu.winfo_ismapped() else None)
 
-    def launch(self, action, target=None):
+    def launch(self, action, target=None, new=False):
         if action == "dock_page":
             self.dock_page = target
             self.place_dock()
@@ -370,7 +373,7 @@ class Desktop:
         if action == "setup":
             self.open_settings()
             return
-        if action == "custom":
+        if action == "custom" and not new:
             windows = self.app_windows(target)
             if len(windows) == 1:
                 self.focus_window(windows[0])
@@ -392,6 +395,8 @@ class Desktop:
         minute = datetime.now().replace(second=0, microsecond=0)
         if minute != self.clock_minute:
             self.clock_minute = minute
+            if self.dock.visible:
+                self.dock.redraw()
             if self.island.visible:
                 self.island.redraw()
         self.root.after(1000, self.tick)
@@ -469,9 +474,12 @@ class Desktop:
         ttk.Button(tint, text="Choose custom tint", command=self.choose_tint).pack(side="left")
         ttk.Button(tint, text="Use preset", command=lambda: self.change("tint", "")).pack(side="left", padx=6)
         for key, label in (("dock", "Show dock"), ("notch", "Show Dynamic Island"), ("widget", "Show widgets"),
-                           ("topmost", "Keep dock and island above other windows")):
+                           ("topmost", "Keep dock and island above other windows"),
+                           ("dock_autohide", "Auto-hide dock"), ("magnification", "Magnify dock icons on hover"),
+                           ("builtins", "Show Browser, Files, and Terminal")):
             check("Placement", key, label)
         option("Placement", "dock_position", "Dock edge", settings.EDGES)
+        ttk.Button(pages["Placement"], text="Manage dock pins", command=self.dock_controller.library).pack(anchor="w", pady=4)
         option("Placement", "island_edge", "Island edge", settings.EDGES)
         option("Placement", "island_align", "Island alignment", ("start", "center", "end"))
         option("Clock", "clock_format", "Time format", ("12", "24"))
@@ -503,6 +511,7 @@ class Desktop:
             return
         self.running = False
         self.hotkeys.close()
+        self.dock_controller.close()
         for surface in reversed(self.surfaces):
             surface.close()
         self.root.destroy()

@@ -12,6 +12,17 @@ import window_tracker
 
 class V08ParityTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
+    def test_dock_drag_moves_pin_without_swapping_other_pins(self):
+        from v08_dock import move_pin
+
+        pins = [{"name": name, "path": rf"C:\Apps\{name}.exe"} for name in "ABCD"]
+        self.assertTrue(move_pin(pins, r"c:\apps\a.exe", r"C:\Apps\C.exe"))
+        self.assertEqual([pin["name"] for pin in pins], ["B", "C", "A", "D"])
+        self.assertFalse(move_pin(pins, r"C:\Apps\A.exe", r"C:\Apps\A.exe"))
+        self.assertTrue(move_pin(pins, r"C:\Apps\D.exe", r"C:\Apps\C.exe"))
+        self.assertEqual([pin["name"] for pin in pins], ["B", "D", "C", "A"])
+
+    @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
     def test_dock_pages_keep_builtins_and_all_pins_reachable(self):
         from v08 import BUILTINS, Desktop
 

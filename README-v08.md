@@ -10,6 +10,16 @@ Use `Start-GlassDesk-v08-Safe.cmd` to start with solid surfaces and open Setting
 
 Run the regression suite with `py -3 -B -m unittest discover -s tests -v`.
 
+## Floating Dock
+
+The dock uses Windows shell icons for installed applications and marks running pins with a thin indicator. Click a running pin to switch to its window. A pin with several windows opens live previews. Its right-click menu lists all tracked windows and offers an option to start a new instance.
+
+Drop an executable, Windows shortcut, or Internet shortcut onto the dock to pin it. Drag a pin to another pin to move it. Use **Add apps and websites** from the dock menu to search installed apps, browse for a file, or enter a website. The clock opens volume, network, battery, and GlassDesk settings controls.
+
+Set the dock edge, icon magnification, or auto-hide in **Settings > Placement**. Overflow uses a page control so pins stay reachable. Auto-hide leaves a small reveal handle on the selected edge and does not change Windows taskbar settings.
+
+PID-scoped Windows checks at 96 DPI covered all four dock edges, native icon rendering, simulated mouse hover, drag reorder and profile persistence, auto-hide and reveal, and two live thumbnails sourced from owned synthetic windows. Acrylic remained active over the synthetic backdrop. Store activation and launching applications or links were excluded from these isolated checks.
+
 ## M1 Windows validation
 
 The default acrylic renderer remains the Win32 Accent Acrylic policy, with an opaque solid surface used when acrylic is unavailable or disabled. On the Windows 11 test host (build 26300, 1920x1080 at 96 DPI), GDI+ rendered the actual foreground text while GDI drew the surface controls over an owned synthetic backdrop. A pixel-edge comparison on the same static stripe pattern reduced mean one-pixel edge contrast from about 10.4-11.0 to 1.15-1.36 (about 88-90%); the 90th-percentile contrast fell from about 29 to 2-3. The captured surface remained readable, rounded, tinted, and clickable.
@@ -24,15 +34,15 @@ The supplied 17.2-second, 30 fps reference video shows a blue/cyan music island 
 
 The Win-key tap state machine and ordinary chord-modifier handling have automated tests only. Physical standalone Win taps and Win chords were not validated on this host. DPI validation was limited to the primary 1920x1080 display at 96 DPI; mixed-DPI and multi-monitor behavior remain unverified. Packaged-app window activation remains unverified.
 
-### Boundaries and M2 plan
+### Module boundaries
 
 - `src/v08_native.py` owns HWND creation, GDI/GDI+ drawing, compositor requests, hit-testing, tray integration, and surface animation.
 - `src/v08.py` owns surface layout/content, settings UI, hotkey wiring, and scheduling of window scans.
+- `src/v08_dock.py` owns dock rendering, pin interactions, auto-hide, and preview lifetime.
+- `src/v08_shell.py` owns shell icon handles, file-drop decoding, DWM thumbnail registration, and shell queries.
 - `src/hotkeys.py` owns the standalone Windows-key tap state machine and keyboard-hook lifecycle.
 - `src/window_tracker.py` owns read-only window discovery, executable/AppUserModelID matching, and guarded activation.
 - `src/v08_settings.py` owns v0.8 normalization and one-way import from the v0.7 settings file; `tests/test_v08_runtime.py` and `tests/test_v08_settings.py` cover parity and schema behavior.
-
-The Premium Floating Dock milestone should keep dock layout, pin order, and interaction state in dock code. Keep shell icon loading, file-drop handling, and live thumbnail lifetime in Windows shell integration. Use the existing native surface for painting, positioning, and hit-testing, and the existing settings and window tracker for persistence and window identity.
 
 ### References
 

@@ -365,6 +365,9 @@ class Surface:
         return default(hwnd, msg, wp, lp)
 
     def message(self, msg, wp, lp):
+        if msg == 0x233 and getattr(self, "on_drop", None):
+            self.on_drop(wp)
+            return 0
         if msg == 0x10 and getattr(self, "on_close", None):
             self.on_close()
             return 0
@@ -400,8 +403,12 @@ class Surface:
             hit = next((item for item in reversed(self.hits) if item[0] <= x < item[2] and item[1] <= y < item[3]), None)
             name = {0x200: "move", 0x201: "down", 0x202: "up", 0x205: "context"}[msg]
             if msg == 0x200:
-                if not self.tracking:
-                    self.tracking = bool(track_mouse(C.byref(TrackMouse(C.sizeof(TrackMouse), 2, self.hwnd, 0))))
+                if not self.tracking and self.position:
+                    screen_x, screen_y = cursor()
+                    left, top, width, height = self.position
+                    if left <= screen_x < left + width and top <= screen_y < top + height:
+                        self.tracking = bool(track_mouse(C.byref(
+                            TrackMouse(C.sizeof(TrackMouse), 2, self.hwnd, 0))))
                 hover = hit[6] if hit else None
                 if hover != self.hover:
                     self.hover = hover
