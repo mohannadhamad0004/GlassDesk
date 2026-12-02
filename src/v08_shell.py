@@ -3,6 +3,7 @@
 import ctypes as C
 from ctypes import wintypes as W
 import os
+import uuid
 from pathlib import Path
 from queue import Empty, SimpleQueue
 from threading import Thread
@@ -49,6 +50,24 @@ def builtin_path(action):
     return None
 
 
+def shell_image(info):
+    # SHIL_EXTRALARGE is the 48px system image list. Request the base image
+    # without an overlay mask, so Explorer's link badge is never composited.
+    image_list = n.P()
+    iid = (C.c_ubyte * 16).from_buffer_copy(
+        uuid.UUID("46eb5926-582e-4017-9fdf-e8998daa0950").bytes_le)
+    get_list = n.bind(n.shell, "SHGetImageList", C.c_long, n.I, n.P, C.POINTER(n.P))
+    if get_list(2, C.byref(iid), C.byref(image_list)) < 0:
+        return None
+    try:
+        icon = n.P()
+        get = n.com_call(image_list, 10, C.c_long, n.I, n.U, C.POINTER(n.P))
+        if get(image_list, info.index, 1, C.byref(icon)) >= 0:
+            return icon.value
+    finally:
+        n.com_call(image_list, 2, n.U)(image_list)
+
+
 def get_icon(path):
     if not path:
         return None
@@ -65,9 +84,11 @@ def get_icon(path):
     try:
         if app_catalog.is_app_id(path):
             if parse(path, None, C.byref(identifier), 0, None) >= 0 and identifier:
-                get_file_info(identifier, 0, C.byref(info), C.sizeof(info), 0x108)
+                if get_file_info(identifier, 0, C.byref(info), C.sizeof(info), 0x4008):
+                    return shell_image(info)
         elif Path(path).exists():
-            get_file_info(C.cast(C.c_wchar_p(path), n.P), 0, C.byref(info), C.sizeof(info), 0x100)
+            if get_file_info(C.cast(C.c_wchar_p(path), n.P), 0, C.byref(info), C.sizeof(info), 0x4000):
+                return shell_image(info)
         return info.icon
     finally:
         if identifier:
@@ -88,6 +109,22 @@ def power_status():
         return None, None
     return (power.percentage if power.percentage <= 100 else None,
             bool(power.flags & 8) if power.ac in (0, 1) else None)
+
+
+def network_interface():
+    # GetBestInterface performs a route-table lookup and sends no traffic.
+    library = C.windll.iphlpapi
+    index = W.DWORD()
+    best = n.bind(library, "GetBestInterface", W.DWORD, W.DWORD, C.POINTER(W.DWORD))
+    if best(0x01010101, C.byref(index)):
+        return None
+    # MIB_IFROW begins with WCHAR wszName[256], DWORD dwIndex, DWORD dwType.
+    row = C.create_string_buffer(2048)
+    W.DWORD.from_buffer(row, 512).value = index.value
+    if n.bind(library, "GetIfEntry", W.DWORD, n.P)(C.byref(row)):
+        return None
+    return {6: "Ethernet", 71: "Wi-Fi", 23: "PPP", 131: "Tunnel",
+            243: "Cellular", 244: "Cellular"}.get(W.DWORD.from_buffer(row, 516).value)
 
 
 def network_connected():

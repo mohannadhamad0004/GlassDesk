@@ -43,11 +43,16 @@ while ($null -ne ($request = [Console]::ReadLine())) {
             $artKey = $null
             $reply = @{available=$true; session=$false}
         } elseif ($request -ne 'read') {
-            $success = switch ($request) {
+            $success = if ($request -match '^seek ([0-9]+)$' -and $session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled) {
+                $range = $session.GetTimelineProperties()
+                $position = [Math]::Min($range.EndTime.Ticks, $range.StartTime.Ticks + [long]$Matches[1])
+                Wait-Result ($session.TryChangePlaybackPositionAsync($position)) ([bool])
+            } else { switch ($request) {
                 'previous' { Wait-Result ($session.TrySkipPreviousAsync()) ([bool]) }
                 'toggle' { Wait-Result ($session.TryTogglePlayPauseAsync()) ([bool]) }
                 'next' { Wait-Result ($session.TrySkipNextAsync()) ([bool]) }
                 default { $false }
+            }
             }
             $reply = @{success=$success}
         } else {
@@ -65,7 +70,7 @@ while ($null -ne ($request = [Console]::ReadLine())) {
             $reply = @{
                 available=$true; session=$true; title=$metadata.Title; artist=$metadata.Artist;
                 playing=$playing; position=[Math]::Max(0, [Math]::Min($duration, $position));
-                duration=$duration; rate=$rate; previous=$info.Controls.IsPreviousEnabled;
+                seek=$info.Controls.IsPlaybackPositionEnabled; duration=$duration; rate=$rate; previous=$info.Controls.IsPreviousEnabled;
                 toggle=$info.Controls.IsPlayPauseToggleEnabled; next=$info.Controls.IsNextEnabled
             }
             $key = @($session.SourceAppUserModelId, $metadata.Title, $metadata.Artist, $metadata.AlbumTitle) -join [char]31

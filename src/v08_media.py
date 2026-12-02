@@ -27,6 +27,7 @@ class Playback:
     toggle: bool = False
     next: bool = False
     updated: float = 0
+    seek: bool = False
 
     def elapsed(self):
         extra = max(0, monotonic() - self.updated) * self.rate if self.playing and self.updated else 0
@@ -85,6 +86,11 @@ class Media:
             self.art = native.Artwork(data)
         if new_art or self.playback.session or previous.available != self.playback.available:
             self.changed()
+
+    def seek(self, fraction):
+        if self.playback.seek and self.playback.duration > 0:
+            ticks = round(self.playback.duration * min(1, max(0, fraction)) * 10_000_000)
+            self.worker.submit(lambda: self.request(f"seek {ticks}"), lambda _: self.refresh())
 
     def action(self, verb):
         if getattr(self.playback, verb, False):

@@ -20,7 +20,7 @@ import window_tracker
 THICKNESS = 54
 
 
-def geometry(items, vertical):
+def geometry(items, vertical, thickness=THICKNESS, icon=30, spacing=12):
     """Size and hit rectangles share one layout at every orientation."""
     offset = 7
     rectangles = []
@@ -29,11 +29,11 @@ def geometry(items, vertical):
         if action in ("search", "setup") and divider is None and rectangles:
             divider = offset + 4
             offset += 8
-        length = 42 if vertical or action != "setup" else 66
-        rectangles.append((5, offset, THICKNESS - 10, length) if vertical
-                          else (offset, 5, length, THICKNESS - 10))
+        length = icon + spacing if vertical or action != "setup" else max(66, icon + spacing)
+        rectangles.append((5, offset, thickness - 10, length) if vertical
+                          else (offset, 5, length, thickness - 10))
         offset += length
-    size = (THICKNESS, offset + 7) if vertical else (offset + 7, THICKNESS)
+    size = (thickness, offset + 7) if vertical else (offset + 7, thickness)
     return size, rectangles, divider
 
 
@@ -64,6 +64,7 @@ class Dock:
         self.levels = {}
         self.animation = None
         self.animation_target = None
+        self.last_frame = 0
         self.drag = None
         self.dragging = False
         self.hidden = False
@@ -74,6 +75,10 @@ class Dock:
     @property
     def vertical(self):
         return self.desktop.cfg["dock_position"] in ("left", "right")
+
+    def geometry(self, items):
+        cfg = self.desktop.cfg
+        return geometry(items, self.vertical, cfg["dock_thickness"], cfg["dock_icon"], cfg["dock_spacing"])
 
     def update_icons(self, paths):
         keys = {("custom", path) for path in paths}
@@ -185,6 +190,7 @@ class Dock:
             if self.animation_target != hover:
                 self.animation_target = hover
                 if self.animation is None:
+                    self.last_frame = monotonic() - .016
                     self.animation = True
                     self.desktop.defer(self.animate)
         if event == "context" and key is None:
@@ -202,12 +208,15 @@ class Dock:
             self.surface.redraw()
             return
         keys = self.levels.keys() | ({hover} if hover else set())
+        now = monotonic()
+        delta = max(.001, min(.080, now - self.last_frame))
+        self.last_frame = now
+        speed = self.desktop.cfg["animation_speed"]
+        step = 1 - .72 ** (delta * 60 * speed / 100) if speed else 1
         moving = False
         for key in keys:
             goal = float(key == hover)
             value = self.levels.get(key, 0)
-            speed = self.desktop.cfg["animation_speed"]
-            step = max(.07, .29 * speed / 100) if speed else 1
             next_value = goal if abs(goal - value) < .035 else value + (goal - value) * step
             moving |= next_value != goal
             if next_value:
@@ -222,7 +231,7 @@ class Dock:
         d = self.desktop
         d.background(surface, canvas)
         items = d.dock_items()
-        _, rectangles, divider = geometry(items, self.vertical)
+        _, rectangles, divider = self.geometry(items)
         if divider is not None:
             if self.vertical:
                 canvas.plate(16, divider, 22, 1.2, d.colors["line"], .6, 135)
@@ -238,11 +247,16 @@ class Dock:
             if action == "setup":
                 now = datetime.now()
                 hour = clock_model.time_text(now, d.cfg["clock_format"], False)
-                canvas.text(x, y + 4, w, 22, hour, 11 if self.vertical or d.cfg["clock_format"] == "12" else 14,
+                canvas.text(x, y + h / 2 - 18, w, 22, hour, 11 if self.vertical or d.cfg["clock_format"] == "12" else 14,
                             d.colors["text"], 600, True)
-                canvas.text(x, y + 25, w, 13, now.strftime("%d %b"), 9, d.colors["muted"], center=True)
+                canvas.text(x, y + h / 2 + 3, w, 13, now.strftime("%d %b"), 9, d.colors["muted"], center=True)
+            elif action == "search":
+                side = min(w, h) - 9
+                canvas.plate(x + (w - side) / 2, y + (h - side) / 2, side, side,
+                             d.colors["field"], side / 2, 100 + round(70 * level))
+                canvas.text(x, y - 1, w, h, glyph, 16 + level, d.colors["text"], 500, True, True)
             elif handle := self.icons.get(target):
-                size = 29 + 8 * level
+                size = min(d.cfg["dock_icon"] + 7 * level, h - 3, w - 2)
                 canvas.icon(x + (w - size) / 2, y + (h - size) / 2 - 1 - 2 * level, size, handle)
             else:
                 if action == "custom":
@@ -250,8 +264,11 @@ class Dock:
                 canvas.text(x, y - 1, w, h - 1, glyph, 19 + 3 * level, d.colors["text"], 500, True,
                             len(glyph) == 1 and ord(glyph) > 0xE000)
             if windows:
-                length = 9 if len(windows) > 1 else 4
-                canvas.plate(x + (w - length) / 2, y + h - 3, length, 2.4, d.colors["accent"], 1.2, 220)
+                length = 13 if len(windows) > 1 else 7
+                if self.vertical:
+                    canvas.plate(x + 1, y + (h - length) / 2, 2.6, length, d.colors["accent"], 1.3, 235)
+                else:
+                    canvas.plate(x + (w - length) / 2, y + h - 2, length, 2.6, d.colors["accent"], 1.3, 235)
             canvas.hit(x, y, w, h,
                        lambda target=target, source=source: d.defer(self.activate, target, source),
                        lambda name=name, target=target, source=source: d.defer(
@@ -351,6 +368,48 @@ class Dock:
 
     def drop(self, handle):
         self.desktop.defer(self.pin, list(shell.dropped_files(handle)))
+
+    def review_pins(self):
+        from tkinter import messagebox
+        d = self.desktop
+        groups = {}
+        for action, target in self.builtins.items():
+            if d.cfg["builtins"] and target:
+                groups.setdefault(window_tracker.key(target), []).append((action.title(), None))
+        for pin in d.cfg["shortcuts"]:
+            path = pin["path"]
+            key = window_tracker.key(d.resolved.get(path, path))
+            groups.setdefault(key, []).append((pin["name"], path))
+        similar = [group for group in groups.values() if len(group) > 1]
+        if not similar:
+            messagebox.showinfo("Review similar pins", "No pins with a matching application target were found.",
+                                parent=d.prefs)
+            return
+        window = tk.Toplevel(d.prefs)
+        window.title("Review similar pins")
+        panel = ttk.Frame(window, padding=16)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Select the pins to remove. Shortcuts can open different profiles or arguments.",
+                  wraplength=440).pack(anchor="w")
+        listing = tk.Listbox(panel, width=66, height=12, selectmode="multiple", exportselection=False)
+        listing.pack(fill="both", expand=True, pady=8)
+        choices = []
+        for group in similar:
+            for name, path in group:
+                listing.insert("end", f"{name}   ·   {path or 'Built-in control'}")
+                choices.append((group, path))
+        def remove():
+            paths = {choices[i][1] for i in listing.curselection()} - {None}
+            if not paths:
+                return
+            if any(all(path in paths for _, path in group) for group in similar):
+                messagebox.showinfo("Review similar pins", "Keep at least one entry for each application.", parent=window)
+                return
+            if messagebox.askyesno("Remove selected pins", f"Remove {len(paths)} selected pin(s) from the dock?",
+                                   parent=window):
+                d.change("shortcuts", [pin for pin in d.cfg["shortcuts"] if pin["path"] not in paths])
+                window.destroy()
+        ttk.Button(panel, text="Remove selected…", command=remove).pack(anchor="e")
 
     def library(self):
         if self.library_window and self.library_window.winfo_exists():

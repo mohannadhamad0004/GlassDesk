@@ -22,6 +22,7 @@ import v08_dock
 import v08_island
 import v08_native as native
 import v08_settings as settings
+import settings_view
 import v08_startup
 import v08_widgets
 import v09_search
@@ -213,7 +214,7 @@ class Desktop:
                                line=self.colors["rim"], field=self.colors["solid"])
         tint = self.cfg["tint"] or TINTS[self.cfg["theme"]][self.light]
         acrylic = not self.safe and not contrast and self.cfg["material"] != "Solid" and personalize("EnableTransparency", True)
-        intensity = round(self.cfg["intensity"] * self.cfg["opacity"] / 100)
+        intensity = max(1, round(self.cfg["intensity"] * self.cfg["opacity"] / 170))
         return acrylic, tint, intensity, self.cfg["radius"], self.light
 
     def layout(self, startup=False):
@@ -222,7 +223,11 @@ class Desktop:
         backend = self.backend or (material if style[0] else "solid")
         speed = self.cfg["animation_speed"]
         for surface in self.surfaces:
-            surface.style(*style, backend=backend)
+            surface_style = style
+            if surface is self.dock:
+                alpha = max(1, round(style[2] * (100 - self.cfg["dock_transparency"]) / 100))
+                surface_style = (*style[:2], alpha, *style[3:])
+            surface.style(*surface_style, backend=backend)
             surface.animation_speed = min(200, speed + 40) if startup and speed else speed
             if startup and not self.cfg["startup_animation"]:
                 surface.animation_speed = 0
@@ -250,7 +255,7 @@ class Desktop:
         w, h = self.island_controller.dimensions()
         edge = self.cfg["island_edge"]
         same_edge = self.dock.visible and self.cfg["dock_position"] == edge and self.cfg["island_align"] == "center"
-        inset = v08_dock.THICKNESS + 22 if same_edge else 12
+        inset = self.cfg["dock_thickness"] + 22 if same_edge else 12
         w = min(w, max(180, round((self.area[2] - self.area[0]) / self.scale) - 2 * inset))
         self.place(self.island, self.cfg["notch"] and not self.island_controller.fullscreen,
                    w, h, edge, self.cfg["island_align"], inset)
@@ -276,7 +281,7 @@ class Desktop:
         span = (right - left if horizontal else bottom - top) / self.scale
         search = bool(getattr(self, "search_panel", None))
         controls = 2 if search else 1
-        slots = max(controls + 2, min(13, int((span - 40) // 50)))
+        slots = max(controls + 2, min(13, int((span - 40) // max(50, self.cfg.get("dock_icon", 30) + self.cfg.get("dock_spacing", 12)))))
         if len(items) + controls > slots:
             capacity = slots - controls - 1
             pages = (len(items) + capacity - 1) // capacity
@@ -288,7 +293,7 @@ class Desktop:
         return items + [("Settings", ("setup", None), "\ue713")]
 
     def place_dock(self):
-        dimensions, _, _ = v08_dock.geometry(self.dock_items(), self.dock_controller.vertical)
+        dimensions, _, _ = self.dock_controller.geometry(self.dock_items())
         self.dock_controller.place(*dimensions)
 
     def app_windows(self, target):
@@ -410,7 +415,8 @@ class Desktop:
             canvas.box(0, 0, canvas.width, canvas.height, "#000000")
         else:
             canvas.box(0, 0, canvas.width, canvas.height, self.colors["solid"])
-        radius = min(self.cfg["radius"], (canvas.width - 2) / 2, (canvas.height - 2) / 2)
+        outer_radius = (4 if self.cfg["radius"] < 15 else 8) if surface.glass else self.cfg["radius"]
+        radius = min(outer_radius, (canvas.width - 2) / 2, (canvas.height - 2) / 2)
         if self.contrast:
             canvas.box(1, 1, canvas.width - 2, canvas.height - 2, None, radius, self.colors["rim"])
         else:
@@ -539,44 +545,30 @@ class Desktop:
             return
         win = self.prefs = tk.Toplevel(self.root)
         win.title("GlassDesk Settings")
-        win.minsize(665, 470)
-        win.geometry("700x530")
+        win.minsize(685, 420)
+        win.geometry("830x635")
+        self.settings_pages = view = settings_view.SettingsPages(win, bool(self.search_panel))
         self.style_settings()
-        body = ttk.Frame(win, padding=(22, 14))
-        body.pack(fill="both", expand=True)
-        ttk.Label(body, text="GlassDesk", font=("Segoe UI", 23, "bold")).pack(anchor="w")
-        layout = ttk.Frame(body)
-        layout.pack(fill="both", expand=True, pady=(16, 0))
-        navigation = ttk.Frame(layout)
-        navigation.pack(side="left", fill="y", padx=(0, 13))
-        tabs = ttk.Notebook(layout, style="GlassDesk.TNotebook")
-        tabs.pack(side="left", fill="both", expand=True)
+        win.bind("<Map>", lambda e: settings_view.titlebar(win, self.light) if e.widget is win else None, add="+")
         pages = {}
-        section_buttons = {}
+        def card(section, heading):
+            pages[section] = view.card(section, heading)
 
-        def select_section(title):
-            tabs.select(pages[title])
-            for key, button in section_buttons.items():
-                button.state(("selected",) if key == title else ("!selected",))
-
-        titles = ("Appearance", "Placement", "Widgets", "Clock", "Startup & Recovery")
-        if self.search_panel:
-            titles += ("Search & Taskbar",)
-        for title in titles:
-            pages[title] = ttk.Frame(tabs, padding=(15, 12))
-            tabs.add(pages[title], text=title)
-            button = section_buttons[title] = ttk.Button(
-                navigation, text=title, style="Section.TButton", width=19,
-                command=lambda title=title: select_section(title))
-            button.pack(fill="x", pady=(0, 3))
-        select_section(titles[0])
         self.pref_values = {}
 
         def option(page, key, label, choices):
-            row = ttk.Frame(pages[page])
+            row = ttk.Frame(pages[page], style="Card.TFrame")
             row.pack(fill="x", pady=4)
-            ttk.Label(row, text=label).pack(side="left")
+            ttk.Label(row, text=label, style="Card.TLabel").pack(side="left")
             variable = self.pref_values[key] = tk.StringVar(win, self.cfg[key])
+            if len(choices) <= 4 and sum(map(len, choices)) <= 26:
+                group = ttk.Frame(row, style="Card.TFrame")
+                group.pack(side="right")
+                for item in choices:
+                    ttk.Radiobutton(group, text=item.title() if item.islower() else item, value=item,
+                                    variable=variable, style="Segment.Toolbutton",
+                                    command=lambda: self.change(key, variable.get())).pack(side="left", padx=1)
+                return
             combo = ttk.Combobox(row, textvariable=variable, state="readonly", values=choices,
                                  width=max(21, min(32, max(map(len, choices)))))
             combo.pack(side="right")
@@ -584,40 +576,56 @@ class Desktop:
 
         def check(page, key, label):
             variable = self.pref_values[key] = tk.BooleanVar(win, self.cfg[key])
-            ttk.Checkbutton(pages[page], text=label, variable=variable,
-                            command=lambda: self.change(key, variable.get())).pack(anchor="w", pady=3)
+            ttk.Checkbutton(pages[page], text=label, variable=variable, style="Switch.TCheckbutton",
+                            command=lambda: self.change(key, variable.get())).pack(fill="x", pady=1)
 
         def slider(page, key, label, start, end):
-            row = ttk.Frame(pages[page])
+            row = ttk.Frame(pages[page], style="Card.TFrame")
             row.pack(fill="x", pady=4)
-            ttk.Label(row, text=label).pack(side="left")
+            ttk.Label(row, text=label, style="Card.TLabel").pack(side="left")
             variable = self.pref_values[key] = tk.IntVar(win, self.cfg[key])
-            ttk.Label(row, textvariable=variable, width=4).pack(side="right")
+            ttk.Label(row, textvariable=variable, width=4, style="Card.TLabel", anchor="e").pack(side="right")
+            timer = None
+            def adjust(value):
+                nonlocal timer
+                if timer:
+                    win.after_cancel(timer)
+                value = round(float(value))
+                timer = self.root.after(36, lambda: self.change(key, value) if self.running else None)
             ttk.Scale(row, from_=start, to=end, variable=variable,
-                      style="GlassDesk.Horizontal.TScale", length=122,
-                      command=lambda value: self.change(key, round(float(value)))).pack(side="right", padx=(0, 6))
+                      style="GlassDesk.Horizontal.TScale", length=148,
+                      command=adjust).pack(side="right", padx=(0, 6))
 
-        option("Appearance", "appearance", "Color mode", ("System", "Dark", "Light"))
-        option("Appearance", "theme", "Tint preset", tuple(TINTS))
-        option("Appearance", "material", "Backdrop blur", ("Acrylic", "Blur", "Solid"))
-        slider("Appearance", "intensity", "Glass intensity", 40, 95)
-        slider("Appearance", "opacity", "Tint opacity", 80, 100)
-        slider("Appearance", "radius", "Corner radius", 4, 40)
-        slider("Appearance", "animation_speed", "Animation speed (%)", 0, 200)
-        tint = ttk.Frame(pages["Appearance"])
-        tint.pack(fill="x", pady=4)
-        ttk.Button(tint, text="Choose custom tint", command=self.choose_tint).pack(side="left")
-        ttk.Button(tint, text="Use preset", command=lambda: self.change("tint", "")).pack(side="left", padx=6)
-        self.appearance_preview = tk.Canvas(pages["Appearance"], height=60, highlightthickness=0)
-        self.appearance_preview.pack(fill="x", pady=(8, 0))
+        self.appearance_preview = tk.Canvas(view.pages["Appearance"], height=90, highlightthickness=0)
+        self.appearance_preview.pack(fill="x", pady=(0, 9))
         self.appearance_preview.bind("<Configure>", lambda _: self.paint_appearance_preview())
+        card("Appearance", "Glass surface")
+        option("Appearance", "material", "Backdrop", ("Acrylic", "Blur", "Solid"))
+        slider("Appearance", "opacity", "Tint opacity  (%)", 10, 100)
+        slider("Appearance", "intensity", "Tint strength", 40, 95)
+        slider("Appearance", "radius", "Corner radius", 4, 40)
+        card("Appearance", "Color & motion")
+        option("Appearance", "appearance", "Color mode", ("System", "Dark", "Light"))
+        option("Appearance", "theme", "Palette", tuple(TINTS))
+        tint = ttk.Frame(pages["Appearance"], style="Card.TFrame")
+        tint.pack(fill="x", pady=4)
+        ttk.Button(tint, style="Action.TButton", text="Custom tint…", command=self.choose_tint).pack(side="left")
+        ttk.Button(tint, style="Action.TButton", text="Use preset", command=lambda: self.change("tint", "")).pack(side="left", padx=6)
+        slider("Appearance", "animation_speed", "Animation speed  (%)", 0, 200)
+        card("Placement", "Dock dimensions")
+        slider("Placement", "dock_thickness", "Dock thickness", 44, 86)
+        slider("Placement", "dock_icon", "Icon size", 20, 48)
+        slider("Placement", "dock_spacing", "Icon spacing", 4, 26)
+        slider("Placement", "dock_transparency", "Extra transparency  (%)", 0, 90)
+        card("Placement", "Visibility & position")
         for key, label in (("dock", "Show dock"), ("notch", "Show Dynamic Island"),
                            ("topmost", "Keep dock and island above other windows"),
                            ("dock_autohide", "Auto-hide dock"), ("magnification", "Magnify dock icons on hover"),
                            ("builtins", "Show Browser, Files, and Terminal")):
             check("Placement", key, label)
         option("Placement", "dock_position", "Dock edge", settings.EDGES)
-        ttk.Button(pages["Placement"], text="Manage dock pins", command=self.dock_controller.library).pack(anchor="w", pady=4)
+        ttk.Button(pages["Placement"], style="Action.TButton", text="Manage dock pins", command=self.dock_controller.library).pack(anchor="w", pady=4)
+        ttk.Button(pages["Placement"], style="Action.TButton", text="Review similar pins…", command=self.dock_controller.review_pins).pack(anchor="w")
         option("Placement", "island_edge", "Island edge", settings.EDGES)
         option("Placement", "island_align", "Island alignment", ("start", "center", "end"))
         displays = tuple(native.display_handles())
@@ -626,17 +634,25 @@ class Desktop:
         option("Placement", "monitor", "Display", ("Cursor", "Primary", *displays))
         check("Placement", "suppress_fullscreen", "Hide overlays over fullscreen apps")
         check("Placement", "media_enabled", "Show Windows media in the island and widgets")
+        card("Widgets", "Workspace")
         check("Widgets", "widget", "Show widgets")
         check("Widgets", "widgets_locked", "Lock widget positions and sizes")
         self.widget_checks = {}
-        widget_grid = ttk.Frame(pages["Widgets"])
-        widget_grid.pack(fill="x", pady=6)
-        for i, name in enumerate(settings.WIDGETS):
+        ttk.Button(pages["Widgets"], style="Action.TButton", text="Reset widget positions", command=self.reset_widgets).pack(anchor="w", pady=5)
+        card("Widgets", "Your widgets")
+        for name in settings.WIDGETS:
+            row = ttk.Frame(pages["Widgets"], style="Card.TFrame")
+            row.pack(fill="x", pady=3)
+            miniature = tk.Canvas(row, width=72, height=39, highlightthickness=0)
+            miniature.pack(side="left", padx=(0, 12))
+            view.previews.append((miniature, name))
+            settings_view.miniature(miniature, name, self.colors)
             variable = self.widget_checks[name] = tk.BooleanVar(win, self.widgets.shown(name))
-            ttk.Checkbutton(widget_grid, text=name, variable=variable, command=lambda name=name, value=variable:
-                            self.widgets.change_widget(name, show=value.get())).grid(
-                                row=i // 2, column=i % 2, sticky="w", padx=(0, 28), pady=4)
-        ttk.Button(pages["Widgets"], text="Reset widget positions", command=self.reset_widgets).pack(anchor="w")
+            ttk.Checkbutton(row, text=name, style="Switch.TCheckbutton", variable=variable,
+                            command=lambda n=name, v=variable: self.widgets.change_widget(n, show=v.get())
+                            ).pack(side="left", fill="x", expand=True)
+            ttk.Button(row, style="Action.TButton", text="Size…", command=lambda n=name: self.widget_size(n)).pack(side="right", padx=(8, 0))
+        card("Clock", "Time & calendar")
         option("Clock", "clock_face", "Clock face", ("digital", "analog"))
         option("Clock", "clock_format", "Time format", ("12", "24"))
         option("Clock", "date_format", "Date format", ("full", "short", "iso"))
@@ -646,6 +662,7 @@ class Desktop:
         check("Clock", "clock_topmost", "Keep clock above other windows")
         check("Clock", "week_sunday", "Start the calendar week on Sunday")
         recovery = "Startup & Recovery"
+        card(recovery, "Startup & shortcuts")
         option(recovery, "overlay_hotkey", "Summon shortcut", tuple(settings.HOTKEYS))
         check(recovery, "on_demand", "Start with overlays hidden")
         check(recovery, "win_tap", "Standalone Windows key shows or hides overlays")
@@ -653,49 +670,60 @@ class Desktop:
         check(recovery, "startup_animation", "Animate overlays at startup")
         self.startup_var = tk.BooleanVar(win)
         self.startup_button = ttk.Checkbutton(pages[recovery], text="Start GlassDesk when I sign in",
-                                              variable=self.startup_var, command=self.change_startup)
-        self.startup_button.pack(anchor="w", pady=3)
+                                              style="Switch.TCheckbutton", variable=self.startup_var, command=self.change_startup)
+        self.startup_button.pack(fill="x", pady=3)
         self.startup_button.state(("disabled",))
         if self.path.resolve() == self.edition.path().resolve() and not self.safe:
             self.update_startup("read")
-        ttk.Button(pages[recovery], text="Show or hide overlays", command=self.toggle).pack(anchor="w", pady=8)
-        ttk.Button(pages[recovery], text="Exit GlassDesk", command=self.close).pack(anchor="w")
+        card(recovery, "Recovery")
+        ttk.Button(pages[recovery], style="Action.TButton", text="Reset appearance…", command=self.reset_appearance).pack(anchor="w")
+        ttk.Button(pages[recovery], style="Action.TButton", text="Show or hide overlays", command=self.toggle).pack(anchor="w", pady=8)
+        ttk.Button(pages[recovery], style="Action.TButton", text="Exit GlassDesk", command=self.close).pack(anchor="w")
         if self.search_panel:
             page = "Search & Taskbar"
+            card(page, "Native taskbar")
             option(page, "taskbar_mode", "Windows taskbar",
                    v09_taskbar.MODES if self.taskbar_allowed else (v09_taskbar.DEFAULT,))
-            ttk.Button(pages[page], text="Restore Windows taskbar  ·  Ctrl+Alt+Shift+G",
+            ttk.Button(pages[page], style="Action.TButton", text="Restore Windows taskbar  ·  Ctrl+Alt+Shift+G",
                        command=self.restore_taskbar).pack(anchor="w", pady=(4, 12))
+            card(page, "Universal search")
             option(page, "search_hotkey", "Search shortcut", tuple(v09_settings.SEARCH_HOTKEYS))
             check(page, "search_recent", "Include recent items")
             check(page, "search_web", "Offer web search")
-        self.add_settings_tabs(tabs, pages, option, check)
         self.pref_status = tk.StringVar(win, self.status)
-        ttk.Label(body, textvariable=self.pref_status, wraplength=500).pack(anchor="w", pady=(7, 0))
+        ttk.Label(win, textvariable=self.pref_status, wraplength=620).pack(anchor="w", padx=16)
         win.bind("<Escape>", lambda _: win.destroy())
 
     def paint_appearance_preview(self):
         preview = self.appearance_preview
-        preview.delete("all")
-        _, tint, intensity, radius, _ = self.palette()
-        colors = self.colors
-        preview.configure(background=colors["solid"])
-        width = max(170, preview.winfo_width())
-        strength = intensity / 100
-        solid = bytes.fromhex(colors["solid"][1:])
-        tint_channels = bytes.fromhex(tint[1:])
-        material = "#" + bytes(round(base * (1 - strength) + color * strength)
-                               for base, color in zip(solid, tint_channels)).hex()
-        r = min(radius, 24)
-        x1, y1, x2, y2 = 5, 6, width - 6, 54
-        points = (x1, y1 + r, x1, y1, x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r,
-                  x2, y2 - r, x2, y2, x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r)
-        preview.create_polygon(*points, smooth=True, fill=material, outline=colors["rim"])
-        preview.create_text(18, 30, text="Appearance preview", anchor="w", fill="#f5f7ff",
-                            font=("Segoe UI", 13, "bold"))
-        for i in range(3):
-            x = width - 104 + i * 25
-            preview.create_oval(x, 24, x + min(radius, 15), 37, fill="#f5f7ff", outline="")
+        if not preview.winfo_exists():
+            return
+        acrylic, tint, intensity, radius, _ = self.palette()
+        settings_view.paint_preview(preview, self.colors, tint, intensity, radius, acrylic,
+                                    self.cfg["material"])
+
+    def widget_size(self, name):
+        from tkinter import simpledialog
+        current = self.widgets.geometry(name)
+        value = simpledialog.askstring(name, "Width × height (DIP)", parent=self.prefs,
+                                       initialvalue=f"{current['w']} × {current['h']}")
+        if value:
+            try:
+                w, h = (int(n.strip()) for n in value.lower().replace("×", "x").split("x"))
+                if not (156 <= w <= 480 and 100 <= h <= 420):
+                    raise ValueError
+            except ValueError:
+                self.pref_status.set("Enter a width of 156–480 and height of 100–420.")
+                return
+            self.widgets.change_widget(name, w=w, h=h)
+
+    def reset_appearance(self):
+        from tkinter import messagebox
+        if messagebox.askyesno("Reset appearance", "Restore the default glass, colors and dock dimensions?",
+                               parent=self.prefs):
+            for key in ("appearance", "material", "intensity", "opacity", "radius", "theme", "tint",
+                        "dock_thickness", "dock_icon", "dock_spacing", "dock_transparency"):
+                self.change(key, self.edition.normalize({})[key])
 
     def style_settings(self):
         style = ttk.Style(self.root)
@@ -716,6 +744,7 @@ class Desktop:
         style.layout("GlassDesk.TNotebook.Tab", [])
         style.configure("TCheckbutton", indicatorbackground=colors["field"], indicatorforeground=colors["accent"])
         self.style_slider(style)
+        settings_view.theme(self, style)
         style.map("TCombobox", fieldbackground=[("readonly", colors["tile"])],
                   foreground=[("readonly", foreground)])
         style.map("TCheckbutton", background=[("active", colors["tile"])])

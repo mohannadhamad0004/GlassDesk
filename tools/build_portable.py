@@ -27,7 +27,8 @@ def runtime_files(runtime):
 
 def compile_launcher(output, version):
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-    defines = {"0.9": ["/define:GLASSDESK09"], "1.0": ["/define:GLASSDESK10"]}
+    defines = {"0.9": ["/define:GLASSDESK09"], "1.0": ["/define:GLASSDESK10"],
+               "1.1": ["/define:GLASSDESK11"]}
     subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
                     "/reference:System.Windows.Forms.dll", *defines.get(version, []), f"/out:{output}",
                     str(ROOT / "tools/PortableLauncher.cs")], check=True)
@@ -46,10 +47,12 @@ def package(out, source, version="0.8"):
     dirty = subprocess.check_output(["git", "diff", "HEAD", "--name-only", "--", *files], cwd=ROOT, text=True)
     source_id = f"{commit} (working-tree build)" if dirty.strip() else commit
     docs = ("README-v08.md", "Restore-Taskbar-Settings.cmd")
-    if version in ("0.9", "1.0"):
+    if version in ("0.9", "1.0", "1.1"):
         docs += ("README-v09.md", "Start-GlassDesk-v09-Safe.cmd", "Restore-GlassDesk-Taskbar.cmd")
     if version == "1.0":
         docs += ("README-v10.md", "Start-GlassDesk-v10-Safe.cmd")
+    if version == "1.1":
+        docs += ("README-v11.md", "Start-GlassDesk-v11-Safe.cmd")
     with TemporaryDirectory(prefix="GlassDeskBuild-") as temp:
         launcher = Path(temp) / "GlassDesk.exe"
         compile_launcher(launcher, version)
@@ -72,6 +75,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--source", type=Path)
-    parser.add_argument("--version", choices=("0.8", "0.9", "1.0"), default="0.8")
+    parser.add_argument("--version", choices=("0.8", "0.9", "1.0", "1.1"), default="0.8")
     args = parser.parse_args()
     package(args.output, args.source, args.version)

@@ -378,7 +378,7 @@ class Canvas:
             return
         brush, pen = P(), P()
         top, bottom = W.POINT(0, self.px(1)), W.POINT(0, max(2, self.px(self.height - 1)))
-        colors = (D * 3)(argb(highlight, 142), argb(shade, 85), argb(shade, 116))
+        colors = (D * 3)(argb(highlight, 158), argb(shade, 65), argb(shade, 98))
         stops = (C.c_float * 3)(0, .47, 1)
         try:
             if not gdip_gradient(C.byref(top), C.byref(bottom), colors[0], colors[2], 0, C.byref(brush)):
@@ -487,7 +487,7 @@ class Surface:
         if not Surface.instance:
             Surface.instance = get_module(None)
             Surface.callback = WNDPROC(Surface.dispatch)
-            wc = WindowClass(0, Surface.callback, 0, 0, self.instance, None,
+            wc = WindowClass(0x00020000, Surface.callback, 0, 0, self.instance, None,
                              load_cursor(None, 32512), None, None, self.class_name)
             if not bind(user, "RegisterClassW", W.ATOM, C.POINTER(WindowClass))(C.byref(wc)):
                 raise C.WinError()

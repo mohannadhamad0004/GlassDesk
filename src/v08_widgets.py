@@ -1,8 +1,10 @@
 """Independent desktop widgets with shared media and telemetry data."""
 
 import calendar
+from collections import deque
 from datetime import datetime
 from math import cos, pi, sin
+from time import monotonic
 import tkinter as tk
 
 import clock_model
@@ -42,7 +44,12 @@ class Widgets:
         self.frame = None
         self.pending = False
         self.calendar_month = None
+        self.month_offset = 0
+        self.month_timer = None
         self.selected_day = 0
+        self.history = deque(maxlen=36)
+        self.network_detail = None
+        self.seeking = False
 
     def visible(self, name):
         return self.surfaces[name].visible
@@ -61,12 +68,21 @@ class Widgets:
     def geometry(self, name):
         d = self.desktop
         width, height = self.limits()
-        i = settings.WIDGETS.index(name)
         w, h = DIMENSIONS[name]
-        x = width - w - 24 if d.cfg["clock_side"] == "right" else 24
-        column = i // 3
-        x += (-294 if d.cfg["clock_side"] == "right" else 294) * column
-        y = 94 + (i % 3) * 229
+        near_right = d.cfg["clock_side"] == "right"
+        y, column_width, inset = 88, 0, 20
+        for other in settings.WIDGETS:
+            if other == name or self.shown(other):
+                entry = d.cfg["widget_layout"].get(other, {})
+                ww, hh = entry.get("w", DIMENSIONS[other][0]), entry.get("h", DIMENSIONS[other][1])
+                if y > 88 and y + hh > height - 72:
+                    inset += column_width + 12
+                    y, column_width = 88, 0
+                if other == name:
+                    x = width - ww - inset if near_right else inset
+                    break
+                y += hh + 12
+                column_width = max(column_width, ww)
         saved = d.cfg["widget_layout"].get(name, {})
         return constrain((saved.get("x", x), saved.get("y", y),
                           saved.get("w", w), saved.get("h", h)), width, height)
@@ -107,6 +123,18 @@ class Widgets:
         if event == "context":
             d.defer(self.menu, name)
             return True
+        if name == "Music" and event in ("down", "up", "cancel") and surface.position:
+            w, h = (value / d.scale for value in surface.position[2:])
+            data = d.island_controller.media.playback
+            if event == "down" and d.cfg["media_enabled"] and data.seek and data.duration and (
+                    17 <= x <= w - 17 and h - 54 <= y <= h - 39):
+                self.seeking = True
+                return True
+            if self.seeking and event != "down":
+                self.seeking = False
+                if event == "up" and data.seek:
+                    d.island_controller.media.seek((x - 17) / max(1, w - 34))
+                return True
         if event == "cancel":
             if self.drag and self.drag[0] == name:
                 self.drag = self.frame = None
@@ -159,7 +187,10 @@ class Widgets:
     def paint(self, name, surface, canvas):
         d = self.desktop
         d.background(surface, canvas)
-        canvas.text(15, 3, canvas.width - 30, 24, name, 11, d.colors["muted"], 600)
+        if name in ("Performance", "Battery", "Network"):
+            glyph = {"Performance": "\ue9d9", "Battery": "\ue83f", "Network": "\ue968"}[name]
+            canvas.text(15, 6, 17, 19, glyph, 12, d.colors["accent"], 400, True, True)
+            canvas.text(36, 5, canvas.width - 55, 21, name, 11, d.colors["muted"], 600)
         now = datetime.now()
         if name == "Clock":
             self.clock(surface, canvas, now)
@@ -200,9 +231,9 @@ class Widgets:
                 canvas.line(x, y, x + sin(angle) * r * length, y - cos(angle) * r * length,
                             d.colors["text"], line_width)
         else:
-            size = min(35, max(18, int((canvas.width - 24) / (8 if seconds else 6))))
+            size = min(44, max(18, int((canvas.width - 24) / (7 if seconds else 5))))
             value = clock_model.time_text(now, d.cfg["clock_format"], seconds)
-            canvas.text(13, 27, canvas.width - 26, canvas.height - (57 if expanded else 36), value,
+            canvas.text(13, 8, canvas.width - 26, canvas.height - (35 if expanded else 16), value,
                         size, d.colors["text"], 600, True)
         if expanded:
             canvas.text(9, canvas.height - 28, canvas.width - 18, 22,
@@ -214,7 +245,7 @@ class Widgets:
         sunday = d.cfg["week_sunday"]
         width = (canvas.width - 22) / 7
         step = (canvas.height - 58) / 6
-        canvas.text(13, 23, canvas.width - 90, 24, f"{calendar.month_abbr[month]} {year}", 17, d.colors["text"], 600)
+        canvas.text(15, 13, canvas.width - 90, 31, f"{calendar.month_name[month]} {year}", 18, d.colors["text"], 600)
         d.button(canvas, canvas.width - 68, 20, 26, 27, "‹", lambda: self.shift(-1), surface)
         d.button(canvas, canvas.width - 38, 20, 26, 27, "›", lambda: self.shift(1), surface)
         weekdays = "SMTWTFS" if sunday else "MTWTFSS"
@@ -224,18 +255,31 @@ class Widgets:
             for i, day in enumerate(row):
                 if not day:
                     continue
-                x, y = 11 + i * width, 58 + row_index * step
+                x, y = 11 + i * width + self.month_offset, 58 + row_index * step
                 today = (year, month, day) == (now.year, now.month, now.day)
                 if today or self.selected_day == day:
-                    canvas.plate(x + 3, y + 1, width - 6, step - 2, d.colors["tile"], 9, 190)
+                    canvas.plate(x + 3, y + 1, width - 6, step - 2, d.colors["accent"] if today else d.colors["tile"], 10, 235)
                 canvas.text(x, y, width, step, str(day), 11 if step > 13 else 8,
-                            d.colors["accent"] if today else d.colors["text"], 700 if today else 400, True)
+                            d.colors["solid"] if today else d.colors["text"], 700 if today else 400, True)
                 canvas.hit(x, y, width, step, lambda day=day: d.defer(self.select, day))
 
     def shift(self, delta):
         now = datetime.now()
         self.calendar_month = clock_model.month_shift(*(self.calendar_month or (now.year, now.month)), delta)
         self.select(0)
+        if self.month_timer:
+            self.desktop.root.after_cancel(self.month_timer)
+            self.month_timer = None
+        speed = self.desktop.cfg["animation_speed"]
+        if speed:
+            self.animate_month(monotonic(), delta * 7, .15 * 100 / speed)
+
+    def animate_month(self, start, distance, duration):
+        elapsed = min(1, (monotonic() - start) / duration)
+        self.month_offset = distance * (1 - elapsed) ** 3
+        self.surfaces["Calendar"].redraw()
+        self.month_timer = (self.desktop.root.after(16, self.animate_month, start, distance, duration)
+                            if elapsed < 1 else None)
 
     def select(self, day):
         self.selected_day = day
@@ -246,17 +290,19 @@ class Widgets:
         media = d.island_controller.media
         data = media.playback
         playing = d.cfg["media_enabled"] and data.session
-        if not playing or not canvas.artwork(14, 31, 49, media.art, 9):
-            canvas.plate(14, 31, 49, 49, d.colors["tile"], 9, 145)
-            canvas.text(14, 31, 49, 49, "\ue189", 22, d.colors["text"], 500, True, True)
-        canvas.text(74, 30, canvas.width - 85, 25, data.title if playing else "No media playing",
-                    14, d.colors["text"], 600)
+        if not playing or not canvas.artwork(14, 14, 52, media.art, 9):
+            canvas.plate(14, 14, 52, 52, d.colors["tile"], 9, 145)
+            canvas.text(14, 14, 52, 52, "\ue189", 22, d.colors["text"], 500, True, True)
+        canvas.text(77, 14, canvas.width - 88, 27, data.title if playing else "No media playing",
+                    16, d.colors["text"], 600)
         if playing:
-            canvas.text(74, 53, canvas.width - 85, 20, data.artist, 11, d.colors["muted"])
+            canvas.text(77, 42, canvas.width - 88, 20, data.artist, 11, d.colors["muted"])
+        if not playing:
+            return
         bar_y = canvas.height - 40
-        canvas.plate(73, bar_y - 7, canvas.width - 87, 2, d.colors["line"], 1, 125)
+        canvas.plate(17, bar_y - 7, canvas.width - 34, 3, d.colors["line"], 1, 125)
         if playing and data.duration:
-            canvas.plate(73, bar_y - 7, (canvas.width - 87) * data.elapsed() / data.duration,
+            canvas.plate(17, bar_y - 7, (canvas.width - 34) * data.elapsed() / data.duration,
                          2, d.colors["accent"], 1, 228)
         for i, (action, glyph) in enumerate((("previous", "\ue100"), ("toggle", "\ue103" if data.playing else "\ue102"),
                                             ("next", "\ue101"))):
@@ -275,17 +321,38 @@ class Widgets:
                 canvas.text(15, y, width - 50, 17, label, 11, d.colors["text"], 600)
                 canvas.text(canvas.width - 55, y, 40, 17, "—" if value is None else f"{value}%",
                             11, d.colors["muted"], center=True)
-                canvas.plate(16, y + step - 8, width - 1, 2.4, d.colors["line"], 1.2, 110)
-                if value is not None:
-                    canvas.plate(16, y + step - 8, (width - 1) * value / 100, 2.4,
-                                 d.colors["accent"], 1.2, 218)
+                channel = (0, 2, 1)[i]
+                previous = None
+                for j, sample in enumerate(self.history):
+                    measure = sample[channel]
+                    if measure is None:
+                        previous = None
+                        continue
+                    point = (72 + (canvas.width - 134) * j / max(1, len(self.history) - 1),
+                             y + step - 5 - (step - 9) * measure / 100)
+                    if previous:
+                        canvas.line(*previous, *point, ("#84cfe6", "#b7a4ec", "#8dd3aa")[i], 1.6)
+                    previous = point
         else:
             if name == "Battery":
                 value = "Unavailable" if battery is None else f"{battery}%"
                 detail = "Charging" if charging else "Power settings"
                 page = "batterysaver"
+                x = canvas.width - 65
+                canvas.plate(x, 37, 42, 19, d.colors["line"], 5, 170)
+                canvas.plate(x + 43, 42, 3, 9, d.colors["line"], 1, 170)
+                if battery is not None:
+                    color = "#a5deb3" if charging else d.colors["accent"]
+                    fill = 36 * battery / 100
+                    canvas.plate(x + 3, 40, fill, 13, color, 3, 226)
+                    if charging and fill >= 6:
+                        phase = datetime.now().second % 5 / 4
+                        canvas.plate(x + 3 + (fill - 5) * phase, 41, 5, 11, "#ffffff", 2, 140)
             else:
-                value = "Connected" if connected else "Offline"
+                value = self.network_detail or ("Connected" if connected else "Offline")
                 detail, page = "Network settings", "network-status"
-            canvas.text(15, 25, width, 37, value, 21, d.colors["text"], 600)
+                for i in range(3):
+                    canvas.plate(canvas.width - 44 + i * 8, 53 - i * 6, 5, 6 + i * 6,
+                                 d.colors["accent"] if connected else d.colors["line"], 2, 205)
+            canvas.text(15, 25, canvas.width - 82, 37, value, 19, d.colors["text"], 600)
             d.button(canvas, 13, 64, width, 24, detail, lambda: shell.open_setting(page), surface)

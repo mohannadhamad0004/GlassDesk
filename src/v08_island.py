@@ -73,13 +73,18 @@ class Island:
             if due:
                 self.next_agents = monotonic() + 8
 
+            read_network = widgets and widgets.visible("Network")
             def sample():
-                return self.telemetry.sample(), platform_api.agent_processes() if due else None
+                return (self.telemetry.sample(), platform_api.agent_processes() if due else None,
+                        shell.network_interface() if read_network else None)
 
             def loaded(result):
                 self.sample_pending = False
                 if not isinstance(result, Exception):
-                    values, agents = result
+                    values, agents, interface = result
+                    if widgets:
+                        widgets.history.append(values[:3])
+                        widgets.network_detail = interface if values[-1] else None
                     self.samples = values
                     if agents is not None:
                         self.agents = [name for name in agents if name in ("Codex", "Claude")]

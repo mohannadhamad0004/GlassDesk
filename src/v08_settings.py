@@ -16,6 +16,10 @@ DEFAULTS = {
     "appearance": "System",
     "material": "Acrylic",
     "intensity": 76,
+    "dock_thickness": 54,
+    "dock_icon": 30,
+    "dock_spacing": 12,
+    "dock_transparency": 46,
     "radius": 20,
     "tint": "",
     "dock_autohide": False,
@@ -71,7 +75,9 @@ def normalize(raw, legacy=False):
         for key in ("dock_autohide", "media_enabled", "widgets_locked", "startup_animation", "suppress_fullscreen"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
-        for key, low, high in (("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200)):
+        for key, low, high in (("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200),
+                               ("dock_thickness", 44, 86), ("dock_icon", 20, 48),
+                               ("dock_spacing", 4, 26), ("dock_transparency", 0, 90), ("opacity", 10, 100)):
             if type(raw.get(key)) is int:
                 result[key] = max(low, min(high, raw[key]))
         monitor = raw.get("monitor")
