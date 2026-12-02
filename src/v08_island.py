@@ -58,12 +58,10 @@ class Island:
         d = self.desktop
         if not d.running:
             return
-        fullscreen = native.fullscreen_on(d.area)
+        fullscreen = d.cfg["suppress_fullscreen"] and native.fullscreen_on(d.area)
         if fullscreen != self.fullscreen:
             self.fullscreen = fullscreen
-            d.place_island()
-            if hasattr(d, "widgets"):
-                d.widgets.layout()
+            d.layout()
         widgets = getattr(d, "widgets", None)
         music_visible = widgets is not None and widgets.visible("Music")
         telemetry_visible = widgets is not None and widgets.telemetry_visible()

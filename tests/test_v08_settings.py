@@ -9,6 +9,12 @@ import v08_settings as settings
 
 
 class SettingsTests(unittest.TestCase):
+    def test_display_selection_accepts_windows_device_and_named_modes(self):
+        for display in ("Cursor", "Primary", r"\\.\DISPLAY2"):
+            self.assertEqual(settings.normalize({"monitor": display})["monitor"], display)
+        self.assertEqual(settings.normalize({"monitor": "DISPLAY2"})["monitor"], "Cursor")
+        self.assertFalse(settings.normalize({"suppress_fullscreen": False})["suppress_fullscreen"])
+
     def test_widget_appearance_and_animation_preferences_round_trip(self):
         raw = {"version": 8, "clock_face": "analog", "material": "Blur",
                "startup_animation": False, "animation_speed": 0, "media_enabled": False,

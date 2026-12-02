@@ -36,7 +36,7 @@ class Hotkeys:
         self.events=queue.SimpleQueue(); self.enabled=False; self.thread=None; self.tid=0; self.stop=threading.Event(); self.fallback=True
     def start(self,enabled,fallback=True):
         self.enabled=enabled; self.fallback=fallback
-        if WINDOWS:
+        if WINDOWS and (enabled or fallback):
             self.thread=threading.Thread(target=self._run,daemon=True); self.thread.start()
     def close(self):
         self.stop.set(); self.enabled=False

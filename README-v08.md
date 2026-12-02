@@ -1,14 +1,22 @@
 # GlassDesk v0.8
 
-Run `Start-GlassDesk-v08.cmd` on Windows 11 with Python and Tcl/Tk from the Python installer. Close other GlassDesk versions first. Use the **GD** edge button or the GlassDesk tray icon to show or hide the overlays. Right-click either to open Settings, control individual surfaces, or exit. The default keyboard shortcut is Ctrl+Alt+G.
+### Install, update, and recover
+
+On Windows 11 x64, extract the entire portable ZIP to a folder you own and open **GlassDesk.exe**. The archive includes its own Python and Tcl/Tk runtime. From a source checkout, run `Start-GlassDesk-v08.cmd` with an existing Python installation that includes Tcl/Tk. Close other GlassDesk versions first. Use the **GD** edge button, tray icon, or Ctrl+Alt+G to show or hide the overlays. Right-click the edge button or tray icon for Settings and Exit.
+
+To update, exit GlassDesk and extract the new release to a separate folder. Your profiles live outside the application folder. If you enabled **Start GlassDesk when I sign in**, turn it off before moving to the new folder, then enable it again from the new build. To uninstall the portable edition, turn off the sign-in shortcut, exit GlassDesk, and remove the extracted application folder. Keep the profile if you plan to reinstall. Delete only `settings-v08.json` if you want to discard the v0.8 profile.
+
+Run `GlassDesk.exe --safe` from the extracted folder to start with solid surfaces and Settings open. From source, use `Start-GlassDesk-v08-Safe.cmd`. The native Windows taskbar remains in service during every v0.8 mode. The included `Restore-Taskbar-Settings.cmd` can open the Windows taskbar settings page if older versions changed that preference.
 
 GlassDesk v0.8 uses a separate `%LOCALAPPDATA%\GlassDesk\settings-v08.json` file. On first launch it reads v0.7 preferences and pins from `settings.json`. Imported pins keep their order. The v0.7 launchers still read their original file.
 
 The dock, island, and widgets each render their contents into their own Win32 window. Acrylic is optional. It uses a Windows accent policy that can change between Windows releases. GlassDesk falls back to solid when the API is unavailable or rejected, Windows transparency is disabled, high contrast is active, or safe mode is selected. Windows chooses the acrylic corner shape. The full radius setting is available in solid mode.
 
-Use `Start-GlassDesk-v08-Safe.cmd` to start with solid surfaces and open Settings. Use `--settings <path>` with either v0.8 launcher for a disposable profile.
+Use `--settings <path>` with either v0.8 launcher for a disposable profile. Use `--show-settings` to open Settings at launch.
 
 Run the regression suite with `py -3 -B -m unittest discover -s tests -v`.
+
+To reproduce the portable build from a Windows x64 Git checkout, run `py -3 -B tools/build_portable.py <output.zip> --source <source.zip>`. The build uses the current CPython installation and Windows' installed .NET Framework C# compiler.
 
 ## Floating Dock
 
@@ -37,6 +45,23 @@ Choose a digital or analog clock, optional seconds, 12- or 24-hour time, and a d
 In **Appearance**, choose Acrylic, Blur, or Solid, and adjust the tint, opacity, corner radius, and animation speed. Windows controls the blur radius for each glass material. Appearance changes update visible overlays immediately. **Startup & Recovery** includes optional launch at Windows sign-in. It creates a single GlassDesk shortcut in the current user's Startup folder only when enabled, and removes it when disabled. Startup changes are disabled for alternate settings profiles and during safe mode.
 
 The Windows checks used a synthetic music fixture, actual telemetry, and a disposable widget layout. Moving and resizing the analog clock persisted, the calendar moved to the next month, and the Appearance tab and Blur material rendered. Startup shortcut creation, replacement, and removal were exercised in a temporary folder.
+
+## Release validation
+
+The portable executable launched successfully from an extracted path with spaces. A desktop test ran the bundled runtime with a fresh disposable profile. Mouse recovery and delivery of the registered hotkey's window message both toggled the overlays. Terminating the owned test app left no windows and preserved the native taskbar state. A subsequent launch read the same profile bytes.
+
+Desktop measurements on Windows 11 build 26300, one 1920×1080 display at 96 DPI, with media disabled in the disposable profile:
+
+| Measurement | Result |
+| --- | ---: |
+| Process start to expected dock and island bounds | 1.05 s |
+| Idle CPU over 5 seconds | 0.31% of one logical core |
+| Idle working set | 60.4 MiB |
+| Active CPU during repeated hover and resize | 18.64% of one logical core |
+| Active working set / peak | 60.7 / 60.8 MiB |
+| Median island resize response, eight transitions | 265 ms |
+
+The host exposed one display. A negative-origin, 150% monitor geometry case is covered by regression tests. Physical Windows-key shortcuts, mixed-DPI and multi-monitor behavior, and live Store activation remain pending. Windows refused to foreground the isolated maximized/fullscreen test window. Those foreground scenarios need a live retest. Live playback transport control and system notifications remain outside the verified feature set.
 
 ## M1 Windows validation
 

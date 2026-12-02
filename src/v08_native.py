@@ -45,6 +45,10 @@ class Monitor(C.Structure):
     _fields_ = [("size", D), ("monitor", W.RECT), ("work", W.RECT), ("flags", D)]
 
 
+class DisplayInfo(Monitor):
+    _fields_ = [("device", W.WCHAR * 32)]
+
+
 class Accent(C.Structure):
     _fields_ = [("state", I), ("flags", I), ("color", D), ("animation", I)]
 
@@ -198,8 +202,26 @@ def cursor():
     return point.x, point.y
 
 
-def desktop(primary=False):
-    monitor = monitor_at(W.POINT(*((0, 0) if primary else cursor())), 2)
+def display_handles():
+    handles = {}
+    callback = C.WINFUNCTYPE(BOOL, P, P, RECT, W.LPARAM)
+
+    @callback
+    def collect(handle, dc, rect, parameter):
+        display = DisplayInfo()
+        display.size = C.sizeof(display)
+        if get_monitor(handle, C.cast(C.byref(display), C.POINTER(Monitor))):
+            handles[display.device] = handle
+        return True
+
+    bind(user, "EnumDisplayMonitors", BOOL, P, RECT, callback, W.LPARAM)(None, None, collect, 0)
+    return handles
+
+
+def desktop(primary=False, device=None, point=None):
+    monitor = display_handles().get(device) if device else None
+    if not monitor:
+        monitor = monitor_at(W.POINT(*(point or ((0, 0) if primary or device else cursor()))), 2)
     info = Monitor(C.sizeof(Monitor))
     if not get_monitor(monitor, C.byref(info)):
         raise C.WinError()
@@ -400,6 +422,7 @@ class Surface:
         self.scale = 1
         self.appearance = None
         self.animation_speed = 100
+        self.buffer = None
         self.bounds = None
         self.position = None
         self.glass = self.visible = self.tracking = False
@@ -565,6 +588,7 @@ class Surface:
             if not self.animate(120, 0x00050008):
                 show_window(self.hwnd, 0)
             self.visible = False
+            self.release_buffer()
 
     def animate(self, duration, flags):
         return self.animation_speed and animate_window(
@@ -576,32 +600,51 @@ class Surface:
     def paint(self):
         ps = Paint()
         dc = begin(self.hwnd, C.byref(ps))
-        mem = bmp = old = None
         try:
             rect = W.RECT()
             client_rect(self.hwnd, C.byref(rect))
             w, h = rect.right, rect.bottom
-            mem = make_dc(dc)
-            bmp = bitmap(dc, w, h) if mem and w and h else None
-            old = select(mem, bmp) if bmp else None
-            canvas = Canvas(mem if old else dc, self.scale, w / self.scale, h / self.scale)
+            if not w or not h:
+                return
+            mem = self.buffer_for(dc, w, h)
+            canvas = Canvas(mem or dc, self.scale, w / self.scale, h / self.scale)
             try:
                 self.render(self, canvas)
                 self.hits = canvas.hits
             finally:
                 canvas.close()
-            if old:
+            if mem:
                 blit(dc, 0, 0, w, h, mem, 0, 0, 0x00CC0020)
         finally:
-            if old:
-                select(mem, old)
-            if bmp:
-                delete(bmp)
-            if mem:
-                delete_dc(mem)
             end(self.hwnd, C.byref(ps))
 
+    def buffer_for(self, dc, width, height):
+        if self.buffer and self.buffer[:2] == (width, height):
+            return self.buffer[2]
+        self.release_buffer()
+        mem = make_dc(dc)
+        if not mem:
+            return None
+        bmp = bitmap(dc, width, height)
+        old = select(mem, bmp) if bmp else None
+        if old and old != P(-1).value:
+            self.buffer = width, height, mem, bmp, old
+            return mem
+        if bmp:
+            delete(bmp)
+        delete_dc(mem)
+        return None
+
+    def release_buffer(self):
+        if self.buffer:
+            _, _, mem, bmp, old = self.buffer
+            self.buffer = None
+            select(mem, old)
+            delete(bmp)
+            delete_dc(mem)
+
     def close(self):
+        self.release_buffer()
         if self.tray:
             notify(2, C.byref(self.tray))
             self.tray = None

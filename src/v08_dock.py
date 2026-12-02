@@ -91,7 +91,7 @@ class Dock:
         d = self.desktop
         cfg = d.cfg
         edge = cfg["dock_position"]
-        show = cfg["dock"] and d.summoned
+        show = cfg["dock"] and d.summoned and not d.island_controller.fullscreen
         self.update_icons([pin["path"] for pin in cfg["shortcuts"]])
         if not show:
             self.dismiss_previews()

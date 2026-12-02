@@ -12,6 +12,14 @@ import window_tracker
 
 class V08ParityTests(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
+    def test_overlay_geometry_uses_scaled_secondary_work_area(self):
+        from v08 import edge_position
+
+        area = (-2560, -220, 0, 1180)
+        self.assertEqual(edge_position(area, 1.5, 406, 210, "top"), (-1585, -202))
+        self.assertEqual(edge_position(area, 1.5, 406, 210, "left", "end"), (-2542, 847))
+
+    @unittest.skipUnless(sys.platform == "win32", "v0.8 desktop is Windows-only")
     def test_island_geometry_and_media_progress(self):
         from unittest.mock import patch
         from v08_island import COMPACT, EXPANDED, Island, timestamp

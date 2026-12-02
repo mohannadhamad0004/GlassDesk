@@ -1,6 +1,7 @@
 """GlassDesk's Windows desktop shell. The v0.7 launchers remain available."""
 
 import argparse
+from collections import defaultdict
 import ctypes as C
 from datetime import datetime
 from pathlib import Path
@@ -75,6 +76,8 @@ class Desktop:
         self.layout_pending = False
         self.running = True
         self.window_list = []
+        self.windows_by_path = {}
+        self.windows_by_app = {}
         self.resolved = {}
         self.window_pending = False
         self.window_paths = None
@@ -83,7 +86,7 @@ class Desktop:
         self.clock_minute = datetime.now().replace(second=0, microsecond=0)
         if not native.gdiplus_ready():
             self.status = "GDI+ is unavailable; using the GDI text fallback."
-        self.area, self.scale = native.desktop(primary=True)
+        self.select_display(primary=True)
         self.dock_controller = v08_dock.Dock(self)
         self.dock = self.dock_controller.surface
         self.island_controller = v08_island.Island(self)
@@ -100,7 +103,6 @@ class Desktop:
         self.layout(startup=True)
         self.root.after(1000, self.tick)
         self.root.after(25, self.poll_hotkeys)
-        self.root.after(60, self.poll_windows)
         self.root.after(500, self.scan_windows)
         if safe or show_settings:
             self.open_settings()
@@ -127,8 +129,15 @@ class Desktop:
 
     def display_changed(self):
         self.layout_pending = False
-        self.area, self.scale = native.desktop(primary=True)
+        left, top, right, bottom = self.area
+        self.select_display(point=((left + right) // 2, (top + bottom) // 2))
         self.layout()
+
+    def select_display(self, primary=False, point=None):
+        monitor = self.cfg["monitor"]
+        pinned = monitor if monitor not in ("Cursor", "Primary") else None
+        self.area, self.scale = native.desktop(primary or monitor == "Primary", device=pinned,
+                                               point=point if monitor == "Cursor" else None)
 
     def palette(self):
         appearance = self.cfg["appearance"]
@@ -158,11 +167,17 @@ class Desktop:
         self.place_dock()
         self.place_island()
         self.widgets.layout()
-        x, y = edge_position(self.area, self.scale, 44, 22, "bottom", "end", 8)
-        self.recovery.place(x, y, 44, 22, self.scale, True)
+        self.place_recovery()
         if startup:
             for surface in self.surfaces:
                 surface.animation_speed = speed
+
+    def place_recovery(self):
+        if self.island_controller.fullscreen:
+            self.recovery.hide()
+            return
+        x, y = edge_position(self.area, self.scale, 44, 22, "bottom", "end", 8)
+        self.recovery.place(x, y, 44, 22, self.scale, True)
 
     def place_island(self):
         w, h = self.island_controller.dimensions()
@@ -208,11 +223,11 @@ class Desktop:
 
     def app_windows(self, target):
         if not target:
-            return []
+            return ()
         if app_catalog.is_app_id(target):
-            return window_tracker.matches_app_id(target[len(app_catalog.APP_PREFIX):], self.window_list)
+            return self.windows_by_app.get(target[len(app_catalog.APP_PREFIX):].casefold(), ())
         resolved = self.resolved.get(target, target)
-        return window_tracker.matches(resolved, self.window_list)
+        return self.windows_by_path.get(window_tracker.key(resolved), ())
 
     def scan_windows(self):
         if not self.running:
@@ -234,7 +249,7 @@ class Desktop:
                 self.window_results.put(result)
 
             threading.Thread(target=work, daemon=True).start()
-        self.root.after(1500, self.scan_windows)
+        self.root.after(1700 if self.dock.visible else 4500, self.scan_windows)
 
     def poll_windows(self):
         if not self.running:
@@ -247,15 +262,21 @@ class Desktop:
             self.window_pending = False
             if error is not None:
                 self.status = f"Window tracking unavailable: {error}"
+                self.window_paths = None
             else:
                 changed = resolved != self.resolved or windows != self.window_list
                 self.resolved, self.window_list = resolved, windows
-                if changed and self.dock.visible:
-                    self.dock.redraw()
+                if changed:
+                    paths, apps = defaultdict(list), defaultdict(list)
+                    for window in windows:
+                        paths[window_tracker.key(window.path)].append(window)
+                        if window.app_id:
+                            apps[window.app_id.casefold()].append(window)
+                    self.windows_by_path, self.windows_by_app = paths, apps
+                    if self.dock.visible:
+                        self.dock.redraw()
             if self.prefs and self.prefs.winfo_exists():
                 self.pref_status.set(self.status)
-        self.root.after(60, self.poll_windows)
-
     def poll_hotkeys(self):
         if not self.running:
             return
@@ -267,6 +288,7 @@ class Desktop:
             action(*args)
         if not self.running:
             return
+        self.poll_windows()
         while True:
             try:
                 event = self.hotkeys.events.get_nowait()
@@ -280,7 +302,7 @@ class Desktop:
                 self.status = "The fallback shortcut is in use. Use the screen edge button."
         if self.prefs and self.prefs.winfo_exists():
             self.pref_status.set(self.status)
-        self.root.after(25, self.poll_hotkeys)
+        self.root.after(25 if self.summoned else 60, self.poll_hotkeys)
 
     def show_windows(self, action, target):
         windows = self.app_windows(target) if action == "custom" else []
@@ -329,7 +351,8 @@ class Desktop:
     def toggle(self):
         self.summoned = not self.summoned
         if self.summoned:
-            self.area, self.scale = native.desktop()
+            self.select_display()
+            self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
         self.layout()
 
     def tray_action(self, context):
@@ -396,7 +419,15 @@ class Desktop:
         if key == "overlay_hotkey":
             self.refresh_hotkey()
         if key == "win_tap":
-            self.hotkeys.enabled = value and not self.safe
+            enabled = value and not self.safe
+            if enabled and not self.hotkeys.thread:
+                self.hotkeys.start(True, fallback=False)
+            else:
+                self.hotkeys.enabled = enabled
+        if key == "monitor":
+            self.select_display()
+        if key in ("monitor", "suppress_fullscreen"):
+            self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
         self.layout()
         if self.prefs and self.prefs.winfo_exists():
             variable = self.pref_values.get(key)
@@ -473,6 +504,11 @@ class Desktop:
         ttk.Button(pages["Placement"], text="Manage dock pins", command=self.dock_controller.library).pack(anchor="w", pady=4)
         option("Placement", "island_edge", "Island edge", settings.EDGES)
         option("Placement", "island_align", "Island alignment", ("start", "center", "end"))
+        displays = tuple(native.display_handles())
+        if self.cfg["monitor"] not in ("Primary", "Cursor", *displays):
+            displays += (self.cfg["monitor"],)
+        option("Placement", "monitor", "Display", ("Cursor", "Primary", *displays))
+        check("Placement", "suppress_fullscreen", "Hide overlays over fullscreen apps")
         check("Placement", "media_enabled", "Show Windows media in the island and widgets")
         check("Widgets", "widget", "Show widgets")
         check("Widgets", "widgets_locked", "Lock widget positions and sizes")

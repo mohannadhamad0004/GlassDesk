@@ -1,6 +1,6 @@
 # GlassDesk 0.7 — Independent Panel
 
-The separate v0.8 implementation and its Windows validation notes are documented in [README-v08.md](README-v08.md).
+For the v0.8 portable build, installation instructions, and Windows validation, see [README-v08.md](README-v08.md). The rest of this guide covers v0.7.
 
 Free, local, reversible Windows desktop overlay. Python 3.10+ with Tcl/Tk; no extra Python packages or administrator access. Close the previous GlassDesk version, extract the ZIP and double-click `Start-GlassDesk.cmd`. Do not run two versions together.
 

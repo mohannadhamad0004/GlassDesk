@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import re
 from tempfile import NamedTemporaryFile
 
 import config
@@ -24,6 +25,8 @@ DEFAULTS = {
     "clock_face": "digital",
     "animation_speed": 100,
     "startup_animation": True,
+    "monitor": "Cursor",
+    "suppress_fullscreen": True,
     "overlay_hotkey": "Ctrl+Alt+G",
     "widgets_locked": True,
     "widget_layout": {},
@@ -65,12 +68,15 @@ def normalize(raw, legacy=False):
         }.items():
             if raw.get(key) in options:
                 result[key] = raw[key]
-        for key in ("dock_autohide", "media_enabled", "widgets_locked", "startup_animation"):
+        for key in ("dock_autohide", "media_enabled", "widgets_locked", "startup_animation", "suppress_fullscreen"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
         for key, low, high in (("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200)):
             if type(raw.get(key)) is int:
                 result[key] = max(low, min(high, raw[key]))
+        monitor = raw.get("monitor")
+        if isinstance(monitor, str) and (monitor in ("Primary", "Cursor") or re.fullmatch(r"\\\\\.\\DISPLAY[1-9][0-9]*", monitor)):
+            result["monitor"] = monitor
         tint = raw.get("tint")
         if isinstance(tint, str) and len(tint) == 7 and tint.startswith("#"):
             if all(char in "0123456789abcdefABCDEF" for char in tint[1:]):
