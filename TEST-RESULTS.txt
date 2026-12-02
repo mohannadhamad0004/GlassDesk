@@ -1,0 +1,33 @@
+test_discovery_and_search (test_glassdesk.CatalogTest.test_discovery_and_search) ... ok
+test_pin_reorder_and_duplicate (test_glassdesk.CatalogTest.test_pin_reorder_and_duplicate) ... ok
+test_png (test_glassdesk.CatalogTest.test_png) ... ok
+test_agents (test_glassdesk.ConfigTest.test_agents) ... ok
+test_defaults_and_bad_values (test_glassdesk.ConfigTest.test_defaults_and_bad_values) ... ok
+test_invalid_launch (test_glassdesk.ConfigTest.test_invalid_launch) ... ok
+test_metrics (test_glassdesk.ConfigTest.test_metrics) ... ok
+test_position (test_glassdesk.ConfigTest.test_position) ... ok
+test_save_and_load (test_glassdesk.ConfigTest.test_save_and_load) ... ok
+test_shortcuts_limit (test_glassdesk.ConfigTest.test_shortcuts_limit) ... ok
+test_overlay_interactions (test_glassdesk.UITest.test_overlay_interactions) ... ok
+test_animation_indicators_and_window_dispatch (test_v04.DockTests.test_animation_indicators_and_window_dispatch) ... ok
+test_config_migration (test_v04.TrackingTests.test_config_migration) ... ok
+test_exact_path_and_multiple_windows (test_v04.TrackingTests.test_exact_path_and_multiple_windows) ... ok
+test_non_windows_glass_fallback (test_v04.TrackingTests.test_non_windows_glass_fallback) ... ok
+test_resolve_direct_executable (test_v04.TrackingTests.test_resolve_direct_executable) ... ok
+test_calendar (test_v05.ClockTests.test_calendar) ... ok
+test_format (test_v05.ClockTests.test_format) ... ok
+test_migration (test_v05.ClockTests.test_migration) ... ok
+test_ui (test_v05.ClockTests.test_ui) ... ok
+test_catalog (test_v06.NewFeatures.test_catalog) ... ok
+test_links (test_v06.NewFeatures.test_links) ... ok
+test_on_demand_layout (test_v06.NewFeatures.test_on_demand_layout) ... ok
+test_win_chord_modifiers (test_v06.NewFeatures.test_win_chord_modifiers) ... ok
+test_win_tap (test_v06.NewFeatures.test_win_tap) ... ok
+test_panel_hide_and_restore (test_v07.IndependentPanelTests.test_panel_hide_and_restore) ... ok
+test_panel_only_reopen (test_v07.IndependentPanelTests.test_panel_only_reopen) ... ok
+test_version_migration (test_v07.IndependentPanelTests.test_version_migration) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 4.049s
+
+OK
