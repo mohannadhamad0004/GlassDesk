@@ -33,9 +33,9 @@ class WinTap:
 
 class Hotkeys:
     def __init__(self):
-        self.events=queue.SimpleQueue(); self.enabled=False; self.thread=None; self.tid=0; self.stop=threading.Event()
-    def start(self,enabled):
-        self.enabled=enabled
+        self.events=queue.SimpleQueue(); self.enabled=False; self.thread=None; self.tid=0; self.stop=threading.Event(); self.fallback=True
+    def start(self,enabled,fallback=True):
+        self.enabled=enabled; self.fallback=fallback
         if WINDOWS:
             self.thread=threading.Thread(target=self._run,daemon=True); self.thread.start()
     def close(self):
@@ -78,10 +78,11 @@ class Hotkeys:
             return next_hook(None,code,wp,lp)
         handle=None; registered=False
         try:
-            registered=bool(register(None,1,0x4000|0x0001|0x0002,0x47))
+            if self.fallback:
+                registered=bool(register(None,1,0x4000|0x0001|0x0002,0x47))
             handle=set_hook(13,hook,module(None),0)
             if not handle: self.events.put('win_unavailable')
-            if not registered: self.events.put('fallback_unavailable')
+            if self.fallback and not registered: self.events.put('fallback_unavailable')
             while not self.stop.is_set() and u.GetMessageW(C.byref(msg),None,0,0)>0:
                 if msg.message==0x312 and msg.wParam==1: self.events.put('toggle')
                 else: u.TranslateMessage(C.byref(msg)); u.DispatchMessageW(C.byref(msg))

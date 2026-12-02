@@ -4,16 +4,21 @@ import argparse
 import ctypes as C
 from datetime import datetime
 from pathlib import Path
+import queue
 import sys
+import threading
 import tkinter as tk
 from tkinter import colorchooser, ttk
 import winreg
 
+import app_catalog
 import clock_model
 import config
+import hotkeys
 import platform_api
 import v08_native as native
 import v08_settings as settings
+import window_tracker
 
 
 PALETTES = {
@@ -53,8 +58,8 @@ def edge_position(area, scale, w, h, edge, align="center", inset=12):
 
 
 class Desktop:
-    def __init__(self, root, path, safe=False):
-        self.root, self.path, self.safe = root, Path(path), safe
+    def __init__(self, root, path, safe=False, backend=None):
+        self.root, self.path, self.safe, self.backend = root, Path(path), safe, backend
         self.cfg = settings.load(path)
         if not self.path.exists():
             settings.save(self.cfg, self.path)
@@ -64,6 +69,15 @@ class Desktop:
         self.status = ""
         self.hotkey_registered = False
         self.layout_pending = False
+        self.running = True
+        self.window_list = []
+        self.resolved = {}
+        self.window_pending = False
+        self.window_paths = None
+        self.window_results = queue.SimpleQueue()
+        self.clock_minute = datetime.now().replace(second=0, microsecond=0)
+        if not native.gdiplus_ready():
+            self.status = "GDI+ is unavailable; using the GDI text fallback."
         self.area, self.scale = native.desktop(primary=True)
         self.dock = native.Surface("GlassDesk Dock", self.paint_dock, self.surface_event)
         self.island = native.Surface("GlassDesk Island", self.paint_island, self.surface_event)
@@ -71,9 +85,15 @@ class Desktop:
         self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action)
         self.surfaces = [self.dock, self.island, self.clock, self.recovery]
         self.recovery.add_tray()
+        self.recovery.on_close = self.close
+        self.hotkeys = hotkeys.Hotkeys()
+        self.hotkeys.start(self.cfg["win_tap"] and not safe, fallback=False)
         self.refresh_hotkey()
         self.layout()
         self.root.after(1000, self.tick)
+        self.root.after(25, self.poll_hotkeys)
+        self.root.after(60, self.poll_windows)
+        self.root.after(500, self.scan_windows)
         if safe:
             self.open_settings()
 
@@ -117,7 +137,8 @@ class Desktop:
     def layout(self):
         style = self.palette()
         for surface in self.surfaces:
-            surface.style(*style)
+            backend = self.backend or ("accent" if style[0] else "solid")
+            surface.style(*style, backend=backend)
         self.place_dock()
         w, h = (322, 152) if self.expanded else (240, 44)
         edge = self.cfg["island_edge"]
@@ -150,8 +171,103 @@ class Desktop:
         w, h = (count * 50 + 16, 62) if edge in ("top", "bottom") else (62, count * 50 + 16)
         self.place(self.dock, self.cfg["dock"], w, h, edge)
 
+    def app_windows(self, target):
+        if not target:
+            return []
+        if app_catalog.is_app_id(target):
+            return window_tracker.matches_app_id(target[len(app_catalog.APP_PREFIX):], self.window_list)
+        resolved = self.resolved.get(target, target)
+        return window_tracker.matches(resolved, self.window_list)
+
+    def scan_windows(self):
+        if not self.running:
+            return
+        if not self.window_pending:
+            paths = tuple(item["path"] for item in self.cfg["shortcuts"])
+            resolve_paths = paths != self.window_paths
+            previous = dict(self.resolved)
+            self.window_paths = paths
+            self.window_pending = True
+
+            def work():
+                try:
+                    resolved = window_tracker.resolve_shortcuts(paths) if resolve_paths else previous
+                    windows = window_tracker.enumerate_windows(app_ids=True)
+                    result = resolved, windows, None
+                except Exception as error:
+                    result = None, None, error
+                self.window_results.put(result)
+
+            threading.Thread(target=work, daemon=True).start()
+        self.root.after(1500, self.scan_windows)
+
+    def poll_windows(self):
+        if not self.running:
+            return
+        try:
+            resolved, windows, error = self.window_results.get_nowait()
+        except queue.Empty:
+            pass
+        else:
+            self.window_pending = False
+            if error is not None:
+                self.status = f"Window tracking unavailable: {error}"
+            else:
+                changed = resolved != self.resolved or windows != self.window_list
+                self.resolved, self.window_list = resolved, windows
+                if changed and self.dock.visible:
+                    self.dock.redraw()
+            if self.prefs and self.prefs.winfo_exists():
+                self.pref_status.set(self.status)
+        self.root.after(60, self.poll_windows)
+
+    def poll_hotkeys(self):
+        if not self.running:
+            return
+        while True:
+            try:
+                event = self.hotkeys.events.get_nowait()
+            except queue.Empty:
+                break
+            if event == "toggle":
+                self.toggle()
+            elif event == "win_unavailable":
+                self.status = "Windows-key tap is unavailable. Use the configured chord or screen edge button."
+            elif event == "fallback_unavailable":
+                self.status = "The fallback shortcut is in use. Use the screen edge button."
+        if self.prefs and self.prefs.winfo_exists():
+            self.pref_status.set(self.status)
+        self.root.after(25, self.poll_hotkeys)
+
+    def show_windows(self, action, target):
+        windows = self.app_windows(target) if action == "custom" else []
+        if not windows:
+            return
+        menu = tk.Menu(self.root, tearoff=False)
+        for window in windows:
+            menu.add_command(label=window.title, command=lambda window=window: self.focus_window(window))
+        try:
+            menu.tk_popup(*native.cursor())
+        except tk.TclError:
+            if self.running:
+                raise
+        finally:
+            if self.running:
+                menu.grab_release()
+
+    def focus_window(self, window):
+        if self.cfg["on_demand"] and self.cfg["dismiss_on_launch"] and self.summoned:
+            self.toggle()
+        if not window_tracker.activate(window):
+            self.status = "Windows could not focus this window; use the native taskbar."
+            if self.prefs and self.prefs.winfo_exists():
+                self.pref_status.set(self.status)
+
     def background(self, surface, canvas):
-        canvas.box(0, 0, canvas.width, canvas.height, "#000000" if surface.glass else self.colors["solid"])
+        if surface.glass:
+            canvas.box(0, 0, canvas.width, canvas.height, "#000000")
+        else:
+            canvas.box(0, 0, canvas.width, canvas.height, self.colors["solid"])
         radius = min(self.cfg["radius"], canvas.width / 2, canvas.height / 2)
         canvas.box(1, 1, canvas.width - 1, canvas.height - 1, None, radius, self.colors["rim"])
 
@@ -167,8 +283,13 @@ class Desktop:
         vertical = self.cfg["dock_position"] in ("left", "right")
         for i, (_, target, glyph) in enumerate(self.entries()[:8] + [("Settings", ("setup", None), "\ue713")]):
             x, y = (9, 9 + i * 50) if vertical else (9 + i * 50, 9)
+            action, path = target
+            windows = self.app_windows(path) if action == "custom" and path else []
             self.button(canvas, x, y, 44, 44, glyph, lambda target=target: self.launch(*target), surface,
-                        key=target, glyph=len(glyph) == 1 and ord(glyph) > 0xE000)
+                        key=target, glyph=len(glyph) == 1 and ord(glyph) > 0xE000,
+                        context=(lambda target=target: self.show_windows(*target)) if len(windows) > 1 else None)
+            if windows:
+                canvas.ellipse(x + 33, y + 34, 6, "#70D8C4")
 
     def paint_island(self, surface, canvas):
         self.background(surface, canvas)
@@ -227,6 +348,14 @@ class Desktop:
         if action == "setup":
             self.open_settings()
             return
+        if action == "custom":
+            windows = self.app_windows(target)
+            if len(windows) == 1:
+                self.focus_window(windows[0])
+                return
+            if len(windows) > 1:
+                self.show_windows(action, target)
+                return
         try:
             platform_api.launch(action, target)
             if self.cfg["on_demand"] and self.cfg["dismiss_on_launch"] and self.summoned:
@@ -238,6 +367,11 @@ class Desktop:
     def tick(self):
         if self.clock.visible:
             self.clock.redraw()
+        minute = datetime.now().replace(second=0, microsecond=0)
+        if minute != self.clock_minute:
+            self.clock_minute = minute
+            if self.island.visible:
+                self.island.redraw()
         self.root.after(1000, self.tick)
 
     def change(self, key, value):
@@ -250,6 +384,8 @@ class Desktop:
             self.summoned = not value
         if key == "overlay_hotkey":
             self.refresh_hotkey()
+        if key == "win_tap":
+            self.hotkeys.enabled = value and not self.safe
         self.layout()
         if self.prefs and self.prefs.winfo_exists():
             variable = self.pref_values.get(key)
@@ -341,6 +477,10 @@ class Desktop:
             self.change("tint", chosen)
 
     def close(self):
+        if not self.running:
+            return
+        self.running = False
+        self.hotkeys.close()
         for surface in reversed(self.surfaces):
             surface.close()
         self.root.destroy()
@@ -350,12 +490,14 @@ def main():
     parser = argparse.ArgumentParser(description="GlassDesk v0.8")
     parser.add_argument("--settings", type=Path, default=settings.path())
     parser.add_argument("--safe", action="store_true")
+    parser.add_argument("--experimental-backdrop", choices=("desktop", "accent", "solid"),
+                        help="diagnostic-only renderer override; does not change saved preferences")
     args = parser.parse_args()
     native.enable_dpi()
     root = tk.Tk()
     root.withdraw()
     ttk.Style(root).theme_use("vista")
-    Desktop(root, args.settings, args.safe)
+    Desktop(root, args.settings, args.safe, args.experimental_backdrop)
     root.mainloop()
 
 

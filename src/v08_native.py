@@ -3,6 +3,7 @@
 import ctypes as C
 from ctypes import wintypes as W
 from functools import lru_cache
+import time
 import traceback
 
 
@@ -51,6 +52,19 @@ class TrackMouse(C.Structure):
     _fields_ = [("size", D), ("flags", D), ("hwnd", P), ("hover", D)]
 
 
+class FrameMargins(C.Structure):
+    _fields_ = [("left", I), ("right", I), ("top", I), ("bottom", I)]
+
+
+class GdiplusStartupInput(C.Structure):
+    _fields_ = [("version", U), ("debug_callback", P), ("suppress_background", BOOL),
+                ("suppress_codecs", BOOL)]
+
+
+class RectF(C.Structure):
+    _fields_ = [("x", C.c_float), ("y", C.c_float), ("width", C.c_float), ("height", C.c_float)]
+
+
 class NotifyIcon(C.Structure):
     _fields_ = [("size", D), ("hwnd", P), ("id", U), ("flags", U), ("message", U),
                 ("icon", P), ("tip", W.WCHAR * 128), ("state", D), ("state_mask", D),
@@ -63,7 +77,10 @@ create = bind(user, "CreateWindowExW", P, D, W.LPCWSTR, W.LPCWSTR, D, I, I, I, I
 default = bind(user, "DefWindowProcW", L, P, U, W.WPARAM, W.LPARAM)
 destroy = bind(user, "DestroyWindow", BOOL, P)
 show_window = bind(user, "ShowWindow", BOOL, P, I)
+animate_window = bind(user, "AnimateWindow", BOOL, P, U, U)
 set_pos = bind(user, "SetWindowPos", BOOL, P, P, I, I, I, I, U)
+set_timer = bind(user, "SetTimer", P, P, U, U, P)
+kill_timer = bind(user, "KillTimer", BOOL, P, U)
 set_region = bind(user, "SetWindowRgn", I, P, P, BOOL)
 round_region = bind(gdi, "CreateRoundRectRgn", P, I, I, I, I, I, I)
 invalidate = bind(user, "InvalidateRect", BOOL, P, RECT, BOOL)
@@ -98,6 +115,7 @@ draw_text = bind(user, "DrawTextW", I, P, W.LPCWSTR, I, RECT, U)
 create_font = bind(gdi, "CreateFontW", P, *([I] * 5 + [D] * 8 + [W.LPCWSTR]))
 draw_icon = bind(user, "DrawIconEx", BOOL, P, I, I, P, I, I, U, P, U)
 dwm_attr = bind(dwm, "DwmSetWindowAttribute", C.c_long, P, D, P, D)
+extend_frame = bind(dwm, "DwmExtendFrameIntoClientArea", C.c_long, P, C.POINTER(FrameMargins))
 notify = bind(shell, "Shell_NotifyIconW", BOOL, D, C.POINTER(NotifyIcon))
 shell_message = bind(user, "RegisterWindowMessageW", U, W.LPCWSTR)("TaskbarCreated")
 try:
@@ -106,9 +124,63 @@ except AttributeError:
     set_accent = None
 
 
+try:
+    gdiplus = C.WinDLL("gdiplus")
+    gdip_startup = bind(gdiplus, "GdiplusStartup", I, C.POINTER(C.c_size_t),
+                        C.POINTER(GdiplusStartupInput), P)
+    gdip_create_graphics = bind(gdiplus, "GdipCreateFromHDC", I, P, C.POINTER(P))
+    gdip_delete_graphics = bind(gdiplus, "GdipDeleteGraphics", I, P)
+    gdip_page_unit = bind(gdiplus, "GdipSetPageUnit", I, P, I)
+    gdip_smoothing = bind(gdiplus, "GdipSetSmoothingMode", I, P, I)
+    gdip_text_hint = bind(gdiplus, "GdipSetTextRenderingHint", I, P, I)
+    gdip_create_family = bind(gdiplus, "GdipCreateFontFamilyFromName", I, W.LPCWSTR, P, C.POINTER(P))
+    gdip_delete_family = bind(gdiplus, "GdipDeleteFontFamily", I, P)
+    gdip_create_font = bind(gdiplus, "GdipCreateFont", I, P, C.c_float, I, I, C.POINTER(P))
+    gdip_delete_font = bind(gdiplus, "GdipDeleteFont", I, P)
+    gdip_create_brush = bind(gdiplus, "GdipCreateSolidFill", I, D, C.POINTER(P))
+    gdip_delete_brush = bind(gdiplus, "GdipDeleteBrush", I, P)
+    gdip_create_format = bind(gdiplus, "GdipCreateStringFormat", I, I, U, C.POINTER(P))
+    gdip_set_format_flags = bind(gdiplus, "GdipSetStringFormatFlags", I, P, I)
+    gdip_set_format_align = bind(gdiplus, "GdipSetStringFormatAlign", I, P, I)
+    gdip_set_format_line_align = bind(gdiplus, "GdipSetStringFormatLineAlign", I, P, I)
+    gdip_set_format_trimming = bind(gdiplus, "GdipSetStringFormatTrimming", I, P, I)
+    gdip_delete_format = bind(gdiplus, "GdipDeleteStringFormat", I, P)
+    gdip_draw_string = bind(gdiplus, "GdipDrawString", I, P, W.LPCWSTR, I, P,
+                            C.POINTER(RectF), P, P)
+except (AttributeError, OSError):
+    gdiplus = None
+
+_gdiplus_token = C.c_size_t()
+_gdiplus_status = None
+
+
+def gdiplus_ready():
+    global _gdiplus_status
+    if gdiplus is None:
+        return False
+    if _gdiplus_status is None:
+        startup = GdiplusStartupInput(1, None, False, False)
+        _gdiplus_status = gdip_startup(C.byref(_gdiplus_token), C.byref(startup), None)
+    return _gdiplus_status == 0
+
+
 def rgb(value):
     red, green, blue = bytes.fromhex(value.removeprefix("#"))
     return red | green << 8 | blue << 16
+
+
+def argb(value):
+    red, green, blue = bytes.fromhex(value.removeprefix("#"))
+    return 0xFF000000 | red << 16 | green << 8 | blue
+
+
+def set_desktop_acrylic(hwnd, enabled):
+    """Request the documented Windows 11 system Acrylic backdrop."""
+    margins = FrameMargins(-1, -1, -1, -1) if enabled else FrameMargins(0, 0, 0, 0)
+    backdrop = I(3 if enabled else 1)
+    if extend_frame(hwnd, C.byref(margins)) != 0:
+        return False
+    return dwm_attr(hwnd, 38, C.byref(backdrop), C.sizeof(backdrop)) == 0
 
 
 def cursor():
@@ -141,10 +213,25 @@ class Canvas:
     def __init__(self, dc, scale, width, height):
         self.dc, self.scale, self.width, self.height = dc, scale, width, height
         self.hits = []
+        self.graphics = None
+        self.text_backend = "GDI"
+        if gdiplus_ready():
+            graphics = P()
+            if gdip_create_graphics(dc, C.byref(graphics)) == 0:
+                self.graphics = graphics
+                self.text_backend = "GDI+"
+                gdip_page_unit(graphics, 2)
+                gdip_smoothing(graphics, 4)
+                gdip_text_hint(graphics, 3)
         set_mode(dc, 1)
 
     def px(self, value):
         return round(value * self.scale)
+
+    def close(self):
+        if self.graphics:
+            gdip_delete_graphics(self.graphics)
+            self.graphics = None
 
     def rect(self, x, y, w, h):
         return W.RECT(self.px(x), self.px(y), self.px(x + w), self.px(y + h))
@@ -175,7 +262,52 @@ class Canvas:
         select(self.dc, old)
         delete(pen)
 
+    def ellipse(self, x, y, diameter, color):
+        rect = self.rect(x, y, diameter, diameter)
+        brush = make_brush(rgb(color))
+        old = select(self.dc, brush)
+        ellipse(self.dc, rect.left, rect.top, rect.right, rect.bottom)
+        select(self.dc, old)
+        delete(brush)
+
     def text(self, x, y, w, h, value, size, color, weight=400, center=False, icon=False):
+        if self.graphics:
+            family = P()
+            font_handle = P()
+            brush = P()
+            string_format = P()
+            family_name = "Segoe Fluent Icons" if icon else "Segoe UI"
+            try:
+                if gdip_create_family(family_name, None, C.byref(family)) != 0:
+                    return self._gdi_text(x, y, w, h, value, size, color, weight, center, icon)
+                if gdip_create_font(family, float(self.px(size)), int(weight >= 600), 2,
+                                    C.byref(font_handle)) != 0:
+                    return self._gdi_text(x, y, w, h, value, size, color, weight, center, icon)
+                if gdip_create_brush(argb(color), C.byref(brush)) != 0:
+                    return self._gdi_text(x, y, w, h, value, size, color, weight, center, icon)
+                if gdip_create_format(0, 0, C.byref(string_format)) != 0:
+                    return self._gdi_text(x, y, w, h, value, size, color, weight, center, icon)
+                gdip_set_format_flags(string_format, 0x1000)
+                gdip_set_format_align(string_format, 1 if center else 0)
+                gdip_set_format_line_align(string_format, 1)
+                gdip_set_format_trimming(string_format, 3)
+                bounds = RectF(self.px(x), self.px(y), self.px(w), self.px(h))
+                if gdip_draw_string(self.graphics, value, -1, font_handle, C.byref(bounds),
+                                    string_format, brush) != 0:
+                    self._gdi_text(x, y, w, h, value, size, color, weight, center, icon)
+            finally:
+                if string_format:
+                    gdip_delete_format(string_format)
+                if brush:
+                    gdip_delete_brush(brush)
+                if font_handle:
+                    gdip_delete_font(font_handle)
+                if family:
+                    gdip_delete_family(family)
+            return
+        self._gdi_text(x, y, w, h, value, size, color, weight, center, icon)
+
+    def _gdi_text(self, x, y, w, h, value, size, color, weight, center, icon):
         rect = self.rect(x, y, w, h)
         family = "Segoe Fluent Icons" if icon else "Segoe UI"
         old = select(self.dc, font(self.px(size), weight, family))
@@ -209,7 +341,10 @@ class Surface:
         self.scale = 1
         self.appearance = None
         self.bounds = None
+        self.position = None
+        self.motion = None
         self.glass = self.visible = self.tracking = False
+        self.backdrop = "solid"
         self.hover = self.pressed = None
         self.tray = None
         # TOOLWINDOW | NOACTIVATE, using an ordinary, non-layered top-level HWND.
@@ -232,6 +367,12 @@ class Surface:
         return default(hwnd, msg, wp, lp)
 
     def message(self, msg, wp, lp):
+        if msg == 0x113 and wp == 1 and self.motion:
+            self.animate_frame()
+            return 0
+        if msg == 0x10 and getattr(self, "on_close", None):
+            self.on_close()
+            return 0
         if msg == 0x312 and wp == 1 and getattr(self, "on_hotkey", None):
             self.on_hotkey()
             return 0
@@ -241,7 +382,7 @@ class Surface:
         if msg == 0x14:  # The paint buffer covers the whole client.
             return 1
         if msg == 0x21:
-            return 3
+            return 1
         if self.tray and msg == shell_message:
             notify(0, C.byref(self.tray))
         if self.tray and msg == 0x8051 and lp in (0x202, 0x205):
@@ -294,14 +435,28 @@ class Surface:
         self.tray.icon, self.tray.tip = load_icon(None, 32512), "GlassDesk · Desktop overlays"
         return bool(notify(0, C.byref(self.tray)))
 
-    def style(self, acrylic, tint, intensity, radius, light):
-        value = acrylic, tint, intensity, radius, light
+    def style(self, acrylic, tint, intensity, radius, light, backend="accent"):
+        if backend not in ("accent", "desktop", "solid"):
+            raise ValueError(f"Unknown glass backend: {backend}")
+        value = acrylic, tint, intensity, radius, light, backend
         if self.appearance == value:
             return
         self.appearance = value
-        policy = Accent(4 if acrylic else 0, 0, rgb(tint) | round(intensity * 2.55) << 24, 0)
-        self.glass = bool(set_accent and set_accent(
-            self.hwnd, C.byref(CompositionData(19, C.addressof(policy), C.sizeof(policy))))) and acrylic
+        self.backdrop = "solid"
+        if acrylic and backend == "desktop":
+            self.glass = set_desktop_acrylic(self.hwnd, True)
+            self.backdrop = "desktop" if self.glass else "solid"
+        elif acrylic and backend == "accent":
+            policy = Accent(4, 0, rgb(tint) | round(intensity * 2.55) << 24, 0)
+            self.glass = bool(set_accent and set_accent(
+                self.hwnd, C.byref(CompositionData(19, C.addressof(policy), C.sizeof(policy)))))
+            self.backdrop = "accent" if self.glass else "solid"
+        else:
+            self.glass = False
+            set_desktop_acrylic(self.hwnd, False)
+            if set_accent:
+                policy = Accent(0, 0, 0, 0)
+                set_accent(self.hwnd, C.byref(CompositionData(19, C.addressof(policy), C.sizeof(policy))))
         corner = 1 if not self.glass else 3 if radius < 15 else 2
         dwm_attr(self.hwnd, 33, C.byref(I(corner)), 4)
         dwm_attr(self.hwnd, 20, C.byref(I(not light)), 4)
@@ -324,16 +479,45 @@ class Surface:
         bounds = x, y, round(w * scale), round(h * scale), scale, topmost
         if self.bounds != bounds or not self.visible:
             resize = self.bounds is None or self.bounds[2:5] != bounds[2:5]
+            old_bounds = self.bounds
+            was_visible = self.visible
             self.bounds, self.scale = bounds, scale
             if resize:
                 self.clip()
-            set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x50)
-            self.visible = True
+            if was_visible and old_bounds:
+                self.motion = (time.perf_counter(), self.position or old_bounds[:4], bounds[:4], 0.18)
+                self.position = self.motion[1]
+                if not set_timer(self.hwnd, 1, 16, None):
+                    self.motion = None
+                    set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x10)
+                    self.position = bounds[:4]
+            else:
+                set_pos(self.hwnd, P(-1 if topmost else -2), *bounds[:4], 0x10)
+                self.position = bounds[:4]
+                if not was_visible:
+                    if not animate_window(self.hwnd, 140, 0x40004):
+                        show_window(self.hwnd, 4)
+                self.visible = True
         self.redraw()
+
+    def animate_frame(self):
+        started, source, target, duration = self.motion
+        progress = min(1.0, (time.perf_counter() - started) / duration)
+        eased = 1 - (1 - progress) ** 3
+        self.position = tuple(round(a + (b - a) * eased) for a, b in zip(source, target))
+        set_pos(self.hwnd, P(-1 if self.bounds[5] else -2), *self.position, 0x10)
+        self.redraw()
+        if progress >= 1:
+            kill_timer(self.hwnd, 1)
+            self.motion = None
 
     def hide(self):
         if self.visible:
-            show_window(self.hwnd, 0)
+            if self.motion:
+                kill_timer(self.hwnd, 1)
+                self.motion = None
+            if not animate_window(self.hwnd, 120, 0x00050008):
+                show_window(self.hwnd, 0)
             self.visible = False
 
     def redraw(self):
@@ -347,12 +531,17 @@ class Surface:
             rect = W.RECT()
             client_rect(self.hwnd, C.byref(rect))
             w, h = rect.right, rect.bottom
-            mem = make_dc(dc)
-            bmp = bitmap(dc, w, h) if mem and w and h else None
-            old = select(mem, bmp) if bmp else None
-            canvas = Canvas(mem if old else dc, self.scale, w / self.scale, h / self.scale)
-            self.render(self, canvas)
-            self.hits = canvas.hits
+            direct = self.glass
+            if not direct:
+                mem = make_dc(dc)
+                bmp = bitmap(dc, w, h) if mem and w and h else None
+                old = select(mem, bmp) if bmp else None
+            canvas = Canvas(dc if direct or not old else mem, self.scale, w / self.scale, h / self.scale)
+            try:
+                self.render(self, canvas)
+                self.hits = canvas.hits
+            finally:
+                canvas.close()
             if old:
                 blit(dc, 0, 0, w, h, mem, 0, 0, 0x00CC0020)
         finally:

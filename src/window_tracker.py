@@ -15,6 +15,7 @@ class Window:
     pid: int
     path: str
     title: str
+    app_id: str = ''
 
 
 def key(path):
@@ -24,6 +25,11 @@ def key(path):
 def matches(path, windows):
     target = key(path)
     return [w for w in windows if target and key(w.path) == target]
+
+
+def matches_app_id(app_id, windows):
+    target = app_id.casefold()
+    return [window for window in windows if window.app_id.casefold() == target]
 
 
 def resolve_shortcuts(paths):
@@ -45,7 +51,7 @@ def bind(lib, name, args, ret):
     fn=getattr(lib,name); fn.argtypes=args; fn.restype=ret; return fn
 
 
-def enumerate_windows():
+def enumerate_windows(app_ids=False):
     if not WINDOWS: return []
     from ctypes import wintypes as W
     u=C.windll.user32; k=C.windll.kernel32; d=C.windll.dwmapi
@@ -60,6 +66,7 @@ def enumerate_windows():
     query=bind(k,'QueryFullProcessImageNameW',[W.HANDLE,W.DWORD,W.LPWSTR,C.POINTER(W.DWORD)],W.BOOL)
     close=bind(k,'CloseHandle',[W.HANDLE],W.BOOL)
     cache={}; result=[]
+    package = bind(k,'GetApplicationUserModelId',[W.HANDLE,C.POINTER(W.UINT),W.LPWSTR],C.c_long) if app_ids else None
     @C.WINFUNCTYPE(W.BOOL,W.HWND,W.LPARAM)
     def visit(hwnd,_):
         try:
@@ -75,14 +82,18 @@ def enumerate_windows():
             pid=W.DWORD(); pid_of(hwnd,C.byref(pid))
             if not pid.value or pid.value==os.getpid(): return True
             if pid.value not in cache:
-                p=open_process(0x1000,False,pid.value); path=''
+                p=open_process(0x1000,False,pid.value); path=app_id=''
                 if p:
                     try:
                         name=C.create_unicode_buffer(32768); size=W.DWORD(len(name))
                         if query(p,0,name,C.byref(size)): path=name.value
+                        if package:
+                            app_name=C.create_unicode_buffer(512); n=W.UINT(len(app_name))
+                            if package(p,C.byref(n),app_name)==0: app_id=app_name.value
                     finally: close(p)
-                cache[pid.value]=path
-            if cache[pid.value]: result.append(Window(int(hwnd),pid.value,cache[pid.value],buf.value))
+                cache[pid.value]=(path,app_id)
+            path, app_id=cache[pid.value]
+            if path: result.append(Window(int(hwnd),pid.value,path,buf.value,app_id))
         except (OSError,ValueError): pass
         return True
     enum=bind(u,'EnumWindows',[type(visit),W.LPARAM],W.BOOL); enum(visit,0)
@@ -94,7 +105,12 @@ def activate(window):
     if not WINDOWS: return False
     from ctypes import wintypes as W
     u=C.windll.user32
-    if not any(w.hwnd==window.hwnd and w.pid==window.pid and key(w.path)==key(window.path) for w in enumerate_windows()): return False
+    valid = any(
+        w.hwnd == window.hwnd and w.pid == window.pid and key(w.path) == key(window.path)
+        and (not window.app_id or w.app_id.casefold() == window.app_id.casefold())
+        for w in enumerate_windows(app_ids=bool(window.app_id))
+    )
+    if not valid: return False
     iconic=bind(u,'IsIconic',[W.HWND],W.BOOL)
     show=bind(u,'ShowWindowAsync',[W.HWND,C.c_int],W.BOOL)
     foreground=bind(u,'SetForegroundWindow',[W.HWND],W.BOOL)
