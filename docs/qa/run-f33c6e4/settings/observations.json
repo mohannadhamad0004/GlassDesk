@@ -1,0 +1,38 @@
+[
+    {
+        "tag":  "100",
+        "windows_scale":  100,
+        "qt_scale":  1.0,
+        "visual_focus":  true,
+        "toggle_saved_via_keyboard_and_pointer":  true,
+        "clock_format_before":  "24",
+        "clock_format_after":  "12"
+    },
+    {
+        "tag":  "150",
+        "windows_scale":  150,
+        "qt_scale":  1.5,
+        "visual_focus":  true,
+        "toggle_saved_via_keyboard_and_pointer":  true,
+        "clock_format_before":  "24",
+        "clock_format_after":  "12"
+    },
+    {
+        "tag":  "175",
+        "windows_scale":  175,
+        "qt_scale":  1.75,
+        "visual_focus":  true,
+        "toggle_saved_via_keyboard_and_pointer":  true,
+        "clock_format_before":  "24",
+        "clock_format_after":  "12"
+    },
+    {
+        "tag":  "app2x-win100",
+        "windows_scale":  100,
+        "qt_scale":  2.0,
+        "visual_focus":  true,
+        "toggle_saved_via_keyboard_and_pointer":  true,
+        "clock_format_before":  "24",
+        "clock_format_after":  "12"
+    }
+]

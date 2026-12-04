@@ -1,0 +1,128 @@
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+if sys.platform == "win32":
+    from v08_dock import Dock, Transition, geometry, item_transform
+
+
+APPS = [("Files", ("files", None), "\ue8b7"),
+        ("Terminal", ("terminal", None), "\ue756")]
+
+
+@unittest.skipUnless(sys.platform == "win32", "GlassDesk dock uses Win32")
+class DockTests(unittest.TestCase):
+    def test_layout_at_three_scales(self):
+        for scale in (1.0, 1.5, 2.0):
+            for vertical in (False, True):
+                with self.subTest(scale=scale, vertical=vertical):
+                    size, boxes, divider = geometry(APPS, vertical)
+                    size_px = tuple(round(value * scale) for value in size)
+                    first, second = [tuple(round(value * scale) for value in box) for box in boxes]
+                    axis = int(vertical)
+                    icon, gap, padding = [round(value * scale) for value in (40, 6, 8)]
+                    self.assertEqual(first, (padding, padding, icon, icon))
+                    self.assertEqual(second[axis] - first[axis] - icon, gap)
+                    self.assertEqual(size_px[axis] - second[axis] - icon, padding)
+                    self.assertEqual(size_px[1 - axis], icon + 2 * padding)
+                    self.assertIsNone(divider)
+
+    def test_saved_non_default_metrics(self):
+        dock = Dock.__new__(Dock)
+        dock.desktop = SimpleNamespace(cfg={"dock_position": "left", "dock_thickness": 75,
+                                            "dock_icon": 36, "dock_spacing": 9})
+        self.assertEqual(dock.geometry(APPS), ((75, 97), [(8, 8, 59, 36), (8, 53, 59, 36)], None))
+
+    def test_hover_and_press_easing_endpoints(self):
+        idle = (1, 0)
+        hover = item_transform(True, False)
+        press = item_transform(True, True)
+        self.assertEqual(hover, (1.08, -2))
+        self.assertEqual(press, (0.98, -2))
+        self.assertEqual(item_transform(False, True), (0.98, 0))
+        for start, end in ((idle, hover), (hover, press), (press, hover), (hover, idle)):
+            with self.subTest(start=start, end=end):
+                transition = Transition(start, end, 0)
+                self.assertEqual(transition.sample(0, 100), start)
+                self.assertAlmostEqual(transition.sample(.060, 100)[0],
+                                       start[0] + (end[0] - start[0]) * .8778, places=4)
+                self.assertEqual(transition.sample(.120, 100), end)
+                self.assertEqual(transition.sample(.060, 200), end)
+                self.assertNotEqual(transition.sample(.119, 100), end)
+                self.assertEqual(transition.sample(.240, 50), end)
+
+    def test_zero_speed_updates_pointer_states_without_scheduling_frames(self):
+        dock = Dock.__new__(Dock)
+        dock.desktop = SimpleNamespace(cfg={"magnification": True, "animation_speed": 0},
+                                       surface_event=Mock())
+        dock.root = Mock()
+        key = APPS[0][1]
+        dock.surface = SimpleNamespace(visible=True, hover=key, redraw=Mock(),
+                                       hits=[(8, 8, 48, 48, None, None, key)])
+        dock.hovered = dock.pressed = dock.animation = dock.drag = None
+        dock.dragging = False
+        dock.transforms = {}
+        dock.event("move", dock.surface, 20, 20)
+        self.assertEqual(dock.transforms[key].sample(0, 0), (1.08, -2))
+        dock.event("down", dock.surface, 20, 20)
+        self.assertEqual(dock.transforms[key].sample(0, 0), (.98, -2))
+        dock.event("up", dock.surface, 20, 20)
+        self.assertEqual(dock.transforms[key].sample(0, 0), (1.08, -2))
+        dock.surface.hover = None
+        dock.event("leave", dock.surface, 0, 0)
+        self.assertEqual(dock.transforms, {})
+        dock.root.after.assert_not_called()
+
+    def test_size_aware_cache_requests_and_evicts_by_destination(self):
+        dock = Dock.__new__(Dock)
+        dock.desktop = SimpleNamespace(cfg={})
+        dock.surface = SimpleNamespace(visible=False)
+        dock.icons, dock.builtins, dock.icon_jobs = {}, {}, set()
+
+        def run_job(load, ready, _dispose):
+            ready(load())
+
+        dock.worker = SimpleNamespace(submit=run_job)
+        with (patch("v08_dock.SIZE_AWARE_ICONS", True),
+              patch("v08_dock.shell.builtin_path", return_value="app.exe"),
+              patch("v08_dock.shell.get_icon", side_effect=lambda _path, px: px) as load,
+              patch("v08_dock.shell.destroy_icon") as destroy):
+            dock.update_icons(APPS[:1], 1.5)
+            # Pressing an already hovered icon uses the smaller absolute scale.
+            dock.request_icon(APPS[0][1], round(40 * .98 * 1.5))
+            self.assertEqual([call.args for call in load.call_args_list],
+                             [("app.exe", 60), ("app.exe", 65), ("app.exe", 59)])
+            dock.update_icons(APPS[:1], 2)
+            self.assertEqual({call.args[0] for call in destroy.call_args_list}, {59, 60, 65})
+            self.assertEqual(set(dock.icons.values()), {80, 86})
+
+    def test_thumbnail_rects_translate_from_content_dips_to_client_pixels(self):
+        dock = Dock.__new__(Dock)
+        dock.desktop = SimpleNamespace(area=(0, 0, 1250, 800), scale=1.5,
+                                       cfg={"dock_position": "bottom"})
+        dock.surface = SimpleNamespace(position=(400, 650, 300, 84))
+        dock.preview = SimpleNamespace(hwnd=1)
+        origins = iter(((0, 0), (40, 58)))
+        dock.preview.place = Mock(side_effect=lambda *_: setattr(dock.preview, "content_origin", next(origins)))
+        dock.dismiss_previews = Mock()
+        dock.watch = Mock()
+        windows = [SimpleNamespace(hwnd=2), SimpleNamespace(hwnd=3)]
+        with (patch("v08_dock.window_tracker.same_owner", return_value=True),
+              patch("v08_dock.shell.thumbnail", return_value=None) as thumbnail):
+            dock.show_previews(windows)
+            dock.show_previews(windows)
+        rects = [call.args[2] for call in thumbnail.call_args_list]
+        coords = [(r.left, r.top, r.right, r.bottom) for r in rects]
+        self.assertEqual(coords, [(18, 12, 282, 150), (294, 12, 558, 150),
+                                  (58, 70, 322, 208), (334, 70, 598, 208)])
+
+    def test_handle_draws_a_centered_grip_inside_the_content_canvas(self):
+        dock = Dock.__new__(Dock)
+        for width, height, bounds in ((56, 8, (18, 2, 20, 4)), (8, 56, (2, 18, 4, 20))):
+            canvas = SimpleNamespace(width=width, height=height, plate=Mock())
+            surface = SimpleNamespace(margin=40)
+            dock.paint_handle(surface, canvas)
+            self.assertEqual(canvas.plate.call_args.args[:4], bounds)

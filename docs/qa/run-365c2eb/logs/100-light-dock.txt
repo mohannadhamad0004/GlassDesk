@@ -1,0 +1,51 @@
+Fatal Python error: PyEval_RestoreThread: the function must be called with the GIL held, after Python initialization and before Python finalization, but the GIL is released (the current Python thread state is NULL)
+Python runtime state: initialized
+
+Thread 0x00001f80 [Thread-6 (run)] (most recent call first):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08_shell.py", line 227 in run
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x000033c4 [Thread-5 (run)] (most recent call first):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08_shell.py", line 227 in run
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x000048f0 [Thread-4 (run)] (most recent call first):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08_shell.py", line 227 in run
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00000394 [Thread-3 (run)] (most recent call first):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08_shell.py", line 227 in run
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00002d70 [Thread-2 (run)] (most recent call first):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08_shell.py", line 227 in run
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Thread 0x00002124 [Thread-1 (run)] (most recent call first):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08_shell.py", line 227 in run
+  File "C:\Python314\Lib\threading.py", line 1024 in run
+  File "C:\Python314\Lib\threading.py", line 1082 in _bootstrap_inner
+  File "C:\Python314\Lib\threading.py", line 1044 in _bootstrap
+
+Current thread 0x00005134 [0xdd100001] (most recent call first):
+  File "C:\Python314\Lib\tkinter\__init__.py", line 1625 in mainloop
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v08.py", line 655 in main
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v09.py", line 29 in main
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-l4-readonly-365c2eb\src\v11.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 294 in run_path
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-26\tools\qa\geometry.py", line 143 in main
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-26\tools\qa\geometry.py", line 147 in <module>
+
+Extension modules: winrt._winrt, winrt._winrt_windows_ui_composition_interop, winrt._winrt_windows_system_interop (total: 3)

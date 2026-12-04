@@ -1,0 +1,3031 @@
+{
+  "restored": true,
+  "commit": "d51078fbff24494dc1c9632031f0d2e03efe4e27",
+  "matrix_criteria": [
+    {
+      "criterion": 1,
+      "label": "400% corner, icon and text crops at 100% and D4 2\u00d7 substitute",
+      "status": "PASS",
+      "evidence": "16/16 mandatory verified crop sets, 8/8 physical 175% companions, 52/52 observed app/result crops across 8/8 required groups."
+    },
+    {
+      "criterion": 2,
+      "label": "Crisp corners, icons and text without fringe or halo",
+      "status": "FAIL",
+      "evidence": "23/44 required sets pass all three detail checks. 52/52 dock/Search icons pass fringe, 52 with source alpha."
+    },
+    {
+      "criterion": 3,
+      "label": "Wallpaper transmission and blur on both fixtures",
+      "status": "PASS",
+      "evidence": "44/44 required overlay surface/scale pairs show blur and transmission."
+    },
+    {
+      "criterion": 4,
+      "label": "Depth recipe across all surfaces",
+      "status": "FAIL",
+      "evidence": "11 overlay surfaces, border 4/11, sheen 11/11, shadow 11/11, padding 5/11, typography 11/11. [Readings](summary.json)"
+    },
+    {
+      "criterion": 5,
+      "label": "Design corner radii",
+      "status": "FAIL",
+      "evidence": "14/22 surface/scale groups within 1 DIP, 48 fitted arcs, max error 2.61 DIP."
+    },
+    {
+      "criterion": 6,
+      "label": "Real, crisp icons",
+      "status": "FAIL",
+      "evidence": "48/48 runtime inventories, 20/20 additional Settings pages, 0 stand-ins, 218/504 draws pass fringe and sharpness."
+    },
+    {
+      "criterion": 7,
+      "label": "120\u2013180 ms motion without stutter",
+      "status": "FAIL",
+      "evidence": "2/4 checks pass. hover 111.1 ms, 13.9 ms max gap, 0 stutter gaps, 0 unverified gaps; press 104.1 ms, 20.8 ms max gap, 0 stutter gaps, 1 unverified gaps; open 138.8 ms, 13.9 ms max gap, 0 stutter gaps, 0 unverified gaps; close 124.9 ms, 13.9 ms max gap, 0 stutter gaps, 0 unverified gaps. [Readings](summary.json)"
+    },
+    {
+      "criterion": 8,
+      "label": "Widget drag and resize without drift",
+      "status": "FAIL",
+      "evidence": "1/2 checks pass. drag 36 frames, 13 raster boxes, 0.0 px scene / 1 px raster max error; resize 36 frames, 13 raster boxes, 0.0 px scene / 2 px raster max error. [Readings](summary.json)"
+    },
+    {
+      "criterion": 9,
+      "label": "Modern Settings across scales",
+      "status": "FAIL",
+      "evidence": "Settings interaction and toolkit review required."
+    },
+    {
+      "criterion": 10,
+      "label": "Idle CPU under 1%, with working set reported",
+      "status": "PASS",
+      "evidence": "0.176% of 16 logical CPUs, 151.0 MiB total working set over 20.0 s."
+    },
+    {
+      "criterion": 11,
+      "label": "Hotkey open time under 300 ms",
+      "status": "FAIL",
+      "evidence": "349.7 ms median of 10 warm WM_HOTKEY opens. 1321.1 ms cold startup. [Readings](summary.json)"
+    },
+    {
+      "criterion": 12,
+      "label": "Passing unit tests and 30-minute stable soak",
+      "status": "FAIL",
+      "evidence": "Unit test exit 0. Soak samples 0, clean 30-minute soak no."
+    },
+    {
+      "criterion": 13,
+      "label": "Safe mode, taskbar restore and appearance reset",
+      "status": "PASS",
+      "evidence": "3/3 checks pass. safe 2/2 solid overlays, 13 safe-mode renderer records, Settings window 1/1, profile unchanged 1/1; taskbar 2/2 hidden taskbar states, hotkey 1/1, launcher 1/1; reset 12/12 defaults restored, 3/3 QML actions, unrelated preference retained 1/1. [Readings](summary.json)"
+    },
+    {
+      "criterion": 14,
+      "label": "Direct widget drag, position persistence and optional snapping",
+      "status": "PASS",
+      "evidence": "Clock positions before drag [840, 460], after release [957, 526], after restart [957, 526]. Saved drag position True. Snap enabled True, observed True. [Frames](widgets/)"
+    },
+    {
+      "criterion": 15,
+      "label": "Widget hover controls, context menu and tray/dock restore",
+      "status": "FAIL",
+      "evidence": "Clock hover hide True, lock True. Context menu Hide, Lock position, Size, Settings. Hide True, tray restore True, dock restore False. [Hover frame](widgets/clock-hover.png)"
+    }
+  ],
+  "focus": {
+    "commit": "d51078fbff24494dc1c9632031f0d2e03efe4e27",
+    "errors": [],
+    "motion": {
+      "close": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 11,
+        "changed_frames": 10,
+        "duration_ms": 138.8242,
+        "estimated_full_duration_ms": 190.30961466660872,
+        "max_gap_ms": 13.884199999999993,
+        "max_capture_gap_ms": 13.884199999999993,
+        "refresh_ms": 6.9426,
+        "stutter_gaps": 0,
+        "capture_gap_count": 0,
+        "long_gaps": [],
+        "captured_frames": 36,
+        "changed_pixels": 30473,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.880999999999997,
+            0.0
+          ],
+          [
+            27.762500000000003,
+            0.09781827933227369
+          ],
+          [
+            41.6441,
+            0.39142634532790477
+          ],
+          [
+            55.525000000000006,
+            0.6053501012815309
+          ],
+          [
+            69.4066,
+            0.7229830294015648
+          ],
+          [
+            83.2876,
+            0.8053516180690395
+          ],
+          [
+            97.16900000000001,
+            0.8744655569519239
+          ],
+          [
+            111.0532,
+            0.9181415971231706
+          ],
+          [
+            124.9373,
+            0.9426916550375628
+          ],
+          [
+            138.82139999999998,
+            0.9605541887110662
+          ],
+          [
+            152.7052,
+            0.9864243165323947
+          ],
+          [
+            166.5891,
+            0.9964035057430013
+          ],
+          [
+            180.4734,
+            1.0
+          ],
+          [
+            194.3566,
+            1.0
+          ],
+          [
+            208.2407,
+            1.0
+          ],
+          [
+            222.1225,
+            1.0
+          ],
+          [
+            236.00510000000003,
+            1.0
+          ],
+          [
+            249.88670000000002,
+            1.0
+          ],
+          [
+            263.76930000000004,
+            1.0
+          ],
+          [
+            277.654,
+            1.0
+          ],
+          [
+            291.53830000000005,
+            1.0
+          ],
+          [
+            305.42220000000003,
+            1.0
+          ],
+          [
+            319.3061,
+            1.0
+          ],
+          [
+            333.1902,
+            1.0
+          ],
+          [
+            347.0738,
+            1.0
+          ],
+          [
+            360.9618,
+            1.0
+          ],
+          [
+            374.8454,
+            1.0
+          ],
+          [
+            388.733,
+            1.0
+          ],
+          [
+            402.6167,
+            1.0
+          ],
+          [
+            416.5023,
+            1.0
+          ],
+          [
+            430.3862,
+            1.0
+          ],
+          [
+            444.2698,
+            1.0
+          ],
+          [
+            458.1534,
+            1.0
+          ],
+          [
+            472.0372,
+            1.0
+          ],
+          [
+            485.92350000000005,
+            1.0
+          ]
+        ],
+        "summary": "138.8 ms measured, 190.3 ms estimated full duration, 0 stutter gaps, 0 unverified gaps"
+      },
+      "open": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 11,
+        "changed_frames": 10,
+        "duration_ms": 138.82899999999998,
+        "estimated_full_duration_ms": 190.31619483166926,
+        "max_gap_ms": 13.883800000000008,
+        "max_capture_gap_ms": 13.883800000000008,
+        "refresh_ms": 6.9426,
+        "stutter_gaps": 0,
+        "capture_gap_count": 0,
+        "long_gaps": [],
+        "captured_frames": 36,
+        "changed_pixels": 30473,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.883500000000048,
+            0.0
+          ],
+          [
+            27.766599999999976,
+            0.0
+          ],
+          [
+            41.64860000000004,
+            0.0
+          ],
+          [
+            55.52970000000001,
+            0.08267943788961533
+          ],
+          [
+            69.41340000000007,
+            0.34487455055164495
+          ],
+          [
+            83.29629999999999,
+            0.5566090273519319
+          ],
+          [
+            97.1801,
+            0.6811217524484822
+          ],
+          [
+            111.06310000000008,
+            0.7727571234152932
+          ],
+          [
+            124.94650000000007,
+            0.8498106444613599
+          ],
+          [
+            138.8294,
+            0.9005781420761358
+          ],
+          [
+            152.71220000000008,
+            0.9310855636764714
+          ],
+          [
+            166.5947,
+            0.9538264467313468
+          ],
+          [
+            180.47760000000002,
+            0.9823968915830278
+          ],
+          [
+            194.3608,
+            0.9950100236157396
+          ],
+          [
+            208.24379999999996,
+            1.0
+          ],
+          [
+            222.12790000000004,
+            1.0
+          ],
+          [
+            236.01280000000003,
+            1.0
+          ],
+          [
+            249.89620000000002,
+            1.0
+          ],
+          [
+            263.7814000000001,
+            1.0
+          ],
+          [
+            277.66610000000003,
+            1.0
+          ],
+          [
+            291.555,
+            1.0
+          ],
+          [
+            305.44300000000004,
+            1.0
+          ],
+          [
+            319.32959999999997,
+            1.0
+          ],
+          [
+            333.2176,
+            1.0
+          ],
+          [
+            347.10530000000006,
+            1.0
+          ],
+          [
+            360.9911,
+            1.0
+          ],
+          [
+            374.8738,
+            1.0
+          ],
+          [
+            388.75800000000004,
+            1.0
+          ],
+          [
+            402.6379000000001,
+            1.0
+          ],
+          [
+            416.51920000000007,
+            1.0
+          ],
+          [
+            430.40350000000007,
+            1.0
+          ],
+          [
+            444.2893,
+            1.0
+          ],
+          [
+            458.1771,
+            1.0
+          ],
+          [
+            472.0670000000001,
+            1.0
+          ],
+          [
+            485.9536000000001,
+            1.0
+          ]
+        ],
+        "summary": "138.8 ms measured, 190.3 ms estimated full duration, 0 stutter gaps, 0 unverified gaps"
+      },
+      "hover": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 9,
+        "changed_frames": 8,
+        "duration_ms": 111.05450000000006,
+        "estimated_full_duration_ms": 152.24102931616326,
+        "max_gap_ms": 13.88429999999996,
+        "max_capture_gap_ms": 13.88429999999996,
+        "refresh_ms": 6.9426,
+        "stutter_gaps": 0,
+        "capture_gap_count": 0,
+        "long_gaps": [],
+        "captured_frames": 36,
+        "changed_pixels": 3602,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.888899999999982,
+            0.0
+          ],
+          [
+            27.773199999999942,
+            0.1962319194464458
+          ],
+          [
+            41.6567000000001,
+            0.49846714591078845
+          ],
+          [
+            55.53920000000012,
+            0.6879624173696306
+          ],
+          [
+            69.42010000000009,
+            0.7808192202775515
+          ],
+          [
+            83.30100000000007,
+            0.8882843479270948
+          ],
+          [
+            97.18209999999993,
+            0.9489858894432799
+          ],
+          [
+            111.06290000000007,
+            0.9718809526701747
+          ],
+          [
+            124.94340000000004,
+            0.9903714195720948
+          ],
+          [
+            138.82520000000008,
+            0.9987658114687574
+          ],
+          [
+            152.70699999999994,
+            1.0
+          ],
+          [
+            166.5888,
+            1.0
+          ],
+          [
+            180.46980000000002,
+            1.0
+          ],
+          [
+            194.35190000000003,
+            1.0
+          ],
+          [
+            208.2383000000001,
+            1.0
+          ],
+          [
+            222.12480000000002,
+            1.0
+          ],
+          [
+            236.00909999999996,
+            1.0
+          ],
+          [
+            249.89360000000005,
+            1.0
+          ],
+          [
+            263.7784000000001,
+            1.0
+          ],
+          [
+            277.6622,
+            1.0
+          ],
+          [
+            291.5483999999999,
+            1.0
+          ],
+          [
+            305.43670000000003,
+            1.0
+          ],
+          [
+            319.32620000000014,
+            1.0
+          ],
+          [
+            333.2143000000001,
+            1.0
+          ],
+          [
+            347.1038,
+            1.0
+          ],
+          [
+            360.9899999999999,
+            1.0
+          ],
+          [
+            374.8739999999999,
+            1.0
+          ],
+          [
+            388.75890000000004,
+            1.0
+          ],
+          [
+            402.6471,
+            1.0
+          ],
+          [
+            416.5357000000001,
+            1.0
+          ],
+          [
+            430.4222,
+            1.0
+          ],
+          [
+            444.30799999999994,
+            1.0
+          ],
+          [
+            458.194,
+            1.0
+          ],
+          [
+            472.08019999999993,
+            1.0
+          ],
+          [
+            485.96740000000005,
+            1.0
+          ]
+        ],
+        "summary": "111.1 ms measured, 152.2 ms estimated full duration, 0 stutter gaps, 0 unverified gaps"
+      },
+      "press": {
+        "pass": false,
+        "duration_pass": true,
+        "frames": 8,
+        "changed_frames": 7,
+        "duration_ms": 104.13980000000001,
+        "estimated_full_duration_ms": 142.76189028611512,
+        "max_gap_ms": 20.82980000000001,
+        "max_capture_gap_ms": 20.82980000000001,
+        "refresh_ms": 6.9426,
+        "stutter_gaps": 0,
+        "capture_gap_count": 1,
+        "long_gaps": [
+          {
+            "start_ms": 0.0,
+            "end_ms": 20.82980000000001,
+            "duration_ms": 20.82980000000001,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 36,
+        "changed_pixels": 4172,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            20.82980000000001,
+            0.046926482565533896
+          ],
+          [
+            34.71380000000002,
+            0.487874664867385
+          ],
+          [
+            48.59860000000005,
+            0.7434792409629416
+          ],
+          [
+            62.483499999999914,
+            0.8681269023957167
+          ],
+          [
+            76.36890000000007,
+            0.9333108175739098
+          ],
+          [
+            90.25280000000002,
+            0.9689318144068766
+          ],
+          [
+            104.13980000000001,
+            0.9861717332650406
+          ],
+          [
+            118.02479999999993,
+            0.9971059613045926
+          ],
+          [
+            131.9087000000001,
+            1.0
+          ],
+          [
+            145.79129999999995,
+            1.0
+          ],
+          [
+            159.67470000000006,
+            1.0
+          ],
+          [
+            173.5578,
+            1.0
+          ],
+          [
+            187.4393000000001,
+            1.0
+          ],
+          [
+            201.32269999999997,
+            1.0
+          ],
+          [
+            215.20610000000008,
+            1.0
+          ],
+          [
+            229.09029999999996,
+            1.0
+          ],
+          [
+            242.97560000000007,
+            1.0
+          ],
+          [
+            256.8625,
+            1.0
+          ],
+          [
+            270.74709999999993,
+            1.0
+          ],
+          [
+            284.6329999999999,
+            1.0
+          ],
+          [
+            298.51640000000026,
+            1.0
+          ],
+          [
+            312.39700000000005,
+            1.0
+          ],
+          [
+            326.2791,
+            1.0
+          ],
+          [
+            340.15980000000013,
+            1.0
+          ],
+          [
+            354.0449000000001,
+            1.0
+          ],
+          [
+            367.9286000000002,
+            1.0
+          ],
+          [
+            381.81299999999993,
+            1.0
+          ],
+          [
+            395.69699999999995,
+            1.0
+          ],
+          [
+            409.58090000000016,
+            1.0
+          ],
+          [
+            423.46490000000017,
+            1.0
+          ],
+          [
+            437.35080000000016,
+            1.0
+          ],
+          [
+            451.23590000000013,
+            1.0
+          ],
+          [
+            465.1197,
+            1.0
+          ],
+          [
+            479.0056,
+            1.0
+          ],
+          [
+            492.8918,
+            1.0
+          ]
+        ],
+        "summary": "104.1 ms measured, 142.8 ms estimated full duration, 0 stutter gaps, 1 unverified gaps"
+      }
+    },
+    "alignment": {
+      "drag": {
+        "pass": true,
+        "frames": 36,
+        "complete_frames": 36,
+        "distinct_boxes": 13,
+        "max_error_px": 0.0,
+        "raster_frames": 36,
+        "raster_distinct_boxes": 13,
+        "max_raster_error_px": 1,
+        "samples": [
+          [
+            0.0,
+            [
+              36,
+              34,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.013907600019592792,
+            [
+              36,
+              34,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.027617799991276115,
+            [
+              43,
+              38,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.041262100043240935,
+            [
+              43,
+              38,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.05512319999979809,
+            [
+              50,
+              43,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.06908770004520193,
+            [
+              50,
+              43,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.08327619999181479,
+            [
+              50,
+              43,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.09678760002134368,
+            [
+              50,
+              43,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.11152939999010414,
+            [
+              50,
+              43,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.12465090001933277,
+            [
+              57,
+              48,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.13831770000979304,
+            [
+              57,
+              48,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.1532232000026852,
+            [
+              64,
+              52,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.16616900003282353,
+            [
+              64,
+              52,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.18094360001850873,
+            [
+              71,
+              56,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.1947288000374101,
+            [
+              71,
+              56,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.20854349998990074,
+            [
+              71,
+              56,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.2221739999949932,
+            [
+              71,
+              56,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.23620390001451597,
+            [
+              71,
+              56,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.2496343000093475,
+            [
+              78,
+              61,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.26394810003694147,
+            [
+              78,
+              61,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.27755230001639575,
+            [
+              85,
+              66,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.29112450004322454,
+            [
+              85,
+              66,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.3055056000011973,
+            [
+              92,
+              70,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.31894570001168177,
+            [
+              92,
+              70,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.33362759998999536,
+            [
+              92,
+              70,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.3474889000062831,
+            [
+              92,
+              70,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.3616304000024684,
+            [
+              92,
+              70,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.3746085000457242,
+            [
+              99,
+              74,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.38844330003485084,
+            [
+              99,
+              74,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.4029011999955401,
+            [
+              99,
+              74,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.4160967000061646,
+            [
+              106,
+              79,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.43054950004443526,
+            [
+              106,
+              79,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.44447849999414757,
+            [
+              113,
+              84,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.4579183000023477,
+            [
+              113,
+              84,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.47267799999099225,
+            [
+              120,
+              88,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.485817400040105,
+            [
+              120,
+              88,
+              214,
+              110
+            ],
+            1
+          ]
+        ],
+        "summary": "36 frames, 13 raster boxes, 0.0 px scene / 1 px raster max error"
+      },
+      "resize": {
+        "pass": false,
+        "frames": 36,
+        "complete_frames": 36,
+        "distinct_boxes": 13,
+        "max_error_px": 0.0,
+        "raster_frames": 36,
+        "raster_distinct_boxes": 13,
+        "max_raster_error_px": 2,
+        "samples": [
+          [
+            0.0,
+            [
+              36,
+              34,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.013704099983442575,
+            [
+              36,
+              34,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.02776540000922978,
+            [
+              36,
+              34,
+              214,
+              110
+            ],
+            1
+          ],
+          [
+            0.04304219997720793,
+            [
+              36,
+              34,
+              220,
+              114
+            ],
+            1
+          ],
+          [
+            0.055086900014430285,
+            [
+              36,
+              34,
+              220,
+              114
+            ],
+            1
+          ],
+          [
+            0.06915679998928681,
+            [
+              36,
+              34,
+              220,
+              114
+            ],
+            1
+          ],
+          [
+            0.08455149998189881,
+            [
+              36,
+              34,
+              226,
+              118
+            ],
+            1
+          ],
+          [
+            0.09655399998882785,
+            [
+              36,
+              34,
+              226,
+              118
+            ],
+            1
+          ],
+          [
+            0.11083110002800822,
+            [
+              36,
+              34,
+              226,
+              118
+            ],
+            1
+          ],
+          [
+            0.12583370000356808,
+            [
+              36,
+              34,
+              232,
+              122
+            ],
+            1
+          ],
+          [
+            0.13831549999304116,
+            [
+              36,
+              34,
+              232,
+              122
+            ],
+            1
+          ],
+          [
+            0.1526766999741085,
+            [
+              36,
+              34,
+              232,
+              122
+            ],
+            1
+          ],
+          [
+            0.167537999979686,
+            [
+              36,
+              34,
+              238,
+              126
+            ],
+            1
+          ],
+          [
+            0.17996630002744496,
+            [
+              36,
+              34,
+              238,
+              126
+            ],
+            1
+          ],
+          [
+            0.19389049999881536,
+            [
+              36,
+              34,
+              238,
+              126
+            ],
+            1
+          ],
+          [
+            0.207743400009349,
+            [
+              36,
+              34,
+              244,
+              130
+            ],
+            1
+          ],
+          [
+            0.22163149999687448,
+            [
+              36,
+              34,
+              244,
+              130
+            ],
+            1
+          ],
+          [
+            0.2355350999860093,
+            [
+              36,
+              34,
+              244,
+              130
+            ],
+            1
+          ],
+          [
+            0.24950109998462722,
+            [
+              36,
+              34,
+              250,
+              134
+            ],
+            1
+          ],
+          [
+            0.26329239999176934,
+            [
+              36,
+              34,
+              250,
+              134
+            ],
+            1
+          ],
+          [
+            0.2789302000310272,
+            [
+              36,
+              34,
+              256,
+              138
+            ],
+            1
+          ],
+          [
+            0.29096020001452416,
+            [
+              36,
+              34,
+              256,
+              138
+            ],
+            1
+          ],
+          [
+            0.3047396999900229,
+            [
+              36,
+              34,
+              256,
+              138
+            ],
+            1
+          ],
+          [
+            0.3190034999861382,
+            [
+              36,
+              34,
+              256,
+              138
+            ],
+            1
+          ],
+          [
+            0.3326845000265166,
+            [
+              36,
+              34,
+              262,
+              142
+            ],
+            1
+          ],
+          [
+            0.34686320001492277,
+            [
+              36,
+              34,
+              262,
+              142
+            ],
+            1
+          ],
+          [
+            0.36198739998508245,
+            [
+              37,
+              34,
+              266,
+              146
+            ],
+            1
+          ],
+          [
+            0.3743127000052482,
+            [
+              37,
+              34,
+              266,
+              146
+            ],
+            1
+          ],
+          [
+            0.38821000000461936,
+            [
+              37,
+              34,
+              266,
+              146
+            ],
+            1
+          ],
+          [
+            0.4022427999880165,
+            [
+              37,
+              34,
+              266,
+              146
+            ],
+            1
+          ],
+          [
+            0.41611320001538843,
+            [
+              37,
+              34,
+              272,
+              150
+            ],
+            2
+          ],
+          [
+            0.43076259997906163,
+            [
+              37,
+              34,
+              272,
+              150
+            ],
+            2
+          ],
+          [
+            0.44562700000824407,
+            [
+              37,
+              34,
+              278,
+              154
+            ],
+            2
+          ],
+          [
+            0.45772359997499734,
+            [
+              37,
+              34,
+              278,
+              154
+            ],
+            2
+          ],
+          [
+            0.4717940000118688,
+            [
+              37,
+              34,
+              278,
+              154
+            ],
+            2
+          ],
+          [
+            0.48694680002518,
+            [
+              37,
+              35,
+              284,
+              157
+            ],
+            2
+          ]
+        ],
+        "summary": "36 frames, 13 raster boxes, 0.0 px scene / 2 px raster max error"
+      }
+    },
+    "cold_start_ms": 1639.0898999525234,
+    "warm_open": {
+      "samples_ms": [
+        296.4817999745719,
+        397.5212999503128,
+        420.9409999893978,
+        585.1062999572605,
+        387.3024000204168,
+        400.3616999834776,
+        382.4847000068985,
+        280.17530002398416,
+        386.02760003414005,
+        400.4939000005834
+      ],
+      "median_ms": 392.4118499853648
+    },
+    "open_ms": 392.4118499853648,
+    "idle": {
+      "cpu_percent": 0.18535122843777097,
+      "ram_mib": 152.24609375,
+      "processes": [
+        {
+          "pid": 18872,
+          "root": true,
+          "name": "python.exe",
+          "entry_point": "v11.py",
+          "rss_mib": 144.23046875
+        },
+        {
+          "pid": 18356,
+          "root": false,
+          "name": "conhost.exe",
+          "entry_point": null,
+          "rss_mib": 8.015625
+        }
+      ],
+      "sample_seconds": 20.02111089997925,
+      "settle_seconds": 6,
+      "logical_cpus": 16,
+      "accounting": "Windows job"
+    },
+    "restored": true,
+    "commit_samples_ms": [
+      251.9,
+      233.7,
+      242.7,
+      261.9,
+      243.4,
+      258.1,
+      221.0,
+      235.5,
+      242.8,
+      255.9
+    ],
+    "commit_median_ms": 243.10000000000002
+  },
+  "flat_depth": {
+    "island-compact": {
+      "pass": false,
+      "border_top_alpha": 0.1817221856385364,
+      "border_bottom_alpha": 0.03820864759945984,
+      "border_pass": true,
+      "sheen_top_alpha": 0.058539973237311596,
+      "sheen_end_alpha": -0.0039065560996778895,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 4.0,
+      "shadow_contact_excess_luma": 17.322807017543884,
+      "shadow_pass": true,
+      "padding_dip": 4.0,
+      "padding_pass": false,
+      "typography_pass": true,
+      "ink_box_px": [
+        16,
+        7,
+        186,
+        36
+      ],
+      "first_ink_edge": "bottom",
+      "first_ink_in_frame": [
+        117,
+        47
+      ],
+      "first_ink_crop": "crops/100-flat-island-compact-first-ink-400.png"
+    },
+    "island-expanded": {
+      "pass": false,
+      "border_top_alpha": 0.18183877041103488,
+      "border_bottom_alpha": 0.03820864759945984,
+      "border_pass": true,
+      "sheen_top_alpha": 0.058405818868872854,
+      "sheen_end_alpha": -0.0006763459189578144,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 3.0,
+      "shadow_contact_excess_luma": 17.154385964912304,
+      "shadow_pass": true,
+      "padding_dip": 15.0,
+      "padding_pass": false,
+      "typography_pass": true,
+      "ink_box_px": [
+        16,
+        20,
+        401,
+        185
+      ],
+      "first_ink_edge": "right",
+      "first_ink_in_frame": [
+        444,
+        121
+      ],
+      "first_ink_crop": "crops/100-flat-island-expanded-first-ink-400.png"
+    },
+    "dock": {
+      "pass": false,
+      "border_top_alpha": 0.18329898981532203,
+      "border_bottom_alpha": 0.03820864759945984,
+      "border_pass": true,
+      "sheen_top_alpha": 0.056722296898034825,
+      "sheen_end_alpha": 0.0005691528955682687,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 4.0,
+      "shadow_contact_excess_luma": 17.322807017543884,
+      "shadow_pass": true,
+      "padding_dip": 8.0,
+      "padding_pass": false,
+      "typography_pass": true,
+      "ink_box_px": [
+        8,
+        8,
+        245,
+        48
+      ],
+      "first_ink_edge": "left",
+      "first_ink_in_frame": [
+        52,
+        34
+      ],
+      "first_ink_crop": "crops/100-flat-dock-first-ink-400.png"
+    },
+    "search": {
+      "pass": false,
+      "border_top_alpha": 0.17490507676348543,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.0562366344598301,
+      "sheen_end_alpha": 0.00040267087096181736,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 4.0,
+      "shadow_contact_excess_luma": 17.322807017543884,
+      "shadow_pass": true,
+      "padding_dip": 15.0,
+      "padding_pass": false,
+      "typography_pass": true,
+      "ink_box_px": [
+        16,
+        16,
+        509,
+        345
+      ],
+      "first_ink_edge": "right",
+      "first_ink_in_frame": [
+        552,
+        68
+      ],
+      "first_ink_crop": "crops/100-flat-search-first-ink-400.png"
+    },
+    "clock": {
+      "pass": true,
+      "border_top_alpha": 0.17971905973374505,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.05710019915366512,
+      "sheen_end_alpha": -0.0014525332533540658,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 3.0,
+      "shadow_contact_excess_luma": 17.084210526315804,
+      "shadow_pass": true,
+      "padding_dip": 17.0,
+      "padding_pass": true,
+      "typography_pass": true,
+      "ink_box_px": [
+        17,
+        35,
+        193,
+        95
+      ],
+      "first_ink_edge": "left",
+      "first_ink_in_frame": [
+        61,
+        126
+      ],
+      "first_ink_crop": "crops/100-flat-clock-first-ink-400.png"
+    },
+    "date": {
+      "pass": true,
+      "border_top_alpha": 0.1792554334188677,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.05763282913108426,
+      "sheen_end_alpha": -0.0013526089029772675,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 3.0,
+      "shadow_contact_excess_luma": 17.108771929824584,
+      "shadow_pass": true,
+      "padding_dip": 17.0,
+      "padding_pass": true,
+      "typography_pass": true,
+      "ink_box_px": [
+        17,
+        17,
+        106,
+        84
+      ],
+      "first_ink_edge": "left",
+      "first_ink_in_frame": [
+        61,
+        62
+      ],
+      "first_ink_crop": "crops/100-flat-date-first-ink-400.png"
+    },
+    "calendar": {
+      "pass": true,
+      "border_top_alpha": 0.17874647251714482,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.05821684859521918,
+      "sheen_end_alpha": -0.00044610001764062296,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 3.0,
+      "shadow_contact_excess_luma": 17.154385964912304,
+      "shadow_pass": true,
+      "padding_dip": 17.0,
+      "padding_pass": true,
+      "typography_pass": true,
+      "ink_box_px": [
+        17,
+        22,
+        242,
+        195
+      ],
+      "first_ink_edge": "left",
+      "first_ink_in_frame": [
+        61,
+        67
+      ],
+      "first_ink_crop": "crops/100-flat-calendar-first-ink-400.png"
+    },
+    "battery": {
+      "pass": false,
+      "border_top_alpha": 0.1793171177158589,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.057561998780290474,
+      "sheen_end_alpha": -0.0001296485667953151,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 4.0,
+      "shadow_contact_excess_luma": 17.322807017543884,
+      "shadow_pass": true,
+      "padding_dip": 15.0,
+      "padding_pass": false,
+      "typography_pass": true,
+      "ink_box_px": [
+        16,
+        18,
+        189,
+        91
+      ],
+      "first_ink_edge": "right",
+      "first_ink_in_frame": [
+        232,
+        131
+      ],
+      "first_ink_crop": "crops/100-flat-battery-first-ink-400.png"
+    },
+    "performance": {
+      "pass": true,
+      "border_top_alpha": 0.179249261659312,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.057639915403834424,
+      "sheen_end_alpha": -0.0005658345609974788,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 3.0,
+      "shadow_contact_excess_luma": 17.154385964912304,
+      "shadow_pass": true,
+      "padding_dip": 16.0,
+      "padding_pass": true,
+      "typography_pass": true,
+      "ink_box_px": [
+        17,
+        17,
+        212,
+        126
+      ],
+      "first_ink_edge": "right",
+      "first_ink_in_frame": [
+        255,
+        141
+      ],
+      "first_ink_crop": "crops/100-flat-performance-first-ink-400.png"
+    },
+    "network": {
+      "pass": false,
+      "border_top_alpha": 0.1793171177158589,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.057561998780290474,
+      "sheen_end_alpha": -0.0001296485667953151,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 4.0,
+      "shadow_contact_excess_luma": 17.322807017543884,
+      "shadow_pass": true,
+      "padding_dip": 15.0,
+      "padding_pass": false,
+      "typography_pass": true,
+      "ink_box_px": [
+        16,
+        18,
+        189,
+        91
+      ],
+      "first_ink_edge": "right",
+      "first_ink_in_frame": [
+        232,
+        122
+      ],
+      "first_ink_crop": "crops/100-flat-network-first-ink-400.png"
+    },
+    "music": {
+      "pass": true,
+      "border_top_alpha": 0.17878455804630716,
+      "border_bottom_alpha": 0.03787788077967744,
+      "border_pass": true,
+      "sheen_top_alpha": 0.058173171494369645,
+      "sheen_end_alpha": -0.00038475336864462334,
+      "sheen_pass": true,
+      "shadow_contact_luma": 49.0,
+      "shadow_24dip_luma": 4.0,
+      "shadow_contact_excess_luma": 17.27719298245616,
+      "shadow_pass": true,
+      "padding_dip": 16.0,
+      "padding_pass": true,
+      "typography_pass": true,
+      "ink_box_px": [
+        16,
+        16,
+        177,
+        69
+      ],
+      "first_ink_edge": "left",
+      "first_ink_in_frame": [
+        60,
+        68
+      ],
+      "first_ink_crop": "crops/100-flat-music-first-ink-400.png"
+    }
+  },
+  "flat_parked": {
+    "restored": true,
+    "captures": [
+      {
+        "surface": "clock",
+        "depth": {
+          "pass": true,
+          "border_top_alpha": 0.17971905973374505,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.05710019915366512,
+          "sheen_end_alpha": -0.0014525332533540658,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 3.0,
+          "shadow_contact_excess_luma": 17.084210526315804,
+          "shadow_pass": true,
+          "padding_dip": 17.0,
+          "padding_pass": true,
+          "typography_pass": true,
+          "ink_box_px": [
+            17,
+            35,
+            193,
+            95
+          ],
+          "first_ink_edge": "left",
+          "first_ink_in_frame": [
+            61,
+            126
+          ],
+          "first_ink_crop": "crops/100-flat-clock-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.222789713554903,
+            "expected_dip": 20,
+            "residual_dip": 0.12024969136766828,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      },
+      {
+        "surface": "date",
+        "depth": {
+          "pass": true,
+          "border_top_alpha": 0.1792554334188677,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.05763282913108426,
+          "sheen_end_alpha": -0.0013526089029772675,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 3.0,
+          "shadow_contact_excess_luma": 17.108771929824584,
+          "shadow_pass": true,
+          "padding_dip": 17.0,
+          "padding_pass": true,
+          "typography_pass": true,
+          "ink_box_px": [
+            17,
+            17,
+            106,
+            84
+          ],
+          "first_ink_edge": "left",
+          "first_ink_in_frame": [
+            61,
+            62
+          ],
+          "first_ink_crop": "crops/100-flat-date-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.185778864682497,
+            "expected_dip": 20,
+            "residual_dip": 0.13921418117950424,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      },
+      {
+        "surface": "calendar",
+        "depth": {
+          "pass": true,
+          "border_top_alpha": 0.17874647251714482,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.05821684859521918,
+          "sheen_end_alpha": -0.00044610001764062296,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 3.0,
+          "shadow_contact_excess_luma": 17.154385964912304,
+          "shadow_pass": true,
+          "padding_dip": 17.0,
+          "padding_pass": true,
+          "typography_pass": true,
+          "ink_box_px": [
+            17,
+            22,
+            242,
+            195
+          ],
+          "first_ink_edge": "left",
+          "first_ink_in_frame": [
+            61,
+            67
+          ],
+          "first_ink_crop": "crops/100-flat-calendar-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.293317793046988,
+            "expected_dip": 20,
+            "residual_dip": 0.11364744777066349,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      },
+      {
+        "surface": "battery",
+        "depth": {
+          "pass": false,
+          "border_top_alpha": 0.1793171177158589,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.057561998780290474,
+          "sheen_end_alpha": -0.0001296485667953151,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 4.0,
+          "shadow_contact_excess_luma": 17.322807017543884,
+          "shadow_pass": true,
+          "padding_dip": 15.0,
+          "padding_pass": false,
+          "typography_pass": true,
+          "ink_box_px": [
+            16,
+            18,
+            189,
+            91
+          ],
+          "first_ink_edge": "right",
+          "first_ink_in_frame": [
+            232,
+            131
+          ],
+          "first_ink_crop": "crops/100-flat-battery-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.185778864682497,
+            "expected_dip": 20,
+            "residual_dip": 0.13921418117950424,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      },
+      {
+        "surface": "performance",
+        "depth": {
+          "pass": true,
+          "border_top_alpha": 0.179249261659312,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.057639915403834424,
+          "sheen_end_alpha": -0.0005658345609974788,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 3.0,
+          "shadow_contact_excess_luma": 17.154385964912304,
+          "shadow_pass": true,
+          "padding_dip": 16.0,
+          "padding_pass": true,
+          "typography_pass": true,
+          "ink_box_px": [
+            17,
+            17,
+            212,
+            126
+          ],
+          "first_ink_edge": "right",
+          "first_ink_in_frame": [
+            255,
+            141
+          ],
+          "first_ink_crop": "crops/100-flat-performance-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.23057563248339,
+            "expected_dip": 20,
+            "residual_dip": 0.16400768682904499,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      },
+      {
+        "surface": "network",
+        "depth": {
+          "pass": false,
+          "border_top_alpha": 0.1793171177158589,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.057561998780290474,
+          "sheen_end_alpha": -0.0001296485667953151,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 4.0,
+          "shadow_contact_excess_luma": 17.322807017543884,
+          "shadow_pass": true,
+          "padding_dip": 15.0,
+          "padding_pass": false,
+          "typography_pass": true,
+          "ink_box_px": [
+            16,
+            18,
+            189,
+            91
+          ],
+          "first_ink_edge": "right",
+          "first_ink_in_frame": [
+            232,
+            122
+          ],
+          "first_ink_crop": "crops/100-flat-network-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.185778864682497,
+            "expected_dip": 20,
+            "residual_dip": 0.13921418117950424,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      },
+      {
+        "surface": "music",
+        "depth": {
+          "pass": true,
+          "border_top_alpha": 0.17878455804630716,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.058173171494369645,
+          "sheen_end_alpha": -0.00038475336864462334,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 4.0,
+          "shadow_contact_excess_luma": 17.27719298245616,
+          "shadow_pass": true,
+          "padding_dip": 16.0,
+          "padding_pass": true,
+          "typography_pass": true,
+          "ink_box_px": [
+            16,
+            16,
+            177,
+            69
+          ],
+          "first_ink_edge": "left",
+          "first_ink_in_frame": [
+            60,
+            68
+          ],
+          "first_ink_crop": "crops/100-flat-music-first-ink-400.png"
+        },
+        "radii": [
+          {
+            "pass": false,
+            "radius_dip": 22.23057563248339,
+            "expected_dip": 20,
+            "residual_dip": 0.16400768682904499,
+            "samples": 13,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ]
+          }
+        ],
+        "body_offset": [
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "pixel_replay": [
+    {
+      "scale": "100",
+      "surface": "calendar",
+      "wallpaper": "light",
+      "before": {
+        "corner": {
+          "rows": 13,
+          "radius_px": 20,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 5.425477937030647,
+          "halo_luma": 0.9237918882567154,
+          "arc_error_px": 0.5043456315453341,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 4,
+            "gradient": 0.8914509660955158,
+            "rise_px": 1.094109191699898
+          },
+          "native": {
+            "edges": 34,
+            "gradient": 0.7622850939383199,
+            "rise_px": 1.4469823801171107
+          }
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 189,
+            "gradient": 0.8559319919494792,
+            "rise_px": 1.1890516596286553
+          },
+          "native": {
+            "edges": 290,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 13,
+          "radius_px": 20,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 5.425477937030647,
+          "halo_luma": 0.9237918882567154,
+          "arc_error_px": 0.5043456315453341,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 2,
+            "gradient": 0.9081215550958706,
+            "rise_px": 0.9924487869147419
+          },
+          "native": {
+            "edges": 27,
+            "gradient": 0.5166666666666667,
+            "rise_px": 1.599555061179088
+          },
+          "region_in_frame": [
+            202,
+            62,
+            222,
+            82
+          ],
+          "reference_value": "\ue76b",
+          "reference_size_px": 16
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 189,
+            "gradient": 0.8559319919494792,
+            "rise_px": 1.1890516596286553
+          },
+          "native": {
+            "edges": 290,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          },
+          "region_in_frame": [
+            59,
+            57,
+            189,
+            87
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 18
+        }
+      }
+    },
+    {
+      "scale": "100",
+      "surface": "settings",
+      "wallpaper": "light",
+      "before": {
+        "corner": {
+          "rows": 13,
+          "radius_px": 20,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 16.568290856879145,
+          "halo_luma": 25.637400000000003,
+          "arc_error_px": 2.031700906705126,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": false,
+          "pass": false
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 29,
+            "gradient": 0.7096856635605038,
+            "rise_px": 1.5123468069159762
+          },
+          "native": {
+            "edges": 75,
+            "gradient": 0.7875,
+            "rise_px": 1.4024276377217553
+          }
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 89,
+            "gradient": 0.8220980693501749,
+            "rise_px": 1.306579312604324
+          },
+          "native": {
+            "edges": 155,
+            "gradient": 0.9828326180257512,
+            "rise_px": 0.8142222222222221
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 5,
+          "radius_px": 8,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 10.065894056715047,
+          "halo_luma": 0.313589401979394,
+          "arc_error_px": 0.31679476812288954,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 29,
+            "gradient": 0.7096856635605038,
+            "rise_px": 1.5123468069159762
+          },
+          "native": {
+            "edges": 75,
+            "gradient": 0.7875,
+            "rise_px": 1.4024276377217553
+          },
+          "region_in_frame": [
+            54,
+            51,
+            78,
+            75
+          ],
+          "reference_value": "\ue713\ue721",
+          "reference_size_px": 16
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 89,
+            "gradient": 0.8220980693501749,
+            "rise_px": 1.306579312604324
+          },
+          "native": {
+            "edges": 155,
+            "gradient": 0.9828326180257512,
+            "rise_px": 0.8142222222222221
+          },
+          "region_in_frame": [
+            84,
+            51,
+            204,
+            75
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 13
+        }
+      }
+    },
+    {
+      "scale": "100",
+      "surface": "calendar",
+      "wallpaper": "dark",
+      "before": {
+        "corner": {
+          "rows": 13,
+          "radius_px": 20,
+          "intermediate_fraction": 0.8461538461538461,
+          "longest_hard_run_px": 1,
+          "fringe_rgb": 9.078743068391864,
+          "halo_luma": 4.306991349353051,
+          "arc_error_px": 0.6172149871987074,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 4,
+            "gradient": 0.8951186655912686,
+            "rise_px": 1.082603416180332
+          },
+          "native": {
+            "edges": 34,
+            "gradient": 0.7622850939383199,
+            "rise_px": 1.4469823801171107
+          }
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 189,
+            "gradient": 0.8540192627188551,
+            "rise_px": 1.1936253088419808
+          },
+          "native": {
+            "edges": 290,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 13,
+          "radius_px": 20,
+          "intermediate_fraction": 0.8461538461538461,
+          "longest_hard_run_px": 1,
+          "fringe_rgb": 9.078743068391864,
+          "halo_luma": 4.306991349353051,
+          "arc_error_px": 0.6172149871987074,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 2,
+            "gradient": 0.9074358588085168,
+            "rise_px": 0.9927805457448132
+          },
+          "native": {
+            "edges": 27,
+            "gradient": 0.5166666666666667,
+            "rise_px": 1.599555061179088
+          },
+          "region_in_frame": [
+            202,
+            62,
+            222,
+            82
+          ],
+          "reference_value": "\ue76b",
+          "reference_size_px": 16
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 189,
+            "gradient": 0.8540192627188551,
+            "rise_px": 1.1936253088419808
+          },
+          "native": {
+            "edges": 290,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          },
+          "region_in_frame": [
+            59,
+            57,
+            189,
+            87
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 18
+        }
+      }
+    },
+    {
+      "scale": "100",
+      "surface": "settings",
+      "wallpaper": "dark",
+      "before": {
+        "corner": {
+          "rows": 12,
+          "radius_px": 20,
+          "intermediate_fraction": 0.3333333333333333,
+          "longest_hard_run_px": 6,
+          "fringe_rgb": 22.901193317422432,
+          "halo_luma": 20.726520000000008,
+          "arc_error_px": 2.0958398380407086,
+          "steps_pass": false,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": false
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 29,
+            "gradient": 0.7096856635605038,
+            "rise_px": 1.5123468069159762
+          },
+          "native": {
+            "edges": 75,
+            "gradient": 0.7875,
+            "rise_px": 1.4024276377217553
+          }
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 89,
+            "gradient": 0.8220980693501749,
+            "rise_px": 1.306579312604324
+          },
+          "native": {
+            "edges": 155,
+            "gradient": 0.9828326180257512,
+            "rise_px": 0.8142222222222221
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 5,
+          "radius_px": 8,
+          "intermediate_fraction": 0.8,
+          "longest_hard_run_px": 1,
+          "fringe_rgb": 17.050755767700878,
+          "halo_luma": 6.206457820206839,
+          "arc_error_px": 0.17120048869726467,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 29,
+            "gradient": 0.7096856635605038,
+            "rise_px": 1.5123468069159762
+          },
+          "native": {
+            "edges": 75,
+            "gradient": 0.7875,
+            "rise_px": 1.4024276377217553
+          },
+          "region_in_frame": [
+            54,
+            51,
+            78,
+            75
+          ],
+          "reference_value": "\ue713\ue721",
+          "reference_size_px": 16
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 89,
+            "gradient": 0.8220980693501749,
+            "rise_px": 1.306579312604324
+          },
+          "native": {
+            "edges": 155,
+            "gradient": 0.9828326180257512,
+            "rise_px": 0.8142222222222221
+          },
+          "region_in_frame": [
+            84,
+            51,
+            204,
+            75
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 13
+        }
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "calendar",
+      "wallpaper": "light",
+      "before": {
+        "corner": {
+          "rows": 27,
+          "radius_px": 40,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 11.315964479912395,
+          "halo_luma": 1.1780642763947993,
+          "arc_error_px": 1.171187571071684,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 49,
+            "gradient": 0.7701774596892351,
+            "rise_px": 1.254028336203472
+          },
+          "native": {
+            "edges": 248,
+            "gradient": 0.8509803921568627,
+            "rise_px": 1.2114358476837257
+          }
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 1116,
+            "gradient": 0.8605052295036539,
+            "rise_px": 1.0855196530948898
+          },
+          "native": {
+            "edges": 1363,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 27,
+          "radius_px": 40,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 11.315964479912395,
+          "halo_luma": 1.1780642763947993,
+          "arc_error_px": 1.171187571071684,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 47,
+            "gradient": 0.769849781122976,
+            "rise_px": 1.2563755533481873
+          },
+          "native": {
+            "edges": 62,
+            "gradient": 0.9137254901960784,
+            "rise_px": 0.8755364806866954
+          },
+          "region_in_frame": [
+            406,
+            126,
+            442,
+            162
+          ],
+          "reference_value": "\ue76b",
+          "reference_size_px": 32
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 1116,
+            "gradient": 0.8605052295036539,
+            "rise_px": 1.0855196530948898
+          },
+          "native": {
+            "edges": 1363,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          },
+          "region_in_frame": [
+            118,
+            114,
+            378,
+            174
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 36
+        }
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "settings",
+      "wallpaper": "light",
+      "before": {
+        "corner": {
+          "pass": false,
+          "reason": "insufficient measurable arc",
+          "rows": 27
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 179,
+            "gradient": 0.7040761425213644,
+            "rise_px": 1.5351112303904029
+          },
+          "native": {
+            "edges": 310,
+            "gradient": 0.9137254901960784,
+            "rise_px": 0.8755364806866954
+          }
+        },
+        "text": {
+          "pass": false,
+          "sample": {
+            "edges": 618,
+            "gradient": 0.7420146989772456,
+            "rise_px": 1.4432857221748145
+          },
+          "native": {
+            "edges": 597,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 5,
+          "radius_px": 8,
+          "intermediate_fraction": 1.0,
+          "longest_hard_run_px": 0,
+          "fringe_rgb": 9.980107098097307,
+          "halo_luma": 0.5125806129657119,
+          "arc_error_px": 0.31679476812288954,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 179,
+            "gradient": 0.7040761425213644,
+            "rise_px": 1.5351112303904029
+          },
+          "native": {
+            "edges": 310,
+            "gradient": 0.9137254901960784,
+            "rise_px": 0.8755364806866954
+          },
+          "region_in_frame": [
+            56,
+            50,
+            104,
+            98
+          ],
+          "reference_value": "\ue713\ue721",
+          "reference_size_px": 32
+        },
+        "text": {
+          "pass": false,
+          "sample": {
+            "edges": 618,
+            "gradient": 0.7420146989772456,
+            "rise_px": 1.4432857221748145
+          },
+          "native": {
+            "edges": 597,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          },
+          "region_in_frame": [
+            116,
+            50,
+            356,
+            98
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 26
+        }
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "calendar",
+      "wallpaper": "dark",
+      "before": {
+        "corner": {
+          "rows": 27,
+          "radius_px": 40,
+          "intermediate_fraction": 0.6666666666666666,
+          "longest_hard_run_px": 2,
+          "fringe_rgb": 25.8,
+          "halo_luma": 29.40376,
+          "arc_error_px": 1.1815961849881447,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": false,
+          "pass": false
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 49,
+            "gradient": 0.7734291237615339,
+            "rise_px": 1.2311845172890763
+          },
+          "native": {
+            "edges": 248,
+            "gradient": 0.8509803921568627,
+            "rise_px": 1.2114358476837257
+          }
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 1119,
+            "gradient": 0.8588573224175792,
+            "rise_px": 1.087674798914583
+          },
+          "native": {
+            "edges": 1363,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 27,
+          "radius_px": 40,
+          "intermediate_fraction": 0.6666666666666666,
+          "longest_hard_run_px": 2,
+          "fringe_rgb": 25.8,
+          "halo_luma": 29.40376,
+          "arc_error_px": 1.1815961849881447,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": false,
+          "pass": false
+        },
+        "icon": {
+          "pass": true,
+          "sample": {
+            "edges": 47,
+            "gradient": 0.7734291237615339,
+            "rise_px": 1.2311845172890763
+          },
+          "native": {
+            "edges": 62,
+            "gradient": 0.9137254901960784,
+            "rise_px": 0.8755364806866954
+          },
+          "region_in_frame": [
+            406,
+            126,
+            442,
+            162
+          ],
+          "reference_value": "\ue76b",
+          "reference_size_px": 32
+        },
+        "text": {
+          "pass": true,
+          "sample": {
+            "edges": 1119,
+            "gradient": 0.8588573224175792,
+            "rise_px": 1.087674798914583
+          },
+          "native": {
+            "edges": 1363,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          },
+          "region_in_frame": [
+            118,
+            114,
+            378,
+            174
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 36
+        }
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "settings",
+      "wallpaper": "dark",
+      "before": {
+        "corner": {
+          "pass": false,
+          "reason": "insufficient measurable arc",
+          "rows": 25
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 179,
+            "gradient": 0.7040761425213644,
+            "rise_px": 1.5351112303904029
+          },
+          "native": {
+            "edges": 310,
+            "gradient": 0.9137254901960784,
+            "rise_px": 0.8755364806866954
+          }
+        },
+        "text": {
+          "pass": false,
+          "sample": {
+            "edges": 618,
+            "gradient": 0.7420146989772456,
+            "rise_px": 1.4432857221748145
+          },
+          "native": {
+            "edges": 597,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          }
+        }
+      },
+      "after": {
+        "corner": {
+          "rows": 5,
+          "radius_px": 8,
+          "intermediate_fraction": 0.8,
+          "longest_hard_run_px": 1,
+          "fringe_rgb": 16.426694045174543,
+          "halo_luma": 6.099531334702262,
+          "arc_error_px": 0.17120048869726467,
+          "steps_pass": true,
+          "fringe_pass": true,
+          "halo_pass": true,
+          "pass": true
+        },
+        "icon": {
+          "pass": false,
+          "sample": {
+            "edges": 179,
+            "gradient": 0.7040761425213644,
+            "rise_px": 1.5351112303904029
+          },
+          "native": {
+            "edges": 310,
+            "gradient": 0.9137254901960784,
+            "rise_px": 0.8755364806866954
+          },
+          "region_in_frame": [
+            56,
+            50,
+            104,
+            98
+          ],
+          "reference_value": "\ue713\ue721",
+          "reference_size_px": 32
+        },
+        "text": {
+          "pass": false,
+          "sample": {
+            "edges": 618,
+            "gradient": 0.7420146989772456,
+            "rise_px": 1.4432857221748145
+          },
+          "native": {
+            "edges": 597,
+            "gradient": 1.0,
+            "rise_px": 0.7999999999999998
+          },
+          "region_in_frame": [
+            116,
+            50,
+            356,
+            98
+          ],
+          "reference_value": "12:58 GlassDesk",
+          "reference_size_px": 26
+        }
+      }
+    }
+  ],
+  "c2_with_replayed_samples": {
+    "criterion": 2,
+    "label": "Crisp corners, icons and text without fringe or halo",
+    "status": "FAIL",
+    "evidence": "25/44 required sets pass all three detail checks. 52/52 dock/Search icons pass fringe, 52 with source alpha."
+  }
+}

@@ -1,15 +1,18 @@
 """Windows shell icons, dropped files, and live DWM thumbnails."""
 
+from contextlib import ExitStack
 import ctypes as C
 from ctypes import wintypes as W
+from functools import lru_cache
 import os
-import uuid
+from operator import index
 from pathlib import Path
 from queue import Empty, SimpleQueue
 from threading import Thread
 
 import app_catalog
 import v08_native as n
+import windows_icons
 
 
 class FileInfo(C.Structure):
@@ -50,14 +53,12 @@ def builtin_path(action):
     return None
 
 
-def shell_image(info):
-    # SHIL_EXTRALARGE is the 48px system image list. Request the base image
-    # without an overlay mask, so Explorer's link badge is never composited.
+def shell_image(info, list_size):
+    # ILD_TRANSPARENT, without the Explorer shortcut overlay.
     image_list = n.P()
-    iid = (C.c_ubyte * 16).from_buffer_copy(
-        uuid.UUID("46eb5926-582e-4017-9fdf-e8998daa0950").bytes_le)
+    iid = n._iid("46eb5926-582e-4017-9fdf-e8998daa0950")
     get_list = n.bind(n.shell, "SHGetImageList", C.c_long, n.I, n.P, C.POINTER(n.P))
-    if get_list(2, C.byref(iid), C.byref(image_list)) < 0:
+    if get_list(list_size, C.byref(iid), C.byref(image_list)) < 0:
         return None
     try:
         icon = n.P()
@@ -68,11 +69,10 @@ def shell_image(info):
         n.com_call(image_list, 2, n.U)(image_list)
 
 
-def get_icon(path):
-    if not path:
-        return None
-    if app_catalog.is_web_link(path):
-        return None
+@lru_cache(maxsize=128)
+def _cached_bitmap(path, px):
+    # Only pixel data enters the LRU. Native resources can be freed
+    # even before eviction, and eviction cannot invalidate a caller's HICON.
     info = FileInfo()
     ole = C.windll.ole32
     init = n.bind(ole, "CoInitializeEx", C.c_long, n.P, n.D)
@@ -82,19 +82,53 @@ def get_icon(path):
     identifier = n.P()
     initialized = init(None, 2) >= 0
     try:
+        flags = 0x4000  # SHGFI_SYSICONINDEX
         if app_catalog.is_app_id(path):
-            if parse(path, None, C.byref(identifier), 0, None) >= 0 and identifier:
-                if get_file_info(identifier, 0, C.byref(info), C.sizeof(info), 0x4008):
-                    return shell_image(info)
-        elif Path(path).exists():
-            if get_file_info(C.cast(C.c_wchar_p(path), n.P), 0, C.byref(info), C.sizeof(info), 0x4000):
-                return shell_image(info)
-        return info.icon
+            if parse(path, None, C.byref(identifier), 0, None) < 0 or not identifier:
+                raise FileNotFoundError(path)
+            key = identifier
+            flags |= 0x8  # SHGFI_PIDL
+        else:
+            key = C.cast(C.c_wchar_p(path), n.P)
+        if get_file_info(key, 0, C.byref(info), C.sizeof(info), flags):
+            with ExitStack() as handles:
+                def acquire(list_size):
+                    handle = shell_image(info, list_size)
+                    if handle:
+                        handles.callback(destroy_icon, handle)
+                    return handle
+
+                if jumbo := acquire(4):  # SHIL_JUMBO
+                    try:
+                        return windows_icons.load_bitmap(jumbo, px, extra_large=lambda: acquire(2))
+                    except OSError:
+                        pass  # Retry a failed jumbo decode from the extra-large list.
+                if alternate := acquire(2):  # SHIL_EXTRALARGE
+                    return windows_icons.load_bitmap(alternate, px)
+        raise FileNotFoundError(path)
     finally:
         if identifier:
             free(identifier)
         if initialized:
             uninit()
+
+
+def icon_bitmap(path, px):
+    px = index(px)
+    if px <= 0:
+        raise ValueError("icon size must be positive")
+    if not path or app_catalog.is_web_link(os.fspath(path)):
+        return None
+    try:
+        return _cached_bitmap(os.fspath(path), px)
+    except OSError:
+        return None
+
+
+def get_icon(path, px=48):
+    """Return an exact-size HICON that the caller releases with destroy_icon."""
+    bitmap = icon_bitmap(path, px)
+    return windows_icons.ShellIcon(bitmap) if bitmap is not None else None
 
 
 class PowerStatus(C.Structure):
@@ -178,14 +212,20 @@ def thumbnail(destination, source, rect):
     return None
 
 
+def ui_actions(root):
+    """The per-desktop queue serviced by Desktop.poll_hotkeys on the Tk thread."""
+    if not hasattr(root, "glassdesk_actions"):
+        root.glassdesk_actions = SimpleQueue()
+    return root.glassdesk_actions
+
+
 class Worker:
-    """Deliver the results of shell work to Tk without blocking its UI thread."""
+    """Submit from a native window callback and deliver from Tk's action queue."""
 
     def __init__(self, root):
-        self.root = root
+        self.actions = ui_actions(root)
         self.jobs = SimpleQueue()
         self.results = SimpleQueue()
-        self.pending = 0
         self.closed = False
         Thread(target=self.run, daemon=True).start()
 
@@ -199,27 +239,18 @@ class Worker:
             self.results.put((done, value, dispose))
             if self.closed:
                 self.discard()
+            else:
+                self.actions.put((self.deliver, ()))
 
     def submit(self, work, done, dispose=None):
         if self.closed:
             return
         self.jobs.put((work, done, dispose))
-        if not self.pending:
-            self.root.after(42, self.poll)
-        self.pending += 1
 
-    def poll(self):
-        if self.closed:
-            return
-        while True:
-            try:
-                done, value, _ = self.results.get_nowait()
-            except Empty:
-                break
-            self.pending -= 1
+    def deliver(self):
+        if not self.closed:
+            done, value, _ = self.results.get_nowait()
             done(value)
-        if self.pending:
-            self.root.after(42, self.poll)
 
     def discard(self):
         while True:

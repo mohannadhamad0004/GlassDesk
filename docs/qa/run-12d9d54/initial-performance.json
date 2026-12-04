@@ -1,0 +1,44 @@
+{
+  "commit": "12d9d5482985a21ccb01a3e328486046dfb52160",
+  "warm_open": {
+    "samples_ms": [
+      400.8796000271104,
+      286.6883000242524,
+      291.9790999731049,
+      274.57670000148937,
+      269.2021999973804,
+      281.2152999686077,
+      286.02480003610253,
+      310.9264000086114,
+      406.9634000188671,
+      240.29129999689758
+    ],
+    "median_ms": 286.35655003017746
+  },
+  "cold_start_ms": 1329.9426999874413,
+  "idle": {
+    "cpu_percent": 0.17070433642726532,
+    "ram_mib": 142.72265625,
+    "processes": [
+      {
+        "pid": 19544,
+        "root": true,
+        "name": "python.exe",
+        "entry_point": "v11.py",
+        "rss_mib": 134.69140625
+      },
+      {
+        "pid": 15880,
+        "root": false,
+        "name": "conhost.exe",
+        "entry_point": null,
+        "rss_mib": 8.03125
+      }
+    ],
+    "sample_seconds": 20.022741199994925,
+    "settle_seconds": 6,
+    "logical_cpus": 16,
+    "accounting": "Windows job"
+  },
+  "context": "Initial matrix benchmark while parallel TEST-1 suites loaded the host."
+}

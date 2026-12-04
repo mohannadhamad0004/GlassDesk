@@ -26,7 +26,7 @@ class V08ParityTests(unittest.TestCase):
         from v08_media import Playback
 
         island = Island.__new__(Island)
-        for percentage, expected in ((0, COMPACT), (1, EXPANDED), (.5, (311, 121))):
+        for percentage, expected in ((0, COMPACT), (1, EXPANDED), (.5, (311, 133))):
             island.progress = percentage
             self.assertEqual(island.dimensions(), expected)
         with patch("v08_media.monotonic", return_value=130):

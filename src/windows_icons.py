@@ -1,78 +1,223 @@
-"""Read the Shell's associated app/shortcut icon; no external dependencies."""
-import ctypes as C
-import struct
-import zlib
+"""Shell icon pixels for the native composition and Tk rendering paths."""
 import base64
-import platform
-import app_catalog
+from array import array
+from contextlib import contextmanager, ExitStack
+import ctypes as C
+from functools import cached_property
+import struct
+import sys
+import zlib
 
-def png_rgba(width,height,rgba):
+
+def png_rgba(width, height, rgba):
     def chunk(kind, data):
-        return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
-    stride=width*4
-    return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',width,height,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+rgba[i:i+stride] for i in range(0,len(rgba),stride))))+chunk(b'IEND',b'')
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
 
-def icon_data(path):
-    if platform.system() != 'Windows': return None
-    from ctypes import wintypes as W
-    class Info(C.Structure):
-        _fields_=[('hIcon',W.HANDLE),('iIcon',C.c_int),('dwAttributes',W.DWORD),('szDisplayName',W.WCHAR*260),('szTypeName',W.WCHAR*80)]
-    class Header(C.Structure):
-        _fields_=[('size',W.DWORD),('width',W.LONG),('height',W.LONG),('planes',W.WORD),('bits',W.WORD),('compression',W.DWORD),('imageSize',W.DWORD),('x',W.LONG),('y',W.LONG),('used',W.DWORD),('important',W.DWORD)]
-    shell=C.windll.shell32; gdi=C.windll.gdi32; user=C.windll.user32
-    def bind(lib,name,args,ret):
-        f=getattr(lib,name); f.argtypes=args; f.restype=ret; return f
-    get=bind(shell,'SHGetFileInfoW',[C.c_void_p,W.DWORD,C.POINTER(Info),W.UINT,W.UINT],C.c_size_t)
-    create_dc=bind(gdi,'CreateCompatibleDC',[W.HANDLE],W.HANDLE)
-    create_dib=bind(gdi,'CreateDIBSection',[W.HANDLE,C.POINTER(Header),W.UINT,C.POINTER(C.c_void_p),W.HANDLE,W.DWORD],W.HANDLE)
-    select=bind(gdi,'SelectObject',[W.HANDLE,W.HANDLE],W.HANDLE)
-    delete=bind(gdi,'DeleteObject',[W.HANDLE],W.BOOL)
-    delete_dc=bind(gdi,'DeleteDC',[W.HANDLE],W.BOOL)
-    destroy=bind(user,'DestroyIcon',[W.HANDLE],W.BOOL)
-    draw=bind(user,'DrawIconEx',[W.HANDLE,C.c_int,C.c_int,W.HANDLE,C.c_int,C.c_int,W.UINT,W.HANDLE,W.UINT],W.BOOL)
-    info=Info()
-    if app_catalog.is_app_id(path):
-        ole=C.windll.ole32; pidl=C.c_void_p()
-        init=bind(ole,'CoInitializeEx',[C.c_void_p,W.DWORD],C.c_long)
-        uninit=bind(ole,'CoUninitialize',[],None)
-        free=bind(ole,'CoTaskMemFree',[C.c_void_p],None)
-        parse=bind(shell,'SHParseDisplayName',[W.LPCWSTR,C.c_void_p,C.POINTER(C.c_void_p),W.DWORD,C.c_void_p],C.c_long)
-        hr=init(None,2)
-        try:
-            if parse(path,None,C.byref(pidl),0,None)<0 or not pidl.value: return None
-            if not get(pidl,0,C.byref(info),C.sizeof(info),0x108) or not info.hIcon: return None
-        finally:
-            if pidl.value: free(pidl)
-            if hr>=0: uninit()
-    elif app_catalog.is_web_link(path): return None
-    elif not get(C.cast(C.c_wchar_p(path),C.c_void_p),0,C.byref(info),C.sizeof(info),0x100) or not info.hIcon: return None
-    dc=bitmap=old=None
+    stride = width * 4
+    rows = b"".join(b"\0" + rgba[i:i + stride] for i in range(0, len(rgba), stride))
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
+
+def _straight_bgra(pixels):
+    """PNG and Win32 icon resources store straight alpha at the output boundary."""
+    bgra = bytearray(pixels)
+    for i in range(0, len(pixels), 4):
+        a = bgra[i + 3]
+        if 0 < a < 255:
+            bgra[i:i + 3] = bytes(min(255, (c * 255 + a // 2) // a) for c in bgra[i:i + 3])
+    return bgra
+
+
+def straight_rgba(pixels):
+    rgba = _straight_bgra(pixels)
+    rgba[0::4], rgba[2::4] = rgba[2::4], rgba[0::4]
+    return bytes(rgba)
+
+
+def _check(hr):
+    if hr < 0:
+        raise OSError(f"Windows Imaging Component HRESULT 0x{hr & 0xffffffff:08x}")
+
+
+def _filter_rows(pixels, width, height, target_height):
+    """Area-average PARGB scanlines, weighting partial source rows exactly."""
+    if height == target_height:
+        return pixels
+
+    # Pack a whole scanline into independent 32-bit sums so filtering a jumbo
+    # icon during a hover frame doesn't loop over each channel in Python.
+    # The weights in an output row sum to height, so no lane can carry.
+    stride = width * 4
+    lanes = bytearray(stride * 4)
+    rounding = int.from_bytes((height // 2).to_bytes(4, "little") * stride, "little")
+    result = bytearray()
+    total, needed = 0, height
+    for offset in range(0, len(pixels), stride):
+        lanes[::4] = pixels[offset:offset + stride]
+        row = int.from_bytes(lanes, "little")
+        # Each input row covers target_height units; each output covers height.
+        available = target_height
+        while available:
+            weight = min(available, needed)
+            total += row * weight
+            available -= weight
+            needed -= weight
+            if needed == 0:
+                sums = (total + rounding).to_bytes(len(lanes), "little")
+                if height == 256:  # Dividing JUMBO's sums by 256 selects byte 1.
+                    result.extend(sums[1::4])
+                else:
+                    result.extend(value // height for value in memoryview(sums).cast("I"))
+                total, needed = 0, height
+    return bytes(result)
+
+
+def _transpose(pixels, width):
+    # Treat each BGRA pixel as a unit when exchanging the two filter axes.
+    rows = array("I", pixels)
+    return b"".join(rows[x::width].tobytes() for x in range(width))
+
+
+def _device_pixels(source, px):
+    pixels, w, h = source
+    if max(w, h) > px:
+        factor = px / max(w, h)
+        width, height = max(1, round(w * factor)), max(1, round(h * factor))
+        pixels = _filter_rows(pixels, w, h, height)
+        if width != w:
+            columns = _filter_rows(_transpose(pixels, w), height, w, width)
+            pixels = _transpose(columns, height)
+        w, h = width, height
+    if w == h == px:
+        return pixels
+
+    # Keep undersized or rectangular artwork centered at its native aspect.
+    result = bytearray(4 * px * px)
+    offset = 4 * (((px - h) // 2) * px + (px - w) // 2)
+    for y in range(h):
+        start = offset + y * px * 4
+        result[start:start + w * 4] = pixels[y * w * 4:(y + 1) * w * 4]
+    return bytes(result)
+
+
+def load_bitmap(hicon, px, *, extra_large=None):
+    """Decode a native HICON with its alpha/mask, then area-filter at most once."""
+    import v08_native as n
+
+    with ExitStack() as stack:
+        def interface():
+            pointer = n.P()
+            stack.callback(n._release_com, pointer)
+            return pointer
+
+        factory = interface()
+        create = n.bind(C.windll.ole32, "CoCreateInstance", n.I, n.P, n.P, n.D, n.P, C.POINTER(n.P))
+        _check(create(n._iid("cacaf262-9370-4615-a13b-9f5539da4c0a"), None, 1,
+                      n._iid("ec5ec8a9-c395-4314-9c77-54d7a935ff70"), C.byref(factory)))
+
+        def decode(handle):
+            source, premult = interface(), interface()
+            from_icon = n.com_call(factory, 22, n.I, n.P, C.POINTER(n.P))
+            _check(from_icon(factory, handle, C.byref(source)))
+            convert = n.bind(C.windll.windowscodecs, "WICConvertBitmapSource", n.I, n.P, n.P, C.POINTER(n.P))
+            _check(convert(n._iid("6fddc324-4e03-4bfe-b185-3d77768dc910"), source, C.byref(premult)))
+            width, height = n.U(), n.U()
+            _check(n.com_call(premult, 3, n.I, C.POINTER(n.U), C.POINTER(n.U))(
+                premult, C.byref(width), C.byref(height)))
+            return premult, width.value, height.value
+
+        def read(image, w, h):
+            data = (C.c_ubyte * (w * h * 4))()
+            _check(n.com_call(image, 7, n.I, n.P, n.U, n.U, n.P)(image, None, w * 4, len(data), data))
+            return bytes(data)
+
+        premult, w, h = decode(hicon)
+        original = read(premult, w, h)
+        if extra_large:
+            # Shell may pad a copy of the extra-large icon at (0, 0) in a
+            # 256px list entry. Confirm the copy before removing any padding
+            # so artwork intentionally drawn in a corner retains its layout.
+            alpha = original[3::4]
+            used_height = (len(alpha.rstrip(b"\0")) + w - 1) // w
+            if used_height <= h // 2 and (alternate := extra_large()):
+                small, sw, sh = decode(alternate)
+                if sw < w and used_height <= sh <= h:
+                    little = read(small, sw, sh)
+                    padded_row = bytes((w - sw) * 4)
+                    row, small_row = 4 * w, 4 * sw
+                    if all(original[y * row:(y + 1) * row] == little[y * small_row:(y + 1) * small_row] + padded_row
+                           for y in range(sh)):
+                        w, h, original = sw, sh, little
+        source = original, w, h
+        return IconBitmap(_device_pixels(source, px), px, source)
+
+
+@contextmanager
+def pixel_bitmap(pixels, width, height):
+    """Borrow a GDI+ PARGB view for the lifetime of its backing bytes."""
+    import v08_native as n
+
+    bitmap = n.P()
+    make = n.bind(n.gdiplus, "GdipCreateBitmapFromScan0", n.I, n.I, n.I, n.I, n.I, n.P, C.POINTER(n.P))
+    if make(width, height, width * 4, 0xe200b, pixels, C.byref(bitmap)):
+        raise OSError("Could not open shell icon pixels")
     try:
-        n=32; dc=create_dc(None)
-        if not dc: return None
-        bits=C.c_void_p(); hdr=Header(C.sizeof(Header),n,-n,1,32,0,0,0,0,0,0)
-        bitmap=create_dib(dc,C.byref(hdr),0,C.byref(bits),None,0)
-        if not bitmap or not bits.value: return None
-        old=select(dc,bitmap)
-        if not old or old == C.c_void_p(-1).value: old=None; return None
-        C.memset(bits,0,n*n*4)
-        if not draw(dc,0,0,info.hIcon,n,n,0,None,3): return None
-        raw=C.string_at(bits,n*n*4)
-        rgba=bytearray(len(raw))
-        # DrawIconEx returns premultiplied alpha for modern icons.
-        has_alpha=any(raw[3::4])
-        mask=None
-        if not has_alpha:
-            C.memset(bits,0,n*n*4)
-            if draw(dc,0,0,info.hIcon,n,n,0,None,1): mask=C.string_at(bits,n*n*4)
-        for i in range(0,len(raw),4):
-            b,g,r,a=raw[i:i+4]
-            if not has_alpha: a=0 if mask and mask[i]>127 else 255
-            elif 0<a<255: r,g,b=(min(255,round(x*255/a)) for x in (r,g,b))
-            rgba[i:i+4]=bytes((r,g,b,a))
-        return base64.b64encode(png_rgba(n,n,rgba)).decode('ascii')
+        yield bitmap
     finally:
-        if old: select(dc,old)
-        if bitmap: delete(bitmap)
-        if dc: delete_dc(dc)
-        destroy(info.hIcon)
+        n.gdip_delete_image(bitmap)
+
+
+class IconBitmap:
+    """Cached pixels and, when needed, their Win32 icon resource representation."""
+
+    def __init__(self, pixels, px, source):
+        self.pixels, self.px = pixels, px
+        self.source = source
+
+    def pixels_at(self, px):
+        return self.pixels if px == self.px else _device_pixels(self.source, px)
+
+    @cached_property
+    def resource(self):
+        # DIB icon resources contain bottom-up BGRA followed by a DWORD-aligned
+        # 1-bit AND mask. Windows premultiplies this straight color on drawing.
+        px = self.px
+        bgra = _straight_bgra(self.pixels)
+        stride = px * 4
+        rows = (bgra[i:i + stride] for i in range(len(bgra) - stride, -1, -stride))
+        header = struct.pack("<IiiHHIIiiII", 40, px, 2 * px, 1, 32, 0, len(bgra), 0, 0, 0, 0)
+        mask_stride = ((px + 31) // 32) * 4
+        mask = bytearray(mask_stride * px)
+        for y in range(px):
+            start = (px - 1 - y) * stride
+            for x, alpha in enumerate(bgra[start + 3:start + stride:4]):
+                if alpha == 0:
+                    mask[y * mask_stride + x // 8] |= 0x80 >> (x % 8)
+        return header + b"".join(rows) + mask
+
+
+class ShellIcon(int):
+    """Caller-owned HICON with the original PARGB pixels for composition."""
+
+    def __new__(cls, bitmap):
+        import v08_native as n
+
+        data = bitmap.resource
+        create = n.bind(n.user, "CreateIconFromResourceEx", n.P, n.P, n.D, n.BOOL, n.D, n.I, n.I, n.U)
+        handle = create(data, len(data), True, 0x30000, bitmap.px, bitmap.px, 0)
+        if not handle:
+            raise C.WinError()
+        result = super().__new__(cls, handle)
+        result.bitmap = bitmap
+        return result
+
+
+def icon_data(path, px=32):
+    if sys.platform != "win32":
+        return None
+    from v08_shell import icon_bitmap
+    bitmap = icon_bitmap(path, px)
+    if bitmap is not None:
+        return base64.b64encode(png_rgba(px, px, straight_rgba(bitmap.pixels))).decode("ascii")

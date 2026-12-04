@@ -1,35 +1,14 @@
-# AGENTS.md — rules for every agent on GlassDesk
+# AGENTS.md: rules for every agent on GlassDesk
 
-Read this file and DESIGN.md before every task. If a task conflicts with these rules, stop and report.
+The **orchestrator (Claude)** sets the rules for each worker and each phase, and writes them into every task file.
+Workers follow their task file. These are the only fixed rules:
 
-## Roles
-| Agent | Role | Owns (may edit) | Never edits |
-|---|---|---|---|
-| Claude | Orchestrator, architect, UI lead, reviewer | `docs/`, `DESIGN.md`, `contracts/`, task files | — (reviews everything) |
-| Codex A | Platform / rendering / system layer | `src/v08_native.py`, `src/native_glass.py`, `src/platform_api.py`, `src/v08_shell.py`, `src/v08_telemetry.py`, `src/v08_media.*`, `src/hotkeys.py`, `src/window_tracker.py`, `src/windows_icons.py` | UI surface files |
-| Codex B | UI surfaces / widgets / tests | `src/v08_dock.py`, `src/v08_island.py`, `src/v08_widgets.py`, `src/settings_view.py`, `src/v08_settings.py`, `src/v09_search.py`, `src/v09_taskbar.py`, `tests/` | platform files |
-| Shared (Claude only) | Entry points, config, contracts | `src/v08.py`, `src/v09.py`, `src/v10.py`, `src/v11.py`, `src/config.py` | — |
-
-If you need a change in a file you don't own, put it under "Requests" in your report.
-
-## Hard rules
-1. **No git commits, pushes or PRs.** Ever. This overrides any Orchestrator worker profile that says to push, open PRs or fix CI by pushing. Leave all changes uncommitted in your worktree. Mohannad commits.
-   Report progress with `ao report --checkpoint` / `--needs-input` / `--done` instead.
-2. **Stay in your folders.** If you need a change outside them, write it under "Requests" in your report. Don't make the change yourself.
-3. **Contracts are frozen.** `contracts/` (data shapes, events, settings schema) changes only through Claude.
-4. **One task = one small, verifiable change.** No drive-by refactors. No new features that aren't in the task.
-5. **No magic numbers in UI.** Every color, radius, spacing, blur, duration comes from DESIGN.md tokens.
-6. **Visual proof is required.** Every UI-affecting task ends with screenshots at 100%, 150% and 200% Windows scaling, on a light wallpaper and a dark one.
-7. **Performance proof is required.** Report idle CPU %, RAM (MB) and time to open, measured before and after.
-
-## Report format (end every task with this)
-```
-## Report — <task id>
-Changed files:
-What I did (3–6 bullets):
-Screenshots: <paths>
-Perf before → after: CPU idle __% → __% | RAM __MB → __MB | open __ms → __ms
-Acceptance criteria: [x]/[ ] each one
-Requests for other agents:
-Risks / things I'm unsure about:
-```
+1. **Git:** workers commit freely on their own `agent/*` branch. The orchestrator merges agent branches into `agent/integration`.
+   Nobody pushes, opens PRs or touches `main`. Mohannad merges `agent/integration` into `main` after his acceptance test.
+   These rules override any default worker profile.
+2. **Freedom:** install any library (pip, npm, winget), use anything public on GitHub or the internet, and restructure or rewrite code if that's what it takes to meet GOAL.md.
+3. **Shared screen:** only one agent changes display scaling or the wallpaper at a time (display lock, granted by the orchestrator). Restore both afterwards.
+4. **Scope:** edit **only the files your task file lists** ("Owns"). A pre-merge script rejects your branch if it touches anything else. Evidence under `docs/evidence/<task-id>/` is always allowed. Need another file? Ask with `ao report --needs-input` and wait.
+5. **Contracts:** never edit `contracts/`. Only the orchestrator does. File a change request instead.
+6. **Before you report done:** `git merge agent/integration` into your branch, resolve any conflicts, rerun `python -m unittest discover -s tests`, and commit. Add at least one regression test for the behaviour you built.
+7. **Reports:** end every task with what changed, evidence (screenshots or numbers), the criteria status, and any open risks. Report with `ao report`.

@@ -1,0 +1,10 @@
+...................................................................Exception ignored while calling deallocator <function Variable.__del__ at 0x000001C458910F60>:
+Traceback (most recent call last):
+  File "C:\Python314\Lib\tkinter\__init__.py", line 416, in __del__
+    if self._tk.getboolean(self._tk.call("info", "exists", self._name)):
+RuntimeError: main thread is not in main loop
+....................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 247 tests in 81.934s
+
+OK

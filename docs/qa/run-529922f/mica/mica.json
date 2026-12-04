@@ -1,0 +1,443 @@
+{
+  "commit": "529922ff58f4e4ba050b382b490e35fccf9db098",
+  "requested_row": "3b",
+  "captures": [
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 96,
+      "qt_scale": 1.0,
+      "app_scale": 1.0,
+      "natural_size": [
+        920,
+        800
+      ],
+      "size": [
+        920,
+        800
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        31.87012987012987,
+        32.03896103896104,
+        30.102272727272727
+      ],
+      "image": "100-light-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "100-light-inactive.png"
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 96,
+      "qt_scale": 1.0,
+      "app_scale": 1.0,
+      "natural_size": [
+        920,
+        800
+      ],
+      "size": [
+        920,
+        800
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        32.749188311688314,
+        31.0,
+        35.80478896103896
+      ],
+      "image": "100-dark-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "100-dark-inactive.png"
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 144,
+      "qt_scale": 1.5,
+      "app_scale": 1.5,
+      "natural_size": [
+        1380,
+        1200
+      ],
+      "size": [
+        1380,
+        963
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        33.0,
+        32.0,
+        28.230434782608697
+      ],
+      "image": "150-light-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "150-light-inactive.png"
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 144,
+      "qt_scale": 1.5,
+      "app_scale": 1.5,
+      "natural_size": [
+        1380,
+        1200
+      ],
+      "size": [
+        1380,
+        963
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        33.87826086956522,
+        30.282608695652176,
+        35.0
+      ],
+      "image": "150-dark-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "150-dark-inactive.png"
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 168,
+      "qt_scale": 1.75,
+      "app_scale": 1.75,
+      "natural_size": [
+        1610,
+        1400
+      ],
+      "size": [
+        1610,
+        942
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        32.60223048327138,
+        32.0,
+        28.891131173659055
+      ],
+      "image": "175-light-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "175-light-inactive.png"
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 168,
+      "qt_scale": 1.75,
+      "app_scale": 1.75,
+      "natural_size": [
+        1610,
+        1400
+      ],
+      "size": [
+        1610,
+        942
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        33.49442379182156,
+        30.992565055762082,
+        35.12267657992565
+      ],
+      "image": "175-dark-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "175-dark-inactive.png"
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 96,
+      "qt_scale": 2.0,
+      "app_scale": 2.0,
+      "natural_size": [
+        1840,
+        1600
+      ],
+      "size": [
+        1840,
+        924
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        32.05690146579805,
+        32.054458469055376,
+        29.892304560260587
+      ],
+      "image": "app2x-win100-light-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "app2x-win100-light-inactive.png"
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 96,
+      "qt_scale": 2.0,
+      "app_scale": 2.0,
+      "natural_size": [
+        1840,
+        1600
+      ],
+      "size": [
+        1840,
+        924
+      ],
+      "valid": true,
+      "mica_type": 2,
+      "mica_foreground": true,
+      "mica_rgb": [
+        33.02901058631922,
+        30.936685667752442,
+        35.789291530944624
+      ],
+      "image": "app2x-win100-dark-active.png",
+      "mica_inactive_verified": true,
+      "mica_inactive_type": 2,
+      "mica_inactive_rgb": [
+        32.0,
+        32.0,
+        32.0
+      ],
+      "mica_inactive_image": "app2x-win100-dark-inactive.png"
+    }
+  ],
+  "scales": [
+    {
+      "scale": "100",
+      "backdrop_types": [
+        2,
+        2
+      ],
+      "wallpaper_shift_rgb": 5.702516233766232,
+      "active_verified": [
+        true,
+        true
+      ],
+      "active_rgb": [
+        [
+          31.87012987012987,
+          32.03896103896104,
+          30.102272727272727
+        ],
+        [
+          32.749188311688314,
+          31.0,
+          35.80478896103896
+        ]
+      ],
+      "inactive_verified": [
+        true,
+        true
+      ],
+      "inactive_rgb": [
+        [
+          32.0,
+          32.0,
+          32.0
+        ],
+        [
+          32.0,
+          32.0,
+          32.0
+        ]
+      ],
+      "inactive_wallpaper_shift_rgb": 0.0,
+      "pass": true
+    },
+    {
+      "scale": "150",
+      "backdrop_types": [
+        2,
+        2
+      ],
+      "wallpaper_shift_rgb": 6.769565217391303,
+      "active_verified": [
+        true,
+        true
+      ],
+      "active_rgb": [
+        [
+          33.0,
+          32.0,
+          28.230434782608697
+        ],
+        [
+          33.87826086956522,
+          30.282608695652176,
+          35.0
+        ]
+      ],
+      "inactive_verified": [
+        true,
+        true
+      ],
+      "inactive_rgb": [
+        [
+          32.0,
+          32.0,
+          32.0
+        ],
+        [
+          32.0,
+          32.0,
+          32.0
+        ]
+      ],
+      "inactive_wallpaper_shift_rgb": 0.0,
+      "pass": true
+    },
+    {
+      "scale": "175",
+      "backdrop_types": [
+        2,
+        2
+      ],
+      "wallpaper_shift_rgb": 6.231545406266598,
+      "active_verified": [
+        true,
+        true
+      ],
+      "active_rgb": [
+        [
+          32.60223048327138,
+          32.0,
+          28.891131173659055
+        ],
+        [
+          33.49442379182156,
+          30.992565055762082,
+          35.12267657992565
+        ]
+      ],
+      "inactive_verified": [
+        true,
+        true
+      ],
+      "inactive_rgb": [
+        [
+          32.0,
+          32.0,
+          32.0
+        ],
+        [
+          32.0,
+          32.0,
+          32.0
+        ]
+      ],
+      "inactive_wallpaper_shift_rgb": 0.0,
+      "pass": true
+    },
+    {
+      "scale": "app2x-win100",
+      "backdrop_types": [
+        2,
+        2
+      ],
+      "wallpaper_shift_rgb": 5.896986970684036,
+      "active_verified": [
+        true,
+        true
+      ],
+      "active_rgb": [
+        [
+          32.05690146579805,
+          32.054458469055376,
+          29.892304560260587
+        ],
+        [
+          33.02901058631922,
+          30.936685667752442,
+          35.789291530944624
+        ]
+      ],
+      "inactive_verified": [
+        true,
+        true
+      ],
+      "inactive_rgb": [
+        [
+          32.0,
+          32.0,
+          32.0
+        ],
+        [
+          32.0,
+          32.0,
+          32.0
+        ]
+      ],
+      "inactive_wallpaper_shift_rgb": 0.0,
+      "pass": true
+    }
+  ],
+  "verified_app2x": true,
+  "pass": true,
+  "restored": true
+}

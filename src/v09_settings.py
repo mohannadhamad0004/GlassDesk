@@ -34,7 +34,7 @@ def normalize(raw, legacy=False):
 def load(location):
     location = Path(location)
     if location.is_file():
-        return normalize(previous.read(location))
+        return previous.load_current(location, normalize)
     if location.resolve() == path().resolve():
         if previous.path().is_file():
             return normalize(previous.read(previous.path()))

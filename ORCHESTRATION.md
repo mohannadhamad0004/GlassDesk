@@ -1,37 +1,48 @@
-# ORCHESTRATION.md — how Claude + 2 Codex run GlassDesk
+# ORCHESTRATION.md: how Claude + the Codex workers run GlassDesk (autonomy experiment)
 
-## Setup (once)
-1. Put `AGENTS.md`, `DESIGN.md`, `ORCHESTRATION.md` and `tasks/` in the repo root.
-2. In the Orchestrator app, create **one worktree per agent**: `wt-claude`, `wt-codex-a`, `wt-codex-b`, all branched from the same base.
-3. Set the base instructions for each agent to: "Read AGENTS.md and DESIGN.md first. Follow them strictly."
-4. Fix the Codex credits ("workspace is out of credits") before starting. A run that dies mid-task leaves half-done worktrees.
+The goal and the definition of done are in GOAL.md. The orchestrator's authority is in CLAUDE.md. The fixed rules are in AGENTS.md.
 
-## The loop (repeat for every phase)
+## Loop
 ```
-Claude: write task files (one per Codex, no overlapping folders)
+Orchestrator: plan the phase and write task files (rules, scope, "done when", time box)
    ↓
-Codex A ‖ Codex B  (in parallel, own worktrees)
+Codex workers build in parallel on their own agent/* branches
    ↓
-Each Codex: report (AGENTS.md format) + screenshots + perf numbers
+Workers report with evidence (screenshots, 400% crops, perf numbers)
    ↓
-Claude: review the diff against acceptance criteria and DESIGN.md
-   → pass: Mohannad merges and commits
-   → fail: Claude writes a short fix task, with a reason for each item
+Orchestrator reviews against GOAL.md and DESIGN.md
+   → pass: merge into agent/integration
+   → fail: short fix task, with a reason for each item
+   ↓
+Update docs/run-log.md, then start the next phase
 ```
+Mohannad merges `agent/integration` into `main` only after his own acceptance test at the end.
 
-## Phases
-| Phase | Codex A (platform) | Codex B (UI) | Exit criteria |
-|---|---|---|---|
-| **T0 Audit** | Map the rendering stack: DPI awareness, how windows are made transparent, how corners are drawn, where blur comes from | Map the UI code: where styles live, hardcoded values, component list | Claude decides: fix the current stack, or migrate |
-| **T1 Foundation** | Per-Monitor-V2 DPI, per-pixel alpha windows, native acrylic, DWM rounded corners | Token file wired in, all hardcoded values replaced | Crisp at 200%, smooth corners, see-through glass |
-| **T2 Surfaces** | Media session + system stats pushed on change (no UI polling) | Dock, island and widgets rebuilt on the tokens | Matches DESIGN.md per-surface notes |
-| **T3 Polish & perf** | Idle CPU under 1%, open under 100ms | Motion, hover states, settings restyle | Before/after screenshots approved |
+## Run log (`docs/run-log.md`): the orchestrator keeps it updated
+- Experiment start time, plus the start and end time of every phase
+- Codex tokens and account usage per phase (from the app's account screen), and Claude usage
+- Number of fix rounds per task
+- GOAL.md criteria status after each phase (PASS/FAIL table)
+- "Decisions": every point where you would have asked Mohannad, with what you decided and why
+- Final: total wall-clock time, total tokens, total rounds, final criteria table
 
-## Prompt to give Claude (orchestrator) at the start of each phase
-> You are the orchestrator for GlassDesk. Read AGENTS.md, DESIGN.md and the reports in `docs/reports/`. Write `tasks/<phase>-codex-a.md` and `tasks/<phase>-codex-b.md`. Each task needs a goal, the exact files in scope, steps, acceptance criteria, and the screenshots and perf numbers to collect. The two tasks must not touch the same files. Do not write implementation code yourself unless it's in `contracts/`.
+## Token budget (applies to every task from now on)
+- **Model and effort:** workers run **`gpt-6.2-sol` at Medium** by default (`ao spawn --agent codex --model gpt-6.2-sol --effort medium`). Switch to **`gpt-6.2-astra` at High** only for hard rendering/compositor/DPI problems, and only **after Sol has failed once** on that task. Say why in the task file, and log every model switch in `docs/run-log.md` ("Model switches").
+- **Scope:** **one widget or one bug per task.** Split anything bigger.
+- **Screenshots:** **only one worker uses screenshots and the shared display at a time.** The orchestrator hands out the display lock. Everyone else works without captures until they get "go", and every worker restores 100% scaling and the original wallpaper before reporting "display released".
+- **Every task file has** a **"Done when"** checklist (measurable, including the Depth recipe for UI tasks) and a **time box**. At the time box, the worker stops and reports what it has.
+- **Fresh sessions:** start a **new worker session for each phase** (T1, T2, …). Don't carry a session from one phase into the next. Context from earlier phases comes from `docs/run-log.md`, the reports in `docs/reports/`, the task file, and the `agent/integration` branch.
 
-## Why last run underdelivered (avoid these)
-- **"Final visual polish" was one big vague task.** Split it into one surface per task, with measurable criteria.
-- **No shared tokens.** Each agent guessed the values.
-- **Nobody checked screenshots at high DPI.** That's where blur and jagged corners show up.
-- **The root cause is likely the rendering method, not styling.** No amount of polish fixes a non-DPI-aware window or color-key transparency. T0 has to find this first.
+## Conflict prevention (added by Mohannad 2026-12-03 ~22:30; mandatory from the next session, and applied to new work now where possible)
+1. **Phase 0, a single agent before any lanes start:** split `src/v08.py` and `src/config.py` into one module per surface (dock, island, widgets, search, settings launch, tray/recovery), plus a small app-startup module. Behaviour is unchanged and **all tests must still pass**. No lane starts until Phase 0 is merged.
+2. **Ownership map:** `docs/ownership.md` maps each file to its owning lane per phase. The orchestrator updates it before every phase/batch. **Every task file lists its allowed files** ("Owns").
+3. **Pre-merge scope check:** `tools/premerge_scope.py <branch> <task-file>` fails if the branch changed any file outside the task's allowed list (evidence under `docs/evidence/<task-id>/` is always allowed). The orchestrator runs it before every merge, and a failure blocks the merge.
+4. **Contracts:** shared interfaces (tokens, settings schema, window messages, the runtime-status sidecar, cross-module APIs) live in `contracts/`. **Only the orchestrator edits `contracts/`.** Lanes file change requests (`ao report --needs-input`).
+5. **No overlap:** every queued task lists the files it will touch. **Never run two tasks with overlapping files at the same time.** The orchestrator checks the running tasks' lists before spawning.
+6. **Small tasks:** each task takes **1 hour or less**. Before reporting done, the worker **merges the latest `agent/integration` into its branch, resolves conflicts and reruns the full suite**.
+7. **Merge discipline:** merge **one branch at a time** and run the **full suite after each merge**. A merge that breaks the suite is reverted and goes back to its author.
+8. **Regression test per task:** each task adds at least one regression test for the behaviour it built.
+9. **Log it:** every conflict, out-of-scope edit and regression goes in `docs/run-log.md` ("Conflicts & scope"), with the file and the lanes involved.
+
+## Stop rule
+See GOAL.md. Stop when all criteria pass, after 12 hours, or when 3 of the 4 Codex accounts hit their weekly limit (updated by Mohannad; see run-log D2). When an account hits its limit, switch accounts and continue from the agent branch. Don't restart work from scratch.

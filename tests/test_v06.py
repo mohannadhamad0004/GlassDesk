@@ -1,9 +1,11 @@
 import json
+import os
 import sys
 import tempfile
 import tkinter as tk
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 import app_catalog, config, hotkeys, platform_api
@@ -46,22 +48,51 @@ class NewFeatures(unittest.TestCase):
         with patch('platform_api.webbrowser.open') as launch:
             platform_api.launch('custom','https://open.spotify.com'); launch.assert_called_once_with('https://open.spotify.com')
         saved=config.normalize({'version':5,'opacity':90,'shortcuts':[{'name':'Spotify','path':'https://open.spotify.com'}]}); self.assertEqual(saved['opacity'],90); self.assertTrue(saved['on_demand']); self.assertEqual(saved['shortcuts'][0]['path'],'https://open.spotify.com')
-    def test_on_demand_layout(self):
-        with tempfile.TemporaryDirectory() as d:
-            root=tk.Tk(); app=GlassDesk(root,Path(d)/'settings.json'); root.update()
+    @patch('hotkeys.Hotkeys.start')
+    def test_on_demand_layout(self, _start):
+        with tempfile.TemporaryDirectory() as folder:
+            root = tk.Tk()
+            app = GlassDesk(root, Path(folder) / 'settings.json')
             try:
-                self.assertFalse(app.dock.win.winfo_ismapped()); self.assertTrue(app.handle.win.winfo_ismapped())
-                app.handle.canvas.event_generate('<Button-1>',x=40,y=15); root.update()
-                self.assertTrue(app.summoned); self.assertTrue(app.expanded); self.assertTrue(app.dock.win.winfo_ismapped())
-                self.assertFalse(app.handle.win.winfo_ismapped()); self.assertGreater(app.notch.bounds[3],app.dock.bounds[3]+app.dock.bounds[1])
-                app.flip_dock(); root.update(); self.assertLess(app.notch.bounds[3]+app.notch.bounds[1],app.dock.bounds[3])
-                app.notch.canvas.event_generate('<Button-1>',x=app.notch.bounds[0]-20,y=22); root.update(); self.assertTrue(app.summoned); self.assertFalse(app.notch.win.winfo_ismapped()); app.hide_overlay(); root.update(); self.assertFalse(app.summoned)
-                app.toggle_overlay(); root.update(); self.assertTrue(app.summoned)
+                # Let Tk map the windows without delivering input or polling focus.
+                root.update_idletasks()
+                self.assertFalse(app.dock.win.winfo_ismapped())
+                self.assertTrue(app.handle.win.winfo_ismapped())
+                app.handle.click(SimpleNamespace(x=40, y=15))
+                root.update_idletasks()
+                self.assertTrue(app.summoned)
+                self.assertTrue(app.expanded)
+                self.assertTrue(app.dock.win.winfo_ismapped())
+                self.assertFalse(app.handle.win.winfo_ismapped())
+                self.assertGreater(app.notch.bounds[3], app.dock.bounds[3] + app.dock.bounds[1])
+
+                app.flip_dock()
+                root.update_idletasks()
+                self.assertLess(app.notch.bounds[3] + app.notch.bounds[1], app.dock.bounds[3])
+                app.notch.click(SimpleNamespace(x=app.notch.bounds[0] - 20, y=22))
+                root.update_idletasks()
+                self.assertTrue(app.summoned)
+                self.assertFalse(app.notch.win.winfo_ismapped())
+                app.hide_overlay()
+                root.update_idletasks()
+                self.assertFalse(app.summoned)
+
+                app.toggle_overlay()
+                root.update_idletasks()
+                self.assertTrue(app.summoned)
                 with patch('platform_api.launch') as launch:
-                    app.act('custom','https://open.spotify.com'); launch.assert_called_once_with('custom','https://open.spotify.com')
-                root.update(); self.assertFalse(app.summoned); self.assertFalse(app.widget.win.winfo_ismapped())
-                app.show_overlay(); app.last_foreground=100
-                with patch('platform_api.foreground_pid',return_value=200):
-                    app.root.after_cancel(app.hotkey_timer); app.poll_hotkeys()
-                root.update(); self.assertFalse(app.summoned)
-            finally: app.exit()
+                    app.act('custom', 'https://open.spotify.com')
+                    launch.assert_called_once_with('custom', 'https://open.spotify.com')
+                root.update_idletasks()
+                self.assertFalse(app.summoned)
+                self.assertFalse(app.widget.win.winfo_ismapped())
+
+                app.show_overlay()
+                app.last_foreground = os.getpid() + 1
+                with patch('platform_api.foreground_pid', return_value=os.getpid() + 2):
+                    root.after_cancel(app.hotkey_timer)
+                    app.poll_hotkeys()
+                root.update_idletasks()
+                self.assertFalse(app.summoned)
+            finally:
+                app.exit()

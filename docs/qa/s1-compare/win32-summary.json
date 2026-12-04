@@ -1,0 +1,676 @@
+{
+  "commit": "566b210ad03e8f1fb11a55c699917154d2790cd3",
+  "captures": [
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "body": [
+        851,
+        424,
+        1069,
+        536
+      ],
+      "dpi": 96,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        218,
+        112
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 6.664193281478925,
+        "halo_luma": 0.8033343943004916,
+        "arc_error_px": 0.26500600480480685,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 8,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 36,
+          "gradient": 0.8148148148148148,
+          "rise_px": 1.337272727272727
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 462,
+          "gradient": 0.9525934755077577,
+          "rise_px": 0.839812596421132
+        },
+        "native": {
+          "edges": 1595,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-100-light-corner-400.png",
+        "icon": "crops/win32-100-light-icon-400.png",
+        "text": "crops/win32-100-light-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "body": [
+        851,
+        424,
+        1069,
+        536
+      ],
+      "dpi": 96,
+      "visible_body_offset_px": [
+        1,
+        1
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        218,
+        112
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.8461538461538461,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 17.200000000000003,
+        "halo_luma": 15.333040000000004,
+        "arc_error_px": 0.2287565553229527,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 8,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 36,
+          "gradient": 0.8148148148148148,
+          "rise_px": 1.337272727272727
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 470,
+          "gradient": 0.9544639035363333,
+          "rise_px": 0.8381668463689018
+        },
+        "native": {
+          "edges": 1595,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-100-dark-corner-400.png",
+        "icon": "crops/win32-100-dark-icon-400.png",
+        "text": "crops/win32-100-dark-text-400.png"
+      }
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "body": [
+        796,
+        396,
+        1123,
+        564
+      ],
+      "dpi": 144,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        327,
+        168
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 21,
+        "radius_px": 30,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 6.593139923776917,
+        "halo_luma": 0.9914139198949442,
+        "arc_error_px": 0.3058020585820742,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 14,
+          "gradient": 0.8864113307284129,
+          "rise_px": 1.0131017940014602
+        },
+        "native": {
+          "edges": 75,
+          "gradient": 0.7875,
+          "rise_px": 1.4024276377217553
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 876,
+          "gradient": 0.8521175884335828,
+          "rise_px": 1.2061920777634743
+        },
+        "native": {
+          "edges": 2647,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-150-light-corner-400.png",
+        "icon": "crops/win32-150-light-icon-400.png",
+        "text": "crops/win32-150-light-text-400.png"
+      }
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "body": [
+        796,
+        396,
+        1123,
+        564
+      ],
+      "dpi": 144,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        327,
+        168
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 21,
+        "radius_px": 30,
+        "intermediate_fraction": 0.6666666666666666,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 25.46357615894039,
+        "halo_luma": 25.492199999999997,
+        "arc_error_px": 0.4151173041706855,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 14,
+          "gradient": 0.8847469700009213,
+          "rise_px": 1.014728713677372
+        },
+        "native": {
+          "edges": 75,
+          "gradient": 0.7875,
+          "rise_px": 1.4024276377217553
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 884,
+          "gradient": 0.8508796906016425,
+          "rise_px": 1.2118751047914293
+        },
+        "native": {
+          "edges": 2647,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-150-dark-corner-400.png",
+        "icon": "crops/win32-150-dark-icon-400.png",
+        "text": "crops/win32-150-dark-text-400.png"
+      }
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "body": [
+        769,
+        382,
+        1151,
+        578
+      ],
+      "dpi": 168,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        382,
+        196
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 24,
+        "radius_px": 35,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 10.653272462513286,
+        "halo_luma": 1.1792401049551224,
+        "arc_error_px": 0.2849505022149792,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 49,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 97,
+          "gradient": 0.8557692307692307,
+          "rise_px": 1.189812734082397
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 1042,
+          "gradient": 0.8021664607771807,
+          "rise_px": 1.3698621312575647
+        },
+        "native": {
+          "edges": 3092,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-175-light-corner-400.png",
+        "icon": "crops/win32-175-light-icon-400.png",
+        "text": "crops/win32-175-light-text-400.png"
+      }
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "body": [
+        769,
+        382,
+        1151,
+        578
+      ],
+      "dpi": 168,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        382,
+        196
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 24,
+        "radius_px": 35,
+        "intermediate_fraction": 0.9166666666666666,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 25.10634914746512,
+        "halo_luma": 32.81640397537784,
+        "arc_error_px": 0.6103783976483896,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 51,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 97,
+          "gradient": 0.8557692307692307,
+          "rise_px": 1.189812734082397
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 1053,
+          "gradient": 0.8016423685207715,
+          "rise_px": 1.3711161766756916
+        },
+        "native": {
+          "edges": 3092,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-175-dark-corner-400.png",
+        "icon": "crops/win32-175-dark-icon-400.png",
+        "text": "crops/win32-175-dark-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "body": [
+        742,
+        368,
+        1178,
+        592
+      ],
+      "dpi": 96,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        436,
+        224
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 11.72888255324855,
+        "halo_luma": 1.425838977125265,
+        "arc_error_px": 0.2738636560928569,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 34,
+          "gradient": 0.8612884010837645,
+          "rise_px": 1.1717932949972907
+        },
+        "native": {
+          "edges": 135,
+          "gradient": 0.8157930107526881,
+          "rise_px": 1.331642783354303
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 1192,
+          "gradient": 0.799567894640953,
+          "rise_px": 1.3760102991877505
+        },
+        "native": {
+          "edges": 3574,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-app2x-win100-light-corner-400.png",
+        "icon": "crops/win32-app2x-win100-light-icon-400.png",
+        "text": "crops/win32-app2x-win100-light-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "body": [
+        742,
+        368,
+        1178,
+        592
+      ],
+      "dpi": 96,
+      "visible_body_offset_px": [
+        0,
+        0
+      ],
+      "renderer": "host backdrop",
+      "size": [
+        436,
+        224
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.7777777777777778,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 27.8,
+        "halo_luma": 30.12764,
+        "arc_error_px": 0.4577690460588215,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 34,
+          "gradient": 0.8508523805907815,
+          "rise_px": 1.2119941241760301
+        },
+        "native": {
+          "edges": 135,
+          "gradient": 0.8157930107526881,
+          "rise_px": 1.331642783354303
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 1182,
+          "gradient": 0.8006501452646166,
+          "rise_px": 1.3734708387042718
+        },
+        "native": {
+          "edges": 3574,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/win32-app2x-win100-dark-corner-400.png",
+        "icon": "crops/win32-app2x-win100-dark-icon-400.png",
+        "text": "crops/win32-app2x-win100-dark-text-400.png"
+      }
+    }
+  ],
+  "glass": [
+    {
+      "scale": "100",
+      "pass": true,
+      "light": {
+        "tiles": 27,
+        "stripe_gain": -0.000679933494722617,
+        "contrast_ratio": 0.028135630895136012
+      },
+      "dark": {
+        "tiles": 27,
+        "stripe_gain": -2.2027984242194793e-05,
+        "contrast_ratio": 0.013544379354345404
+      },
+      "wallpaper_retention": 0.3698283907092492
+    },
+    {
+      "scale": "150",
+      "pass": true,
+      "light": {
+        "tiles": 79,
+        "stripe_gain": -0.00016853055486426593,
+        "contrast_ratio": 0.026732429092036294
+      },
+      "dark": {
+        "tiles": 79,
+        "stripe_gain": -0.0003501974158842409,
+        "contrast_ratio": 0.010171785130690572
+      },
+      "wallpaper_retention": 0.37045100143785825
+    },
+    {
+      "scale": "175",
+      "pass": true,
+      "light": {
+        "tiles": 130,
+        "stripe_gain": 0.00012969056461156615,
+        "contrast_ratio": 0.02293814014021201
+      },
+      "dark": {
+        "tiles": 120,
+        "stripe_gain": 5.361718671075378e-05,
+        "contrast_ratio": 0.0100551672908849
+      },
+      "wallpaper_retention": 0.37145982264932237
+    },
+    {
+      "scale": "app2x-win100",
+      "pass": true,
+      "light": {
+        "tiles": 172,
+        "stripe_gain": 0.0001070284231465194,
+        "contrast_ratio": 0.025168678524762247
+      },
+      "dark": {
+        "tiles": 159,
+        "stripe_gain": 1.8326779331496242e-05,
+        "contrast_ratio": 0.010801893941080137
+      },
+      "wallpaper_retention": 0.37173210656444877
+    }
+  ],
+  "display_restored": true,
+  "calibration": {
+    "native": {
+      "corner": {
+        "rows": 5,
+        "radius_px": 8,
+        "intermediate_fraction": 0.6,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 13.2,
+        "halo_luma": 18.789280000000005,
+        "arc_error_px": 0.12469586496648155,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "text_native": {
+        "edges": 155,
+        "gradient": 0.9828326180257512,
+        "rise_px": 0.8142222222222221
+      },
+      "icon_native": {
+        "edges": 75,
+        "gradient": 0.7875,
+        "rise_px": 1.4024276377217553
+      }
+    },
+    "main_dock": {
+      "backend": "legacy solid HRGN",
+      "size": [
+        256,
+        54
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.46153846153846156,
+        "longest_hard_run_px": 6,
+        "fringe_rgb": 169.38906421094083,
+        "halo_luma": 81.87320794581798,
+        "arc_error_px": 0.20407282874678856,
+        "steps_pass": false,
+        "fringe_pass": false,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 183,
+          "gradient": 0.9829030983954898,
+          "rise_px": 0.8157259290723853
+        },
+        "native": {
+          "edges": 313,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 108,
+          "gradient": 0.770770342904511,
+          "rise_px": 1.410333988061087
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/main-dock-corner-400.png",
+        "icon": "crops/main-dock-icon-400.png",
+        "text": "crops/main-dock-text-400.png"
+      }
+    }
+  }
+}

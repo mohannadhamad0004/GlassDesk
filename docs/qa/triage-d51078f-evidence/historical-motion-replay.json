@@ -1,0 +1,84 @@
+{
+  "close": {
+    "pass": false,
+    "duration_pass": true,
+    "frames": 10,
+    "changed_frames": 9,
+    "duration_ms": 131.90039999999996,
+    "estimated_full_duration_ms": 180.81800074029996,
+    "max_gap_ms": 20.826200000000014,
+    "max_capture_gap_ms": 20.826200000000014,
+    "refresh_ms": 6.9423,
+    "stutter_gaps": 0,
+    "capture_gap_count": 1,
+    "long_gaps": [
+      {
+        "start_ms": 69.42229999999999,
+        "end_ms": 90.2485,
+        "duration_ms": 20.826200000000014,
+        "missed_capture": true
+      }
+    ]
+  },
+  "open": {
+    "pass": true,
+    "duration_pass": true,
+    "frames": 10,
+    "changed_frames": 9,
+    "duration_ms": 124.96060000000008,
+    "estimated_full_duration_ms": 171.30445293045622,
+    "max_gap_ms": 13.884900000000094,
+    "max_capture_gap_ms": 13.884900000000094,
+    "refresh_ms": 6.9423,
+    "stutter_gaps": 0,
+    "capture_gap_count": 0,
+    "long_gaps": []
+  },
+  "hover": {
+    "pass": true,
+    "duration_pass": true,
+    "frames": 8,
+    "changed_frames": 7,
+    "duration_ms": 97.19180000000006,
+    "estimated_full_duration_ms": 133.23710136095949,
+    "max_gap_ms": 13.88619999999996,
+    "max_capture_gap_ms": 13.88619999999996,
+    "refresh_ms": 6.9423,
+    "stutter_gaps": 0,
+    "capture_gap_count": 0,
+    "long_gaps": []
+  },
+  "press": {
+    "pass": false,
+    "duration_pass": true,
+    "frames": 7,
+    "changed_frames": 6,
+    "duration_ms": 104.13169999999994,
+    "estimated_full_duration_ms": 142.75078625757533,
+    "max_gap_ms": 20.826400000000028,
+    "max_capture_gap_ms": 20.826400000000028,
+    "refresh_ms": 6.9423,
+    "stutter_gaps": 0,
+    "capture_gap_count": 3,
+    "long_gaps": [
+      {
+        "start_ms": 0.0,
+        "end_ms": 20.826299999999964,
+        "duration_ms": 20.826299999999964,
+        "missed_capture": true
+      },
+      {
+        "start_ms": 62.47899999999995,
+        "end_ms": 83.30539999999998,
+        "duration_ms": 20.826400000000028,
+        "missed_capture": true
+      },
+      {
+        "start_ms": 83.30539999999998,
+        "end_ms": 104.13169999999994,
+        "duration_ms": 20.82629999999996,
+        "missed_capture": true
+      }
+    ]
+  }
+}

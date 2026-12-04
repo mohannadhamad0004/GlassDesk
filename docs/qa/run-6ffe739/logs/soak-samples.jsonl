@@ -1,0 +1,7 @@
+{"seconds": 0.000957900017965585, "rss_mib": 233.8828125, "gdi": 122, "user": 57, "threads": 54, "windows": 20}
+{"seconds": 10.000357499986421, "rss_mib": 238.625, "gdi": 122, "user": 57, "threads": 55, "windows": 20}
+{"seconds": 20.00040220003575, "rss_mib": 247.3203125, "gdi": 122, "user": 57, "threads": 49, "windows": 20}
+{"seconds": 30.0003379000118, "rss_mib": 250.8984375, "gdi": 122, "user": 56, "threads": 42, "windows": 20}
+{"seconds": 40.000324700027704, "rss_mib": 255.5390625, "gdi": 122, "user": 56, "threads": 39, "windows": 20}
+{"seconds": 50.00030489999335, "rss_mib": 259.14453125, "gdi": 122, "user": 56, "threads": 39, "windows": 20}
+{"seconds": 60.00051879999228, "rss_mib": 270.171875, "gdi": 165, "user": 73, "threads": 37, "windows": 20}

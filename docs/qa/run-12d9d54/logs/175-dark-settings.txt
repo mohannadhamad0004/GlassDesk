@@ -1,0 +1,190 @@
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.
+Traceback (most recent call last):
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-57\tools\qa\qt_observer.py", line 121, in sample
+    if (combo := by_name.get("clock_format")) is not None:
+
+RuntimeError: Can't find converter for 'QQuickPopup*'.

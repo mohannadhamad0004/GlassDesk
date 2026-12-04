@@ -1,9 +1,9 @@
 import sys
 import tempfile
-import time
 import tkinter as tk
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 import config
@@ -33,24 +33,35 @@ class DockTests(unittest.TestCase):
     @patch.object(GlassDesk, 'scan_windows')
     def test_animation_indicators_and_window_dispatch(self, _scan):
         with tempfile.TemporaryDirectory() as d:
-            root=tk.Tk(); path=Path(d)/'settings.json'; config.save(config.normalize({'on_demand':False}),path); app=GlassDesk(root,path); root.update()
+            root=tk.Tk(); path=Path(d)/'settings.json'; config.save(config.normalize({'on_demand':False}),path); app=GlassDesk(root,path)
             try:
                 app.cfg['builtins']=False
                 path=r'C:\Chrome.exe'; link=r'C:\Chrome.lnk'
                 app.pin({'name':'Chrome','path':link}); app.resolved[link]=path
                 one=tracker.Window(100,42,path,'First window'); two=tracker.Window(200,42,path,'Second window')
-                app.window_list=[one,two]; app.render(); root.update()
+                app.window_list=[one,two]; app.render()
                 self.assertEqual(app.app_windows(link),[one,two])
                 dots=[i for i in app.dock.canvas.find_all() if app.dock.canvas.type(i)=='oval' and app.dock.canvas.itemcget(i,'fill')==app.theme['accent']]
                 self.assertEqual(len(dots),2)
-                key=app.dock.context[0][0]; p=app.dock
-                p.canvas.event_generate('<Motion>',x=key[0]+20,y=key[1]+20)
-                end=time.monotonic()+.30
-                while time.monotonic()<end: root.update(); time.sleep(.01)
-                self.assertGreater(p.mags.get(key,1),1.3)
-                p.canvas.event_generate('<Leave>'); end=time.monotonic()+.30
-                while time.monotonic()<end: root.update(); time.sleep(.01)
-                self.assertLess(p.mags.get(key,1),1.05)
+                dock = app.dock
+                key = dock.context[0][0]
+
+                def finish_animation():
+                    self.assertIsNotNone(dock.anim_id)
+                    # Run each scheduled frame without pumping Tk's event loop.
+                    for _ in range(20):
+                        dock.win.after_cancel(dock.anim_id)
+                        dock.animation_frame()
+                        if dock.anim_id is None:
+                            return
+                    self.fail('Dock animation did not settle within 20 frames')
+
+                dock.motion(SimpleNamespace(x=key[0]+20, y=key[1]+20))
+                finish_animation()
+                self.assertGreater(dock.mags.get(key, 1), 1.3)
+                dock.leave(None)
+                finish_animation()
+                self.assertLess(dock.mags.get(key, 1), 1.05)
                 with patch('window_tracker.activate',return_value=True) as focus, patch('platform_api.launch') as launch:
                     app.window_list=[one]; app.click_app(link); focus.assert_called_once_with(one); launch.assert_not_called()
                     app.window_list=[]; app.click_app(link); launch.assert_called_once_with('custom',link)

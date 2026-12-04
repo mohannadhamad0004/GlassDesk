@@ -1,22 +1,50 @@
 """The Acrylic launcher panel and its native Unicode edit control."""
 
+from contextlib import nullcontext
 import ctypes as C
 from ctypes import wintypes as W
+from functools import partial
 import os
-from pathlib import Path
 from time import monotonic
 import tkinter as tk
 
 import app_catalog
 import v08_native as n
 import v08_shell as shell
+from v08_dock import FRAME_MS, IDLE, Transition, font_family
+from v08_settings import TOKENS
+from v08_widgets import _pixel_centered_plates, _widget_text
 from v09_search_model import Index, discover, recent_items, results_for
+
+
+SPACE, TYPE, COLOR, MOTION = (TOKENS[key] for key in ("space", "type", "color", "motion"))
+PAD, GRID, ICON = (SPACE[key] for key in ("widget_padding", "grid", "icon_small"))
+RADIUS = TOKENS["radius"]["control"]
+BORDER = TOKENS["glass"]["border"]
+ROW_HEIGHT = SPACE["dock_icon"]
+FIELD_HEIGHT = ROW_HEIGHT - GRID
+ROW_ICON = ICON + 2 * GRID
+ROW_STRIDE = ROW_HEIGHT + GRID
+ROWS_TOP = PAD + FIELD_HEIGHT + SPACE["widget_gap"]
+CHROME_HEIGHT = ROWS_TOP + GRID + ICON + PAD
+PROMPT = "Search apps, files, settings and websites"
+RESULT_GLYPHS = {"Web": 0xE774, "Windows settings": "settings", "Recent": 0xE81C,
+                 "Desktop apps": 0xE71D, "Store apps": 0xE71D}
+
+get_dc = n.bind(n.user, "GetDC", n.P, n.P)
+release_dc = n.bind(n.user, "ReleaseDC", n.I, n.P, n.P)
+text_length = n.bind(n.user, "GetWindowTextLengthW", n.I, n.P)
+set_background = n.bind(n.gdi, "SetBkColor", n.D, n.P, n.D)
+
+
+def ink(rgba):
+    return "#" + bytes(rgba[:3]).hex(), round(rgba[3] * 255)
 
 
 def placement(area, anchor, edge, scale, width, height):
     left, top, right, bottom = area
     ax, ay, aw, ah = anchor
-    width, height, gap = round(width * scale), round(height * scale), round(8 * scale)
+    width, height, gap = round(width * scale), round(height * scale), round(2 * GRID * scale)
     if edge in ("top", "bottom"):
         x = ax + (aw - width) // 2
         y = ay + ah + gap if edge == "top" else ay - height - gap
@@ -33,7 +61,7 @@ class SearchPanel:
         self.edit = None
         self.brush = None
         self.brush_color = None
-        self.surface = n.Surface("GlassDesk Search", self.paint, desktop.surface_event,
+        self.surface = n.Surface("GlassDesk Search", self.paint, self.event,
                                  activating=True, message_hook=self.message)
         self.surface.on_close = lambda: desktop.defer(self.hide)
         self.edit = n.create(0, "EDIT", "", 0x50010080, 0, 0, 1, 1, self.surface.hwnd,
@@ -42,8 +70,6 @@ class SearchPanel:
             self.surface.close()
             raise C.WinError()
         send = self.send = n.bind(n.user, "SendMessageW", n.L, n.P, n.U, W.WPARAM, W.LPARAM)
-        cue = C.create_unicode_buffer("Search apps, files, settings and websites")
-        send(self.edit, 0x1501, 0, C.addressof(cue))
         send(self.edit, 0xC5, 180, 0)
         callback = C.WINFUNCTYPE(n.L, n.P, n.U, W.WPARAM, W.LPARAM, C.c_size_t, C.c_size_t)
         common = C.windll.comctl32
@@ -72,7 +98,9 @@ class SearchPanel:
         self.index_available = True
         self.selected = 0
         self.offset = 0
-        self.page_size = 7
+        self.page_size = 6
+        self.row_motion = {}
+        self.motion_timer = None
 
     def show(self):
         d = self.desktop
@@ -87,18 +115,19 @@ class SearchPanel:
             self.catalog_worker.submit(lambda: (discover(), recent_items() if include_recent else []),
                                        self.catalog_ready)
         self.position()
-        self.load_icons()
         if n.bind(n.user, "SetForegroundWindow", n.BOOL, n.P)(self.surface.hwnd):
             n.bind(n.user, "SetFocus", n.P, n.P)(self.edit)
 
     def position(self):
         d = self.desktop
         left, top, right, bottom = d.area
-        scale = d.scale
-        width = min(524, (right - left) / scale - 16)
+        scale = n.surface_scale(d.scale)
+        width = min(524, (right - left) / scale - PAD)
         row_count = min(6, max(2, len(self.results)))
-        height = min(91 + row_count * 44, (bottom - top) / scale - 16)
-        self.page_size = max(1, int((height - 88) / 44))
+        height = min(CHROME_HEIGHT + row_count * ROW_STRIDE, (bottom - top) / scale - PAD)
+        self.page_size = max(1, int((height - CHROME_HEIGHT) / ROW_STRIDE))
+        if self.results:
+            self.offset = self.visible_offset()
         anchor = d.dock.position if d.dock.visible else None
         if not anchor:
             edge = d.cfg["dock_position"]
@@ -107,12 +136,21 @@ class SearchPanel:
             anchor = x, y, 0, 0
         x, y = placement(d.area, anchor, d.cfg["dock_position"], scale, width, height)
         self.surface.place(x, y, width, height, scale, True)
-        n.set_pos(self.edit, None, round(53 * scale), round(22 * scale), round((width - 77) * scale),
-                  round(27 * scale), 0x14)
-        self.send(self.edit, 0x30, n.font(round(21 * scale), 400, "Segoe UI"), 1)
+        origin_x, origin_y = self.surface.content_origin
+        n.set_pos(self.edit, None, origin_x + round(53 * scale), origin_y + round(22 * scale),
+                  round((width - 77) * scale), round(27 * scale), 0x14)
+        body = TYPE["body"]
+        self.send(self.edit, 0x30, n.font(round(body["size"] * scale), body["weight"], font_family(False)), 1)
+        if self.results:
+            self.load_icons()
 
     def hide(self):
         self.surface.hide()
+        self.surface.hover = None
+        self.row_motion.clear()
+        if self.motion_timer is not None:
+            self.root.after_cancel(self.motion_timer)
+            self.motion_timer = None
         if self.timer is not None:
             self.root.after_cancel(self.timer)
             self.timer = None
@@ -132,8 +170,8 @@ class SearchPanel:
                     n.delete(self.brush)
                 self.brush = n.make_brush(n.rgb(color))
                 self.brush_color = color
-            n.set_text(wp, n.rgb(self.desktop.colors["text"]))
-            n.bind(n.gdi, "SetBkColor", n.D, n.P, n.D)(wp, n.rgb(color))
+            n.set_text(wp, n.rgb(self.edit_ink("text_primary")))
+            set_background(wp, n.rgb(color))
             return self.brush
         if msg == 0x20A:
             self.desktop.defer(self.navigate, -1 if C.c_short(wp >> 16).value > 0 else 1)
@@ -150,7 +188,43 @@ class SearchPanel:
                 return 0
         if msg == 0x102 and wp in (0x1B, 0x0D):
             return 0
-        return self.default_edit(hwnd, msg, wp, lp)
+        result = self.default_edit(hwnd, msg, wp, lp)
+        if msg in (0x0F, 0x318) and not text_length(hwnd):  # WM_PAINT / WM_PRINTCLIENT
+            dc = wp if msg == 0x318 else get_dc(hwnd)
+            if dc:
+                try:
+                    self.paint_prompt(hwnd, dc)
+                finally:
+                    if msg == 0x0F:
+                        release_dc(hwnd, dc)
+        return result
+
+    def color(self, role):
+        rgba = COLOR[role]
+        palette = self.desktop.colors
+        light_surface = sum(bytes.fromhex(palette["solid"][1:])) > sum(bytes.fromhex(palette["text"][1:]))
+        if self.desktop.contrast or light_surface:
+            color = palette["text" if role == "text_primary" else "muted"]
+            return (*bytes.fromhex(color[1:]), 1 if self.desktop.contrast else rgba[3])
+        return rgba
+
+    def edit_ink(self, role):
+        *rgb, alpha = self.color(role)
+        field = bytes.fromhex(self.desktop.colors["field"][1:])
+        return "#" + bytes(round(bg + (fg - bg) * alpha) for fg, bg in zip(rgb, field)).hex()
+
+    def paint_prompt(self, hwnd, dc):
+        bounds = W.RECT()
+        self.send(hwnd, 0xB2, 0, C.addressof(bounds))  # EM_GETRECT: native text origin and line height
+        old = n.select(dc, self.send(hwnd, 0x31, 0, 0))  # WM_GETFONT
+        mode = n.set_mode(dc, 1)
+        color = n.set_text(dc, n.rgb(self.edit_ink("label")))
+        try:
+            n.draw_text(dc, PROMPT, -1, C.byref(bounds), 0x8820)  # single line, no prefixes, ellipsis
+        finally:
+            n.set_text(dc, color)
+            n.set_mode(dc, mode)
+            n.select(dc, old)
 
     def changed(self, text):
         self.query = text
@@ -179,7 +253,9 @@ class SearchPanel:
             self.index_available, self.indexed = (False, []) if isinstance(result, Exception) else result
             self.rebuild()
 
-        self.index_worker.submit(lambda: self.index.query(query), ready)
+        # Worker.deliver runs ready on the desktop queue. Give the worker
+        # only the index and the query snapshot, independent of the Tk panel.
+        self.index_worker.submit(partial(self.index.query, query), ready)
 
     def catalog_ready(self, result):
         self.loading = False
@@ -193,22 +269,29 @@ class SearchPanel:
         cfg = self.desktop.cfg
         self.results = results_for(self.query, cfg["shortcuts"], self.catalog, self.indexed,
                                    self.recent if cfg["search_recent"] else (), cfg["search_web"])
+        self.selected = self.results.index(selected) if selected in self.results else 0
         if self.surface.visible:
             self.position()
-        self.selected = self.results.index(selected) if selected in self.results else 0
         self.navigate(0)
+
+    def visible_offset(self):
+        return max(0, min(self.selected, len(self.results) - self.page_size,
+                          max(self.offset, self.selected - self.page_size + 1)))
 
     def navigate(self, delta):
         self.selected = max(0, min(len(self.results) - 1, self.selected + delta))
-        self.offset = max(0, min(self.selected, max(self.offset, self.selected - self.page_size + 1)))
+        self.offset = self.visible_offset()
         if self.surface.visible:
             self.load_icons()
             self.surface.redraw()
 
     def load_icons(self):
+        px = round(ROW_ICON * self.surface.scale)
         for item in self.results[self.offset:self.offset + self.page_size]:
-            key = item.target
-            if key in self.icons or key in self.icon_jobs or item.category in ("Web", "Windows settings"):
+            if item.category in ("Web", "Windows settings") or app_catalog.is_web_link(item.target):
+                continue
+            key = item.target, px
+            if key in self.icons or key in self.icon_jobs:
                 continue
             self.icon_jobs.add(key)
 
@@ -222,38 +305,110 @@ class SearchPanel:
                 if self.surface.visible:
                     self.surface.redraw()
 
-            self.icon_worker.submit(lambda key=key: shell.get_icon(key), ready,
+            self.icon_worker.submit(lambda key=key: shell.get_icon(*key), ready,
                                     lambda handle: handle and shell.destroy_icon(handle))
+
+    def event(self, event, surface, x, y):
+        if event == "display":
+            return self.desktop.surface_event(event, surface, x, y)
+        if event == "context":
+            return
+        hover = None
+        if event not in ("leave", "cancel"):
+            hover = next((key for left, top, right, bottom, _, _, key in reversed(surface.hits)
+                          if left <= x < right and top <= y < bottom), None)
+        pressed = surface.pressed[-1] if surface.pressed and event in ("move", "down") else None
+        now, speed = monotonic(), self.desktop.cfg["animation_speed"]
+        active = self.row_motion.keys() | ({hover} if hover is not None else set())
+        changed = False
+        for item in active:
+            old = self.row_motion.get(item)
+            target = IDLE
+            if item == hover:
+                target = (MOTION["press_scale"] if item == pressed else 1, MOTION["hover_lift"])
+            if target != (old.end if old else IDLE):
+                self.row_motion[item] = Transition(old.sample(now, speed) if old else IDLE, target, now)
+                changed = True
+        if changed and self.motion_timer is None:
+            self.animate_rows()
+
+    def animate_rows(self):
+        self.motion_timer = None
+        if not self.surface.visible:
+            return
+        now, speed = monotonic(), self.desktop.cfg["animation_speed"]
+        moving = False
+        for item, transition in list(self.row_motion.items()):
+            current = transition.sample(now, speed)
+            moving |= current != transition.end
+            if current == transition.end == IDLE:
+                del self.row_motion[item]
+        self.surface.redraw()
+        if moving:
+            self.motion_timer = self.root.after(FRAME_MS, self.animate_rows)
+
+    def text(self, canvas, bounds, value, style, role):
+        font = TYPE[style]
+        if font.get("uppercase"):
+            value = value.upper()
+        _widget_text(canvas, bounds, value, font["size"], font["weight"], role,
+                     ink=ink(self.color(role)), cache=True)
 
     def paint(self, surface, canvas):
         d = self.desktop
-        color = d.colors
         d.background(surface, canvas)
-        width, height = canvas.width, canvas.height
-        canvas.plate(13, 12, width - 26, 45, color["field"], 11, 255)
-        canvas.text(20, 12, 28, 45, "\ue721", 19, color["accent"], 400, True, True)
+        width = canvas.width - 2 * PAD
+        stroke = BORDER["width"]
+        outline, opacity = ink(self.color("text_primary") if d.contrast else BORDER["top"])
+        with _pixel_centered_plates(canvas):
+            canvas.plate(PAD, PAD, width, FIELD_HEIGHT, outline, RADIUS, opacity)
+            canvas.plate(PAD + stroke, PAD + stroke, width - 2 * stroke, FIELD_HEIGHT - 2 * stroke,
+                         d.colors["field"], RADIUS - stroke, 255)
+        canvas.icon("search", PAD + 2 * GRID, PAD + (FIELD_HEIGHT - ICON) / 2, ICON, self.color("label"))
         if not self.results:
-            label = "Loading installed apps…" if self.loading else "No matching items"
-            canvas.text(23, 70, width - 46, 34, label, 14, color["muted"])
-        for i, item in enumerate(self.results[self.offset:self.offset + self.page_size], self.offset):
-            y = 65 + (i - self.offset) * 44
-            if i == self.selected or surface.hover == i:
-                canvas.plate(13, y, width - 26, 41, color["tile"], 9, 178 if i == self.selected else 104)
-            if i == self.selected:
-                canvas.plate(15, y + 13, 2, 15, color["accent"], 1, 220)
-            handle = self.icons.get(item.target)
+            message = ("Loading installed apps…" if self.loading else
+                       "No matching items" if self.query.strip() else "No items to show")
+            self.text(canvas, (PAD + 2 * GRID, ROWS_TOP, width - 4 * GRID, ROW_HEIGHT), message, "body", "label")
+        now, speed = monotonic(), d.cfg["animation_speed"]
+        for slot, item in enumerate(self.results[self.offset:self.offset + self.page_size]):
+            y = ROWS_TOP + slot * ROW_STRIDE
+            motion = self.row_motion.get(item)
+            scale, lift = motion.sample(now, speed) if motion else IDLE
+            selected = self.offset + slot == self.selected
+            if selected or lift:
+                shade, opacity = (d.colors["accent"], ink(BORDER["top"])[1]) if selected else ink(BORDER["bottom"])
+                with _pixel_centered_plates(canvas) if selected else nullcontext():
+                    if d.contrast:
+                        # The outline's centered stroke also needs room inside the padding.
+                        inset = stroke if selected else 0
+                        canvas.box(PAD + inset, y + lift, width - 2 * inset, ROW_HEIGHT, None, RADIUS,
+                                   d.colors["text"])
+                    else:
+                        canvas.plate(PAD + width * (1 - scale) / 2, y + lift + ROW_HEIGHT * (1 - scale) / 2,
+                                 width * scale, ROW_HEIGHT * scale, shade, RADIUS * scale, opacity)
+            if selected:
+                mark_height = ROW_HEIGHT - 4 * GRID
+                canvas.plate(PAD + GRID, y + lift + 2 * GRID, 2 * stroke, mark_height,
+                             d.colors["accent"], stroke, 255)
+            icon_x = PAD + 3 * GRID
+            handle = self.icons.get((item.target, canvas.px(ROW_ICON)))
             if handle:
-                canvas.icon(26, y + 8, 25, handle)
+                canvas.icon(icon_x, y + lift + (ROW_HEIGHT - ROW_ICON) / 2, ROW_ICON, handle)
             else:
-                glyph = {"Web": "\ue774", "Windows settings": "\ue713"}.get(item.category, "\ue8b7")
-                canvas.text(21, y, 35, 41, glyph, 17, color["muted"], 400, True, True)
-            side = min(120, width * .28)
-            canvas.text(63, y, width - side - 70, 41, item.name, 14, color["text"], 600)
-            canvas.text(width - side - 12, y, side - 6, 41, item.category, 10, color["muted"], center=True)
-            canvas.hit(13, y, width - 26, 41, lambda item=item: d.defer(self.open, item),
-                       lambda item=item: d.defer(self.context, item), i)
-        info = "Windows index unavailable" if not self.index_available else "↑ ↓  Navigate     Enter  Open     Esc  Close"
-        canvas.text(18, height - 25, width - 36, 19, info, 10, color["muted"])
+                glyph = 0xE774 if app_catalog.is_web_link(item.target) else RESULT_GLYPHS.get(item.category, 0xE8B7)
+                canvas.icon(glyph, icon_x + (ROW_ICON - ICON) / 2, y + lift + (ROW_HEIGHT - ICON) / 2,
+                            ICON, self.color("text_secondary"))
+            text_x = icon_x + ROW_ICON + 2 * GRID
+            text_width = PAD + width - text_x - 2 * GRID
+            self.text(canvas, (text_x, y + lift + GRID, text_width, ICON), item.name, "body", "text_primary")
+            detail = item.description or item.category
+            self.text(canvas, (text_x, y + lift + GRID + ICON, text_width, ICON), detail,
+                      "caption", "text_secondary")
+            canvas.hit(PAD, y, width, ROW_HEIGHT, lambda item=item: d.defer(self.open, item),
+                       lambda item=item: d.defer(self.context, item), item)
+        info = ("Windows index unavailable" if not self.index_available else
+                "Arrow keys to navigate  ·  Enter to open  ·  Esc to close")
+        self.text(canvas, (PAD, canvas.height - PAD - ICON, width, ICON), info, "caption", "text_secondary")
 
     def open_selected(self):
         if self.surface.visible and self.results:
@@ -272,12 +427,14 @@ class SearchPanel:
             self.desktop.status = f"Could not open {item.name}: {error}"
 
     def context(self, item):
+        if not self.surface.visible or item not in self.results:
+            return  # The panel or result disappeared while its click was queued.
         menu = tk.Menu(self.root, tearoff=False)
-        menu.add_command(label="Open", command=lambda: self.open(item))
+        menu.add_command(label="Open", command=partial(self.desktop.defer, self.open, item))
         if item.pinnable:
-            menu.add_command(label="Pin to dock", command=lambda: self.pin(item))
+            menu.add_command(label="Pin to dock", command=partial(self.desktop.defer, self.pin, item))
         if item.location:
-            menu.add_command(label="Open file location", command=lambda: self.location(item))
+            menu.add_command(label="Open file location", command=partial(self.desktop.defer, self.location, item))
         self.desktop.dock_controller.popup(menu)
 
     def pin(self, item):

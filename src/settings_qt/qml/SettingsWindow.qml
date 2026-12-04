@@ -1,0 +1,212 @@
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Layouts
+import QtQuick.Window
+
+ApplicationWindow {
+    id: window
+    objectName: "settingsWindow"
+    property bool mica: false
+    property int pageIndex: 0
+    property var pendingPinReview: null
+    readonly property var pages: [
+        { key: "appearance", title: "Appearance", icon: "\ue790", source: "AppearancePage.qml" },
+        { key: "dock", title: "Dock & Island", icon: "\ue7f4", source: "DockPage.qml" },
+        { key: "widgets", title: "Widget gallery", icon: "\ue80a", source: "WidgetPage.qml" },
+        { key: "clock", title: "Clock", icon: "\ue823", source: "ClockPage.qml" },
+        { key: "startup", title: "Startup & Recovery", icon: "\ue72c", source: "StartupPage.qml" },
+        { key: "search", title: "Search & Taskbar", icon: "\ue721", source: "SearchPage.qml", requiresSearch: true }
+    ]
+    width: Theme.controlHeight * 23
+    height: Theme.controlHeight * 20
+    minimumWidth: Theme.controlHeight * 18
+    minimumHeight: Theme.controlHeight * 12
+    title: "GlassDesk Settings"
+    flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowMinMaxButtonsHint | Qt.WindowSystemMenuHint
+    color: "transparent"
+    background: Rectangle { color: window.mica ? "transparent" : Theme.base }
+    font.family: Theme.fontFamily
+    font.pixelSize: Theme.bodySize
+
+    function openPage(key) {
+        const index = pages.findIndex(page => page.key === key)
+        if (index < 0 || (pages[index].requiresSearch && !preferences.searchAvailable))
+            return
+        pendingPinReview = null
+        pageIndex = index
+    }
+
+    function openPins(review) {
+        openPage("dock")
+        pendingPinReview = review
+        Qt.callLater(openPendingPins)
+    }
+
+    function openPendingPins() {
+        if (pendingPinReview !== null && pageLoader.item?.objectName === "dockPage") {
+            const review = pendingPinReview
+            pendingPinReview = null
+            pageLoader.item.openPins(review)
+        }
+    }
+
+    function toggleMaximized() {
+        if (visibility === Window.Maximized)
+            showNormal()
+        else
+            showMaximized()
+    }
+
+    component CaptionButton: ToolButton {
+        id: button
+        required property string glyph
+        property bool destructive: false
+        implicitWidth: Theme.controlHeight + 2 * Theme.unit
+        implicitHeight: Theme.controlHeight
+        hoverEnabled: true
+        contentItem: FluentIcon {
+            text: button.glyph
+            color: button.destructive && button.hovered ? "white" : Theme.ink
+            font.pixelSize: design.type.caption.size
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            color: button.hovered || button.down
+                   ? button.destructive ? palette.accent : Theme.hover : "transparent"
+            border.width: button.visualFocus ? Theme.line * 2 : 0
+            border.color: Theme.focus
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Theme.controlHeight
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.padding
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.gap
+                    FluentIcon { text: "\ue713"; color: Theme.focus }
+                    Text {
+                        text: window.title
+                        anchors.verticalCenter: parent.verticalCenter
+                        font: window.font
+                        color: Theme.ink
+                    }
+                }
+                TapHandler { onDoubleTapped: window.toggleMaximized() }
+                DragHandler {
+                    target: null
+                    onActiveChanged: if (active) window.startSystemMove()
+                }
+            }
+            CaptionButton {
+                glyph: "\ue921"
+                Accessible.name: "Minimize"
+                onClicked: window.showMinimized()
+            }
+            CaptionButton {
+                glyph: window.visibility === Window.Maximized ? "\ue923" : "\ue922"
+                Accessible.name: window.visibility === Window.Maximized ? "Restore" : "Maximize"
+                onClicked: window.toggleMaximized()
+            }
+            CaptionButton {
+                glyph: "\ue8bb"
+                destructive: true
+                Accessible.name: "Close"
+                onClicked: window.close()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+            ColumnLayout {
+                Layout.fillWidth: false
+                Layout.preferredWidth: Theme.controlHeight * 5 + Theme.padding
+                Layout.fillHeight: true
+                Layout.topMargin: Theme.padding
+                Layout.leftMargin: Theme.padding
+                Layout.rightMargin: Theme.gap
+                spacing: Theme.unit
+                Repeater {
+                    model: window.pages
+                    SettingsButton {
+                        required property var modelData
+                        required property int index
+                        objectName: "page_" + index
+                        visible: !modelData.requiresSearch || preferences.searchAvailable
+                        Layout.fillWidth: true
+                        quiet: true
+                        selected: window.pageIndex === index
+                        text: modelData.title
+                        glyph: modelData.icon
+                        Accessible.role: Accessible.PageTab
+                        Accessible.selected: selected
+                        onClicked: window.openPage(modelData.key)
+                    }
+                }
+                Item { Layout.fillHeight: true }
+            }
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                color: Theme.panel
+                radius: Theme.radius
+                border.color: Theme.border
+                border.width: Theme.line
+                ColumnLayout {
+                    anchors.fill: parent
+                    spacing: 0
+                    InfoBar {
+                        objectName: "settingsError"
+                        Layout.fillWidth: true
+                        Layout.margins: Theme.gap
+                        text: preferences.saveError
+                    }
+                    Loader {
+                        id: pageLoader
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        // Dock & Island owns nested dialogs and their delegates.
+                        // Finish creating them before this Loader can replace the page.
+                        asynchronous: window.pageIndex > 1
+                        source: window.pages[window.pageIndex].source
+                        onLoaded: Qt.callLater(window.openPendingPins)
+                    }
+                }
+            }
+        }
+    }
+
+    Repeater {
+        model: [Qt.LeftEdge, Qt.TopEdge, Qt.RightEdge, Qt.BottomEdge,
+                Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.TopEdge,
+                Qt.LeftEdge | Qt.BottomEdge, Qt.RightEdge | Qt.BottomEdge]
+        MouseArea {
+            required property int modelData
+            readonly property bool leftEdge: (modelData & Qt.LeftEdge) !== 0
+            readonly property bool rightEdge: (modelData & Qt.RightEdge) !== 0
+            readonly property bool topEdge: (modelData & Qt.TopEdge) !== 0
+            readonly property bool bottomEdge: (modelData & Qt.BottomEdge) !== 0
+            readonly property bool corner: (leftEdge || rightEdge) && (topEdge || bottomEdge)
+            enabled: window.visibility !== Window.Maximized
+            width: leftEdge || rightEdge ? Theme.unit : window.width
+            height: topEdge || bottomEdge ? Theme.unit : window.height
+            x: rightEdge ? window.width - width : 0
+            y: bottomEdge ? window.height - height : 0
+            cursorShape: corner ? (leftEdge === topEdge ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)
+                       : leftEdge || rightEdge ? Qt.SizeHorCursor : Qt.SizeVerCursor
+            onPressed: window.startSystemResize(modelData)
+        }
+    }
+}

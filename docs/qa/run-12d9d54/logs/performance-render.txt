@@ -1,0 +1,59 @@
+2026-12-04 10:32:49,520 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-04 10:32:49,520 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-04 10:32:49,521 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-04 10:32:49,521 GlassDesk Island [island] composition/host-backdrop
+2026-12-04 10:32:49,521 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-04 10:32:49,521 GlassDesk Date [widget] composition/host-backdrop
+2026-12-04 10:32:49,521 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-04 10:32:49,521 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-04 10:32:49,522 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-04 10:32:49,522 GlassDesk Network [widget] composition/host-backdrop
+2026-12-04 10:32:49,522 GlassDesk Music [widget] composition/host-backdrop
+2026-12-04 10:32:49,522 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-04 10:32:49,522 GlassDesk Search [search] composition/host-backdrop
+2026-12-04 10:32:51,638 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-04 10:32:51,638 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Island [island] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Date [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Network [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Music [widget] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-04 10:32:51,639 GlassDesk Search [search] composition/host-backdrop
+2026-12-04 10:33:27,873 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Island [island] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Date [widget] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-04 10:33:27,874 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-04 10:33:27,875 GlassDesk Network [widget] composition/host-backdrop
+2026-12-04 10:33:27,875 GlassDesk Music [widget] composition/host-backdrop
+2026-12-04 10:33:27,875 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-04 10:33:27,875 GlassDesk Search [search] composition/host-backdrop
+2026-12-04 10:33:35,233 WM_HOTKEY to open commit 33.9 ms
+2026-12-04 10:33:35,428 WM_HOTKEY to stable commit 228.3 ms
+2026-12-04 10:33:36,554 WM_HOTKEY to open commit 48.8 ms
+2026-12-04 10:33:36,766 WM_HOTKEY to stable commit 261.1 ms
+2026-12-04 10:33:37,742 WM_HOTKEY to open commit 60.5 ms
+2026-12-04 10:33:37,954 WM_HOTKEY to stable commit 272.6 ms
+2026-12-04 10:33:38,983 WM_HOTKEY to open commit 53.1 ms
+2026-12-04 10:33:39,190 WM_HOTKEY to stable commit 259.9 ms
+2026-12-04 10:33:40,261 WM_HOTKEY to open commit 48.9 ms
+2026-12-04 10:33:40,481 WM_HOTKEY to stable commit 269.0 ms
+2026-12-04 10:33:41,440 WM_HOTKEY to open commit 57.0 ms
+2026-12-04 10:33:41,653 WM_HOTKEY to stable commit 270.4 ms
+2026-12-04 10:33:42,832 WM_HOTKEY to open commit 57.8 ms
+2026-12-04 10:33:43,043 WM_HOTKEY to stable commit 268.6 ms
+2026-12-04 10:33:44,197 WM_HOTKEY to open commit 46.3 ms
+2026-12-04 10:33:44,410 WM_HOTKEY to stable commit 260.1 ms
+2026-12-04 10:33:45,557 WM_HOTKEY to open commit 50.3 ms
+2026-12-04 10:33:46,133 WM_HOTKEY to stable commit 626.7 ms
+2026-12-04 10:33:46,946 WM_HOTKEY to open commit 42.7 ms
+2026-12-04 10:33:47,165 WM_HOTKEY to stable commit 261.4 ms

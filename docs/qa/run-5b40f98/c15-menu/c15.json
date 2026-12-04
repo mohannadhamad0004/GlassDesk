@@ -1,0 +1,455 @@
+{
+  "commit": "5b40f98bebb05050142353f550d5058fd5cf2ad7",
+  "requested_row": 15,
+  "widgets": {
+    "clock": {
+      "pass": false,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/clock-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          182.0,
+          16,
+          202.0,
+          36
+        ],
+        "widget-lock": [
+          158.0,
+          16,
+          178.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": false,
+      "tray_menu": [],
+      "tray_restore": false,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        0
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/clock-menus.jsonl",
+      "reasons": [
+        "Hide action did not remove the window",
+        "tray restore did not show the window"
+      ]
+    },
+    "date": {
+      "pass": true,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/date-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          176.0,
+          16,
+          196.0,
+          36
+        ],
+        "widget-lock": [
+          152.0,
+          16,
+          172.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": true,
+      "tray_menu": [
+        "Hide overlays",
+        "Settings",
+        "Search",
+        "Restore Windows taskbar",
+        "Reset appearance",
+        "Hide Dock",
+        "Hide Dynamic Island",
+        "Hide Widgets",
+        "Hidden widgets",
+        "Exit GlassDesk"
+      ],
+      "tray_restore": true,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        1
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/date-menus.jsonl",
+      "reasons": []
+    },
+    "calendar": {
+      "pass": true,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/calendar-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          232.0,
+          16,
+          252.0,
+          36
+        ],
+        "widget-lock": [
+          208.0,
+          16,
+          228.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": true,
+      "tray_menu": [
+        "Hide overlays",
+        "Settings",
+        "Search",
+        "Restore Windows taskbar",
+        "Reset appearance",
+        "Hide Dock",
+        "Hide Dynamic Island",
+        "Hide Widgets",
+        "Hidden widgets",
+        "Exit GlassDesk"
+      ],
+      "tray_restore": true,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        2
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/calendar-menus.jsonl",
+      "reasons": []
+    },
+    "battery": {
+      "pass": true,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/battery-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          168.0,
+          16,
+          188.0,
+          36
+        ],
+        "widget-lock": [
+          144.0,
+          16,
+          164.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": true,
+      "tray_menu": [
+        "Hide overlays",
+        "Settings",
+        "Search",
+        "Restore Windows taskbar",
+        "Reset appearance",
+        "Hide Dock",
+        "Hide Dynamic Island",
+        "Hide Widgets",
+        "Hidden widgets",
+        "Exit GlassDesk"
+      ],
+      "tray_restore": true,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        3
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/battery-menus.jsonl",
+      "reasons": []
+    },
+    "performance": {
+      "pass": true,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/performance-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          192.0,
+          16,
+          212.0,
+          36
+        ],
+        "widget-lock": [
+          168.0,
+          16,
+          188.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": true,
+      "tray_menu": [
+        "Hide overlays",
+        "Settings",
+        "Search",
+        "Restore Windows taskbar",
+        "Reset appearance",
+        "Hide Dock",
+        "Hide Dynamic Island",
+        "Hide Widgets",
+        "Hidden widgets",
+        "Exit GlassDesk"
+      ],
+      "tray_restore": true,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        4
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/performance-menus.jsonl",
+      "reasons": []
+    },
+    "network": {
+      "pass": true,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/network-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          168.0,
+          16,
+          188.0,
+          36
+        ],
+        "widget-lock": [
+          144.0,
+          16,
+          164.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": true,
+      "tray_menu": [
+        "Hide overlays",
+        "Settings",
+        "Search",
+        "Restore Windows taskbar",
+        "Reset appearance",
+        "Hide Dock",
+        "Hide Dynamic Island",
+        "Hide Widgets",
+        "Hidden widgets",
+        "Exit GlassDesk"
+      ],
+      "tray_restore": true,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        5
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/network-menus.jsonl",
+      "reasons": []
+    },
+    "music": {
+      "pass": true,
+      "hover_controls": {
+        "hide": true,
+        "lock": true
+      },
+      "hover_image": "widgets/music-hover.png",
+      "hover_inset_dip": [
+        26,
+        26
+      ],
+      "hover_wait_ms": 350,
+      "hover_control_bounds_dip": {
+        "widget-hide": [
+          242.0,
+          16,
+          262.0,
+          36
+        ],
+        "widget-lock": [
+          218.0,
+          16,
+          238.0,
+          36
+        ]
+      },
+      "widget_menu": [
+        "Hide",
+        "Lock position",
+        "Size",
+        "Settings"
+      ],
+      "menu_complete": true,
+      "hide": true,
+      "tray_menu": [
+        "Hide overlays",
+        "Settings",
+        "Search",
+        "Restore Windows taskbar",
+        "Reset appearance",
+        "Hide Dock",
+        "Hide Dynamic Island",
+        "Hide Widgets",
+        "Hidden widgets",
+        "Exit GlassDesk"
+      ],
+      "tray_restore": true,
+      "dock_menu": [
+        "Friday, 04 December 2026",
+        "Battery 100%",
+        "Network connected",
+        "Volume",
+        "Show widget",
+        "Pin library\u2026",
+        "Review similar pins\u2026",
+        "GlassDesk Settings"
+      ],
+      "dock_restore_path": [
+        4,
+        6
+      ],
+      "dock_restore": true,
+      "menu_trace": "widgets/music-menus.jsonl",
+      "reasons": []
+    }
+  },
+  "restored": true,
+  "pass": false
+}

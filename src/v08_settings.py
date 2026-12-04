@@ -8,6 +8,20 @@ from tempfile import NamedTemporaryFile
 
 import config
 
+with (Path(__file__).resolve().parents[1] / "contracts" / "tokens.json").open(encoding="utf-8") as source:
+    TOKENS = json.load(source)
+
+TINT = TOKENS["glass"]["tint_opacity"]
+DEFAULT_OPACITY = round(100 * TINT["widget"])
+
+
+def surface_style(role, profile):
+    radius_key = {"recovery": "control", "search": "widget"}.get(role, role)
+    tint_key = {"search": "widget", "recovery": "dock"}.get(role, role)
+    opacity = profile["opacity"]
+    if profile.get("role_tint") and opacity == DEFAULT_OPACITY:
+        opacity = round(100 * TINT[tint_key])
+    return TOKENS["radius"][radius_key], opacity
 
 EDGES = ("top", "bottom", "left", "right")
 WIDGETS = ("Clock", "Date", "Calendar", "Battery", "Performance", "Network", "Music")
@@ -20,7 +34,7 @@ DEFAULTS = {
     "dock_icon": 30,
     "dock_spacing": 12,
     "dock_transparency": 46,
-    "radius": 20,
+    "radius": TOKENS["radius"]["widget"],
     "tint": "",
     "dock_autohide": False,
     "island_edge": "top",
@@ -32,7 +46,9 @@ DEFAULTS = {
     "monitor": "Cursor",
     "suppress_fullscreen": True,
     "overlay_hotkey": "Ctrl+Alt+G",
-    "widgets_locked": True,
+    "widgets_locked": False,
+    "widget_lock_migrated": True,
+    "widget_snap": True,
     "widget_layout": {},
 }
 
@@ -47,6 +63,33 @@ def read(location):
         return json.loads(value)
     except (OSError, ValueError):
         return {}
+
+
+def old_tint_default(raw):
+    return (isinstance(raw, dict) and "role_tint" not in raw
+            and (raw.get("opacity"), raw.get("intensity")) == (100, 76))
+
+
+def old_widget_lock_default(raw):
+    return (isinstance(raw, dict) and raw.get("widgets_locked") is True
+            and raw.get("widget_lock_migrated") is not True)
+
+
+def load_current(location, normalizer):
+    raw = read(location)
+    values = normalizer(raw)
+    migrated = {}
+    if old_tint_default(raw):
+        migrated.update(opacity=values["opacity"], role_tint=True)
+    if old_widget_lock_default(raw):
+        migrated.update(widgets_locked=False, widget_lock_migrated=True)
+    if migrated:
+        # Preserve unknown keys and leave the read-only legacy import untouched.
+        try:
+            save_normalized({**raw, **migrated}, location)
+        except OSError:
+            pass  # The in-memory migration also works with read-only profiles.
+    return values
 
 
 def normalize(raw, legacy=False):
@@ -72,9 +115,13 @@ def normalize(raw, legacy=False):
         }.items():
             if raw.get(key) in options:
                 result[key] = raw[key]
-        for key in ("dock_autohide", "media_enabled", "widgets_locked", "startup_animation", "suppress_fullscreen"):
+        for key in ("dock_autohide", "media_enabled", "widget_snap", "startup_animation", "suppress_fullscreen"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
+        # The existing Settings toggle can still round-trip its preference.
+        # The widget gesture handler uses the per-widget lock exclusively.
+        if raw.get("widget_lock_migrated") is True and isinstance(raw.get("widgets_locked"), bool):
+            result["widgets_locked"] = raw["widgets_locked"]
         for key, low, high in (("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200),
                                ("dock_thickness", 44, 86), ("dock_icon", 20, 48),
                                ("dock_spacing", 4, 26), ("dock_transparency", 0, 90), ("opacity", 10, 100)):
@@ -90,6 +137,15 @@ def normalize(raw, legacy=False):
     else:
         result["island_edge"] = result["dock_position"]
         result["material"] = "Acrylic" if result["acrylic"] else "Solid"
+    # A numeric slider value alone cannot distinguish an explicit 62% override
+    # from the widget default (dock and island have their own default).
+    opacity = raw.get("opacity")
+    if type(opacity) is not int or old_tint_default(raw):
+        result.update(opacity=DEFAULT_OPACITY, role_tint=True)
+    else:
+        if "version" not in raw and "role_tint" not in raw and not legacy:
+            result["opacity"] = min(round(100 * TINT["max"]), max(round(100 * TINT["min"]), opacity))
+        result["role_tint"] = raw.get("role_tint") is True and opacity == DEFAULT_OPACITY
     layouts = raw.get("widget_layout")
     if isinstance(layouts, dict):
         for name, entry in layouts.items():
@@ -99,8 +155,13 @@ def normalize(raw, legacy=False):
             for key, lo, hi in (("x", 0, 10000), ("y", 0, 10000), ("w", 156, 480), ("h", 100, 420)):
                 if type(entry.get(key)) is int:
                     clean[key] = min(hi, max(lo, entry[key]))
-            if isinstance(entry.get("show"), bool):
-                clean["show"] = entry["show"]
+            for key in ("show", "locked"):
+                if isinstance(entry.get(key), bool):
+                    clean[key] = entry[key]
+            if all(type(entry.get(key)) is int for key in ("screen_x", "screen_y")):
+                clean.update(screen_x=entry["screen_x"], screen_y=entry["screen_y"])
+                if isinstance(entry.get("display"), str):
+                    clean["display"] = entry["display"]
             result["widget_layout"][name] = clean
     return result
 
@@ -108,7 +169,7 @@ def normalize(raw, legacy=False):
 def load(location=None, legacy_path=None):
     location = Path(location) if location is not None else path()
     if location.exists():
-        return normalize(read(location))
+        return load_current(location, normalize)
     if legacy_path is not None:
         return normalize(read(legacy_path), legacy=True)
     if location == path() and config.config_path().is_file():

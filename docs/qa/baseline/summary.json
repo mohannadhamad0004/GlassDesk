@@ -1,0 +1,6230 @@
+{
+  "commit": "0cf10e7aafd9875a47fe10d86f641934db806207",
+  "surfaces": [
+    "dock",
+    "island-compact",
+    "island-expanded",
+    "clock",
+    "date",
+    "calendar",
+    "battery",
+    "performance",
+    "network",
+    "music",
+    "settings"
+  ],
+  "captures": [
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        828,
+        1012,
+        1092,
+        1068
+      ],
+      "body_in_image": [
+        44,
+        44,
+        308,
+        100
+      ],
+      "image": "captures/100-light-dock.png",
+      "size": [
+        264,
+        56
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 15,
+        "radius_px": 22,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 134.23632781319253,
+        "halo_luma": 44.01222374462437,
+        "arc_error_px": 0.7392643276512132,
+        "steps_pass": true,
+        "fringe_pass": false,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 213,
+          "gradient": 0.8161457133978257,
+          "rise_px": 1.3570776966300186
+        },
+        "native": {
+          "edges": 313,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 91,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-dock-corner-400.png",
+        "icon": "crops/100-light-dock-icon-400.png",
+        "text": "crops/100-light-dock-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "island-compact",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        857,
+        12,
+        1063,
+        52
+      ],
+      "body_in_image": [
+        44,
+        12,
+        250,
+        52
+      ],
+      "image": "captures/100-light-island-compact.png",
+      "size": [
+        206,
+        40
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 12,
+        "radius_px": 18,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 13.640557662691581,
+        "halo_luma": 2.3129000285072205,
+        "arc_error_px": 0.255123359850554,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 4,
+          "gradient": 0.8925796413778706,
+          "rise_px": 0.9570396893283304
+        },
+        "native": {
+          "edges": 52,
+          "gradient": 0.7114426138723523,
+          "rise_px": 1.5128470332063149
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 59,
+          "gradient": 0.7991148865359003,
+          "rise_px": 1.373693556914587
+        },
+        "native": {
+          "edges": 102,
+          "gradient": 0.9656652360515022,
+          "rise_px": 0.8284444444444445
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-island-compact-corner-400.png",
+        "icon": "crops/100-light-island-compact-icon-400.png",
+        "text": "crops/100-light-island-compact-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "island-expanded",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        752,
+        12,
+        1168,
+        214
+      ],
+      "body_in_image": [
+        44,
+        12,
+        460,
+        214
+      ],
+      "image": "captures/100-light-island-expanded.png",
+      "size": [
+        416,
+        202
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 12,
+        "radius_px": 18,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 5.456806665603961,
+        "halo_luma": 0.8521786548977512,
+        "arc_error_px": 0.3542462570067908,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 28,
+          "gradient": 0.7187301453474155,
+          "rise_px": 1.5050150765186308
+        },
+        "native": {
+          "edges": 130,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 302,
+          "gradient": 0.7962209380672705,
+          "rise_px": 1.3836791671971824
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-island-expanded-corner-400.png",
+        "icon": "crops/100-light-island-expanded-icon-400.png",
+        "text": "crops/100-light-island-expanded-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "clock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1058,
+        572
+      ],
+      "body_in_image": [
+        44,
+        44,
+        262,
+        156
+      ],
+      "image": "captures/100-light-clock.png",
+      "size": [
+        218,
+        112
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 8.192573694508333,
+        "halo_luma": 0.6787172470936956,
+        "arc_error_px": 0.2967069115099328,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 6,
+          "gradient": 0.9719957503405743,
+          "rise_px": 0.9200170521211786
+        },
+        "native": {
+          "edges": 50,
+          "gradient": 0.9374603174603173,
+          "rise_px": 0.8534248055315472
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 202,
+          "gradient": 0.8572757212308825,
+          "rise_px": 1.1805441527189324
+        },
+        "native": {
+          "edges": 1047,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-clock-corner-400.png",
+        "icon": "crops/100-light-clock-icon-400.png",
+        "text": "crops/100-light-clock-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "date",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1052,
+        564
+      ],
+      "body_in_image": [
+        44,
+        44,
+        256,
+        148
+      ],
+      "image": "captures/100-light-date.png",
+      "size": [
+        212,
+        104
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 8.192573694508333,
+        "halo_luma": 0.7321291682048653,
+        "arc_error_px": 0.2967069115099328,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 6,
+          "gradient": 0.8567051077580928,
+          "rise_px": 1.317902065597194
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 103,
+          "gradient": 0.8582423015190405,
+          "rise_px": 1.1780537281350285
+        },
+        "native": {
+          "edges": 485,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.036666666666666
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-date-corner-400.png",
+        "icon": "crops/100-light-date-icon-400.png",
+        "text": "crops/100-light-date-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "calendar",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1108,
+        678
+      ],
+      "body_in_image": [
+        44,
+        44,
+        312,
+        262
+      ],
+      "image": "captures/100-light-calendar.png",
+      "size": [
+        268,
+        218
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 5.425477937030647,
+        "halo_luma": 0.9237918882567154,
+        "arc_error_px": 0.5043456315453341,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 2,
+          "gradient": 0.9413219622124633,
+          "rise_px": 0.9608191074742409
+        },
+        "native": {
+          "edges": 34,
+          "gradient": 0.7622850939383199,
+          "rise_px": 1.4469823801171107
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 322,
+          "gradient": 0.7969711907810765,
+          "rise_px": 1.3819833470082663
+        },
+        "native": {
+          "edges": 290,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-calendar-corner-400.png",
+        "icon": "crops/100-light-calendar-icon-400.png",
+        "text": "crops/100-light-calendar-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "battery",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1044,
+        566
+      ],
+      "body_in_image": [
+        44,
+        44,
+        248,
+        150
+      ],
+      "image": "captures/100-light-battery.png",
+      "size": [
+        204,
+        106
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 51.31131591874802,
+        "halo_luma": 71.43189869205723,
+        "arc_error_px": 0.3205080756887746,
+        "steps_pass": true,
+        "fringe_pass": false,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 36,
+          "gradient": 0.75028109587238,
+          "rise_px": 1.4104060176515663
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 45,
+          "gradient": 0.8979092638006106,
+          "rise_px": 0.9091093683288425
+        },
+        "native": {
+          "edges": 95,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-battery-corner-400.png",
+        "icon": "crops/100-light-battery-icon-400.png",
+        "text": "crops/100-light-battery-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "performance",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1068,
+        612
+      ],
+      "body_in_image": [
+        44,
+        44,
+        272,
+        196
+      ],
+      "image": "captures/100-light-performance.png",
+      "size": [
+        228,
+        152
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 21.19805262399308,
+        "halo_luma": 12.92612,
+        "arc_error_px": 0.41448591950641855,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 6,
+          "gradient": 0.9987524093218854,
+          "rise_px": 0.8010030782668722
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 74,
+          "gradient": 0.8965402650623236,
+          "rise_px": 0.921900107277636
+        },
+        "native": {
+          "edges": 95,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-performance-corner-400.png",
+        "icon": "crops/100-light-performance-icon-400.png",
+        "text": "crops/100-light-performance-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "network",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1044,
+        566
+      ],
+      "body_in_image": [
+        44,
+        44,
+        248,
+        150
+      ],
+      "image": "captures/100-light-network.png",
+      "size": [
+        204,
+        106
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 22.00000000000001,
+        "halo_luma": 15.747560000000004,
+        "arc_error_px": 0.2967069115099328,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 9,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 57,
+          "gradient": 0.8527818554860205,
+          "rise_px": 1.2017465029022052
+        },
+        "native": {
+          "edges": 95,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-network-corner-400.png",
+        "icon": "crops/100-light-network-icon-400.png",
+        "text": "crops/100-light-network-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "music",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1118,
+        606
+      ],
+      "body_in_image": [
+        44,
+        44,
+        322,
+        190
+      ],
+      "image": "captures/100-light-music.png",
+      "size": [
+        278,
+        146
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 8.46782862490292,
+        "halo_luma": 0.8475774628986616,
+        "arc_error_px": 0.2967069115099328,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 28,
+          "gradient": 0.7496765040226845,
+          "rise_px": 1.4615979655652345
+        },
+        "native": {
+          "edges": 135,
+          "gradient": 0.8157930107526881,
+          "rise_px": 1.331642783354303
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 298,
+          "gradient": 0.7635735929192938,
+          "rise_px": 1.4447888787688055
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-music-corner-400.png",
+        "icon": "crops/100-light-music-icon-400.png",
+        "text": "crops/100-light-music-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        828,
+        1012,
+        1092,
+        1068
+      ],
+      "body_in_image": [
+        44,
+        44,
+        308,
+        100
+      ],
+      "image": "captures/100-dark-dock.png",
+      "size": [
+        264,
+        56
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 15,
+        "radius_px": 22,
+        "intermediate_fraction": 0.7333333333333333,
+        "longest_hard_run_px": 4,
+        "fringe_rgb": 51.262013552352826,
+        "halo_luma": 49.463429351192964,
+        "arc_error_px": 3.2730784260690484,
+        "steps_pass": true,
+        "fringe_pass": false,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 217,
+          "gradient": 0.8518391728232083,
+          "rise_px": 1.2674666320269194
+        },
+        "native": {
+          "edges": 313,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 89,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-dock-corner-400.png",
+        "icon": "crops/100-dark-dock-icon-400.png",
+        "text": "crops/100-dark-dock-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "island-compact",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        857,
+        12,
+        1063,
+        52
+      ],
+      "body_in_image": [
+        44,
+        12,
+        250,
+        52
+      ],
+      "image": "captures/100-dark-island-compact.png",
+      "size": [
+        206,
+        40
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 12,
+        "radius_px": 18,
+        "intermediate_fraction": 0.75,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 20.1413495782568,
+        "halo_luma": 21.74509328440367,
+        "arc_error_px": 0.4810127592564939,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 4,
+          "gradient": 0.8968551725043409,
+          "rise_px": 0.9189887120058695
+        },
+        "native": {
+          "edges": 52,
+          "gradient": 0.7114426138723523,
+          "rise_px": 1.5128470332063149
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 71,
+          "gradient": 0.7995715566479239,
+          "rise_px": 1.3759104575866345
+        },
+        "native": {
+          "edges": 102,
+          "gradient": 0.9656652360515022,
+          "rise_px": 0.8284444444444445
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-island-compact-corner-400.png",
+        "icon": "crops/100-dark-island-compact-icon-400.png",
+        "text": "crops/100-dark-island-compact-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "island-expanded",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        752,
+        12,
+        1168,
+        214
+      ],
+      "body_in_image": [
+        44,
+        12,
+        460,
+        214
+      ],
+      "image": "captures/100-dark-island-expanded.png",
+      "size": [
+        416,
+        202
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 12,
+        "radius_px": 18,
+        "intermediate_fraction": 0.9166666666666666,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 9.807736294885622,
+        "halo_luma": 4.651,
+        "arc_error_px": 0.4156994918881338,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 29,
+          "gradient": 0.7102780337496827,
+          "rise_px": 1.5140515600132798
+        },
+        "native": {
+          "edges": 130,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 329,
+          "gradient": 0.7969232247775809,
+          "rise_px": 1.3823233743759211
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-island-expanded-corner-400.png",
+        "icon": "crops/100-dark-island-expanded-icon-400.png",
+        "text": "crops/100-dark-island-expanded-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "clock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1058,
+        572
+      ],
+      "body_in_image": [
+        44,
+        44,
+        262,
+        156
+      ],
+      "image": "captures/100-dark-clock.png",
+      "size": [
+        218,
+        112
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.8461538461538461,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 15.681169002275738,
+        "halo_luma": 6.607047069908574,
+        "arc_error_px": 0.1499725269840404,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 5,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 50,
+          "gradient": 0.9374603174603173,
+          "rise_px": 0.8534248055315472
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 203,
+          "gradient": 0.8570976826817198,
+          "rise_px": 1.1835484691477514
+        },
+        "native": {
+          "edges": 1047,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-clock-corner-400.png",
+        "icon": "crops/100-dark-clock-icon-400.png",
+        "text": "crops/100-dark-clock-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "date",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1052,
+        564
+      ],
+      "body_in_image": [
+        44,
+        44,
+        256,
+        148
+      ],
+      "image": "captures/100-dark-date.png",
+      "size": [
+        212,
+        104
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.9230769230769231,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 15.288227226880048,
+        "halo_luma": 6.357534409560679,
+        "arc_error_px": 0.19868415357066382,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 5,
+          "gradient": 0.7375107953238758,
+          "rise_px": 1.48344071612867
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 105,
+          "gradient": 0.8549227889185588,
+          "rise_px": 1.1937422394621287
+        },
+        "native": {
+          "edges": 485,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.036666666666666
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-date-corner-400.png",
+        "icon": "crops/100-dark-date-icon-400.png",
+        "text": "crops/100-dark-date-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "calendar",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1108,
+        678
+      ],
+      "body_in_image": [
+        44,
+        44,
+        312,
+        262
+      ],
+      "image": "captures/100-dark-calendar.png",
+      "size": [
+        268,
+        218
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.8461538461538461,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 9.078743068391864,
+        "halo_luma": 4.306991349353051,
+        "arc_error_px": 0.6172149871987074,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 2,
+          "gradient": 0.941651904340124,
+          "rise_px": 0.9602730430798135
+        },
+        "native": {
+          "edges": 34,
+          "gradient": 0.7622850939383199,
+          "rise_px": 1.4469823801171107
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 331,
+          "gradient": 0.7968153869428172,
+          "rise_px": 1.3823371630798902
+        },
+        "native": {
+          "edges": 290,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-calendar-corner-400.png",
+        "icon": "crops/100-dark-calendar-icon-400.png",
+        "text": "crops/100-dark-calendar-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "battery",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1044,
+        566
+      ],
+      "body_in_image": [
+        44,
+        44,
+        248,
+        150
+      ],
+      "image": "captures/100-dark-battery.png",
+      "size": [
+        204,
+        106
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 21.483864372865867,
+        "halo_luma": 10.961615133149692,
+        "arc_error_px": 0.45993697619702445,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 36,
+          "gradient": 0.7459109173396633,
+          "rise_px": 1.4151853009264568
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 46,
+          "gradient": 0.9377583384985736,
+          "rise_px": 0.8534460171326808
+        },
+        "native": {
+          "edges": 95,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-battery-corner-400.png",
+        "icon": "crops/100-dark-battery-icon-400.png",
+        "text": "crops/100-dark-battery-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "performance",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1068,
+        612
+      ],
+      "body_in_image": [
+        44,
+        44,
+        272,
+        196
+      ],
+      "image": "captures/100-dark-performance.png",
+      "size": [
+        228,
+        152
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.7692307692307693,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 18.200000000000003,
+        "halo_luma": 16.835632891869245,
+        "arc_error_px": 0.5777142424060493,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 6,
+          "gradient": 0.9970685146750156,
+          "rise_px": 0.8023730140838384
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 77,
+          "gradient": 0.8979089705164842,
+          "rise_px": 0.9091121458908447
+        },
+        "native": {
+          "edges": 95,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-performance-corner-400.png",
+        "icon": "crops/100-dark-performance-icon-400.png",
+        "text": "crops/100-dark-performance-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "network",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1044,
+        566
+      ],
+      "body_in_image": [
+        44,
+        44,
+        248,
+        150
+      ],
+      "image": "captures/100-dark-network.png",
+      "size": [
+        204,
+        106
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.6923076923076923,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 22.400000000000002,
+        "halo_luma": 15.894580000000001,
+        "arc_error_px": 0.3369695992820745,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 9,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.7738693467336685,
+          "rise_px": 1.4792857142857145
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 56,
+          "gradient": 0.8557097064849585,
+          "rise_px": 1.1857835787453033
+        },
+        "native": {
+          "edges": 95,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-network-corner-400.png",
+        "icon": "crops/100-dark-network-icon-400.png",
+        "text": "crops/100-dark-network-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "music",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        840,
+        460,
+        1118,
+        606
+      ],
+      "body_in_image": [
+        44,
+        44,
+        322,
+        190
+      ],
+      "image": "captures/100-dark-music.png",
+      "size": [
+        278,
+        146
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.9230769230769231,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 13.856848704834194,
+        "halo_luma": 8.264436907441024,
+        "arc_error_px": 0.2417240473498623,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 32,
+          "gradient": 0.7570622093560222,
+          "rise_px": 1.4560646244090574
+        },
+        "native": {
+          "edges": 135,
+          "gradient": 0.8157930107526881,
+          "rise_px": 1.331642783354303
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 316,
+          "gradient": 0.7621446802921473,
+          "rise_px": 1.456139115215695
+        },
+        "native": {
+          "edges": 166,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-music-corner-400.png",
+        "icon": "crops/100-dark-music-icon-400.png",
+        "text": "crops/100-dark-music-text-400.png"
+      }
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "dock",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        762,
+        978,
+        1158,
+        1062
+      ],
+      "body_in_image": [
+        66,
+        66,
+        462,
+        150
+      ],
+      "image": "captures/150-light-dock.png",
+      "size": [
+        396,
+        84
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "island-compact",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        805,
+        18,
+        1114,
+        78
+      ],
+      "body_in_image": [
+        66,
+        18,
+        375,
+        78
+      ],
+      "image": "captures/150-light-island-compact.png",
+      "size": [
+        309,
+        60
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "island-expanded",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        648,
+        18,
+        1272,
+        321
+      ],
+      "body_in_image": [
+        66,
+        18,
+        690,
+        321
+      ],
+      "image": "captures/150-light-island-expanded.png",
+      "size": [
+        624,
+        303
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "clock",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1107,
+        588
+      ],
+      "body_in_image": [
+        66,
+        66,
+        393,
+        234
+      ],
+      "image": "captures/150-light-clock.png",
+      "size": [
+        327,
+        168
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "date",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1098,
+        576
+      ],
+      "body_in_image": [
+        66,
+        66,
+        384,
+        222
+      ],
+      "image": "captures/150-light-date.png",
+      "size": [
+        318,
+        156
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "calendar",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1182,
+        747
+      ],
+      "body_in_image": [
+        66,
+        66,
+        468,
+        393
+      ],
+      "image": "captures/150-light-calendar.png",
+      "size": [
+        402,
+        327
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "battery",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1086,
+        579
+      ],
+      "body_in_image": [
+        66,
+        66,
+        372,
+        225
+      ],
+      "image": "captures/150-light-battery.png",
+      "size": [
+        306,
+        159
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "performance",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1122,
+        648
+      ],
+      "body_in_image": [
+        66,
+        66,
+        408,
+        294
+      ],
+      "image": "captures/150-light-performance.png",
+      "size": [
+        342,
+        228
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "network",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1086,
+        579
+      ],
+      "body_in_image": [
+        66,
+        66,
+        372,
+        225
+      ],
+      "image": "captures/150-light-network.png",
+      "size": [
+        306,
+        159
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "music",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1197,
+        639
+      ],
+      "body_in_image": [
+        66,
+        66,
+        483,
+        285
+      ],
+      "image": "captures/150-light-music.png",
+      "size": [
+        417,
+        219
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "dock",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        762,
+        978,
+        1158,
+        1062
+      ],
+      "body_in_image": [
+        66,
+        66,
+        462,
+        150
+      ],
+      "image": "captures/150-dark-dock.png",
+      "size": [
+        396,
+        84
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "island-compact",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        805,
+        18,
+        1114,
+        78
+      ],
+      "body_in_image": [
+        66,
+        18,
+        375,
+        78
+      ],
+      "image": "captures/150-dark-island-compact.png",
+      "size": [
+        309,
+        60
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "island-expanded",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        648,
+        18,
+        1272,
+        321
+      ],
+      "body_in_image": [
+        66,
+        18,
+        690,
+        321
+      ],
+      "image": "captures/150-dark-island-expanded.png",
+      "size": [
+        624,
+        303
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "clock",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1107,
+        588
+      ],
+      "body_in_image": [
+        66,
+        66,
+        393,
+        234
+      ],
+      "image": "captures/150-dark-clock.png",
+      "size": [
+        327,
+        168
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "date",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1098,
+        576
+      ],
+      "body_in_image": [
+        66,
+        66,
+        384,
+        222
+      ],
+      "image": "captures/150-dark-date.png",
+      "size": [
+        318,
+        156
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "calendar",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1182,
+        747
+      ],
+      "body_in_image": [
+        66,
+        66,
+        468,
+        393
+      ],
+      "image": "captures/150-dark-calendar.png",
+      "size": [
+        402,
+        327
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "battery",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1086,
+        579
+      ],
+      "body_in_image": [
+        66,
+        66,
+        372,
+        225
+      ],
+      "image": "captures/150-dark-battery.png",
+      "size": [
+        306,
+        159
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "performance",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1122,
+        648
+      ],
+      "body_in_image": [
+        66,
+        66,
+        408,
+        294
+      ],
+      "image": "captures/150-dark-performance.png",
+      "size": [
+        342,
+        228
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "network",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1086,
+        579
+      ],
+      "body_in_image": [
+        66,
+        66,
+        372,
+        225
+      ],
+      "image": "captures/150-dark-network.png",
+      "size": [
+        306,
+        159
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "music",
+      "dpi": 144,
+      "app_scale": 1.5,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        420,
+        1197,
+        639
+      ],
+      "body_in_image": [
+        66,
+        66,
+        483,
+        285
+      ],
+      "image": "captures/150-dark-music.png",
+      "size": [
+        417,
+        219
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "dock",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        729,
+        961,
+        1191,
+        1059
+      ],
+      "body_in_image": [
+        77,
+        77,
+        539,
+        175
+      ],
+      "image": "captures/175-light-dock.png",
+      "size": [
+        462,
+        98
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "island-compact",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        21,
+        1140,
+        91
+      ],
+      "body_in_image": [
+        77,
+        21,
+        437,
+        91
+      ],
+      "image": "captures/175-light-island-compact.png",
+      "size": [
+        360,
+        70
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "island-expanded",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        596,
+        21,
+        1324,
+        375
+      ],
+      "body_in_image": [
+        77,
+        21,
+        805,
+        375
+      ],
+      "image": "captures/175-light-island-expanded.png",
+      "size": [
+        728,
+        354
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "clock",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1133,
+        597
+      ],
+      "body_in_image": [
+        77,
+        77,
+        459,
+        273
+      ],
+      "image": "captures/175-light-clock.png",
+      "size": [
+        382,
+        196
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "date",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1122,
+        583
+      ],
+      "body_in_image": [
+        77,
+        77,
+        448,
+        259
+      ],
+      "image": "captures/175-light-date.png",
+      "size": [
+        371,
+        182
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "calendar",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1220,
+        783
+      ],
+      "body_in_image": [
+        77,
+        77,
+        546,
+        459
+      ],
+      "image": "captures/175-light-calendar.png",
+      "size": [
+        469,
+        382
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "battery",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1108,
+        587
+      ],
+      "body_in_image": [
+        77,
+        77,
+        434,
+        263
+      ],
+      "image": "captures/175-light-battery.png",
+      "size": [
+        357,
+        186
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "performance",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1150,
+        667
+      ],
+      "body_in_image": [
+        77,
+        77,
+        476,
+        343
+      ],
+      "image": "captures/175-light-performance.png",
+      "size": [
+        399,
+        266
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "network",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1108,
+        587
+      ],
+      "body_in_image": [
+        77,
+        77,
+        434,
+        263
+      ],
+      "image": "captures/175-light-network.png",
+      "size": [
+        357,
+        186
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "music",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1237,
+        657
+      ],
+      "body_in_image": [
+        77,
+        77,
+        563,
+        333
+      ],
+      "image": "captures/175-light-music.png",
+      "size": [
+        486,
+        256
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "dock",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        729,
+        961,
+        1191,
+        1059
+      ],
+      "body_in_image": [
+        77,
+        77,
+        539,
+        175
+      ],
+      "image": "captures/175-dark-dock.png",
+      "size": [
+        462,
+        98
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "island-compact",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        780,
+        21,
+        1140,
+        91
+      ],
+      "body_in_image": [
+        77,
+        21,
+        437,
+        91
+      ],
+      "image": "captures/175-dark-island-compact.png",
+      "size": [
+        360,
+        70
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "island-expanded",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        596,
+        21,
+        1324,
+        375
+      ],
+      "body_in_image": [
+        77,
+        21,
+        805,
+        375
+      ],
+      "image": "captures/175-dark-island-expanded.png",
+      "size": [
+        728,
+        354
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "clock",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1133,
+        597
+      ],
+      "body_in_image": [
+        77,
+        77,
+        459,
+        273
+      ],
+      "image": "captures/175-dark-clock.png",
+      "size": [
+        382,
+        196
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "date",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1122,
+        583
+      ],
+      "body_in_image": [
+        77,
+        77,
+        448,
+        259
+      ],
+      "image": "captures/175-dark-date.png",
+      "size": [
+        371,
+        182
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "calendar",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1220,
+        783
+      ],
+      "body_in_image": [
+        77,
+        77,
+        546,
+        459
+      ],
+      "image": "captures/175-dark-calendar.png",
+      "size": [
+        469,
+        382
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "battery",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1108,
+        587
+      ],
+      "body_in_image": [
+        77,
+        77,
+        434,
+        263
+      ],
+      "image": "captures/175-dark-battery.png",
+      "size": [
+        357,
+        186
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "performance",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1150,
+        667
+      ],
+      "body_in_image": [
+        77,
+        77,
+        476,
+        343
+      ],
+      "image": "captures/175-dark-performance.png",
+      "size": [
+        399,
+        266
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "network",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1108,
+        587
+      ],
+      "body_in_image": [
+        77,
+        77,
+        434,
+        263
+      ],
+      "image": "captures/175-dark-network.png",
+      "size": [
+        357,
+        186
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "music",
+      "dpi": 168,
+      "app_scale": 1.75,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        751,
+        401,
+        1237,
+        657
+      ],
+      "body_in_image": [
+        77,
+        77,
+        563,
+        333
+      ],
+      "image": "captures/175-dark-music.png",
+      "size": [
+        486,
+        256
+      ],
+      "exterior_error": 0.0,
+      "valid": true
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        696,
+        944,
+        1224,
+        1056
+      ],
+      "body_in_image": [
+        88,
+        88,
+        616,
+        200
+      ],
+      "image": "captures/app2x-win100-light-dock.png",
+      "size": [
+        528,
+        112
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 30,
+        "radius_px": 44,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 122.99730569061273,
+        "halo_luma": 22.262140057095287,
+        "arc_error_px": 0.6102351080124713,
+        "steps_pass": true,
+        "fringe_pass": false,
+        "halo_pass": true,
+        "pass": false
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 441,
+          "gradient": 0.5731633024589947,
+          "rise_px": 1.61799620875522
+        },
+        "native": {
+          "edges": 1102,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 260,
+          "gradient": 0.8533260423905589,
+          "rise_px": 1.2000438090254915
+        },
+        "native": {
+          "edges": 723,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-dock-corner-400.png",
+        "icon": "crops/app2x-win100-light-dock-icon-400.png",
+        "text": "crops/app2x-win100-light-dock-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "island-compact",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        754,
+        24,
+        1166,
+        104
+      ],
+      "body_in_image": [
+        88,
+        24,
+        500,
+        104
+      ],
+      "image": "captures/app2x-win100-light-island-compact.png",
+      "size": [
+        412,
+        80
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 25,
+        "radius_px": 36,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 5.219358746084646,
+        "halo_luma": 0.9754253508100976,
+        "arc_error_px": 0.23764960769484844,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 60,
+          "gradient": 0.6311477045139535,
+          "rise_px": 1.567256466669498
+        },
+        "native": {
+          "edges": 313,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 510,
+          "gradient": 0.8010473657954408,
+          "rise_px": 1.372530394629342
+        },
+        "native": {
+          "edges": 523,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.036666666666666
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-island-compact-corner-400.png",
+        "icon": "crops/app2x-win100-light-island-compact-icon-400.png",
+        "text": "crops/app2x-win100-light-island-compact-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "island-expanded",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        544,
+        24,
+        1376,
+        428
+      ],
+      "body_in_image": [
+        88,
+        24,
+        920,
+        428
+      ],
+      "image": "captures/app2x-win100-light-island-expanded.png",
+      "size": [
+        832,
+        404
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 25,
+        "radius_px": 36,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 14.932906163171674,
+        "halo_luma": 0.8280031924282125,
+        "arc_error_px": 0.333432173556524,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 252,
+          "gradient": 0.7612782516311617,
+          "rise_px": 1.4497230392041651
+        },
+        "native": {
+          "edges": 605,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.0366666666666662
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 932,
+          "gradient": 0.7991952324303244,
+          "rise_px": 1.3768779841792025
+        },
+        "native": {
+          "edges": 723,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-island-expanded-corner-400.png",
+        "icon": "crops/app2x-win100-light-island-expanded-icon-400.png",
+        "text": "crops/app2x-win100-light-island-expanded-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "clock",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1156,
+        604
+      ],
+      "body_in_image": [
+        88,
+        88,
+        524,
+        312
+      ],
+      "image": "captures/app2x-win100-light-clock.png",
+      "size": [
+        436,
+        224
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 11.341829241154215,
+        "halo_luma": 0.9679084782613869,
+        "arc_error_px": 1.171187571071684,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 130,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 215,
+          "gradient": 0.8291666666666665,
+          "rise_px": 1.2940311312660868
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 811,
+          "gradient": 0.8581945146520082,
+          "rise_px": 1.0942841365365041
+        },
+        "native": {
+          "edges": 2852,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-clock-corner-400.png",
+        "icon": "crops/app2x-win100-light-clock-icon-400.png",
+        "text": "crops/app2x-win100-light-clock-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "date",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1144,
+        588
+      ],
+      "body_in_image": [
+        88,
+        88,
+        512,
+        296
+      ],
+      "image": "captures/app2x-win100-light-date.png",
+      "size": [
+        424,
+        208
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.9259259259259259,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 11.427850037801857,
+        "halo_luma": 1.077466656939721,
+        "arc_error_px": 1.171187571071684,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 129,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 454,
+          "gradient": 0.8537205038643295,
+          "rise_px": 1.1943866964700027
+        },
+        "native": {
+          "edges": 2003,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-date-corner-400.png",
+        "icon": "crops/app2x-win100-light-date-icon-400.png",
+        "text": "crops/app2x-win100-light-date-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "calendar",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1256,
+        816
+      ],
+      "body_in_image": [
+        88,
+        88,
+        624,
+        524
+      ],
+      "image": "captures/app2x-win100-light-calendar.png",
+      "size": [
+        536,
+        436
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 11.315964479912395,
+        "halo_luma": 1.1780642763947993,
+        "arc_error_px": 1.171187571071684,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 0
+        },
+        "native": {
+          "edges": 248,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 1321,
+          "gradient": 0.8001848518880829,
+          "rise_px": 1.3745663191920774
+        },
+        "native": {
+          "edges": 1363,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-calendar-corner-400.png",
+        "icon": "crops/app2x-win100-light-calendar-icon-400.png",
+        "text": "crops/app2x-win100-light-calendar-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "battery",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1128,
+        592
+      ],
+      "body_in_image": [
+        88,
+        88,
+        496,
+        300
+      ],
+      "image": "captures/app2x-win100-light-battery.png",
+      "size": [
+        408,
+        212
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.8148148148148148,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 52.20000000000002,
+        "halo_luma": 95.33072000000006,
+        "arc_error_px": 1.7493605478181635,
+        "steps_pass": true,
+        "fringe_pass": false,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 30,
+          "gradient": 0.553868214906579,
+          "rise_px": 1.5953026215551471
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 332,
+          "gradient": 0.9980865968159124,
+          "rise_px": 0.8015337170138155
+        },
+        "native": {
+          "edges": 430,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-battery-corner-400.png",
+        "icon": "crops/app2x-win100-light-battery-icon-400.png",
+        "text": "crops/app2x-win100-light-battery-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "performance",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1176,
+        684
+      ],
+      "body_in_image": [
+        88,
+        88,
+        544,
+        392
+      ],
+      "image": "captures/app2x-win100-light-performance.png",
+      "size": [
+        456,
+        304
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 22.9,
+        "halo_luma": 12.526059079497907,
+        "arc_error_px": 1.270556176794301,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 42,
+          "gradient": 0.6758032611601175,
+          "rise_px": 1.543573265169146
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 506,
+          "gradient": 0.9653271968221245,
+          "rise_px": 0.828734549936659
+        },
+        "native": {
+          "edges": 430,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-performance-corner-400.png",
+        "icon": "crops/app2x-win100-light-performance-icon-400.png",
+        "text": "crops/app2x-win100-light-performance-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "network",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1128,
+        592
+      ],
+      "body_in_image": [
+        88,
+        88,
+        496,
+        300
+      ],
+      "image": "captures/app2x-win100-light-network.png",
+      "size": [
+        408,
+        212
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.8148148148148148,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 29.700000000000003,
+        "halo_luma": 20.6112,
+        "arc_error_px": 1.0910615234657328,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 33,
+          "gradient": 0.7943819255278501,
+          "rise_px": 1.3136080813428128
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 357,
+          "gradient": 0.9574982392545756,
+          "rise_px": 0.8355106748006245
+        },
+        "native": {
+          "edges": 430,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-network-corner-400.png",
+        "icon": "crops/app2x-win100-light-network-icon-400.png",
+        "text": "crops/app2x-win100-light-network-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "music",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1276,
+        672
+      ],
+      "body_in_image": [
+        88,
+        88,
+        644,
+        380
+      ],
+      "image": "captures/app2x-win100-light-music.png",
+      "size": [
+        556,
+        292
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 16.887996634800157,
+        "halo_luma": 2.203846879212608,
+        "arc_error_px": 1.171187571071684,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 282,
+          "gradient": 0.7951374788703989,
+          "rise_px": 1.3861033483582206
+        },
+        "native": {
+          "edges": 680,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.0366666666666662
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 1245,
+          "gradient": 0.8691415970801306,
+          "rise_px": 1.1207591677345698
+        },
+        "native": {
+          "edges": 723,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-music-corner-400.png",
+        "icon": "crops/app2x-win100-light-music-icon-400.png",
+        "text": "crops/app2x-win100-light-music-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        696,
+        944,
+        1224,
+        1056
+      ],
+      "body_in_image": [
+        88,
+        88,
+        616,
+        200
+      ],
+      "image": "captures/app2x-win100-dark-dock.png",
+      "size": [
+        528,
+        112
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 30,
+        "radius_px": 44,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 30.656767283349566,
+        "halo_luma": 39.09770533836287,
+        "arc_error_px": 6.498363854734315,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 612,
+          "gradient": 0.596098130696152,
+          "rise_px": 1.5915182726144914
+        },
+        "native": {
+          "edges": 1102,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 270,
+          "gradient": 0.86967336421454,
+          "rise_px": 1.0479151044545885
+        },
+        "native": {
+          "edges": 723,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-dock-corner-400.png",
+        "icon": "crops/app2x-win100-dark-dock-icon-400.png",
+        "text": "crops/app2x-win100-dark-dock-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "island-compact",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        754,
+        24,
+        1166,
+        104
+      ],
+      "body_in_image": [
+        88,
+        24,
+        500,
+        104
+      ],
+      "image": "captures/app2x-win100-dark-island-compact.png",
+      "size": [
+        412,
+        80
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 21,
+        "radius_px": 36,
+        "intermediate_fraction": 0.6190476190476191,
+        "longest_hard_run_px": 3,
+        "fringe_rgb": 12.0,
+        "halo_luma": 15.795,
+        "arc_error_px": 0.3554893913502184,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 60,
+          "gradient": 0.6288352135805777,
+          "rise_px": 1.5723502528055788
+        },
+        "native": {
+          "edges": 313,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 523,
+          "gradient": 0.7996516801311322,
+          "rise_px": 1.3758148370382617
+        },
+        "native": {
+          "edges": 523,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.036666666666666
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-island-compact-corner-400.png",
+        "icon": "crops/app2x-win100-dark-island-compact-icon-400.png",
+        "text": "crops/app2x-win100-dark-island-compact-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "island-expanded",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        544,
+        24,
+        1376,
+        428
+      ],
+      "body_in_image": [
+        88,
+        24,
+        920,
+        428
+      ],
+      "image": "captures/app2x-win100-dark-island-expanded.png",
+      "size": [
+        832,
+        404
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 22,
+        "radius_px": 36,
+        "intermediate_fraction": 0.8636363636363636,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 24.64966302034154,
+        "halo_luma": 16.477149936527823,
+        "arc_error_px": 0.3245683950361844,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 252,
+          "gradient": 0.7639395407240755,
+          "rise_px": 1.4492868739864007
+        },
+        "native": {
+          "edges": 605,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.0366666666666662
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 963,
+          "gradient": 0.7988700576116752,
+          "rise_px": 1.3776321827890214
+        },
+        "native": {
+          "edges": 723,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-island-expanded-corner-400.png",
+        "icon": "crops/app2x-win100-dark-island-expanded-icon-400.png",
+        "text": "crops/app2x-win100-dark-island-expanded-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "clock",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1156,
+        604
+      ],
+      "body_in_image": [
+        88,
+        88,
+        524,
+        312
+      ],
+      "image": "captures/app2x-win100-dark-clock.png",
+      "size": [
+        436,
+        224
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.6296296296296297,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 25.0,
+        "halo_luma": 26.51872,
+        "arc_error_px": 1.07996663752143,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 130,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 215,
+          "gradient": 0.8291666666666665,
+          "rise_px": 1.2940311312660868
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 811,
+          "gradient": 0.8601412298800983,
+          "rise_px": 1.0830949413110385
+        },
+        "native": {
+          "edges": 2852,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-clock-corner-400.png",
+        "icon": "crops/app2x-win100-dark-clock-icon-400.png",
+        "text": "crops/app2x-win100-dark-clock-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "date",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1144,
+        588
+      ],
+      "body_in_image": [
+        88,
+        88,
+        512,
+        296
+      ],
+      "image": "captures/app2x-win100-dark-date.png",
+      "size": [
+        424,
+        208
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.6296296296296297,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 25.0,
+        "halo_luma": 28.57648,
+        "arc_error_px": 1.239800250463503,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 129,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 458,
+          "gradient": 0.8560342965127097,
+          "rise_px": 1.1872861766112817
+        },
+        "native": {
+          "edges": 2003,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-date-corner-400.png",
+        "icon": "crops/app2x-win100-dark-date-icon-400.png",
+        "text": "crops/app2x-win100-dark-date-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "calendar",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1256,
+        816
+      ],
+      "body_in_image": [
+        88,
+        88,
+        624,
+        524
+      ],
+      "image": "captures/app2x-win100-dark-calendar.png",
+      "size": [
+        536,
+        436
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.6666666666666666,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 25.8,
+        "halo_luma": 29.40376,
+        "arc_error_px": 1.1815961849881447,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 0
+        },
+        "native": {
+          "edges": 248,
+          "gradient": 0.8509803921568627,
+          "rise_px": 1.2114358476837257
+        }
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 1367,
+          "gradient": 0.8002828328182247,
+          "rise_px": 1.3741695364169284
+        },
+        "native": {
+          "edges": 1363,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-calendar-corner-400.png",
+        "icon": "crops/app2x-win100-dark-calendar-icon-400.png",
+        "text": "crops/app2x-win100-dark-calendar-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "battery",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1128,
+        592
+      ],
+      "body_in_image": [
+        88,
+        88,
+        496,
+        300
+      ],
+      "image": "captures/app2x-win100-dark-battery.png",
+      "size": [
+        408,
+        212
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.7037037037037037,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 23.0,
+        "halo_luma": 33.2266,
+        "arc_error_px": 1.726136343907143,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": false,
+        "sample": {
+          "edges": 30,
+          "gradient": 0.5544441768420693,
+          "rise_px": 1.5952004235616895
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 341,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 430,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-battery-corner-400.png",
+        "icon": "crops/app2x-win100-dark-battery-icon-400.png",
+        "text": "crops/app2x-win100-dark-battery-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "performance",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1176,
+        684
+      ],
+      "body_in_image": [
+        88,
+        88,
+        544,
+        392
+      ],
+      "image": "captures/app2x-win100-dark-performance.png",
+      "size": [
+        456,
+        304
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.7407407407407407,
+        "longest_hard_run_px": 2,
+        "fringe_rgb": 26.8,
+        "halo_luma": 30.7594,
+        "arc_error_px": 1.5657137141714017,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 42,
+          "gradient": 0.6794048318816737,
+          "rise_px": 1.5408919907991536
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 514,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 430,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-performance-corner-400.png",
+        "icon": "crops/app2x-win100-dark-performance-icon-400.png",
+        "text": "crops/app2x-win100-dark-performance-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "network",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1128,
+        592
+      ],
+      "body_in_image": [
+        88,
+        88,
+        496,
+        300
+      ],
+      "image": "captures/app2x-win100-dark-network.png",
+      "size": [
+        408,
+        212
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 22,
+        "radius_px": 40,
+        "intermediate_fraction": 0.5909090909090909,
+        "longest_hard_run_px": 4,
+        "fringe_rgb": 25.8,
+        "halo_luma": 35.228680000000004,
+        "arc_error_px": 1.7623945178010167,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 33,
+          "gradient": 0.793598581441489,
+          "rise_px": 1.3033383738118118
+        },
+        "native": {
+          "edges": 176,
+          "gradient": 0.8156862745098039,
+          "rise_px": 1.3348506546644847
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 358,
+          "gradient": 0.9537779242345458,
+          "rise_px": 0.8387697083324219
+        },
+        "native": {
+          "edges": 430,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-network-corner-400.png",
+        "icon": "crops/app2x-win100-dark-network-icon-400.png",
+        "text": "crops/app2x-win100-dark-network-text-400.png"
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "music",
+      "dpi": 96,
+      "app_scale": 2.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        720,
+        380,
+        1276,
+        672
+      ],
+      "body_in_image": [
+        88,
+        88,
+        644,
+        380
+      ],
+      "image": "captures/app2x-win100-dark-music.png",
+      "size": [
+        556,
+        292
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.5555555555555556,
+        "longest_hard_run_px": 3,
+        "fringe_rgb": 24.952560646900267,
+        "halo_luma": 27.107239999999997,
+        "arc_error_px": 0.7000549460319192,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 288,
+          "gradient": 0.7941061178192614,
+          "rise_px": 1.3883851581733377
+        },
+        "native": {
+          "edges": 680,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.0366666666666662
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 1288,
+          "gradient": 0.9012449958305055,
+          "rise_px": 0.8876610098024496
+        },
+        "native": {
+          "edges": 723,
+          "gradient": 0.9725490196078432,
+          "rise_px": 0.8225806451612903
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-music-corner-400.png",
+        "icon": "crops/app2x-win100-dark-music-icon-400.png",
+        "text": "crops/app2x-win100-dark-music-text-400.png"
+      }
+    },
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 96,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        215,
+        208,
+        1047,
+        875
+      ],
+      "body_in_image": [
+        44,
+        44,
+        876,
+        711
+      ],
+      "size": [
+        832,
+        667
+      ],
+      "exterior_error": 0.828125,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 10.857656351640186,
+        "halo_luma": 1.0085094886260362,
+        "arc_error_px": 2.031700906705126,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 5,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 75,
+          "gradient": 0.7875,
+          "rise_px": 1.4024276377217553
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 101,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 102,
+          "gradient": 0.9656652360515022,
+          "rise_px": 0.8284444444444445
+        }
+      },
+      "crops": {
+        "corner": "crops/100-light-settings-corner-400.png",
+        "icon": "crops/100-light-settings-icon-400.png",
+        "text": "crops/100-light-settings-text-400.png"
+      },
+      "image": "captures/100-light-settings.png"
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 96,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        163,
+        156,
+        995,
+        823
+      ],
+      "body_in_image": [
+        44,
+        44,
+        876,
+        711
+      ],
+      "size": [
+        832,
+        667
+      ],
+      "exterior_error": 0.015625,
+      "valid": true,
+      "corner": {
+        "rows": 13,
+        "radius_px": 20,
+        "intermediate_fraction": 0.23076923076923078,
+        "longest_hard_run_px": 9,
+        "fringe_rgb": 27.0,
+        "halo_luma": 21.6138,
+        "arc_error_px": 2.031700906705126,
+        "steps_pass": false,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 5,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 75,
+          "gradient": 0.7875,
+          "rise_px": 1.4024276377217553
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 101,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 102,
+          "gradient": 0.9656652360515022,
+          "rise_px": 0.8284444444444445
+        }
+      },
+      "crops": {
+        "corner": "crops/100-dark-settings-corner-400.png",
+        "icon": "crops/100-dark-settings-icon-400.png",
+        "text": "crops/100-dark-settings-text-400.png"
+      },
+      "image": "captures/100-dark-settings.png"
+    },
+    {
+      "scale": "150",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 144,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        47,
+        38,
+        881,
+        720
+      ],
+      "body_in_image": [
+        47,
+        38,
+        881,
+        720
+      ],
+      "size": [
+        834,
+        682
+      ],
+      "exterior_error": 1.9895833333333333,
+      "valid": true,
+      "image": "captures/150-light-settings.png"
+    },
+    {
+      "scale": "150",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 144,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        161,
+        152,
+        995,
+        834
+      ],
+      "body_in_image": [
+        66,
+        66,
+        900,
+        748
+      ],
+      "size": [
+        834,
+        682
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "image": "captures/150-dark-settings.png"
+    },
+    {
+      "scale": "175",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 168,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        54,
+        44,
+        888,
+        733
+      ],
+      "body_in_image": [
+        54,
+        44,
+        888,
+        733
+      ],
+      "size": [
+        834,
+        689
+      ],
+      "exterior_error": 2.0572916666666665,
+      "valid": true,
+      "image": "captures/175-light-settings.png"
+    },
+    {
+      "scale": "175",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 168,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        186,
+        176,
+        1020,
+        865
+      ],
+      "body_in_image": [
+        77,
+        77,
+        911,
+        766
+      ],
+      "size": [
+        834,
+        689
+      ],
+      "exterior_error": 0.005208333333333333,
+      "valid": true,
+      "image": "captures/175-dark-settings.png"
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "light",
+      "surface": "settings",
+      "dpi": 96,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        189,
+        182,
+        1021,
+        849
+      ],
+      "body_in_image": [
+        88,
+        88,
+        920,
+        755
+      ],
+      "size": [
+        832,
+        667
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.8888888888888888,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 18.438207195195048,
+        "halo_luma": 2.229259139561336,
+        "arc_error_px": 3.253208340826653,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 26,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 310,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 62,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 523,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.036666666666666
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-light-settings-corner-400.png",
+        "icon": "crops/app2x-win100-light-settings-icon-400.png",
+        "text": "crops/app2x-win100-light-settings-text-400.png"
+      },
+      "image": "captures/app2x-win100-light-settings.png"
+    },
+    {
+      "scale": "app2x-win100",
+      "wallpaper": "dark",
+      "surface": "settings",
+      "dpi": 96,
+      "app_scale": null,
+      "backdrop": null,
+      "body_screen": [
+        267,
+        260,
+        1099,
+        927
+      ],
+      "body_in_image": [
+        88,
+        88,
+        920,
+        755
+      ],
+      "size": [
+        832,
+        667
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "corner": {
+        "rows": 27,
+        "radius_px": 40,
+        "intermediate_fraction": 0.1111111111111111,
+        "longest_hard_run_px": 13,
+        "fringe_rgb": 14.0,
+        "halo_luma": 15.351399999999998,
+        "arc_error_px": 5.435615567654729,
+        "steps_pass": false,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 26,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 310,
+          "gradient": 0.9137254901960784,
+          "rise_px": 0.8755364806866954
+        }
+      },
+      "text": {
+        "pass": true,
+        "sample": {
+          "edges": 62,
+          "gradient": 1.0,
+          "rise_px": 0.7999999999999998
+        },
+        "native": {
+          "edges": 523,
+          "gradient": 0.8823529411764707,
+          "rise_px": 1.036666666666666
+        }
+      },
+      "crops": {
+        "corner": "crops/app2x-win100-dark-settings-corner-400.png",
+        "icon": "crops/app2x-win100-dark-settings-icon-400.png",
+        "text": "crops/app2x-win100-dark-settings-text-400.png"
+      },
+      "image": "captures/app2x-win100-dark-settings.png"
+    }
+  ],
+  "glass": [
+    {
+      "scale": "100",
+      "surface": "dock",
+      "pass": true,
+      "light": {
+        "tiles": 3,
+        "stripe_gain": -0.003445305689040467,
+        "contrast_ratio": 0.12269952158719985
+      },
+      "dark": {
+        "tiles": 3,
+        "stripe_gain": -0.002870766208696869,
+        "contrast_ratio": 0.052701056925165635
+      },
+      "wallpaper_retention": 0.26877645437543063
+    },
+    {
+      "scale": "100",
+      "surface": "island-compact",
+      "pass": false,
+      "light": null,
+      "dark": null,
+      "wallpaper_retention": 0.4418543324258121
+    },
+    {
+      "scale": "100",
+      "surface": "island-expanded",
+      "pass": true,
+      "light": {
+        "tiles": 196,
+        "stripe_gain": 4.624957647958176e-05,
+        "contrast_ratio": 0.08882302894307896
+      },
+      "dark": {
+        "tiles": 198,
+        "stripe_gain": 0.00012149021595081466,
+        "contrast_ratio": 0.058777098141914
+      },
+      "wallpaper_retention": 0.43376635032396665
+    },
+    {
+      "scale": "100",
+      "surface": "clock",
+      "pass": true,
+      "light": {
+        "tiles": 32,
+        "stripe_gain": 0.0006390479901821927,
+        "contrast_ratio": 0.024648634322512727
+      },
+      "dark": {
+        "tiles": 32,
+        "stripe_gain": 0.00015939006354454233,
+        "contrast_ratio": 0.011819392696788692
+      },
+      "wallpaper_retention": 0.37008878574809795
+    },
+    {
+      "scale": "100",
+      "surface": "date",
+      "pass": true,
+      "light": {
+        "tiles": 28,
+        "stripe_gain": 0.001440318271110556,
+        "contrast_ratio": 0.02036028300599311
+      },
+      "dark": {
+        "tiles": 27,
+        "stripe_gain": 0.0005620967411368308,
+        "contrast_ratio": 0.011757420791875334
+      },
+      "wallpaper_retention": 0.37023468655115443
+    },
+    {
+      "scale": "100",
+      "surface": "calendar",
+      "pass": true,
+      "light": {
+        "tiles": 122,
+        "stripe_gain": -0.00012928994021002265,
+        "contrast_ratio": 0.03698113883944773
+      },
+      "dark": {
+        "tiles": 119,
+        "stripe_gain": -4.107421508414644e-05,
+        "contrast_ratio": 0.02007736264828631
+      },
+      "wallpaper_retention": 0.3710930141571633
+    },
+    {
+      "scale": "100",
+      "surface": "battery",
+      "pass": true,
+      "light": {
+        "tiles": 28,
+        "stripe_gain": 0.002392806385451241,
+        "contrast_ratio": 0.02826698090783436
+      },
+      "dark": {
+        "tiles": 24,
+        "stripe_gain": 0.00018370472917806485,
+        "contrast_ratio": 0.011998456018569345
+      },
+      "wallpaper_retention": 0.36982839070924933
+    },
+    {
+      "scale": "100",
+      "surface": "performance",
+      "pass": true,
+      "light": {
+        "tiles": 74,
+        "stripe_gain": -7.429231621234187e-05,
+        "contrast_ratio": 0.020488631712101885
+      },
+      "dark": {
+        "tiles": 73,
+        "stripe_gain": -0.0002440325970151029,
+        "contrast_ratio": 0.009067897267597134
+      },
+      "wallpaper_retention": 0.37090973870701904
+    },
+    {
+      "scale": "100",
+      "surface": "network",
+      "pass": true,
+      "light": {
+        "tiles": 28,
+        "stripe_gain": 0.0021918219942521286,
+        "contrast_ratio": 0.02715799396117544
+      },
+      "dark": {
+        "tiles": 26,
+        "stripe_gain": -6.137204031690923e-05,
+        "contrast_ratio": 0.011936717334448923
+      },
+      "wallpaper_retention": 0.36982839070924933
+    },
+    {
+      "scale": "100",
+      "surface": "music",
+      "pass": true,
+      "light": {
+        "tiles": 94,
+        "stripe_gain": 0.00020185678969460142,
+        "contrast_ratio": 0.017840735191372616
+      },
+      "dark": {
+        "tiles": 94,
+        "stripe_gain": 0.0003004304193118632,
+        "contrast_ratio": 0.0079132949798748
+      },
+      "wallpaper_retention": 0.3710640332700583
+    },
+    {
+      "scale": "150",
+      "surface": "dock",
+      "pass": true,
+      "light": {
+        "tiles": 16,
+        "stripe_gain": 0.001517054524415751,
+        "contrast_ratio": 0.06083397226258387
+      },
+      "dark": {
+        "tiles": 14,
+        "stripe_gain": 0.00016713324513481213,
+        "contrast_ratio": 0.019385301383032287
+      },
+      "wallpaper_retention": 0.40255367208762227
+    },
+    {
+      "scale": "150",
+      "surface": "island-compact",
+      "pass": true,
+      "light": {
+        "tiles": 6,
+        "stripe_gain": 1.5354042304244528e-05,
+        "contrast_ratio": 0.05459320576109147
+      },
+      "dark": {
+        "tiles": 6,
+        "stripe_gain": -0.0005531796861371936,
+        "contrast_ratio": 0.0204282831115261
+      },
+      "wallpaper_retention": 0.44150971127701233
+    },
+    {
+      "scale": "150",
+      "surface": "island-expanded",
+      "pass": true,
+      "light": {
+        "tiles": 495,
+        "stripe_gain": -0.0001241750699405555,
+        "contrast_ratio": 0.027410285941131703
+      },
+      "dark": {
+        "tiles": 472,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.01383922290083768
+      },
+      "wallpaper_retention": 0.4337386062283537
+    },
+    {
+      "scale": "150",
+      "surface": "clock",
+      "pass": true,
+      "light": {
+        "tiles": 87,
+        "stripe_gain": 0.0006904740086384332,
+        "contrast_ratio": 0.021390544964292352
+      },
+      "dark": {
+        "tiles": 84,
+        "stripe_gain": -6.897666189128699e-05,
+        "contrast_ratio": 0.009111700887992225
+      },
+      "wallpaper_retention": 0.3708326946381419
+    },
+    {
+      "scale": "150",
+      "surface": "date",
+      "pass": true,
+      "light": {
+        "tiles": 79,
+        "stripe_gain": -5.190316987971415e-05,
+        "contrast_ratio": 0.019337922028269682
+      },
+      "dark": {
+        "tiles": 79,
+        "stripe_gain": -8.318886943291732e-05,
+        "contrast_ratio": 0.007498318653884398
+      },
+      "wallpaper_retention": 0.3701176497754379
+    },
+    {
+      "scale": "150",
+      "surface": "calendar",
+      "pass": true,
+      "light": {
+        "tiles": 308,
+        "stripe_gain": 4.99730626140972e-05,
+        "contrast_ratio": 0.024453880319495844
+      },
+      "dark": {
+        "tiles": 304,
+        "stripe_gain": -3.913551676699623e-06,
+        "contrast_ratio": 0.010995140946439538
+      },
+      "wallpaper_retention": 0.37104458652175365
+    },
+    {
+      "scale": "150",
+      "surface": "battery",
+      "pass": true,
+      "light": {
+        "tiles": 84,
+        "stripe_gain": -8.768338919763094e-05,
+        "contrast_ratio": 0.024020453850931663
+      },
+      "dark": {
+        "tiles": 77,
+        "stripe_gain": -0.00010827991235177353,
+        "contrast_ratio": 0.009121702433983237
+      },
+      "wallpaper_retention": 0.3701568325533516
+    },
+    {
+      "scale": "150",
+      "surface": "performance",
+      "pass": true,
+      "light": {
+        "tiles": 180,
+        "stripe_gain": 0.00019627732826563708,
+        "contrast_ratio": 0.019594987251165104
+      },
+      "dark": {
+        "tiles": 178,
+        "stripe_gain": -0.00027117607371248656,
+        "contrast_ratio": 0.009344920541536832
+      },
+      "wallpaper_retention": 0.37106611545134494
+    },
+    {
+      "scale": "150",
+      "surface": "network",
+      "pass": true,
+      "light": {
+        "tiles": 75,
+        "stripe_gain": -0.001052346915584501,
+        "contrast_ratio": 0.02972923811808997
+      },
+      "dark": {
+        "tiles": 72,
+        "stripe_gain": -0.0002889839348921514,
+        "contrast_ratio": 0.0095747465574237
+      },
+      "wallpaper_retention": 0.36458738822905234
+    },
+    {
+      "scale": "150",
+      "surface": "music",
+      "pass": true,
+      "light": {
+        "tiles": 202,
+        "stripe_gain": 0.0002005742026114176,
+        "contrast_ratio": 0.01914568333787274
+      },
+      "dark": {
+        "tiles": 202,
+        "stripe_gain": 0.0001389965688229391,
+        "contrast_ratio": 0.008777075261661117
+      },
+      "wallpaper_retention": 0.37101565020624366
+    },
+    {
+      "scale": "175",
+      "surface": "dock",
+      "pass": true,
+      "light": {
+        "tiles": 34,
+        "stripe_gain": -0.0008498003907077176,
+        "contrast_ratio": 0.04788517368736844
+      },
+      "dark": {
+        "tiles": 32,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.017136768126930754
+      },
+      "wallpaper_retention": 0.4033248469200091
+    },
+    {
+      "scale": "175",
+      "surface": "island-compact",
+      "pass": true,
+      "light": {
+        "tiles": 6,
+        "stripe_gain": -0.0010846380287207215,
+        "contrast_ratio": 0.036814438197783336
+      },
+      "dark": {
+        "tiles": 6,
+        "stripe_gain": -0.0010271453932988962,
+        "contrast_ratio": 0.02670680090098033
+      },
+      "wallpaper_retention": 0.44122299126599746
+    },
+    {
+      "scale": "175",
+      "surface": "island-expanded",
+      "pass": true,
+      "light": {
+        "tiles": 680,
+        "stripe_gain": 0.0002593524319786177,
+        "contrast_ratio": 0.024546415942451598
+      },
+      "dark": {
+        "tiles": 693,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.013903169634624622
+      },
+      "wallpaper_retention": 0.43351182087710444
+    },
+    {
+      "scale": "175",
+      "surface": "clock",
+      "pass": true,
+      "light": {
+        "tiles": 123,
+        "stripe_gain": 0.00013610377511703278,
+        "contrast_ratio": 0.02124987684787792
+      },
+      "dark": {
+        "tiles": 126,
+        "stripe_gain": -1.2943878261917568e-06,
+        "contrast_ratio": 0.009945992251790027
+      },
+      "wallpaper_retention": 0.37101565020624355
+    },
+    {
+      "scale": "175",
+      "surface": "date",
+      "pass": true,
+      "light": {
+        "tiles": 110,
+        "stripe_gain": -5.877115404993137e-06,
+        "contrast_ratio": 0.01814350623798361
+      },
+      "dark": {
+        "tiles": 110,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.008712286874568476
+      },
+      "wallpaper_retention": 0.3708723822746731
+    },
+    {
+      "scale": "175",
+      "surface": "calendar",
+      "pass": true,
+      "light": {
+        "tiles": 426,
+        "stripe_gain": 1.2029115642727764e-05,
+        "contrast_ratio": 0.02224399376131448
+      },
+      "dark": {
+        "tiles": 426,
+        "stripe_gain": -2.1762387758607422e-05,
+        "contrast_ratio": 0.010660766451665218
+      },
+      "wallpaper_retention": 0.3708136769464696
+    },
+    {
+      "scale": "175",
+      "surface": "battery",
+      "pass": true,
+      "light": {
+        "tiles": 121,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.02346946136444835
+      },
+      "dark": {
+        "tiles": 116,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.00999387432160896
+      },
+      "wallpaper_retention": 0.3702817009196541
+    },
+    {
+      "scale": "175",
+      "surface": "performance",
+      "pass": true,
+      "light": {
+        "tiles": 221,
+        "stripe_gain": 0.000586014012080874,
+        "contrast_ratio": 0.02155001040739875
+      },
+      "dark": {
+        "tiles": 246,
+        "stripe_gain": -0.00020309874438578457,
+        "contrast_ratio": 0.009515458669788904
+      },
+      "wallpaper_retention": 0.372031314880645
+    },
+    {
+      "scale": "175",
+      "surface": "network",
+      "pass": true,
+      "light": {
+        "tiles": 106,
+        "stripe_gain": 7.699251463443553e-05,
+        "contrast_ratio": 0.028899867972240794
+      },
+      "dark": {
+        "tiles": 112,
+        "stripe_gain": 1.1701653857924417e-05,
+        "contrast_ratio": 0.014293282150144918
+      },
+      "wallpaper_retention": 0.3660826836745155
+    },
+    {
+      "scale": "175",
+      "surface": "music",
+      "pass": true,
+      "light": {
+        "tiles": 295,
+        "stripe_gain": -1.1754230809986274e-05,
+        "contrast_ratio": 0.01957615005183627
+      },
+      "dark": {
+        "tiles": 294,
+        "stripe_gain": -9.976527265301181e-07,
+        "contrast_ratio": 0.008834269077471212
+      },
+      "wallpaper_retention": 0.3711502467860007
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "dock",
+      "pass": true,
+      "light": {
+        "tiles": 40,
+        "stripe_gain": 0.0001923466013393192,
+        "contrast_ratio": 0.02998856668557766
+      },
+      "dark": {
+        "tiles": 40,
+        "stripe_gain": -0.00025923317890800494,
+        "contrast_ratio": 0.015389761940746123
+      },
+      "wallpaper_retention": 0.42841361152480073
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "island-compact",
+      "pass": true,
+      "light": {
+        "tiles": 8,
+        "stripe_gain": -0.002553387753680087,
+        "contrast_ratio": 0.03533625698897791
+      },
+      "dark": {
+        "tiles": 8,
+        "stripe_gain": -0.0011572964218225638,
+        "contrast_ratio": 0.015201437175177572
+      },
+      "wallpaper_retention": 0.44097154938294814
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "island-expanded",
+      "pass": true,
+      "light": {
+        "tiles": 869,
+        "stripe_gain": -0.000120827534526096,
+        "contrast_ratio": 0.023256686349411283
+      },
+      "dark": {
+        "tiles": 845,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.012240400903447742
+      },
+      "wallpaper_retention": 0.43324377688864724
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "clock",
+      "pass": true,
+      "light": {
+        "tiles": 161,
+        "stripe_gain": -8.32389544030437e-05,
+        "contrast_ratio": 0.020359246594592272
+      },
+      "dark": {
+        "tiles": 161,
+        "stripe_gain": -0.00012049928205032487,
+        "contrast_ratio": 0.00991280380551229
+      },
+      "wallpaper_retention": 0.3712095331291292
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "date",
+      "pass": true,
+      "light": {
+        "tiles": 148,
+        "stripe_gain": -2.716028072236751e-05,
+        "contrast_ratio": 0.01895660849040086
+      },
+      "dark": {
+        "tiles": 148,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.008854998971907533
+      },
+      "wallpaper_retention": 0.37120953312912913
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "calendar",
+      "pass": true,
+      "light": {
+        "tiles": 573,
+        "stripe_gain": 0.00020791847114042233,
+        "contrast_ratio": 0.021322851765345492
+      },
+      "dark": {
+        "tiles": 569,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.010108941761732807
+      },
+      "wallpaper_retention": 0.371130777135072
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "battery",
+      "pass": true,
+      "light": {
+        "tiles": 162,
+        "stripe_gain": -0.00018872734940907163,
+        "contrast_ratio": 0.02321529638467789
+      },
+      "dark": {
+        "tiles": 152,
+        "stripe_gain": 9.025007648382677e-06,
+        "contrast_ratio": 0.010027222961977604
+      },
+      "wallpaper_retention": 0.37101565020624366
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "performance",
+      "pass": true,
+      "light": {
+        "tiles": 337,
+        "stripe_gain": 8.525882557582122e-05,
+        "contrast_ratio": 0.019542728670551103
+      },
+      "dark": {
+        "tiles": 336,
+        "stripe_gain": -2.463375958356518e-05,
+        "contrast_ratio": 0.009407587982358613
+      },
+      "wallpaper_retention": 0.37153795070119927
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "network",
+      "pass": true,
+      "light": {
+        "tiles": 144,
+        "stripe_gain": -0.0001373966315997952,
+        "contrast_ratio": 0.030539685233921452
+      },
+      "dark": {
+        "tiles": 150,
+        "stripe_gain": -8.363955402024926e-05,
+        "contrast_ratio": 0.014520446130462402
+      },
+      "wallpaper_retention": 0.3663930738035196
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "music",
+      "pass": true,
+      "light": {
+        "tiles": 390,
+        "stripe_gain": 0.0004498998590152097,
+        "contrast_ratio": 0.019679639809585436
+      },
+      "dark": {
+        "tiles": 389,
+        "stripe_gain": -6.75646596777442e-05,
+        "contrast_ratio": 0.008825324352031772
+      },
+      "wallpaper_retention": 0.3713564856469038
+    },
+    {
+      "scale": "100",
+      "surface": "settings",
+      "pass": false,
+      "light": {
+        "tiles": 1564,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "dark": {
+        "tiles": 1569,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "wallpaper_retention": 0.0
+    },
+    {
+      "scale": "150",
+      "surface": "settings",
+      "pass": false,
+      "light": {
+        "tiles": 1418,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "dark": {
+        "tiles": 1422,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "wallpaper_retention": 0.0
+    },
+    {
+      "scale": "175",
+      "surface": "settings",
+      "pass": false,
+      "light": {
+        "tiles": 1344,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "dark": {
+        "tiles": 1345,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "wallpaper_retention": 0.0
+    },
+    {
+      "scale": "app2x-win100",
+      "surface": "settings",
+      "pass": false,
+      "light": {
+        "tiles": 1509,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "dark": {
+        "tiles": 1519,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.0
+      },
+      "wallpaper_retention": 0.0
+    }
+  ],
+  "errors": [
+    "The app exited during the soak with 0xC0000409. The Python runtime reports PyEval_RestoreThread called without the GIL. [Full crash log](crash/0cf10e7-stderr.txt)"
+  ],
+  "manual_review": {
+    "9": {
+      "pass": false,
+      "evidence": "This build opens Settings with Tk and ttk. Its painted bounds did not double during the 2\u00d7 app-rendering pass."
+    }
+  },
+  "tests_exit_code": 0,
+  "app_scale_env": "GLASSDESK_FORCE_SCALE",
+  "open_ms": 715.5873000156134,
+  "idle": {
+    "cpu_percent": 0.1996921471980383,
+    "ram_mib": 243.1328125,
+    "sample_seconds": 20.05039410002064,
+    "settle_seconds": 6,
+    "logical_cpus": 16,
+    "accounting": "Windows job"
+  },
+  "soak": {
+    "requested_minutes": 30.0,
+    "samples": [
+      {
+        "seconds": 0.00011139997513964772,
+        "rss_mib": 227.3828125,
+        "gdi": 113,
+        "user": 54,
+        "threads": 50,
+        "windows": 20
+      },
+      {
+        "seconds": 10.000252199999522,
+        "rss_mib": 233.19140625,
+        "gdi": 113,
+        "user": 54,
+        "threads": 50,
+        "windows": 20
+      },
+      {
+        "seconds": 20.00050010002451,
+        "rss_mib": 244.67578125,
+        "gdi": 113,
+        "user": 54,
+        "threads": 46,
+        "windows": 20
+      },
+      {
+        "seconds": 30.000362700026017,
+        "rss_mib": 249.04296875,
+        "gdi": 113,
+        "user": 53,
+        "threads": 40,
+        "windows": 20
+      },
+      {
+        "seconds": 40.00025679997634,
+        "rss_mib": 233.69921875,
+        "gdi": 113,
+        "user": 53,
+        "threads": 37,
+        "windows": 20
+      },
+      {
+        "seconds": 50.00039150001248,
+        "rss_mib": 231.203125,
+        "gdi": 113,
+        "user": 53,
+        "threads": 37,
+        "windows": 20
+      },
+      {
+        "seconds": 60.000268700008746,
+        "rss_mib": 231.73828125,
+        "gdi": 113,
+        "user": 53,
+        "threads": 31,
+        "windows": 20
+      },
+      {
+        "seconds": 70.00047299999278,
+        "rss_mib": 232.32421875,
+        "gdi": 113,
+        "user": 53,
+        "threads": 31,
+        "windows": 20
+      },
+      {
+        "seconds": 80.0001277999836,
+        "rss_mib": 234.07421875,
+        "gdi": 113,
+        "user": 53,
+        "threads": 31,
+        "windows": 20
+      },
+      {
+        "seconds": 90.00030389998574,
+        "rss_mib": 234.90234375,
+        "gdi": 113,
+        "user": 53,
+        "threads": 31,
+        "windows": 20
+      },
+      {
+        "seconds": 100.0008066999726,
+        "rss_mib": 235.54296875,
+        "gdi": 113,
+        "user": 53,
+        "threads": 31,
+        "windows": 20
+      },
+      {
+        "seconds": 110.00054819998331,
+        "rss_mib": 236.328125,
+        "gdi": 113,
+        "user": 53,
+        "threads": 31,
+        "windows": 20
+      },
+      {
+        "seconds": 120.00076129997615,
+        "rss_mib": 233.25390625,
+        "gdi": 113,
+        "user": 54,
+        "threads": 30,
+        "windows": 20
+      },
+      {
+        "seconds": 130.00037869997323,
+        "rss_mib": 232.71484375,
+        "gdi": 113,
+        "user": 54,
+        "threads": 26,
+        "windows": 20
+      },
+      {
+        "seconds": 140.0000910999952,
+        "rss_mib": 233.546875,
+        "gdi": 113,
+        "user": 54,
+        "threads": 26,
+        "windows": 20
+      },
+      {
+        "seconds": 150.00058689998696,
+        "rss_mib": 233.70703125,
+        "gdi": 113,
+        "user": 54,
+        "threads": 26,
+        "windows": 20
+      },
+      {
+        "seconds": 160.00030070001958,
+        "rss_mib": 234.28125,
+        "gdi": 113,
+        "user": 54,
+        "threads": 28,
+        "windows": 20
+      },
+      {
+        "seconds": 170.0005283000064,
+        "rss_mib": 234.93359375,
+        "gdi": 113,
+        "user": 54,
+        "threads": 28,
+        "windows": 20
+      },
+      {
+        "seconds": 180.00051179999718,
+        "rss_mib": 235.52734375,
+        "gdi": 113,
+        "user": 54,
+        "threads": 28,
+        "windows": 20
+      },
+      {
+        "seconds": 190.00047259998973,
+        "rss_mib": 231.50390625,
+        "gdi": 113,
+        "user": 54,
+        "threads": 28,
+        "windows": 20
+      },
+      {
+        "seconds": 200.00077759998385,
+        "rss_mib": 232.1796875,
+        "gdi": 113,
+        "user": 53,
+        "threads": 27,
+        "windows": 20
+      },
+      {
+        "seconds": 210.00054610002553,
+        "rss_mib": 232.75390625,
+        "gdi": 113,
+        "user": 53,
+        "threads": 28,
+        "windows": 20
+      },
+      {
+        "seconds": 220.00033409998287,
+        "rss_mib": 233.34765625,
+        "gdi": 113,
+        "user": 53,
+        "threads": 28,
+        "windows": 20
+      },
+      {
+        "seconds": 230.00035009998828,
+        "rss_mib": 238.875,
+        "gdi": 119,
+        "user": 62,
+        "threads": 28,
+        "windows": 26
+      },
+      {
+        "seconds": 240.0002476000227,
+        "rss_mib": 236.71484375,
+        "gdi": 116,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 250.00042579998262,
+        "rss_mib": 237.57421875,
+        "gdi": 119,
+        "user": 57,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 260.000366399996,
+        "rss_mib": 238.203125,
+        "gdi": 119,
+        "user": 57,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 270.0005476999795,
+        "rss_mib": 238.8984375,
+        "gdi": 119,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 280.00039469997864,
+        "rss_mib": 236.5078125,
+        "gdi": 119,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 290.0002586999908,
+        "rss_mib": 236.9296875,
+        "gdi": 119,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 300.0006935999845,
+        "rss_mib": 238.3046875,
+        "gdi": 119,
+        "user": 57,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 310.00059990002774,
+        "rss_mib": 235.72265625,
+        "gdi": 119,
+        "user": 57,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 320.00053259998094,
+        "rss_mib": 236.85546875,
+        "gdi": 119,
+        "user": 57,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 330.0003692000173,
+        "rss_mib": 237.90234375,
+        "gdi": 119,
+        "user": 57,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 340.00051889999304,
+        "rss_mib": 234.8671875,
+        "gdi": 119,
+        "user": 57,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 350.00019470002735,
+        "rss_mib": 235.94140625,
+        "gdi": 119,
+        "user": 57,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 360.0002193999826,
+        "rss_mib": 237.08203125,
+        "gdi": 119,
+        "user": 58,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 370.0001384000061,
+        "rss_mib": 237.8984375,
+        "gdi": 119,
+        "user": 58,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 380.00035360001493,
+        "rss_mib": 238.6171875,
+        "gdi": 119,
+        "user": 58,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 390.0004878999898,
+        "rss_mib": 238.1640625,
+        "gdi": 119,
+        "user": 59,
+        "threads": 34,
+        "windows": 23
+      },
+      {
+        "seconds": 400.0004282000009,
+        "rss_mib": 238.7109375,
+        "gdi": 119,
+        "user": 59,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 410.0003657999914,
+        "rss_mib": 239.390625,
+        "gdi": 119,
+        "user": 59,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 420.00045699998736,
+        "rss_mib": 235.0625,
+        "gdi": 119,
+        "user": 59,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 430.0002986000036,
+        "rss_mib": 235.8359375,
+        "gdi": 119,
+        "user": 59,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 440.0002434999915,
+        "rss_mib": 236.484375,
+        "gdi": 119,
+        "user": 59,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 450.0003364000004,
+        "rss_mib": 237.70703125,
+        "gdi": 119,
+        "user": 59,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 460.0005597000127,
+        "rss_mib": 240.2265625,
+        "gdi": 121,
+        "user": 62,
+        "threads": 27,
+        "windows": 24
+      },
+      {
+        "seconds": 470.0006557999877,
+        "rss_mib": 239.6171875,
+        "gdi": 123,
+        "user": 64,
+        "threads": 24,
+        "windows": 27
+      },
+      {
+        "seconds": 480.00033130001975,
+        "rss_mib": 241.5390625,
+        "gdi": 152,
+        "user": 274,
+        "threads": 25,
+        "windows": 26
+      },
+      {
+        "seconds": 490.00011680001626,
+        "rss_mib": 239.8046875,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 500.00057989999186,
+        "rss_mib": 241.2421875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 510.00062619999517,
+        "rss_mib": 242.25,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 520.0005085999728,
+        "rss_mib": 242.91796875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 530.0004963999963,
+        "rss_mib": 240.37109375,
+        "gdi": 147,
+        "user": 64,
+        "threads": 25,
+        "windows": 27
+      },
+      {
+        "seconds": 540.0003518000012,
+        "rss_mib": 240.76953125,
+        "gdi": 147,
+        "user": 64,
+        "threads": 25,
+        "windows": 27
+      },
+      {
+        "seconds": 550.0002622000175,
+        "rss_mib": 241.26171875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 560.0003165000235,
+        "rss_mib": 241.96875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 570.0000806999742,
+        "rss_mib": 242.5703125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 580.000512300001,
+        "rss_mib": 242.5078125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 590.0004834000138,
+        "rss_mib": 243.19140625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 600.0003238000209,
+        "rss_mib": 243.96875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 610.000304199988,
+        "rss_mib": 239.6328125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 620.0002732999856,
+        "rss_mib": 240.60546875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 630.0003411999787,
+        "rss_mib": 241.30078125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 640.0002937000245,
+        "rss_mib": 241.984375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 650.0003117999877,
+        "rss_mib": 242.6796875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 660.0001513999887,
+        "rss_mib": 243.359375,
+        "gdi": 144,
+        "user": 58,
+        "threads": 30,
+        "windows": 23
+      },
+      {
+        "seconds": 670.0006827000179,
+        "rss_mib": 243.71484375,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 680.0003127999953,
+        "rss_mib": 239.79296875,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 690.0004200999974,
+        "rss_mib": 240.09765625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 700.0005989000201,
+        "rss_mib": 240.921875,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 710.0006508000079,
+        "rss_mib": 241.5390625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 720.0003179999767,
+        "rss_mib": 242.22265625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 730.0005544999731,
+        "rss_mib": 242.8515625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 740.0005716999876,
+        "rss_mib": 243.9296875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 24,
+        "windows": 23
+      },
+      {
+        "seconds": 750.0005621999735,
+        "rss_mib": 244.71484375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 760.0001693000086,
+        "rss_mib": 239.53125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 770.000322900014,
+        "rss_mib": 239.96484375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 780.000599800027,
+        "rss_mib": 240.59765625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 790.0003542000195,
+        "rss_mib": 241.2734375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 800.0005025999853,
+        "rss_mib": 242.765625,
+        "gdi": 144,
+        "user": 65,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 810.000554200029,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 820.000649499998,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 830.0005059000105,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 840.0004064000095,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 850.0005712999846,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 860.0002559000277,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 870.0004367000074,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 880.000560400018,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 890.0006547999801,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 900.0003264999832,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 910.0005192999961,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 920.0004506999976,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 930.0005755000166,
+        "rss_mib": 242.65625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 940.0003403999726,
+        "rss_mib": 242.62890625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 950.0005154000246,
+        "rss_mib": 242.625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 960.0005026999861,
+        "rss_mib": 242.625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 970.0002619000152,
+        "rss_mib": 242.62890625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 980.0005028999876,
+        "rss_mib": 242.62890625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 990.0004795999848,
+        "rss_mib": 242.62890625,
+        "gdi": 144,
+        "user": 58,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1000.000562399975,
+        "rss_mib": 242.61328125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 24,
+        "windows": 23
+      },
+      {
+        "seconds": 1010.000179500028,
+        "rss_mib": 242.61328125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 24,
+        "windows": 23
+      },
+      {
+        "seconds": 1020.0006323999842,
+        "rss_mib": 242.6875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1030.0010380999884,
+        "rss_mib": 242.69140625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1040.0004581999965,
+        "rss_mib": 242.671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1050.0008300999762,
+        "rss_mib": 233.91796875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1060.0005838000216,
+        "rss_mib": 233.91796875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1070.0004306000192,
+        "rss_mib": 233.921875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1080.0003892999957,
+        "rss_mib": 233.921875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1090.0007229999756,
+        "rss_mib": 233.921875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1100.0004425999941,
+        "rss_mib": 233.92578125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1110.000662699982,
+        "rss_mib": 233.93359375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1120.0003575999872,
+        "rss_mib": 233.93359375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1130.0006738000084,
+        "rss_mib": 233.94140625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 28,
+        "windows": 23
+      },
+      {
+        "seconds": 1140.0003412999795,
+        "rss_mib": 233.91015625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 1150.0004639999825,
+        "rss_mib": 233.91015625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 1160.0006039,
+        "rss_mib": 233.9296875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 1170.0006994000287,
+        "rss_mib": 233.9296875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 27,
+        "windows": 23
+      },
+      {
+        "seconds": 1180.000474600005,
+        "rss_mib": 233.91015625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 1190.0001753999968,
+        "rss_mib": 233.91015625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 1200.000438100018,
+        "rss_mib": 233.91015625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 26,
+        "windows": 23
+      },
+      {
+        "seconds": 1210.0002670999966,
+        "rss_mib": 233.89453125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1220.0007400999893,
+        "rss_mib": 233.89453125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1230.0005174999824,
+        "rss_mib": 233.89453125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1240.0008014999912,
+        "rss_mib": 233.89453125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1250.0003139000037,
+        "rss_mib": 233.89453125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1260.0005288000102,
+        "rss_mib": 233.90234375,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1270.0006307000294,
+        "rss_mib": 233.88671875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 24,
+        "windows": 23
+      },
+      {
+        "seconds": 1280.0001106000273,
+        "rss_mib": 233.84765625,
+        "gdi": 144,
+        "user": 57,
+        "threads": 24,
+        "windows": 23
+      },
+      {
+        "seconds": 1290.0003927000216,
+        "rss_mib": 233.86328125,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      },
+      {
+        "seconds": 1300.000615899975,
+        "rss_mib": 238.109375,
+        "gdi": 147,
+        "user": 65,
+        "threads": 25,
+        "windows": 27
+      },
+      {
+        "seconds": 1310.0002510999911,
+        "rss_mib": 242.21875,
+        "gdi": 144,
+        "user": 57,
+        "threads": 25,
+        "windows": 23
+      }
+    ],
+    "trends": {
+      "rss_mib": {
+        "per_minute": 0.08125609832664102,
+        "limit": 0.5,
+        "leak": false
+      },
+      "gdi": {
+        "per_minute": 1.813089055848834,
+        "limit": 0.5,
+        "leak": false
+      },
+      "user": {
+        "per_minute": 0.014463571344536711,
+        "limit": 0.5,
+        "leak": false
+      },
+      "threads": {
+        "per_minute": -0.3764303008335159,
+        "limit": 0.25,
+        "leak": false
+      },
+      "windows": {
+        "per_minute": 0.11423769582576393,
+        "limit": 0.25,
+        "leak": false
+      }
+    },
+    "error": "app exited with 3221226505 (see crash/0cf10e7-stderr.txt)",
+    "clean_exit": false,
+    "orphan_windows": []
+  },
+  "restored": true,
+  "app2x_geometry_verified": {
+    "dock": true,
+    "island-compact": true,
+    "island-expanded": true,
+    "clock": true,
+    "date": true,
+    "calendar": true,
+    "battery": true,
+    "performance": true,
+    "network": true,
+    "music": true,
+    "settings": false
+  },
+  "criteria": [
+    {
+      "criterion": 1,
+      "label": "400% corner, icon and text crops at 100% and D4 2\u00d7 substitute",
+      "status": "FAIL",
+      "evidence": "14/16 mandatory verified crop sets, 8/8 physical 175% companions."
+    },
+    {
+      "criterion": 2,
+      "label": "Crisp corners, icons and text without fringe or halo",
+      "status": "FAIL",
+      "evidence": "16/44 required sets pass all three detail checks."
+    },
+    {
+      "criterion": 3,
+      "label": "Wallpaper transmission and blur on both fixtures",
+      "status": "FAIL",
+      "evidence": "39/44 required surface/scale pairs show blur and transmission."
+    },
+    {
+      "criterion": 4,
+      "label": "Depth recipe across all surfaces",
+      "status": "FAIL",
+      "evidence": "Gradient, sheen, shadow, contrast and padding require visual review."
+    },
+    {
+      "criterion": 5,
+      "label": "Design corner radii",
+      "status": "FAIL",
+      "evidence": "29 measurable smooth arcs. Radius and renderer review required."
+    },
+    {
+      "criterion": 6,
+      "label": "Real, crisp icons",
+      "status": "FAIL",
+      "evidence": "Native sharpness probe available in criterion 2. Icon inventory requires visual review."
+    },
+    {
+      "criterion": 7,
+      "label": "120\u2013180 ms motion without stutter",
+      "status": "FAIL",
+      "evidence": "Hover, press, open and close durations require a motion trace."
+    },
+    {
+      "criterion": 8,
+      "label": "Widget drag and resize without drift",
+      "status": "FAIL",
+      "evidence": "Drag and resize require an interaction review."
+    },
+    {
+      "criterion": 9,
+      "label": "Modern Settings across scales",
+      "status": "FAIL",
+      "evidence": "This build opens Settings with Tk and ttk. Its painted bounds did not double during the 2\u00d7 app-rendering pass."
+    },
+    {
+      "criterion": 10,
+      "label": "Idle CPU under 1%, with working set reported",
+      "status": "PASS",
+      "evidence": "0.200% of 16 logical CPUs, 243.1 MiB total working set over 20.1 s."
+    },
+    {
+      "criterion": 11,
+      "label": "Hotkey open time under 300 ms",
+      "status": "FAIL",
+      "evidence": "715.6 ms to a compositor-flushed, stable frame."
+    },
+    {
+      "criterion": 12,
+      "label": "Passing unit tests and 30-minute stable soak",
+      "status": "FAIL",
+      "evidence": "Unit test exit 0. Soak samples 132, clean 30-minute soak no. Slopes rss_mib +0.081/min, gdi +1.813/min, user +0.014/min, threads -0.376/min, windows +0.114/min. Orphaned windows 0."
+    },
+    {
+      "criterion": 13,
+      "label": "Safe mode, taskbar restore and appearance reset",
+      "status": "FAIL",
+      "evidence": "Safe mode, taskbar shortcut and reset require a dedicated recovery review."
+    }
+  ],
+  "settings_capture": "Recaptured on the same commit with the test-owned Tk Settings window pinned above the fixture by its toolkit thread."
+}
