@@ -8,7 +8,6 @@ from desktop_common import edge_position
 import v08_native as native
 import v08_settings as settings
 import v09_settings
-import v09_taskbar
 
 
 class HotkeyMixin:
@@ -99,10 +98,8 @@ class HotkeyMixin:
             self.poll_windows()
         if self.taskbar:
             event = self.taskbar.event()
-            if event in ("emergency", "exit") or (event and event.startswith("error:")):
-                if self.cfg["taskbar_mode"] != v09_taskbar.DEFAULT:
-                    self.status = event[6:] if event.startswith("error:") else "Windows taskbar management stopped."
-                    self.change("taskbar_mode", v09_taskbar.DEFAULT, apply=False)
+            if event:
+                self.handle_taskbar_event(event)
         while True:
             try:
                 event = self.hotkeys.events.get_nowait()

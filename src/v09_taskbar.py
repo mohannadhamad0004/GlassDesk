@@ -1,6 +1,7 @@
 """Reversible taskbar management. The watchdog is the sole writer of shell state."""
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -31,12 +32,28 @@ def journal_path():
     return Path(os.environ["LOCALAPPDATA"]) / "GlassDesk" / "taskbar-v09-recovery.json"
 
 
+def log_event(event, **details):
+    path = journal_path().with_name("taskbar-v09-watchdog.log")
+    entry = dict(time=datetime.now(timezone.utc).isoformat(), pid=os.getpid(), event=event, **details)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as log:
+            log.write(json.dumps(entry) + "\n")
+    except OSError:
+        pass  # Recovery must still run if the diagnostics directory is full.
+
+
+class ExplorerUnavailable(OSError):
+    """The shell or the target tray was replaced during an update."""
+
+
 class Lease:
     """Persist the original state before the first mutation, and on new displays."""
 
     def __init__(self, shell, path):
         self.shell = shell
         self.path = path
+        self.explorer_pid = None
 
     def write(self, snapshot):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -64,8 +81,10 @@ class Lease:
         state = self.shell.state()
         snapshot = {"state": state, "bars": {bar.key: bar.visible for bar in bars}, "hide": mode == ONLY}
         self.write(snapshot)
-        if not state & 1:
-            self.shell.set_state(state | 1)
+        # Explorer reveals auto-hidden trays on edge hover, even after SW_HIDE.
+        target_state = (state & ~1) if mode == ONLY else (state | 1)
+        if target_state != state:
+            self.shell.set_state(target_state)
         self.update(snapshot)
         if snapshot["hide"]:
             deadline = monotonic() + 2
@@ -80,10 +99,19 @@ class Lease:
         if not snapshot["hide"]:
             return
         bars = self.shell.bars()
+        if not bars:
+            raise ExplorerUnavailable("Waiting for Windows Explorer to recreate the taskbar.")
         new = {bar.key: bar.visible for bar in bars if bar.key not in snapshot["bars"]}
         if new:
-            snapshot["bars"].update(new)
-            self.write(snapshot)
+            updated = {**snapshot, "bars": {**snapshot["bars"], **new}}
+            self.write(updated)
+            snapshot.update(updated)
+        if bars[0].pid != self.explorer_pid or any(bar.visible for bar in bars):
+            # A fresh Explorer may load its saved auto-hide preference.
+            state = self.shell.state()
+            if state & 1:
+                self.shell.set_state(state & ~1)
+            self.explorer_pid = bars[0].pid
         for bar in bars:
             if bar.visible:
                 self.shell.show(bar, False)
@@ -99,19 +127,25 @@ class Lease:
             raise ValueError("Invalid GlassDesk recovery journal.")
         if any(type(value) is not bool for value in bars.values()):
             raise ValueError("Invalid taskbar visibility in recovery journal.")
-        self.shell.set_state(state)
-        if hide:
-            deadline = monotonic() + 2
-            while True:
-                changed = [bar for bar in self.shell.bars()
-                           if bar.key in bars and bar.visible != bars[bar.key]]
+        deadline = monotonic() + 2
+        while True:
+            try:
+                self.shell.set_state(state)
+                if not hide:
+                    break
+                current = self.shell.bars()
+                if not current:
+                    raise ExplorerUnavailable("Waiting for the taskbar during recovery.")
+                changed = [bar for bar in current if bar.key in bars and bar.visible != bars[bar.key]]
                 if not changed:
                     break
-                if monotonic() >= deadline:
-                    raise OSError("Explorer has not confirmed taskbar visibility. Keep the recovery journal.")
                 for bar in changed:
                     self.shell.show(bar, bars[bar.key])
-                sleep(.08)
+            except ExplorerUnavailable:
+                pass
+            if monotonic() >= deadline:
+                raise OSError("Explorer has not confirmed taskbar recovery. Keep the recovery journal.")
+            sleep(.08)
         self.path.unlink()
 
 
@@ -171,12 +205,16 @@ class WindowsTaskbar:
                 self.kind(bar.hwnd) != bar.key.split("|", 1)[0]):
             return
         if not self.visibility(bar.hwnd, 4 if visible else 0):
-            raise OSError("Explorer refused a taskbar visibility request.")
+            current = next((b for b in self.bars() if (b.hwnd, b.pid) == (bar.hwnd, bar.pid)), None)
+            if current is None:
+                raise ExplorerUnavailable("Explorer replaced the taskbar during a visibility request.")
+            if current.visible != visible:
+                raise OSError("Explorer refused a taskbar visibility request.")
 
     def data(self):
         primary = next((bar for bar in self.bars() if bar.key == "Shell_TrayWnd"), None)
         if primary is None or self.owner(primary.hwnd) != primary.pid:
-            raise OSError("The primary Windows taskbar is unavailable.")
+            raise ExplorerUnavailable("The primary Windows taskbar is unavailable.")
         data = self.AppBar()
         data.size = self.C.sizeof(data)
         data.hwnd = primary.hwnd
@@ -189,11 +227,14 @@ class WindowsTaskbar:
         if self.state() == state:
             return
         data = self.data()
+        owner = self.owner(data.hwnd)
         data.param = state
         self.appbar(10, self.C.byref(data))
         deadline = monotonic() + 2
         while self.state() != state:
             if monotonic() >= deadline:
+                if self.owner(self.shell_window()) != owner or self.data().hwnd != data.hwnd:
+                    raise ExplorerUnavailable("Explorer replaced the taskbar during a state change.")
                 raise OSError("Explorer did not confirm the taskbar state.")
             sleep(.05)
 
@@ -216,11 +257,15 @@ class SessionHandles:
         self.locked = False
 
     def lock(self, milliseconds):
-        self.locked = self.wait(self.mutex, milliseconds) in (0, 0x80)
+        result = self.wait(self.mutex, milliseconds)
+        if result not in (0, 0x80, 0x102):
+            raise OSError(f"Could not check taskbar ownership (wait result {result}).")
+        self.locked = result in (0, 0x80)
         return self.locked
 
     def signal(self, name):
-        self.n.bind(self.k, name, self.n.BOOL, self.n.P)(self.event)
+        if not self.n.bind(self.k, name, self.n.BOOL, self.n.P)(self.event):
+            raise OSError(f"{name} failed for the taskbar recovery event.")
 
     def close(self):
         if getattr(self, "locked", False):
@@ -235,6 +280,7 @@ def restore_now(signal=True):
     handles = SessionHandles(path)
     try:
         if signal:
+            log_event("restore-request", reason="Explicit taskbar recovery requested")
             handles.signal("SetEvent")
         if not handles.lock(5000 if signal else 0):
             if signal:
@@ -247,40 +293,87 @@ def restore_now(signal=True):
         handles.close()
 
 
+def watchdog_running():
+    handles = SessionHandles(journal_path())
+    try:
+        return not handles.lock(0)
+    finally:
+        handles.close()
+
+
 def watchdog(mode):
     """EOF is delivered by Windows even if the app was forcibly terminated."""
     path = journal_path()
-    handles = SessionHandles(path)
+
+    def emit(event):
+        log_event(event, mode=mode, parent_pid=os.getppid())
+        try:
+            print(event, flush=True)
+        except OSError:
+            pass  # The parent can disappear before restoration completes.
+
+    handles = None
     try:
+        handles = SessionHandles(path)
         if not handles.lock(0):
-            raise OSError("Another GlassDesk instance manages the Windows taskbar.")
+            emit("busy:Another GlassDesk instance is already managing the Windows taskbar.")
+            return 1
         handles.signal("ResetEvent")
         stop = SimpleQueue()
-        Thread(target=lambda: (os.read(sys.stdin.fileno(), 1), stop.put(True)), daemon=True).start()
+
+        def wait_for_parent():
+            try:
+                data = os.read(sys.stdin.fileno(), 1)
+                reason = "Stop requested" if data else "Parent pipe closed"
+            except OSError as error:
+                reason = f"Parent pipe disconnected: {error}"
+            stop.put(reason)
+
+        Thread(target=wait_for_parent, daemon=True).start()
         lease = Lease(WindowsTaskbar(), path)
         emergency = False
         try:
             snapshot = lease.enter(mode)
-            print("active", flush=True)
+            emit("active")
+            waiting = False
             while True:
                 try:
-                    stop.get(timeout=.25 if mode == ONLY else .75)
+                    reason = stop.get(timeout=.25 if mode == ONLY else .75)
+                    log_event("stopping", reason=reason, mode=mode)
                     break
                 except Empty:
                     pass
                 if handles.wait(handles.event, 0) == 0:
+                    log_event("stopping", reason="Recovery event signaled", mode=mode)
                     emergency = True
                     break
-                lease.update(snapshot)
+                try:
+                    lease.update(snapshot)
+                except ExplorerUnavailable as error:
+                    if not waiting:
+                        emit(f"waiting:{error}")
+                    waiting = True
+                else:
+                    if waiting:
+                        emit("resumed")
+                    waiting = False
         finally:
-            lease.restore()
+            try:
+                lease.restore()
+            except Exception as error:
+                cause = error.__context__
+                if cause:
+                    raise OSError(f"{cause}. Taskbar recovery also failed: {error}") from error
+                raise
+            log_event("restored", mode=mode)
         if emergency:
-            print("emergency", flush=True)
-    except (OSError, ValueError) as error:
-        print("error:" + str(error), flush=True)
+            emit("emergency")
+    except Exception as error:
+        emit(f"error:{type(error).__name__}: {error}")
         return 1
     finally:
-        handles.close()
+        if handles:
+            handles.close()
     return 0
 
 
@@ -294,13 +387,25 @@ class Manager:
         exe = Path(sys.executable).with_name("python.exe")
         process = self.process = subprocess.Popen(
             [str(exe), "-B", str(Path(__file__).resolve()), mode],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NO_WINDOW)
 
         def listen():
+            terminal = False
+            diagnostic = ""
             for line in process.stdout:
-                self.events.put((process, line.strip()))
-            self.events.put((process, "exit"))
+                event = line.strip()
+                if event not in ("active", "emergency", "resumed") and not event.startswith(("error:", "busy:", "waiting:")):
+                    diagnostic = event or diagnostic
+                    log_event("watchdog-output", watchdog_pid=process.pid, message=event)
+                    continue
+                terminal |= event == "emergency" or event.startswith(("error:", "busy:"))
+                self.events.put((process, event))
+            code = process.wait()
+            log_event("exit", watchdog_pid=process.pid, code=code, mode=mode)
+            if not terminal:
+                reason = f"Taskbar watchdog exited with code {code}."
+                self.events.put((process, f"exit:{reason} {diagnostic}".rstrip()))
             process.stdout.close()
 
         Thread(target=listen, daemon=True).start()
@@ -308,7 +413,13 @@ class Manager:
     def stop(self):
         if self.process:
             process = self.process
-            process.stdin.close()
+            if not process.stdin.closed:
+                try:
+                    os.write(process.stdin.fileno(), b"s")
+                except OSError:
+                    pass  # An already-exited watchdog has closed the pipe.
+                finally:
+                    process.stdin.close()
             code = process.wait(timeout=5)
             self.process = None
             if code and journal_path().exists():
