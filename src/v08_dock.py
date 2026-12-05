@@ -6,41 +6,40 @@ from dataclasses import dataclass
 from datetime import datetime
 from functools import lru_cache
 from inspect import signature
-import json
-from pathlib import Path
 from time import monotonic
 import tkinter as tk
 
 import app_catalog
 import clock_model
+import dock_items
 import platform_api
+import theme
 import v08_native as native
 import v08_shell as shell
-from v08_settings import DEFAULTS
+from v08_settings import DEFAULTS, TOKENS
 import window_tracker
 
-
-with (Path(__file__).resolve().parents[1] / "contracts" / "tokens.json").open(encoding="utf-8") as file:
-    TOKENS = json.load(file)
 
 SPACE = TOKENS["space"]
 MOTION = TOKENS["motion"]
 TYPE = TOKENS["type"]
-COLOR = TOKENS["color"]
-BORDER = TOKENS["glass"]["border"]
+BORDER_WIDTH = TOKENS["glass"]["border"]["width"]
 CONTROL_RADIUS = TOKENS["radius"]["control"]
 ICON = SPACE["dock_icon"]
 PADDING = SPACE["dock_padding"]
 GAP = SPACE["dock_icon_gap"]
 GRID = SPACE["grid"]
+BADGE_DIAMETER = SPACE["icon_small"] + GRID
 THICKNESS = ICON + 2 * PADDING
 PRESS = MOTION["press_scale"]
 HOVER = MOTION["dock_hover_scale"], MOTION["hover_lift"]
 IDLE = (1.0, 0.0)
 FRAME_MS = 16
 DRAG_THRESHOLD = 6
+DIVIDER_ALPHA = .30
 PREVIEW_CARD_MIN, PREVIEW_CARD_MAX, PREVIEW_LIMIT = 90, 184, 4
 APP_GLYPHS = {"browser": "\ue774", "files": "\ue8b7", "terminal": "\ue756"}
+SYSTEM_ACTIONS = frozenset(("search", "setup"))
 
 SIZE_AWARE_ICONS = len(signature(shell.get_icon).parameters) > 1
 
@@ -55,13 +54,60 @@ def tk_body_font(widget):
 
 
 def token_color(value):
-    return bytes(value[:3]).hex(), round(value[3] * 255)
+    return "#" + bytes(value[:3]).hex(), round(value[3] * 255)
 
 
-@lru_cache(maxsize=2)
-def font_family(icon):
+def paint_control_plate(surface, canvas, bounds):
+    if not getattr(surface, "glass", True):
+        return
+    appearance = getattr(surface, "appearance", None)
+    if appearance:
+        tint, opacity, _, _, _, _, mode = appearance
+        rgb, alpha = theme.glass_brush("dock", mode=mode, tint=tint, base=opacity / 100)
+    else:
+        mode = theme.mode()
+        rgb, alpha = theme.glass_brush("dock", mode=mode)
+    color, fill = token_color(theme.dock_control_fill(mode, rgb, alpha))
+    canvas.plate(*bounds, color, GRID, fill)
+
+
+def content_ink(desktop, role):
+    if desktop.contrast:
+        return (*bytes.fromhex(desktop.colors["text"][1:]), 1.0)
+    rgba = theme.color(role)
+    # Stronger light-mode glyph coverage preserves contrast over dark wallpaper.
+    return (*rgba[:3], max(rgba[3], .95)) if role == "icon" else rgba
+
+
+def blend_ink(rgba, background):
+    *rgb, alpha = rgba
+    return "#" + bytes(round(b + (c - b) * alpha)
+                       for b, c in zip(bytes.fromhex(background[1:]), rgb)).hex()
+
+
+def style_menu(menu, desktop):
+    if desktop.contrast:
+        bg, fg, active, disabled = (desktop.colors[key] for key in ("solid", "text", "tile", "text"))
+    else:
+        bg = theme.glass_tint()
+        fg, _ = token_color(theme.color("text_primary"))
+        active = blend_ink(theme.color("control_fill_hover"), bg)
+        disabled = blend_ink(theme.color("text_secondary"), bg)
+    menu.configure(font=tk_body_font(menu), background=bg, foreground=fg, activebackground=active,
+                   activeforeground=fg, disabledforeground=disabled)
+    for submenu in menu.winfo_children():
+        if isinstance(submenu, tk.Menu):
+            style_menu(submenu, desktop)
+
+
+@lru_cache(maxsize=3)
+def font_family(icon, light=False):
     family = TYPE["icon_family" if icon else "family"]
     fallback = TYPE["icon_fallback" if icon else "fallback"]
+    if light:
+        # GDI+ maps numeric weights to Regular/Bold. The named face keeps weight 300.
+        family += " Text Light"
+        fallback += " Light"
     if native.gdiplus_ready():
         face = native.P()
         if native.gdip_create_family(family, None, C.byref(face)) == 0:
@@ -74,13 +120,17 @@ font_from_dc = (native.bind(native.gdiplus, "GdipCreateFontFromDC", native.I, na
                             C.POINTER(native.P)) if native.gdiplus else None)
 
 
-def paint_text(canvas, bounds, value, role, color, center=False, icon=False, size=None):
+def paint_text(canvas, bounds, value, role, color, center=False, icon=False, size=None, family=None,
+               weight=None):
     style = TYPE[role]
     size = style["size"] if size is None else size
+    weight = style["weight"] if weight is None else weight
     pixel_size = canvas.px(size)
     ink, opacity = token_color(color)
     rect = canvas.rect(*bounds)
-    old = native.select(canvas.dc, native.font(pixel_size, style["weight"], font_family(icon)))
+    if family is None:
+        family = font_family(icon, light=not icon and weight == TYPE["clock"]["weight"])
+    old = native.select(canvas.dc, native.font(pixel_size, weight, family))
     font, brush, fmt = native.P(), native.P(), native.P()
     try:
         if canvas.graphics and not (font_from_dc(canvas.dc, C.byref(font))
@@ -105,18 +155,56 @@ def paint_text(canvas, bounds, value, role, color, center=False, icon=False, siz
         native.select(canvas.dc, old)
 
 
-def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP):
+@lru_cache(maxsize=16)
+def clock_width(clock_format, scale):
+    """Reserve the widest localized clock line, keeping its hit box steady across ticks."""
+    dc = native.make_dc(None)
+    get_extent = native.bind(native.gdi, "GetTextExtentPoint32W", native.BOOL, native.P,
+                             W.LPCWSTR, native.I, C.POINTER(W.SIZE))
+    extent = W.SIZE()
+
+    def measure(value):
+        get_extent(dc, value, len(value), C.byref(extent))
+        return extent.cx
+
+    def widest(role, weight, family, values):
+        font = native.font(round(TYPE[role]["size"] * scale), weight, family)
+        old = native.select(dc, font)
+        try:
+            digit = max("0123456789", key=measure)
+            return max(measure("".join(digit if c.isascii() and c.isdigit() else c for c in value))
+                       for value in values)
+        finally:
+            native.select(dc, old)
+
+    try:
+        time = widest("body", TYPE["clock"]["weight"], font_family(False, light=True),
+                      (clock_model.time_text(datetime(2000, 1, 1, hour, 59), clock_format)
+                       for hour in range(24)))
+        date = widest("caption", TYPE["caption"]["weight"], font_family(False),
+                      (datetime(2000, month, 28).strftime("%d %b").upper() for month in range(1, 13)))
+        return (max(time, date) + round(GAP * scale)) / scale
+    finally:
+        native.delete_dc(dc)
+
+
+def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP, *, clock_format="24", scale=1):
     """Size and hit rectangles share one layout at every orientation."""
+    actions = [(item.action if isinstance(item, dock_items.DockItem) else item[1])[0] for item in items]
+    width = clock_width(clock_format, scale) if "setup" in actions else 0
+    if vertical:
+        thickness = max(thickness, width + 2 * PADDING)
     offset = PADDING
     rectangles = []
     divider = None
-    for _, (action, _), _ in items:
-        if action in ("search", "setup") and divider is None and rectangles:
-            divider = offset - spacing / 2 + PADDING / 2
-            offset += PADDING
-        length = icon
-        if action == "setup" and not vertical:
-            length = max(icon, TYPE["body"]["size"] * GRID + GRID)
+    has_apps = False
+    for action in actions:
+        if action in SYSTEM_ACTIONS:
+            if has_apps and divider is None:
+                divider = offset - spacing / 2
+        else:
+            has_apps = True
+        length = width if action == "setup" and not vertical else icon
         cross = thickness - 2 * PADDING
         rectangles.append((PADDING, offset, cross, length) if vertical
                           else (offset, PADDING, length, cross))
@@ -124,6 +212,16 @@ def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP):
     extent = offset + PADDING - (spacing if rectangles else 0)
     size = (thickness, extent) if vertical else (extent, thickness)
     return size, rectangles, divider
+
+
+def paint_badge(canvas, bounds, count):
+    x, y, w, _ = bounds
+    diameter = BADGE_DIAMETER
+    badge = (x + w - diameter + GRID / 2, y - GRID / 2, diameter, diameter)
+    red, opacity = token_color(theme.color("warning", "light"))
+    canvas.plate(*badge, red, diameter / 2, opacity)
+    paint_text(canvas, badge, "99+" if count > 99 else str(count), "caption",
+               (255, 255, 255, 1), center=True, size=diameter / 2 - BORDER_WIDTH, family="Consolas")
 
 
 def ease(progress):
@@ -164,22 +262,48 @@ def item_transform(hovered, pressed):
     return PRESS if pressed else scale, lift
 
 
-def content_color(desktop, surface, role):
-    token = COLOR["text_" + role]
-    if desktop.contrast or (desktop.light and not surface.glass):
-        color = desktop.colors["muted" if role == "secondary" else "text"]
-        return (*bytes.fromhex(color.removeprefix("#")), 1)
-    return token
-
-
 def move_pin(pins, source, destination):
     """Move a pin to the destination's former position without touching other pins."""
     paths = [app_catalog.path_key(item["path"]) for item in pins]
-    old = paths.index(app_catalog.path_key(source))
-    new = paths.index(app_catalog.path_key(destination))
+    try:
+        old = paths.index(app_catalog.path_key(source))
+        new = paths.index(app_catalog.path_key(destination))
+    except ValueError:
+        return False  # The settings may have changed since the drag began.
     if old != new:
         pins.insert(new, pins.pop(old))
     return old != new
+
+
+class DockSurface(native.Surface):
+    class_name = "GlassDesk.v08.Dock"
+    instance = None  # Register this window class even if another Surface already exists.
+    backdrop_luma = None
+
+    def update_tint(self, position):
+        self.backdrop_luma = None
+        if not self.glass or not self.target:
+            return
+        tint, opacity, _, _, _, _, mode = self.appearance
+        if position is not None:
+            self.backdrop_luma = native._wallpaper_luma(position)
+            if self.backdrop_luma is None:
+                self.backdrop_luma = 0 if mode == "light" else 1
+        rgb, alpha = theme.glass_brush("dock", self.backdrop_luma, mode, tint=tint, base=opacity / 100)
+        color = (alpha, *rgb)
+        if color != self.tint_color:
+            try:
+                self.tint.brush = self.compositor.create_color_brush(color)
+            except OSError as error:
+                self.recover_composition(error)
+            else:
+                self.tint_color = color
+
+    def place(self, *args, **kwargs):
+        previous_luma, previous_position = self.backdrop_luma, self.position
+        super().place(*args, **kwargs)
+        if self.visible and self.position != previous_position and self.backdrop_luma != previous_luma:
+            self.redraw()
 
 
 class Dock:
@@ -191,7 +315,7 @@ class Dock:
         self.icon_keys = set()
         self.icon_scale = None
         self.builtins = {}
-        self.surface = native.Surface("GlassDesk Dock", self.paint, self.event)
+        self.surface = DockSurface("GlassDesk Dock", self.paint, self.event, role="dock")
         self.surface.on_drop = self.drop
         shell.allow_drop(self.surface.hwnd, True)
         self.reveal = native.Surface("GlassDesk Dock Handle", self.paint_handle, self.handle_event)
@@ -206,6 +330,8 @@ class Dock:
         self.hidden = False
         self.timer = None
         self.open_menu = None
+        theme.on_change(self.refresh_menu_theme)
+        dock_items._attach(self)
 
     @property
     def vertical(self):
@@ -214,7 +340,9 @@ class Dock:
     def geometry(self, items):
         return geometry(items, self.vertical, max(self.icon_size + 2 * PADDING,
                                                  self.metric("dock_thickness", THICKNESS)),
-                        self.icon_size, self.metric("dock_spacing", GAP))
+                        self.icon_size, self.metric("dock_spacing", GAP),
+                        clock_format=self.desktop.cfg.get("clock_format", "24"),
+                        scale=getattr(self.desktop, "scale", 1))
 
     def metric(self, key, value):
         # Settings still supplies the pre-token defaults. Keep saved overrides.
@@ -227,7 +355,7 @@ class Dock:
 
     def update_icons(self, items, scale):
         self.icon_keys = {target for _, target, _ in items
-                          if target[0] not in ("setup", "search", "dock_page")}
+                          if target[0] == "custom" or target[0] in APP_GLYPHS}
         if self.desktop.cfg.get("builtins"):
             # Prefetch icons for built-ins on the other dock pages.
             self.icon_keys.update((action, None) for action in APP_GLYPHS)
@@ -298,6 +426,14 @@ class Dock:
         if show and cfg["dock_autohide"] and not self.hidden:
             self.watch()
 
+    def refresh_items(self):
+        d = self.desktop
+        if d.running:
+            d.prepared_layout = None
+            d.place_dock()
+            if self.surface.visible:
+                self.surface.redraw()
+
     def watch(self):
         if self.timer is None:
             self.timer = self.root.after(350, self.check_pointer)
@@ -330,25 +466,30 @@ class Dock:
             return True
 
     def paint_handle(self, surface, canvas):
-        color, opacity = token_color(COLOR["text_secondary"])
+        color, _ = token_color(theme.color("icon"))
+        appearance = getattr(surface, "appearance", None)
+        if appearance and appearance[5]:
+            color = appearance[5]  # System high-contrast ink from Surface.style.
         length, thickness = ICON / 2, GRID
         if canvas.height > canvas.width:
             width, height = thickness, length
         else:
             width, height = length, thickness
         x, y = (canvas.width - width) / 2, (canvas.height - height) / 2
-        canvas.plate(x, y, width, height, color, thickness / 2, opacity)
+        canvas.plate(x, y, width, height, color, thickness / 2, 255)
 
     def event(self, event, surface, x, y):
         self.desktop.surface_event(event, surface, x, y)
         if surface is not self.surface:
             return
-        key = next((hit[6] for hit in self.surface.hits
+        hit = next((hit for hit in self.surface.hits
                     if hit[0] <= x < hit[2] and hit[1] <= y < hit[3]), None)
+        key = hit[6] if hit else None
+        item = getattr(self, "painted_items", {}).get(key)
         if event == "down":
             self.set_motion(key, key)
-            if key and key[0] == "custom":
-                self.drag = (key[1], x, y)
+            if item and (item.kind in ("pin", "stack") or dock_items._kind(item)):
+                self.drag = (item, x, y)
         elif event == "move" and self.drag:
             started = self.dragging
             self.dragging |= max(abs(x - self.drag[1]), abs(y - self.drag[2])) >= DRAG_THRESHOLD
@@ -356,11 +497,18 @@ class Dock:
                 self.surface.redraw()
         elif event == "up":
             self.set_motion(key, None)
-            source, dragging = self.drag, self.dragging
+            drag, dragging = self.drag, self.dragging
             self.drag, self.dragging = None, False
             if dragging:
-                if key and key[0] == "custom":
-                    self.desktop.defer(self.reorder, source[0], key[1])
+                axis = int(self.vertical)
+                point = (x, y)[axis]
+                if hit:
+                    extent = hit[axis + 2] - hit[axis]
+                    fraction = (point - hit[axis]) / extent
+                    zone = "before" if fraction < .25 else "after" if fraction >= .75 else "onto"
+                else:
+                    zone = "before" if point < drag[axis + 1] else "after"
+                self.desktop.defer(self.finish_drop, drag[0], item, zone)
                 self.surface.redraw()
                 return True
         elif event == "cancel":
@@ -371,6 +519,12 @@ class Dock:
         if event == "context" and key is None:
             self.desktop.defer(self.controls)
             return True
+
+    def finish_drop(self, source, target, zone):
+        if dock_items._handle_drop(self, source, target, zone):
+            return
+        if source.kind == "pin" and target is not None and target.kind == "pin":
+            self.reorder(source.action[1], target.action[1])
 
     def reset_motion(self):
         if self.animation is not None:
@@ -426,68 +580,132 @@ class Dock:
     def paint(self, surface, canvas):
         d = self.desktop
         d.background(surface, canvas)
-        items = d.dock_items()
+        build = getattr(d, "build_dock_items", None)
+        if build is None:
+            # Older painter clients supply layout tuples and use the action as a hit key.
+            items = [self.legacy_item(*entry) for entry in d.dock_items()]
+        else:
+            items = build()
+        self.painted_items = {item.id if build else item.action: item for item in items}
         _, rectangles, divider = self.geometry(items)
-        border, border_alpha = token_color(BORDER["top"])
-        primary = content_color(d, surface, "primary")
-        secondary = content_color(d, surface, "secondary")
-        if d.contrast or (d.light and not surface.glass):
-            border, _ = token_color(primary)
-        line_width = BORDER["width"]
+        appearance = getattr(surface, "appearance", None)
+        mode = appearance[-1] if appearance else theme.mode()
+        backdrop = getattr(surface, "backdrop_luma", None)
+        if not isinstance(surface, DockSurface) and getattr(surface, "position", None):
+            backdrop = native._wallpaper_luma(surface.position)
+        tint_color = getattr(surface, "tint_color", None)
+        brush = (tuple(tint_color[1:]), tint_color[0]) if tint_color else None
+        palette = theme.ink_mode("dock", backdrop, mode, brush=brush)
+        primary, glyph_ink = (
+            content_ink(d, name) if d.contrast else theme.color(name, palette)
+            for name in ("text_primary", "icon")
+        )
+        rim = theme.border(palette)["bottom" if palette == "light" else "top"]
+        divider_ink = (*rim[:3], max(rim[3], DIVIDER_ALPHA))
+        border, border_alpha = token_color(primary if d.contrast else divider_ink)
+        hover_level = 255 if palette == "light" else 0
+        hover_fill = ((*primary[:3], theme.color("control_fill_hover")[3]) if d.contrast
+                      else (hover_level, hover_level, hover_level, theme.DOCK_HOVER_ALPHA))
+        hover_ink, hover_alpha = token_color(hover_fill)
+        accent, accent_alpha = token_color(primary if d.contrast else theme.color("accent"))
+        line_width = BORDER_WIDTH
         if divider is not None:
-            extent = self.icon_size - 2 * PADDING
+            extent = (canvas.width if self.vertical else canvas.height) / 2
             if self.vertical:
                 bounds = ((canvas.width - extent) / 2, divider - line_width / 2, extent, line_width)
             else:
                 bounds = (divider - line_width / 2, (canvas.height - extent) / 2, line_width, extent)
             canvas.plate(*bounds, border, line_width / 2, border_alpha)
         now = monotonic()
-        for (name, target, _), (x, y, w, h) in zip(items, rectangles):
-            action, path = target
-            source = path if action == "custom" else self.builtins.get(action)
-            active = self.transforms.get(target)
+        for item, bounds in zip(items, rectangles):
+            x, y, w, h = bounds
+            target = item.action
+            action = target[0]
+            key = item.id if build else target
+            active = self.transforms.get(key)
             scale, lift = active.sample(now, d.cfg["animation_speed"]) if active else IDLE
             if not d.cfg["magnification"]:
                 scale, lift = min(scale, 1), 0
             center_x, center_y = x + w / 2, y + h / 2 + lift
-            if target == self.hovered or (self.dragging and self.drag and self.drag[0] == path):
+            hovered = key == self.hovered
+            dragging = bool(self.dragging and self.drag and self.drag[0].id == item.id)
+            if hovered or dragging:
                 canvas.plate(center_x - w * scale / 2, center_y - h * scale / 2,
-                             w * scale, h * scale, border, CONTROL_RADIUS, border_alpha)
-            if action == "setup":
+                             w * scale, h * scale, hover_ink, CONTROL_RADIUS, hover_alpha)
+            handlers = dock_items._kind(item)
+            if handlers and handlers.paint:
+                handlers.paint(canvas, item, bounds, {
+                    "scale": scale, "lift": lift, "hovered": hovered,
+                    "pressed": key == getattr(self, "pressed", None), "dragging": dragging,
+                })
+            elif action == "setup":
                 current = datetime.now()
                 hour = clock_model.time_text(current, d.cfg["clock_format"], False)
                 caption = TYPE["caption"]["size"]
-                body = caption if w < THICKNESS and d.cfg["clock_format"] == "12" else TYPE["body"]["size"]
+                body = TYPE["body"]["size"]
                 line = (body + GRID) * scale
                 subline = (caption + GRID) * scale
                 top = center_y - (line + subline) / 2
-                paint_text(canvas, (x, top, w, line), hour, "body", primary,
-                           center=True, size=body * scale)
-                paint_text(canvas, (x, top + line, w, subline), current.strftime("%d %b").upper(),
-                           "caption", secondary, center=True, size=caption * scale)
+                width = w * scale
+                left = center_x - width / 2
+                paint_text(canvas, (left, top, width, line), hour, "body", primary,
+                           center=True, size=body * scale, weight=TYPE["clock"]["weight"])
+                paint_text(canvas, (left, top + line, width, subline), current.strftime("%d %b").upper(),
+                           "caption", primary, center=True, size=caption * scale)
             else:
                 size = self.icon_size * scale
-                if handle := self.request_icon(target, canvas.px(size)):
+                icon_key = ("custom", item.icon_path) if item.icon_path else target
+                if handle := self.request_icon(icon_key, canvas.px(size)):
                     canvas.icon(center_x - size / 2, center_y - size / 2, size, handle)
                 else:
-                    if action == "custom":
-                        glyph = "\ue774" if app_catalog.is_web_link(path) else "\ue7c3"
+                    if item.kind == "pin":
+                        glyph = "\ue774" if app_catalog.is_web_link(item.icon_path) else "\ue7c3"
                     elif action == "dock_page":
                         glyph = "\ue70d" if self.vertical else "\ue76c"
-                    elif action == "search":
-                        glyph = "\ue721"
                     else:
-                        glyph = APP_GLYPHS[action]
-                    glyph_size = SPACE["icon_small"] if action in ("search", "dock_page") else self.icon_size / 2
-                    paint_text(canvas, (x, center_y - h * scale / 2, w, h * scale), glyph,
-                               "body", primary, center=True, icon=True, size=glyph_size * scale)
-            if d.app_windows(source):
+                        glyph = item.glyph or APP_GLYPHS.get(action, "\ue8b7")
+                    glyph_size = SPACE["icon_small"] + GRID if action in ("search", "dock_page") else self.icon_size / 2
+                    glyph_size *= scale
+                    left, top = center_x - glyph_size / 2, center_y - glyph_size / 2
+                    canvas.icon(glyph, left, top, glyph_size, glyph_ink)
+            if item.running:
                 radius = GRID / 2
-                canvas.plate(center_x - radius, y + h, GRID, GRID, COLOR["accent"], radius, 255)
+                canvas.plate(center_x - radius, y + h, GRID, GRID, accent, radius, accent_alpha)
+            if item.badge and item.badge > 0:
+                paint_badge(canvas, bounds, item.badge)
             canvas.hit(x, y, w, h,
-                       lambda target=target, source=source: d.defer(self.activate, target, source),
-                       lambda name=name, target=target, source=source: d.defer(
-                           self.context, name, target, source), target)
+                       lambda item=item, bounds=bounds: d.defer(self.activate_item, item, bounds),
+                       lambda item=item, bounds=bounds: d.defer(self.context_item, item, bounds), key)
+
+    def legacy_item(self, name, target, glyph):
+        action, path = target
+        kind = {"custom": "pin", "dock_page": "page", "setup": "control", "search": "control"}.get(
+            action, "builtin")
+        if kind == "builtin":
+            glyph = glyph or APP_GLYPHS.get(action)
+        if action == "search":
+            glyph = glyph or "\ue721"
+        item = dock_items.DockItem(str(target), kind, name, target, glyph, path if kind == "pin" else None)
+        item.running = bool(self.desktop.app_windows(dock_items._source(item, self.builtins)))
+        return item
+
+    def activate_item(self, item, bounds):
+        handlers = dock_items._kind(item)
+        if handlers and handlers.activate:
+            self.dismiss_previews()
+            # Fan-out windows use screen pixels. The painter and hit boxes use DIPs.
+            left, top, _, _ = self.surface.position
+            x, y, w, h = bounds
+            scale = self.surface.scale
+            anchor = (left + round(x * scale), top + round(y * scale),
+                      left + round((x + w) * scale), top + round((y + h) * scale))
+            handlers.activate(self, item, anchor)
+        elif item.kind != "stack":
+            self.activate(item.action, dock_items._source(item, self.builtins))
+
+    def context_item(self, item, bounds):
+        self.context(item.label, item.action, dock_items._source(item, self.builtins),
+                     item=item, bounds=bounds)
 
     def activate(self, target, source):
         action, _ = target
@@ -504,9 +722,7 @@ class Dock:
             self.desktop.launch(*target)
 
     def popup(self, menu):
-        colors = self.desktop.colors
-        menu.configure(font=tk_body_font(menu), background=colors["solid"], foreground=colors["text"],
-                       activebackground=colors["tile"], activeforeground=colors["text"])
+        style_menu(menu, self.desktop)
         self.open_menu = menu
         try:
             menu.tk_popup(*native.cursor())
@@ -518,6 +734,10 @@ class Dock:
                 menu.grab_release()
                 self.root.after(1200, self.reap_menu, menu)
 
+    def refresh_menu_theme(self):
+        if self.open_menu is not None and self.desktop.running:
+            style_menu(self.open_menu, self.desktop)
+
     def reap_menu(self, menu):
         if menu.winfo_ismapped():
             self.root.after(1200, self.reap_menu, menu)
@@ -526,13 +746,17 @@ class Dock:
             self.open_menu = None
         menu.destroy()
 
-    def context(self, name, target, source):
+    def context(self, name, target, source, *, item=None, bounds=None):
         self.dismiss_previews()
-        if target[0] in ("setup", "dock_page"):
+        handlers = dock_items._kind(item) if item is not None else None
+        if target[0] in ("setup", "dock_page") and not (handlers and handlers.context):
             self.controls()
             return
         menu = tk.Menu(self.root, tearoff=False)
-        menu.add_command(label=f"Open {name}", command=lambda: self.desktop.launch(*target, new=True))
+        if handlers and handlers.activate:
+            menu.add_command(label=f"Open {name}", command=lambda: self.activate_item(item, bounds))
+        elif item is None or item.kind != "stack":
+            menu.add_command(label=f"Open {name}", command=lambda: self.desktop.launch(*target, new=True))
         windows = self.desktop.app_windows(source)
         if windows:
             menu.add_command(label="Window previews", command=lambda: self.show_previews(windows))
@@ -541,6 +765,12 @@ class Dock:
         if target[0] == "custom":
             menu.add_separator()
             menu.add_command(label="Unpin", command=lambda: self.unpin(target[1]))
+        if handlers and handlers.context:
+            entries = handlers.context(self, item)
+            if entries:
+                menu.add_separator()
+                for label, command in entries:
+                    menu.add_command(label=label, command=command)
         menu.add_separator()
         menu.add_command(label="Pin library…", command=self.library)
         menu.add_command(label="Review similar pins…", command=self.review_pins)
@@ -647,7 +877,8 @@ class Dock:
         for i, window in enumerate(self.windows):
             x = PADDING + i * card
             bounds = (x + GRID, self.preview_title_y, card - 2 * GRID, self.preview_title_height)
-            paint_text(canvas, bounds, window.title, "body", content_color(self.desktop, surface, "primary"))
+            paint_control_plate(surface, canvas, (x, self.preview_title_y, card, self.preview_title_height))
+            paint_text(canvas, bounds, window.title, "body", content_ink(self.desktop, "text_primary"))
             canvas.hit(x, PADDING, card, self.preview_title_y + self.preview_title_height - PADDING,
                        lambda window=window: self.desktop.defer(self.focus, window))
 
@@ -663,6 +894,8 @@ class Dock:
         self.preview.hide()
 
     def close(self):
+        dock_items._detach(self)
+        theme._remove_callback(self.refresh_menu_theme)
         self.dismiss_previews()
         self.reset_motion()
         self.worker.close()

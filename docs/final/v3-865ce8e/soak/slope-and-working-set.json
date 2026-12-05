@@ -1,0 +1,53 @@
+{
+  "median_rss_after_two_minutes_mib": 276.69140625,
+  "steady_min_rss_mib": 268.25,
+  "steady_max_rss_mib": 277.8984375,
+  "largest_sample_gap_seconds": 10.00074190000305,
+  "trends": {
+    "rss_mib": {
+      "per_minute": 0.295563971925126,
+      "half_per_minute": [
+        1.0994465757957739,
+        0.03876616616703407
+      ],
+      "limit": 0.5,
+      "leak": false
+    },
+    "gdi": {
+      "per_minute": 0.022524439363258396,
+      "half_per_minute": [
+        0.06669854369532074,
+        0.029139383476038113
+      ],
+      "limit": 0.5,
+      "leak": false
+    },
+    "user": {
+      "per_minute": 0.009191919263278761,
+      "half_per_minute": [
+        0.12183471700875859,
+        0.005037648435796614
+      ],
+      "limit": 0.5,
+      "leak": false
+    },
+    "threads": {
+      "per_minute": -0.1854167607383945,
+      "half_per_minute": [
+        -0.4268511276598327,
+        -0.0009383956094416337
+      ],
+      "limit": 0.25,
+      "leak": false
+    },
+    "windows": {
+      "per_minute": 0.011875417886862418,
+      "half_per_minute": [
+        0.046153843665599194,
+        1.89881275540696e-16
+      ],
+      "limit": 0.25,
+      "leak": false
+    }
+  }
+}

@@ -122,9 +122,12 @@ class ClockWidgetTests(unittest.TestCase):
                                      text=Mock(side_effect=AssertionError("DirectWrite fallback")))
             self.clock.clock(canvas, self.now)
             digit_alpha = pixels[3:width * 80 * 4:4]
-            caption_alpha = pixels[width * 80 * 4 + 3::4]
-            self.assertEqual(max(digit_alpha), round(.95 * 255))
-            self.assertEqual(max(caption_alpha), round(.62 * 255))
+            roles = self.widgets.theme.color
+            self.assertEqual(max(digit_alpha), round(roles("text_primary")[3] * 255))
+            for role, columns in (("icon", range(16, 32)), ("text_secondary", range(36, width))):
+                alpha = max(pixels[(y * width + x) * 4 + 3]
+                            for y in range(80, height) for x in columns)
+                self.assertEqual(alpha, round(roles(role)[3] * 255))
         finally:
             if graphics:
                 native.gdip_delete_graphics(graphics)

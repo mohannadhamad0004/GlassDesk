@@ -6,6 +6,7 @@ Button {
     property string glyph: ""
     property bool selected: false
     property bool quiet: false
+    property color scrim: "transparent"
     implicitHeight: Theme.controlHeight
     hoverEnabled: true
     spacing: Theme.gap
@@ -34,12 +35,17 @@ Button {
             text: control.text
             font: control.font
             elide: Text.ElideRight
-            color: control.selected ? Theme.accentInk : Theme.ink
-            opacity: control.enabled ? 1 : design.color.label[3]
+            color: control.selected ? Theme.accentInk : control.enabled ? Theme.ink : Theme.muted
         }
     }
 
     background: ControlFrame {
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            z: -1
+            color: control.scrim
+        }
         highlighted: control.visualFocus
         border.color: highlighted && control.selected ? Theme.accentInk
                       : highlighted ? Theme.focus : control.quiet ? "transparent" : Theme.border

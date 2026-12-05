@@ -1,0 +1,37 @@
+{
+  "commit": "0aeee8e70ec4622b27cf54adf748d7b622816c02",
+  "cases": {
+    "bottom": {
+      "before": [
+        {
+          "name": "QA Chrome",
+          "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        {
+          "name": "QA Where",
+          "path": "C:\\Windows\\regedit.exe"
+        }
+      ],
+      "after": [
+        {
+          "name": "QA Where",
+          "path": "C:\\Windows\\regedit.exe"
+        },
+        {
+          "name": "QA Chrome",
+          "path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        }
+      ],
+      "reordered": true,
+      "preview_error": "window 'GlassDesk Dock Previews' not found (see bottom.log)",
+      "error": "OSError(22, 'The operation completed successfully.', None, 0)",
+      "hide_error": "OSError(22, 'Cannot create a file when that file already exists.', None, 0)"
+    },
+    "right": {
+      "error": "OSError('screen grab failed')",
+      "hide_error": "OSError(22, 'Cannot create a file when that file already exists.', None, 0)"
+    }
+  },
+  "morph": {},
+  "morph_error": "OSError(22, 'The operation completed successfully.', None, 0)"
+}

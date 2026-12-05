@@ -12,6 +12,7 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Start GlassDesk when I sign in"
+            descriptionKey: "startupShortcut"
             divider: false
             SettingsSwitch {
                 objectName: "startupShortcut"
@@ -30,6 +31,7 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Restore glass, colors, and dock dimensions"
+            descriptionKey: "resetAppearance"
             SettingsButton {
                 objectName: "resetAppearance"
                 text: "Reset appearance…"
@@ -39,6 +41,7 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Restore defaults and clear dock pins"
+            descriptionKey: "resetAll"
             SettingsButton {
                 objectName: "resetAll"
                 text: "Reset all…"
@@ -49,12 +52,14 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Show or hide overlays"
+            descriptionKey: "toggleOverlays"
             visible: preferences.overlayConnected
             SettingsButton { text: "Toggle overlays"; onClicked: preferences.toggleOverlays() }
         }
         SettingRow {
             Layout.fillWidth: true
             label: "Close the overlay process"
+            descriptionKey: "exitOverlays"
             visible: preferences.overlayConnected
             divider: false
             SettingsButton { text: "Exit GlassDesk"; onClicked: exitDialog.open() }

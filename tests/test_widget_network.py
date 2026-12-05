@@ -161,7 +161,7 @@ class NetworkWidgetTests(unittest.TestCase):
                                      self.native.P, self.native.I)(canvas.graphics, 1)
                     alpha = canvas.pixels[3::4]
                     self.assertLess(max(alpha), 255)
-                    plate_alpha = round(.18 * 255)
+                    plate_alpha = round(self.module.theme.color("control_fill")[3] * 255)
                     first_button_row = alpha[canvas.px(70) * width:(canvas.px(70) + 1) * width]
                     self.assertTrue(any(0 < opacity < plate_alpha for opacity in first_button_row))
                     self.assertEqual(alpha[canvas.px(80) * width + canvas.px(25)], plate_alpha)

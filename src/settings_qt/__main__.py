@@ -57,9 +57,25 @@ def create_window(app, location=None, *, safe=False, overlay_window=0):
     window.activeChanged.connect(lambda: window.isActive() and controller.reload())
 
     if app.platformName() == "windows":
+        from .titlebar import install_caption, toggle_native_maximized
+
+        window.nativeMaximizeRequested.connect(lambda: toggle_native_maximized(int(window.winId())))
+
+        mica_tone = None
+
         def sync_backdrop():
-            window.setProperty("mica", apply_mica(int(window.winId()),
-                                                  tokens["glass"]["settings_backdrop"], controller.dark))
+            nonlocal mica_tone
+            hwnd = int(window.winId())
+            dark = controller.dark
+            if controller.applying_quick_preset and mica_tone and mica_tone[0] == hwnd:
+                if mica_tone[1] == dark:
+                    return
+                mica = apply_mica(hwnd, tokens["glass"]["settings_backdrop"], dark, refresh_tone=True)
+            else:
+                window.setProperty("nativeCaption", install_caption(window, hwnd))
+                mica = apply_mica(hwnd, tokens["glass"]["settings_backdrop"], dark)
+            window.setProperty("mica", mica)
+            mica_tone = (hwnd, dark) if mica else None
 
         sync_backdrop()
         window.visibleChanged.connect(sync_backdrop)

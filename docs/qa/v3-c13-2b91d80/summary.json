@@ -1,0 +1,71 @@
+{
+  "integration_commit": "2b91d808dbb7d27119a711a79ed056a3564efd40",
+  "recovery": {
+    "safe": {
+      "pass": true,
+      "solid_surfaces": 2,
+      "safe_mode_reasons": 13,
+      "settings_visible": true,
+      "profile_unchanged": true,
+      "summary": "2/2 solid overlays, 13 safe-mode renderer records, Settings window 1/1, profile unchanged 1/1"
+    },
+    "taskbar": {
+      "pass": true,
+      "staged": 2,
+      "hotkey": true,
+      "launcher": true,
+      "before": [
+        1,
+        {
+          "Shell_TrayWnd": true
+        }
+      ],
+      "after": [
+        1,
+        {
+          "Shell_TrayWnd": true
+        }
+      ],
+      "summary": "2/2 hidden taskbar states, hotkey 1/1, launcher 1/1",
+      "test_hotkey": "Ctrl+Alt+Shift+F10",
+      "standard_hotkey_registration_error": 1409,
+      "launcher_command": "Restore-GlassDesk-Taskbar.cmd"
+    },
+    "reset": {
+      "pass": true,
+      "actions": 3,
+      "matched_defaults": 12,
+      "appearance_keys": 12,
+      "unrelated_preserved": true,
+      "settings_visible": true,
+      "summary": "12/12 defaults restored, 3/3 QML actions, unrelated preference retained 1/1"
+    }
+  },
+  "desktop_before": {
+    "scale": 100,
+    "wallpaper_matches_original": true,
+    "background_type": 3,
+    "spotlight_history_matches_original": true,
+    "taskbar": [
+      1,
+      {
+        "Shell_TrayWnd": true
+      }
+    ],
+    "host_journal_exists": false
+  },
+  "desktop_after": {
+    "scale": 100,
+    "wallpaper_matches_original": true,
+    "background_type": 3,
+    "spotlight_history_matches_original": true,
+    "taskbar": [
+      1,
+      {
+        "Shell_TrayWnd": true
+      }
+    ],
+    "host_journal_exists": false
+  },
+  "pass": true
+}

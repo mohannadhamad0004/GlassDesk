@@ -15,6 +15,9 @@ from .run import environment, provenance
 from .widget_checks import drag, wait_for
 
 
+V3_ACTIONS = ("toggles", "levels", "shelf", "stack", "badge", "settings")
+
+
 def target_point(row, target, fraction=0.5):
     x, y, _, _ = row["position"]
     left, top, right, bottom, _ = target
@@ -30,6 +33,7 @@ class Workload:
         self.progress, self.out = progress, out
         self.counts, self.failures = {}, {}
         self.cycle = 0
+        self.badges = []
 
     def read(self):
         try:
@@ -145,8 +149,60 @@ class Workload:
                    max(r[2] for r in boxes), max(r[3] for r in boxes))
             self.desktop.grab(box).save(self.out / "search-context.png")
 
+    def request(self, action, argument=None):
+        request, reply = (self.state.with_suffix(ext) for ext in (".workload", ".reply"))
+        reply.unlink(missing_ok=True)
+        pending = request.with_suffix(".incoming")
+        pending.write_text(json.dumps([action, argument]), encoding="utf-8")
+        pending.replace(request)
+        self.expect(reply.exists, f"No observer response for {action}")
+        result = json.loads(reply.read_text(encoding="utf-8"))
+        if result.get("error"):
+            raise RuntimeError(result["error"])
+        return result
+
+    def island_panel(self, panel):
+        fixture = self.state.parent / "shelf-fixture.txt"
+        self.request(panel, str(fixture))
+        try:
+            time.sleep(0.35)
+            if self.cycle <= len(V3_ACTIONS):
+                _, row = self.surface("Island")
+                x, y, width, height = row["position"]
+                self.desktop.grab((x, y, x + width, y + height)).save(self.out / f"{panel}.png")
+        finally:
+            self.request("dismiss", panel)
+
+    def stack(self):
+        self.request("stack")
+        try:
+            time.sleep(0.3)
+            bounds = self.request("stack-bounds")["bounds"]
+            if self.cycle <= len(V3_ACTIONS):
+                self.desktop.grab(tuple(bounds)).save(self.out / "stack.png")
+        finally:
+            self.request("close-stack")
+
+    def settings(self):
+        self.request("settings")
+        hwnd = self.app.window("GlassDesk Settings", timeout=6)
+        if self.cycle <= len(V3_ACTIONS):
+            self.desktop.grab(self.desktop.rectangle(hwnd, painted=True)).save(self.out / "settings.png")
+        if not self.desktop.post(hwnd, 0x0010, 0, 0):
+            raise RuntimeError("Could not close QA Settings")
+        self.expect(lambda: hwnd not in self.app.windows(True), "QA Settings did not close")
+
+    def badge(self):
+        self.badges.append(self.request("badge"))
+        if self.cycle <= len(V3_ACTIONS):
+            _, row = self.surface("Dock")
+            x, y, width, height = row["position"]
+            self.desktop.grab((x, y, x + width, y + height)).save(self.out / "badge.png")
+
     def __call__(self):
         self.cycle += 1
+        panel = V3_ACTIONS[(self.cycle - 1) % len(V3_ACTIONS)]
+        v3_action = getattr(self, panel, None)
         for name, action in (
             ("dock_hover", lambda: self.hover("Dock", lambda key: key != "None")),
             ("calendar_hover", lambda: self.hover("Calendar", lambda key: key in ("-1", "1"))),
@@ -155,6 +211,7 @@ class Workload:
             ("search", self.search),
             ("overlay_toggle", self.toggle),
             ("widget_drag", self.drag_clock),
+            (panel, v3_action or (lambda: self.island_panel(panel))),
         ):
             self.app.require_running()
             failure = None
@@ -190,6 +247,11 @@ def main():
         media_events = args.out / "media-events.txt"
         runtime.profile(profile)
         values = json.loads(profile.read_text(encoding="utf-8"))
+        (scratch / "shelf-fixture.txt").write_text("GlassDesk QA reference\n", encoding="utf-8")
+        values.update(dock=True, builtins=False, dock_stacks=[{
+            "id": "qa-soak", "name": "QA stack", "position": 0,
+            "members": [r"C:\Windows\System32\notepad.exe", r"C:\Windows\System32\calc.exe"],
+        }], shortcuts=[{"name": "WhatsApp", "path": r"shell:AppsFolder\5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App"}])
         left, top, right, bottom = desktop.work_area()
         values["widget_layout"]["Music"].update(x=(right - left) // 4, y=(bottom - top) // 4)
         profile.write_text(json.dumps(values), encoding="utf-8")
@@ -197,7 +259,7 @@ def main():
         command = [sys.executable, "-B", str(Path(__file__).with_name("geometry.py")),
                    str(args.worktree), str(state), str(profile), "--positions-only",
                    "--media-art", str(art), "--soak-events", str(media_events)]
-        pointer = desktop.pointer()
+        pointer, foreground = desktop.pointer(), desktop.foreground()
         try:
             with runtime.launch(desktop, command, args.worktree, environment(args), args.out / "app.txt") as app:
                 with (args.out / "samples.jsonl").open("w", encoding="utf-8", buffering=1) as samples, (
@@ -206,14 +268,23 @@ def main():
                     workload = Workload(app, state, media_events, actions, args.out)
                     result.update(runtime.soak(app, args.minutes, progress=samples, exercise=workload))
                     result.update(action_counts=workload.counts, action_failures=workload.failures,
+                                  badges=workload.badges,
                                   crash=app.process.poll() is not None)
             result.update(clean_exit=app.clean_exit, orphan_windows=app.orphan_windows,
                           returncode=app.process.returncode)
         finally:
             desktop.move_pointer(*pointer)
+            desktop.restore_foreground(foreground)
     result["restored"] = desktop.scale() == 100 and desktop.wallpaper() == SPOTLIGHT.resolve()
+    result["pass"] = bool(
+        args.minutes >= 30 and result["samples"] and result["samples"][-1]["seconds"] >= 1800
+        and result["clean_exit"] and result["restored"] and not result["orphan_windows"]
+        and not result["crash"] and not result["error"]
+        and all(result["action_counts"].get(action) for action in V3_ACTIONS)
+        and result["trends"] and not any(row["leak"] for row in result["trends"].values())
+    )
     (args.out / "soak.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    return int(result["crash"] or not result["clean_exit"] or bool(result["action_failures"]))
+    return int(not result["pass"])
 
 
 if __name__ == "__main__":

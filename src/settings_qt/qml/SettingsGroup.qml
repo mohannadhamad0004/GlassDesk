@@ -38,16 +38,19 @@ ColumnLayout {
                     readonly property string key: modelData.key
                     Layout.fillWidth: true
                     label: modelData.label
+                    descriptionKey: key
                     divider: index < group.rows.length - 1 || extras.visible
                     Loader {
                         sourceComponent: row.modelData.kind === "toggle" ? toggle
-                                       : row.modelData.kind === "choice" ? choice : slider
+                                       : row.modelData.kind === "choice" ? choice
+                                       : row.modelData.kind === "segmented" ? segmented : slider
                     }
                     Component {
                         id: toggle
                         SettingsSwitch {
                             objectName: row.key
                             Accessible.name: row.label
+                            Accessible.description: row.description
                             checked: preferences.values[row.key]
                             onToggled: preferences.change(row.key, checked)
                         }
@@ -57,11 +60,23 @@ ColumnLayout {
                         SettingsCombo {
                             settingKey: row.key
                             Accessible.name: row.label
+                            Accessible.description: row.description
                             model: row.key === "monitor" ? preferences.monitors
                                  : row.key === "taskbar_mode" && !preferences.systemProfile
                                    ? row.modelData.options.slice(0, 1) : row.modelData.options
                             currentIndex: model.indexOf(preferences.values[row.key])
                             onActivated: index => preferences.change(row.key, model[index])
+                        }
+                    }
+                    Component {
+                        id: segmented
+                        SegmentedControl {
+                            objectName: row.key
+                            Accessible.name: row.label
+                            Accessible.description: row.description
+                            options: row.modelData.options
+                            value: preferences.values[row.key]
+                            onSelected: option => preferences.change(row.key, option)
                         }
                     }
                     Component {
@@ -78,6 +93,7 @@ ColumnLayout {
                                 id: range
                                 objectName: row.key
                                 Accessible.name: row.label
+                                Accessible.description: row.description
                                 from: row.modelData.minimum
                                 to: row.modelData.maximum
                                 value: preferences.values[row.key]

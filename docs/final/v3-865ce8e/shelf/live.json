@@ -1,0 +1,187 @@
+{
+  "product": "865ce8ea161422f4776a8d8583c2a3924ab5ff8b",
+  "before": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "levels": [
+      0.7799999713897705,
+      false,
+      0.76
+    ],
+    "theme": [
+      0,
+      0
+    ],
+    "radios": {
+      "BLUETOOTH": "OFF",
+      "WI_FI": "ON"
+    },
+    "toggle_fingerprints": {
+      "windows.data.bluelightreduction.bluelightreductionstate/0": "347e4c8c3854bf37089a70804bc5a1180fe24efb33801c23d8dd087c43fcb1c4",
+      "windows.data.bluelightreduction.settings/0": "95855f7cc32da661d7c8e9f93aada9acada74ba5e18dbff43d52824ad262b315",
+      "windows.data.bluelightreduction.bluelightreductionstateperdevice/0": "be311a1f334ec27056f78644db38b11471890ad38162cf5fde03fc0323d95d4a",
+      "windows.data.bluelightreduction.settingsperdevice/0": "1c6c410100ee68ad95f57536f68d75f1018134b7786f22b00f4c20f2380a59d2",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/1": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethourssettings/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae"
+    },
+    "protected_pid": 26964,
+    "protected_started": null,
+    "taskbar": 1
+  },
+  "foreground_before": [
+    176163004,
+    "Orchestrator.inc"
+  ],
+  "qa_pid": 34116,
+  "C7": {},
+  "C8": {
+    "source_before": [
+      {
+        "name": "qa-alpha.txt",
+        "size": 28,
+        "inode": 10414574139662499,
+        "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+      },
+      {
+        "name": "qa-beta.rtf",
+        "size": 38,
+        "inode": 10133099162951845,
+        "sha256": "d0a682e44873401200fb85cdf38dbef50aa0bbef2f9e04bc7e1d81e0f5560e25"
+      }
+    ],
+    "selected": [
+      "qa-alpha",
+      "qa-beta"
+    ],
+    "drag_points": [
+      [
+        252,
+        418
+      ],
+      [
+        962,
+        33
+      ]
+    ],
+    "stored_files": [
+      "qa-alpha.txt",
+      "qa-beta.rtf"
+    ],
+    "exact_references": true,
+    "source_after_drag_in": [
+      {
+        "name": "qa-alpha.txt",
+        "size": 28,
+        "inode": 10414574139662499,
+        "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+      },
+      {
+        "name": "qa-beta.rtf",
+        "size": 38,
+        "inode": 10133099162951845,
+        "sha256": "d0a682e44873401200fb85cdf38dbef50aa0bbef2f9e04bc7e1d81e0f5560e25"
+      }
+    ],
+    "profile_files": [
+      "settings.json",
+      "settings.render.log",
+      "settings.runtime.json",
+      "shelf.json"
+    ],
+    "explorer": {
+      "files": [
+        {
+          "name": "qa-alpha.txt",
+          "size": 28,
+          "inode": 9288674232819913,
+          "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+        }
+      ]
+    },
+    "chromium": {
+      "control_evidence": [
+        {
+          "name": "qa-alpha.txt",
+          "type": "ControlType.ToolTip",
+          "id": "",
+          "x": 1320,
+          "y": 544,
+          "width": 80,
+          "height": 25
+        }
+      ],
+      "window_closed": true
+    },
+    "word": {
+      "initial_drop_window": [
+        "Microsoft Office Activation Wizard",
+        "NUIDialog",
+        216532348,
+        216532348
+      ],
+      "title": "GlassDesk-QA-B3-Word-Target  -  Compatibility Mode - Word (Product Activation Failed)",
+      "opened_separate_document": false,
+      "control_evidence": [],
+      "windows_closed": true
+    },
+    "sources_after": [
+      {
+        "name": "qa-alpha.txt",
+        "size": 28,
+        "inode": 10414574139662499,
+        "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+      },
+      {
+        "name": "qa-beta.rtf",
+        "size": 38,
+        "inode": 10133099162951845,
+        "sha256": "d0a682e44873401200fb85cdf38dbef50aa0bbef2f9e04bc7e1d81e0f5560e25"
+      }
+    ],
+    "store_after_clear": [],
+    "explorer_windows_closed": [
+      true,
+      true
+    ]
+  },
+  "qa_clean_exit": true,
+  "qa_orphan_windows": [],
+  "foreground_restored": true,
+  "foreground_after": [
+    176163004,
+    "Orchestrator.inc"
+  ],
+  "pointer_restored": true,
+  "after": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "levels": [
+      0.7799999713897705,
+      false,
+      0.76
+    ],
+    "theme": [
+      0,
+      0
+    ],
+    "radios": {
+      "BLUETOOTH": "OFF",
+      "WI_FI": "ON"
+    },
+    "toggle_fingerprints": {
+      "windows.data.bluelightreduction.bluelightreductionstate/0": "347e4c8c3854bf37089a70804bc5a1180fe24efb33801c23d8dd087c43fcb1c4",
+      "windows.data.bluelightreduction.settings/0": "95855f7cc32da661d7c8e9f93aada9acada74ba5e18dbff43d52824ad262b315",
+      "windows.data.bluelightreduction.bluelightreductionstateperdevice/0": "be311a1f334ec27056f78644db38b11471890ad38162cf5fde03fc0323d95d4a",
+      "windows.data.bluelightreduction.settingsperdevice/0": "1c6c410100ee68ad95f57536f68d75f1018134b7786f22b00f4c20f2380a59d2",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/1": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethourssettings/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae"
+    },
+    "protected_pid": 26964,
+    "protected_started": null,
+    "taskbar": 1
+  }
+}

@@ -28,6 +28,7 @@ ScrollView {
     component SliderRow: SettingRow {
         id: row
         required property string key
+        descriptionKey: key
         required property int from
         required property int to
         property string unit: ""
@@ -37,6 +38,7 @@ ScrollView {
             id: slider
             objectName: row.key
             Accessible.name: row.label
+            Accessible.description: row.description
             from: row.from
             to: row.to
             value: Math.max(from, Math.min(to, preferences.values[row.key]))
@@ -60,13 +62,6 @@ ScrollView {
         }
 
         Item {
-            id: preview
-            readonly property color tint: preferences.tint
-            readonly property real tintLuma: 0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b
-            readonly property color sampleInk: preferences.values.material === "Solid"
-                                               ? tintLuma > 0.55 ? Theme.accentInk
-                                                                 : Theme.rgba(design.color.text_primary)
-                                               : Theme.ink
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.controlHeight * 3
             GlassPreview {
@@ -85,20 +80,25 @@ ScrollView {
                     strength: strengthRow.value / 100
                 })
             }
-            Column {
+            Rectangle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.leftMargin: Theme.padding * 2
-                spacing: Theme.unit
-                Heading {
-                    text: "Live appearance"
-                    color: preview.sampleInk
-                }
-                Text {
-                    text: preferences.values.material + "  ·  " + opacityRow.value + "%"
-                    color: preview.sampleInk
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.bodySize
+                width: caption.implicitWidth + 2 * Theme.gap
+                height: caption.implicitHeight + 2 * Theme.unit
+                radius: Theme.radius
+                color: Theme.micaScrim
+                Column {
+                    id: caption
+                    anchors.centerIn: parent
+                    spacing: Theme.unit
+                    Heading { text: "Live appearance" }
+                    Text {
+                        text: preferences.values.material + "  ·  " + opacityRow.value + "%"
+                        color: Theme.ink
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.bodySize
+                    }
                 }
             }
         }
@@ -116,6 +116,7 @@ ScrollView {
                 SettingRow {
                     Layout.fillWidth: true
                     label: "Backdrop"
+                    descriptionKey: "material"
                     SegmentedControl {
                         objectName: "material"
                         options: ["Acrylic", "Blur", "Solid"]
@@ -167,6 +168,7 @@ ScrollView {
                 SettingRow {
                     Layout.fillWidth: true
                     label: "Color mode"
+                    descriptionKey: "appearance"
                     SegmentedControl {
                         objectName: "appearance"
                         options: ["System", "Dark", "Light"]
@@ -177,6 +179,7 @@ ScrollView {
                 SettingRow {
                     Layout.fillWidth: true
                     label: "Palette"
+                    descriptionKey: "theme"
                     SettingsCombo {
                         settingKey: "theme"
                         Accessible.name: "Palette"
@@ -189,6 +192,7 @@ ScrollView {
                 SettingRow {
                     Layout.fillWidth: true
                     label: "Custom tint"
+                    descriptionKey: "tint"
                     SettingsButton {
                         objectName: "chooseTint"
                         text: "Choose color"

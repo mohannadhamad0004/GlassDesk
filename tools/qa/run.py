@@ -461,13 +461,22 @@ def settings_pages(desktop, fixture, geometry, hwnd, observed, tone, scale, stem
     pages = []
     if not observed:
         return pages
+    if observed.get("page") == -1:
+        from tools.qa.widget_checks import wait_for
+
+        settings_checks.request(geometry, ".page", 0)
+
+        def advanced_ready():
+            row = observed_geometry(geometry, hwnd)
+            return row if row and row.get("page") == 0 and row.get("page_ready") else None
+
+        observed = wait_for(advanced_ready)
+        if not observed:
+            return [{"error": "Advanced settings did not open"}]
     for page in observed.get("visible_pages", []):
         if page == 0:
             continue
-        request = geometry.with_suffix(".page")
-        temporary = request.with_suffix(".page.tmp")
-        temporary.write_text(str(page), encoding="ascii")
-        temporary.replace(request)
+        settings_checks.request(geometry, ".page", page)
         deadline = time.monotonic() + 3
         while time.monotonic() < deadline:
             reading = observed_geometry(geometry, hwnd) or {}
@@ -1119,6 +1128,7 @@ def main(argv=None):
             raise ValueError("soak evidence must match the tested runtime and verify display restoration")
         result["soak"] = soak
     desktop = Desktop()
+    foreground = desktop.foreground()
     try:
         test_branch(args, result)
         with TemporaryDirectory(prefix="glassdesk-qa-") as scratch:
@@ -1138,6 +1148,7 @@ def main(argv=None):
     except (RuntimeError, OSError, ValueError, KeyboardInterrupt) as error:
         result["errors"].append(str(error) or type(error).__name__)
     finally:
+        desktop.restore_foreground(foreground)
         result["restored"] = (desktop.scale() == 100 and
                               desktop.wallpaper() == args.restore_wallpaper.resolve())
         build_key(result, args.out)

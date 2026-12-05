@@ -20,7 +20,7 @@ ControlFrame {
                 required property string modelData
                 objectName: segments.objectName + "_" + modelData
                 Layout.fillWidth: true
-                Layout.preferredWidth: Theme.controlHeight * 2
+                Layout.preferredWidth: Math.max(implicitWidth, Theme.controlHeight * 2)
                 implicitHeight: Theme.controlHeight - 2 * Theme.unit
                 quiet: true
                 selected: modelData === segments.value

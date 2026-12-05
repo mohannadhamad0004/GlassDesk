@@ -21,7 +21,11 @@ def surface_style(role, profile):
     opacity = profile["opacity"]
     if profile.get("role_tint") and opacity == DEFAULT_OPACITY:
         opacity = round(100 * TINT[tint_key])
-    return TOKENS["radius"][radius_key], opacity
+    default_radius = TOKENS["radius"]["widget"]
+    radius = profile.get("radius", default_radius)
+    if radius == default_radius:
+        radius = TOKENS["radius"][radius_key]
+    return radius, opacity
 
 EDGES = ("top", "bottom", "left", "right")
 WIDGETS = ("Clock", "Date", "Calendar", "Battery", "Performance", "Network", "Music")

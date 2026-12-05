@@ -10,6 +10,7 @@ SettingsDialog {
 
     function manage() {
         reviewDialog.close()
+        preferences.reload()
         open()
     }
 
@@ -46,6 +47,12 @@ SettingsDialog {
                 }
             }
             SettingsButton { text: "Review similar pins…"; onClicked: manager.review() }
+            SettingsButton {
+                objectName: "createDockStack"
+                visible: preferences.stacksSupported
+                text: "New stack…"
+                onClicked: stackEditor.edit("")
+            }
         }
         ListView {
             objectName: "pinList"
@@ -54,7 +61,7 @@ SettingsDialog {
             clip: true
             // Hidden pins and cached offscreen rows do not need delegate incubation.
             cacheBuffer: 0
-            model: manager.visible ? preferences.values.shortcuts : []
+            model: manager.visible ? preferences.dockLayout : []
             ScrollBar.vertical: ScrollBar {}
             delegate: SettingRow {
                 id: pin
@@ -62,6 +69,8 @@ SettingsDialog {
                 required property var modelData
                 width: ListView.view.width - Theme.unit * 2
                 label: modelData.name
+                readonly property bool isStack: modelData.kind === "stack"
+                descriptionKey: isStack ? "stackOrder" : "pinOrder"
                 leading: Item {
                     implicitWidth: Theme.iconSize
                     implicitHeight: Theme.iconSize
@@ -81,7 +90,7 @@ SettingsDialog {
                     FluentIcon {
                         objectName: "pinFallbackIcon_" + pin.index
                         anchors.centerIn: parent
-                        text: "\ue71d"
+                        text: pin.isStack ? "\ue8b7" : "\ue71d"
                         visible: !shellIcon.visible
                     }
                 }
@@ -90,26 +99,34 @@ SettingsDialog {
                     glyph: "\ue74a"
                     Accessible.name: "Move " + pin.label + " up"
                     enabled: pin.index > 0
-                    onClicked: preferences.movePin(pin.modelData.path, -1)
+                    onClicked: preferences.moveDockItem(pin.modelData.id, -1)
                 }
                 SettingsButton {
                     objectName: "movePinDown_" + pin.index
                     glyph: "\ue74b"
                     Accessible.name: "Move " + pin.label + " down"
-                    enabled: pin.index < preferences.values.shortcuts.length - 1
-                    onClicked: preferences.movePin(pin.modelData.path, 1)
+                    enabled: pin.index < preferences.dockLayout.length - 1
+                    onClicked: preferences.moveDockItem(pin.modelData.id, 1)
                 }
                 SettingsButton {
                     objectName: "removePin_" + pin.index
                     glyph: "\ue74d"
+                    visible: !pin.isStack
                     Accessible.name: "Remove " + pin.label
                     onClicked: preferences.removePin(pin.modelData.path)
+                }
+                SettingsButton {
+                    objectName: "editStack_" + pin.index
+                    glyph: "\ue70f"
+                    visible: pin.isStack
+                    Accessible.name: "Edit " + pin.label
+                    onClicked: stackEditor.edit(pin.modelData.stackId)
                 }
             }
         }
         Text {
-            visible: preferences.values.shortcuts.length === 0
-            text: "No custom pins yet."
+            visible: preferences.dockLayout.length === 0
+            text: "No dock pins or stacks yet."
             color: Theme.muted
             font.family: Theme.fontFamily
             font.pixelSize: Theme.bodySize
@@ -121,6 +138,8 @@ SettingsDialog {
             onClicked: manager.accept()
         }
     }
+
+    StackEditor { id: stackEditor }
 
     SettingsDialog {
         id: library
@@ -273,6 +292,7 @@ SettingsDialog {
                                         required property int index
                                         Layout.fillWidth: true
                                         label: modelData.name + "\n" + (modelData.path || "Built-in control")
+                                        descriptionKey: "reviewPin"
                                         divider: index < target.modelData.length - 1
                                         SettingsSwitch {
                                             objectName: "reviewPin_" + entry.modelData.path

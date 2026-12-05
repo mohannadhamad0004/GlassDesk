@@ -104,7 +104,8 @@ class BatteryWidgetTests(unittest.TestCase):
                         fill, = fills
                         role = "warning" if percent <= 15 else "accent"
                         self.assertEqual(fill.args[2], w * percent / 100)
-                        self.assertEqual(fill.args[4], self.module._TOKENS["color"][role])
+                        rgb = self.module.theme.color(role)[:3]
+                        self.assertEqual(bytes.fromhex(fill.args[4][1:]), bytes(rgb))
                         self.assertLess(fill.args[6], 255)
                     else:
                         self.assertEqual(fills, [])

@@ -17,6 +17,7 @@ from desktop_taskbar import TaskbarMixin as _TaskbarMixin
 from desktop_tray import TrayMixin as _TrayMixin
 from desktop_windows import WindowsMixin as _WindowsMixin
 import hotkeys
+import theme as _theme
 import v08_dock
 import v08_island
 import v08_native as native
@@ -67,6 +68,10 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         self.window_paths = None
         self.window_results = queue.SimpleQueue()
         self.native_actions = v08_shell.ui_actions(root)
+        _theme._use_ui_queue(self.native_actions)
+        _theme._set_appearance(self.cfg["appearance"])
+        self.applied_mode = None
+        _theme.on_change(self.theme_changed)
         self.clock_minute = datetime.now().replace(second=0, microsecond=0)
         if not native.gdiplus_ready():
             self.status = "GDI+ is unavailable; using the GDI text fallback."
@@ -83,7 +88,7 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         self.island = self.island_controller.surface
         self.widgets = v08_widgets.Widgets(self)
         self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action,
-                                       role="recovery", message_hook=self.settings_receiver())
+                                       role="recovery", message_hook=self.theme_settings_receiver())
         dock_surfaces = [self.dock, self.dock_controller.reveal, self.dock_controller.preview]
         for surface in dock_surfaces:
             surface.role = "dock"
@@ -94,6 +99,8 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
             self.surfaces.append(self.search_panel.surface)
         for surface in self.surfaces:
             surface.ui_actions = self.native_actions
+            surface.adapt_tint = True
+            surface.chart_contrast = surface is self.widgets.surfaces["Performance"]
         self.recovery.add_tray()
         self.recovery.on_close = lambda: self.defer(self.close)
         self.hotkeys = hotkeys.Hotkeys()
@@ -120,6 +127,33 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
             self.layout_pending = True
             self.defer(self.display_changed)
 
+    def theme_settings_receiver(self):
+        receive = self.settings_receiver()
+
+        def message(msg, wp, lp):
+            if msg == 0x1A:  # WM_SETTINGCHANGE
+                if wp == 0x14:  # SPI_SETDESKWALLPAPER
+                    self.defer(self.wallpaper_changed)
+                    return 0
+                setting = native.C.wstring_at(lp) if lp else ""
+                if setting == "ImmersiveColorSet":
+                    self.defer(_theme._refresh_system_mode)
+                elif setting in ("Wallpaper", "Desktop"):
+                    self.defer(self.wallpaper_changed)
+                    return 0
+            return receive(msg, wp, lp)
+
+        return message
+
+    def theme_changed(self):
+        if self.running and self.applied_mode != _theme.mode():
+            self.layout()
+
+    def wallpaper_changed(self):
+        if self.running:
+            native.invalidate_wallpaper()
+            self.layout()
+
     def defer(self, action, *args):
         self.native_actions.put((action, args))
 
@@ -136,8 +170,9 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
                                                point=point if monitor == "Cursor" else None)
 
     def palette(self):
-        appearance = self.cfg["appearance"]
-        self.light = appearance == "Light" or (appearance == "System" and personalize("AppsUseLightTheme", False))
+        _theme._set_appearance(self.cfg["appearance"])
+        self.applied_mode = _theme.mode()
+        self.light = self.applied_mode == "light"
         self.colors = PALETTES[self.light].copy()
         contrast = high_contrast()
         self.contrast = contrast
@@ -152,10 +187,6 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         tint = self.cfg["tint"] or preset
         self.fallback_reason = native.fallback_reason(self.safe, contrast, self.cfg["material"],
                                                      personalize("EnableTransparency", True), self.backend)
-        if not self.fallback_reason:
-            r, g, b = bytes.fromhex(tint[1:])
-            light_material = .2126 * r + .7152 * g + .0722 * b >= 128
-            self.colors = PALETTES[light_material].copy()
         radius, opacity = settings.surface_style("widget", self.cfg)
         return not self.fallback_reason, tint, opacity, radius, self.light
 
@@ -220,6 +251,7 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         if not self.running:
             return
         self.running = False
+        _theme._remove_callback(self.theme_changed)
         self.cancel_open_timing()
         try:
             self.path.with_suffix(".runtime.json").unlink(missing_ok=True)

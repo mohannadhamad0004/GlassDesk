@@ -1,0 +1,68 @@
+test_cold_settings_review_and_warm_pin_manager_offscreen (test_dock_pins_qt.DockPinsTests.test_cold_settings_review_and_warm_pin_manager_offscreen) ... FAIL
+test_settings_manager_edits_and_restores_members (test_dock_stacks.DockStackTests.test_settings_manager_edits_and_restores_members) ... FAIL
+test_offscreen_navigation_presets_and_live_sliders (test_quick_setup.QuickSetupTests.test_offscreen_navigation_presets_and_live_sliders) ... FAIL
+test_selector_persists_and_notifies_in_both_directions (test_settings_island_style.SettingsIslandStyleTests.test_selector_persists_and_notifies_in_both_directions) ... FAIL
+test_every_choice_caption_and_profile_value (test_settings_qt_labels.SettingsLabelsTests.test_every_choice_caption_and_profile_value) ... FAIL
+
+======================================================================
+FAIL: test_cold_settings_review_and_warm_pin_manager_offscreen (test_dock_pins_qt.DockPinsTests.test_cold_settings_review_and_warm_pin_manager_offscreen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\tests\test_dock_pins_qt.py", line 123, in test_cold_settings_review_and_warm_pin_manager_offscreen
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter\n' != ''
+- qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter
+
+
+======================================================================
+FAIL: test_settings_manager_edits_and_restores_members (test_dock_stacks.DockStackTests.test_settings_manager_edits_and_restores_members)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\tests\test_dock_stacks.py", line 57, in test_settings_manager_edits_and_restores_members
+    self.assertEqual(result.stderr, "")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 'qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter\n' != ''
+- qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter
+
+
+======================================================================
+FAIL: test_offscreen_navigation_presets_and_live_sliders (test_quick_setup.QuickSetupTests.test_offscreen_navigation_presets_and_live_sliders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\tests\test_quick_setup.py", line 56, in test_offscreen_navigation_presets_and_live_sliders
+    self.assertEqual(result.stderr, "", result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'file:///C:/Users/mohan/AppData/Local/Temp[255 chars]e.\n' != ''
+- file:///C:/Users/mohan/AppData/Local/Temp/glassdesk-qa-f-dcd8570-124/pinned/src/settings_qt/qml/SettingsWindow.qml:252:25: QML Connections: Detected function "onAdvancedRequested" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+ : file:///C:/Users/mohan/AppData/Local/Temp/glassdesk-qa-f-dcd8570-124/pinned/src/settings_qt/qml/SettingsWindow.qml:252:25: QML Connections: Detected function "onAdvancedRequested" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.
+
+
+======================================================================
+FAIL: test_selector_persists_and_notifies_in_both_directions (test_settings_island_style.SettingsIslandStyleTests.test_selector_persists_and_notifies_in_both_directions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\tests\test_settings_island_style.py", line 37, in test_selector_persists_and_notifies_in_both_directions
+    self.assertEqual(result.stderr, "", result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter\n' != ''
+- qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter
+ : qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter
+
+
+======================================================================
+FAIL: test_every_choice_caption_and_profile_value (test_settings_qt_labels.SettingsLabelsTests.test_every_choice_caption_and_profile_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\tests\test_settings_qt_labels.py", line 36, in test_every_choice_caption_and_profile_value
+    self.assertEqual(result.stderr, "", result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter\n' != ''
+- qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter
+ : qt.core.qobject.connect: QObject::disconnect: Unexpected nullptr parameter
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 8.458s
+
+FAILED (failures=5)

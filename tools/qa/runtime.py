@@ -316,13 +316,15 @@ def trends(samples):
     if len(samples) < 4:
         return {}
     elapsed = np.array([entry["seconds"] for entry in samples]) / 60
+    halves = np.array_split(np.arange(len(samples)), 2)
     slopes = {}
     for name, limit in LEAK_LIMITS.items():
         series = np.array([entry[name] for entry in samples])
         slope = float(np.polyfit(elapsed, series, 1)[0])
-        halves = np.array_split(np.arange(len(series)), 2)
-        persistent = all(np.polyfit(elapsed[part], series[part], 1)[0] > limit / 2 for part in halves)
-        slopes[name] = {"per_minute": slope, "limit": limit, "leak": bool(slope > limit and persistent)}
+        half_slopes = [float(np.polyfit(elapsed[part], series[part], 1)[0]) for part in halves]
+        persistent = all(half_slope > limit / 2 for half_slope in half_slopes)
+        slopes[name] = {"per_minute": slope, "half_per_minute": half_slopes,
+                        "limit": limit, "leak": bool(slope > limit and persistent)}
     return slopes
 
 

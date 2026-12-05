@@ -1,7 +1,7 @@
 """Single-HWND composition overlays with premultiplied content textures."""
 
 import ctypes as C
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from ctypes import wintypes as W
 from datetime import timedelta
 from functools import lru_cache
@@ -9,9 +9,12 @@ from itertools import count
 import logging
 import math
 import os
+from pathlib import Path
 from time import monotonic
 import traceback
+import winreg
 
+import theme
 from v08_settings import TOKENS
 import windows_icons
 
@@ -492,8 +495,8 @@ class Canvas:
         self.text(x, y, size_dip, size_dip, glyph, size_dip, color, center=True, icon=True)
 
     def _shell_icon(self, x, y, size, handle):
-        if self.graphics and isinstance(handle, windows_icons.ShellIcon):
-            icon = handle.bitmap
+        icon = handle.bitmap if isinstance(handle, windows_icons.ShellIcon) else handle
+        if self.graphics and isinstance(icon, windows_icons.IconBitmap):
             left, top, target = self.px(x), self.px(y), self.px(size)
             if target <= 0:
                 return
@@ -502,7 +505,8 @@ class Canvas:
             with windows_icons.pixel_bitmap(icon.pixels_at(target), target, target) as bitmap:
                 gdip_draw_image(self.graphics, bitmap, left, top, target, target)
             return
-        self._draw_hicon(x, y, size, handle)
+        if not isinstance(handle, windows_icons.IconBitmap):
+            self._draw_hicon(x, y, size, handle)
 
     def _draw_hicon(self, x, y, size, handle):
         draw_icon(self.dc, self.px(x), self.px(y), handle, self.px(size), self.px(size), 0, None, 3)
@@ -721,44 +725,50 @@ def shadow_margin(scale):
     return round(max(max(abs(s["x"]), abs(s["y"])) + s["blur"] for s in GLASS["shadow"]) * scale)
 
 
-def software_skin(canvas, margin, width, height, radius, solid, contrast_rim):
+def software_skin(canvas, margin, width, height, radius, solid, contrast_rim, color_mode=None, *, shape=None):
     """Rasterize the material once per size/style for an UpdateLayeredWindow host."""
     scale = canvas.scale
     x = y = margin / scale
     w, h = width / scale, height / scale
-    radius = min(radius, w / 2, h / 2)
-    for layer in reversed(GLASS["shadow"]):
-        # Integrate the shadow falloff as nested AA silhouettes. The projected
-        # composition scene uses native DropShadow with the same two casters.
-        previous = 0
-        spread = math.ceil(layer["blur"] * scale)
-        for px in range(spread, -spread - 1, -1):
-            delta = px / scale
-            if min(w, h) + 2 * delta <= 0:
-                break
-            coverage = layer["color"][3] * math.erfc(2 * px / spread) / 2
-            alpha = round(255 * (coverage - previous) / (1 - previous))
-            if alpha <= 0:
-                continue
-            previous += (1 - previous) * alpha / 255
-            path = canvas.rounded_path(x + layer["x"] - delta, y + layer["y"] - delta,
-                                       w + 2 * delta, h + 2 * delta, max(1 / scale, radius + delta))
-            if path:
-                try:
-                    canvas.fill_shape(path, argb("#" + bytes(layer["color"][:3]).hex(), alpha))
-                finally:
-                    gdip_delete_path(path)
-    canvas.box(x, y, w, h, solid, radius)
-    path = canvas.rounded_path(x, y, w, h, radius)
+    radius = shape.radius(width, height, scale) / scale if shape else min(radius, w / 2, h / 2)
+    outline = lambda *bounds: shape.path(canvas, *bounds) if shape else canvas.rounded_path(*bounds)
+    with shape.shadow_clip(canvas, margin + height) if shape else nullcontext():
+        for layer in reversed(GLASS["shadow"]):
+            # Integrate the shadow falloff as nested AA silhouettes. The projected
+            # composition scene uses native DropShadow with the same two casters.
+            previous = 0
+            spread = math.ceil(layer["blur"] * scale)
+            for px in range(spread, -spread - 1, -1):
+                delta = px / scale
+                if min(w, h) + 2 * delta <= 0:
+                    break
+                coverage = layer["color"][3] * math.erfc(2 * px / spread) / 2
+                alpha = round(255 * (coverage - previous) / (1 - previous))
+                if alpha <= 0:
+                    continue
+                previous += (1 - previous) * alpha / 255
+                path = outline(x + layer["x"] - delta, y + layer["y"] - delta,
+                               w + 2 * delta, h + 2 * delta, max(1 / scale, radius + delta))
+                if path:
+                    try:
+                        canvas.fill_shape(path, argb("#" + bytes(layer["color"][:3]).hex(), alpha))
+                    finally:
+                        gdip_delete_path(path)
+    if shape is None:
+        canvas.box(x, y, w, h, solid, radius)
+    path = outline(x, y, w, h, radius)
     if not path:
         return
     try:
+        if shape:
+            canvas.fill_shape(path, argb(solid))
         if not contrast_rim:
             # Clamp the lower end to transparent, beyond the sheen's last stop.
             start, finish = W.POINT(0, margin), W.POINT(0, margin + height)
             brush = P()
-            white = "#" + bytes(GLASS["sheen"]["top"][:3]).hex()
-            colors = (D * 3)(argb(white, round(255 * GLASS["sheen"]["top"][3])), argb(white, 0), argb(white, 0))
+            sheen = theme.sheen(color_mode)
+            top, bottom = (_gradient_argb(sheen[key]) for key in ("top", "bottom"))
+            colors = (D * 3)(top, bottom, bottom)
             stops = (C.c_float * 3)(0, GLASS["sheen"]["height_fraction"], 1)
             if not gdip_gradient(C.byref(start), C.byref(finish), colors[0], colors[2], 0, C.byref(brush)):
                 try:
@@ -768,18 +778,18 @@ def software_skin(canvas, margin, width, height, radius, solid, contrast_rim):
                     gdip_delete_brush(brush)
     finally:
         gdip_delete_path(path)
-    border = GLASS["border"]
-    inset = border["width"] / 2
-    path = canvas.rounded_path(x + inset, y + inset, w - 2 * inset, h - 2 * inset, radius - inset)
+    border = theme.border(color_mode)
+    stroke_width = GLASS["border"]["width"]
+    inset = stroke_width / 2
+    path = outline(x + inset, y + inset, w - 2 * inset, h - 2 * inset, radius - inset)
     if path:
         brush, pen = P(), P()
         start, finish = W.POINT(0, margin), W.POINT(0, margin + height)
         def stop(key):
-            alpha, r, g, b = composition_color(border[key])
-            return argb(contrast_rim) if contrast_rim else argb("#" + bytes((r, g, b)).hex(), alpha)
+            return argb(contrast_rim) if contrast_rim else _gradient_argb(border[key])
         try:
             if not gdip_gradient(C.byref(start), C.byref(finish), stop("top"), stop("bottom"), 0, C.byref(brush)):
-                if not gdip_pen(brush, scale * border["width"], 2, C.byref(pen)):
+                if not gdip_pen(brush, scale * stroke_width, 2, C.byref(pen)):
                     gdip_draw_path(canvas.graphics, pen, path)
         finally:
             if pen:
@@ -787,6 +797,158 @@ def software_skin(canvas, margin, width, height, radius, solid, contrast_rim):
             if brush:
                 gdip_delete_brush(brush)
             gdip_delete_path(path)
+
+
+def _gradient_argb(rgba):
+    alpha, r, g, b = composition_color(rgba)
+    return argb("#" + bytes((r, g, b)).hex(), alpha)
+
+
+def _current_wallpaper():
+    path = C.create_unicode_buffer(32768)
+    spi = bind(user, "SystemParametersInfoW", BOOL, U, U, P, U)
+    if spi(0x73, len(path), path, 0):  # SPI_GETDESKWALLPAPER
+        return path.value
+    return None
+
+
+@lru_cache(maxsize=1)
+def _wallpaper_source():
+    def desktop_value(name, default, subkey=r"Control Panel\Desktop"):
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as key:
+                return winreg.QueryValueEx(key, name)[0]
+        except OSError:
+            return default
+
+    active_path = _current_wallpaper()
+    current = Path(active_path) if active_path else None
+    original = desktop_value("WallPaper", "")
+    appdata = os.environ.get("APPDATA")
+    transcoded = Path(appdata) / "Microsoft/Windows/Themes/TranscodedWallpaper" if appdata else None
+    style = "tile" if desktop_value("TileWallpaper", "0") == "1" else desktop_value("WallpaperStyle", "0")
+    # The legacy registry value can refer to the previous static picture
+    # during a slideshow or Spotlight session. Spotlight also reuses paths
+    # while replacing the decoded image in the current theme.
+    background = desktop_value("BackgroundType", None,
+                               r"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers")
+    candidates = (transcoded, current) if background == 3 else (current, transcoded)
+    for path in (*candidates, Path(original) if original else None):
+        if path is not None:
+            try:
+                sample = _wallpaper_bitmap(path, path.stat().st_mtime_ns)
+            except OSError:
+                continue
+            if sample is not None:
+                return style, sample
+    return style, None
+
+
+@lru_cache(maxsize=2)
+def _wallpaper_bitmap(path, mtime):
+    """Decode and downsample each wallpaper file once per modification."""
+    if not gdiplus_ready():
+        return None
+    image = P()
+    if bind(gdiplus, "GdipLoadImageFromFile", I, W.LPCWSTR, C.POINTER(P))(str(path), C.byref(image)):
+        return None
+    try:
+        w, h = U(), U()
+        for axis, value in (("Width", w), ("Height", h)):
+            if bind(gdiplus, f"GdipGetImage{axis}", I, P, C.POINTER(U))(image, C.byref(value)) or not value.value:
+                return None
+        factor = min(1, 192 / max(w.value, h.value))
+        width, height = max(1, round(w.value * factor)), max(1, round(h.value * factor))
+        canvas = ContentCanvas(None, 1, width, height)
+        try:
+            bind(gdiplus, "GdipSetInterpolationMode", I, P, I)(canvas.graphics, 7)
+            if gdip_draw_image(canvas.graphics, image, 0, 0, width, height):
+                return None
+            bind(gdiplus, "GdipFlush", I, P, I)(canvas.graphics, 1)
+            return w.value, h.value, width, height, bytes(canvas.pixels)
+        finally:
+            canvas.close()
+    finally:
+        gdip_delete_image(image)
+
+
+def invalidate_wallpaper():
+    _wallpaper_bitmap.cache_clear()
+    _wallpaper_source.cache_clear()
+    _wallpaper_luma.cache_clear()
+
+
+def _wallpaper_weights(start, end, size, count, tiled):
+    """Return the number of covered screen pixels represented by each sample."""
+    def covered(first, last, point):
+        if tiled:
+            repeats, within = divmod(point, size)
+            return repeats * (last - first) + min(max(0, within - first), last - first)
+        return min(max(0, point - first), last - first)
+
+    step = size / count
+    return [covered(i * step, (i + 1) * step, end) - covered(i * step, (i + 1) * step, start)
+            for i in range(count)]
+
+
+@lru_cache(maxsize=128)
+def _wallpaper_luma(position, color_mode=None):
+    style, sample = _wallpaper_source()
+    if sample is None:
+        return None
+    x, y, width, height = position
+    if width <= 0 or height <= 0:
+        return None
+    monitor = monitor_at(W.POINT(x + width // 2, y + height // 2), 0)
+    if not monitor:
+        return None
+    info = Monitor(C.sizeof(Monitor))
+    if not get_monitor(monitor, C.byref(info)):
+        return None
+    rect = info.monitor
+    left, top, w, h = rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
+    if style == "22":  # Span the virtual desktop.
+        metric = bind(user, "GetSystemMetrics", I, I)
+        left, top, w, h = (metric(i) for i in (76, 77, 78, 79))
+    iw, ih, columns, rows, pixels = sample
+    if style == "2":  # Stretch.
+        image_w, image_h = w, h
+    elif style in ("6", "10", "22"):  # Fit, fill, span.
+        factor = (min if style == "6" else max)(w / iw, h / ih)
+        image_w, image_h = iw * factor, ih * factor
+    else:
+        image_w, image_h = iw, ih
+    tiled = style == "tile"
+    if not tiled:
+        left += (w - image_w) / 2
+        top += (h - image_h) / 2
+    horizontal = _wallpaper_weights(x - left, x + width - left, image_w, columns, tiled)
+    vertical = _wallpaper_weights(y - top, y + height - top, image_h, rows, tiled)
+    coverage = sum(horizontal) * sum(vertical)
+    total = width * height
+    covered_columns = [(col, dx) for col, dx in enumerate(horizontal) if dx]
+    outside = max(0, total - coverage)
+
+    def region():
+        for row, dy in enumerate(vertical):
+            if dy:
+                for col, dx in covered_columns:
+                    offset = 4 * (row * columns + col)
+                    b, g, r = pixels[offset:offset + 3]
+                    yield (r, g, b), dx * dy
+
+        if outside > .001:
+            colorref = bind(user, "GetSysColor", D, I)(1)  # COLOR_BACKGROUND
+            yield (colorref & 255, colorref >> 8 & 255, colorref >> 16 & 255), outside
+
+    if color_mode:
+        # Bound each encoded channel before mixing the tint. Grey with the
+        # same WCAG luminance as a saturated pixel can predict a brighter
+        # composited background than the actual pixel in Light mode.
+        extreme = min if color_mode == "light" else max
+        return theme._LINEAR[extreme(extreme(rgb) for rgb, _ in region())]
+    light = sum(theme._luminance(rgb) * area for rgb, area in region())
+    return min(1, max(0, light / total))
 
 
 def layered_bitmap(hwnd, dc, pixels, w, h):
@@ -832,6 +994,14 @@ def _check(hr):
         raise OSError(f"Composition HRESULT 0x{hr & 0xffffffff:08x}")
 
 
+class _SizeF(C.Structure):
+    _fields_ = [("w", C.c_float), ("h", C.c_float)]
+
+
+class _MappedSubresource(C.Structure):
+    _fields_ = [("data", P), ("row_pitch", U), ("depth_pitch", U)]
+
+
 class _CompositionDevice:
     """One UI-thread compositor and D3D device shared by all overlay targets."""
 
@@ -845,6 +1015,7 @@ class _CompositionDevice:
         self.controller = None if DispatcherQueue.get_for_current_thread() else create_dispatcher_queue_controller()
         self.compositor = compositor = Compositor()
         self.device, self.context, self.graphics = P(), P(), P()
+        self.upload_texture, self.upload_size = P(), (0, 0)
         interop = as_interface(compositor, UUID("25297d5c-3ad4-4c9c-b5cf-e36a38512330"))
         comp = interface_pointer(interop)
         create_device = bind(C.windll.d3d11, "D3D11CreateDevice", I,
@@ -858,10 +1029,46 @@ class _CompositionDevice:
             self.close()
             raise
 
+    def copy_content(self, target, offset, pixels, w, h):
+        # UpdateSubresource lets the driver queue new temporary upload storage
+        # for every frame. A single CPU-writable staging texture bounds that
+        # storage across all overlays and waits for its prior copy before reuse.
+        width, height = self.upload_size
+        if w > width or h > height:
+            width = max(width, (w + 63) // 64 * 64)
+            height = max(height, (h + 63) // 64 * 64)
+            # D3D11_TEXTURE2D_DESC: one BGRA8 mip, staging usage, CPU write access.
+            desc = (U * 11)(width, height, 1, 1, 87, 1, 0, 3, 0, 0x10000, 0)
+            texture = P()
+            _check(com_call(self.device, 5, I, P, P, C.POINTER(P))(
+                self.device, desc, None, C.byref(texture)))
+            _release_com(self.upload_texture)
+            self.upload_texture, self.upload_size = texture, (width, height)
+
+        context, texture = self.context, self.upload_texture
+        mapped = _MappedSubresource()
+        _check(com_call(context, 14, I, P, U, I, U, C.POINTER(_MappedSubresource))(  # Map (WRITE)
+            context, texture, 0, 2, 0, C.byref(mapped)))
+        try:
+            pitch = w * 4
+            source = C.cast(pixels, P).value
+            if pitch == mapped.row_pitch:
+                C.memmove(mapped.data, source, h * pitch)
+            else:
+                for row in range(h):
+                    C.memmove(mapped.data + row * mapped.row_pitch, source + row * pitch, pitch)
+        finally:
+            com_call(context, 15, None, P, U)(context, texture, 0)  # Unmap
+
+        box = (U * 6)(0, 0, 0, w, h, 1)
+        com_call(context, 46, None, P, U, U, U, U, P, U, P)(  # CopySubresourceRegion
+            context, target, 0, offset.x, offset.y, 0, texture, 0, box)
+
     def close(self):
-        for key in ("graphics", "context", "device"):
+        for key in ("upload_texture", "graphics", "context", "device"):
             _release_com(getattr(self, key))
             setattr(self, key, P())
+        self.upload_size = (0, 0)
 
 
 class _ContentTexture:
@@ -873,17 +1080,26 @@ class _ContentTexture:
         self.brush_abi = as_interface(brush, UUID("ad016d79-1e4c-4c0d-9c29-83338c87c162"))
         self.brush = interface_pointer(self.brush_abi)
         self.drawing, self.pending_source, self.size = P(), P(), None
+        self.uploaded_pixels = None
 
-    def resize(self, w, h):
+    def resize(self, w, h, *, in_place=False):
         if self.size == (w, h):
             return
-        class SizeF(C.Structure):
-            _fields_ = [("w", C.c_float), ("h", C.c_float)]
 
+        if in_place and self.drawing:
+            # ICompositionDrawingSurfaceInterop::Resize keeps the existing
+            # brush source and drawing interface across successive morph frames.
+            _check(com_call(self.drawing, 5, I, W.SIZE)(self.drawing, W.SIZE(w, h)))
+        else:
+            self.replace_surface(w, h)
+        self.size = (w, h)
+        self.uploaded_pixels = None
+
+    def replace_surface(self, w, h):
         surface = P()
         # ICompositionGraphicsDevice.CreateDrawingSurface, BGRA8 / premultiplied
-        _check(com_call(self.device.graphics, 6, I, SizeF, I, I, C.POINTER(P))(
-            self.device.graphics, SizeF(w, h), 87, 1, C.byref(surface)))
+        _check(com_call(self.device.graphics, 6, I, _SizeF, I, I, C.POINTER(P))(
+            self.device.graphics, _SizeF(w, h), 87, 1, C.byref(surface)))
         try:
             source = _query(surface, "1527540d-42c7-47a6-a408-668f79a90dfb")
             try:
@@ -895,7 +1111,7 @@ class _ContentTexture:
             _release_com(surface)
         _release_com(self.drawing)
         _release_com(self.pending_source)
-        self.drawing, self.pending_source, self.size = drawing, source, (w, h)
+        self.drawing, self.pending_source = drawing, source
 
     def publish(self):
         if self.pending_source:
@@ -904,18 +1120,24 @@ class _ContentTexture:
             self.pending_source = P()
 
     def upload(self, pixels, w, h, *, defer_texture=False):
-        self.resize(w, h)
-        texture, offset = P(), W.POINT()
-        # ICompositionDrawingSurfaceInterop.BeginDraw can return an atlas offset.
-        _check(com_call(self.drawing, 3, I, P, P, C.POINTER(P), C.POINTER(W.POINT))(
-            self.drawing, None, _iid("6f15aaf2-d208-4e89-9ab4-489535d34f9c"), C.byref(texture), C.byref(offset)))
-        try:
-            box = (U * 6)(offset.x, offset.y, 0, offset.x + w, offset.y + h, 1)
-            com_call(self.device.context, 48, None, P, U, P, P, U, U)(  # UpdateSubresource
-                self.device.context, texture, 0, box, pixels, w * 4, 0)
-        finally:
-            _release_com(texture)
-            _check(com_call(self.drawing, 4, I)(self.drawing))
+        # A deferred widget resize keeps the old brush source visible until
+        # the caller has applied the new host geometry and calls publish().
+        self.resize(w, h, in_place=not defer_texture)
+        frame = C.string_at(pixels, w * h * 4)
+        # A repaint can update hit targets or host geometry with identical pixels.
+        # Keep only the last successful upload for this drawing surface.
+        if self.uploaded_pixels != frame:
+            self.uploaded_pixels = None
+            texture, offset = P(), W.POINT()
+            # ICompositionDrawingSurfaceInterop.BeginDraw can return an atlas offset.
+            _check(com_call(self.drawing, 3, I, P, P, C.POINTER(P), C.POINTER(W.POINT))(
+                self.drawing, None, _iid("6f15aaf2-d208-4e89-9ab4-489535d34f9c"), C.byref(texture), C.byref(offset)))
+            try:
+                self.device.copy_content(texture, offset, frame, w, h)
+            finally:
+                _release_com(texture)
+                _check(com_call(self.drawing, 4, I)(self.drawing))
+            self.uploaded_pixels = frame
         if not defer_texture:
             self.publish()
 
@@ -923,6 +1145,7 @@ class _ContentTexture:
         _release_com(self.drawing)
         _release_com(self.pending_source)
         self.drawing, self.pending_source = P(), P()
+        self.uploaded_pixels = None
         self.brush_abi = None
 
 
@@ -1153,6 +1376,7 @@ class Surface(_Window):
     _device = None
     _hide_ids = count(1)
     _hide_complete = 0x8052
+    card_shape = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1166,6 +1390,9 @@ class Surface(_Window):
         self.ink = None
         self.renderer_error = None
         self.skin = None
+        self.adapt_tint = False
+        self.chart_contrast = self.role == "widget"
+        self.tint_color = None
         self.lifted = self.pressing = False
         try:
             from winrt.windows.ui.composition.interop import create_desktop_window_target
@@ -1189,7 +1416,7 @@ class Surface(_Window):
             self.tint.brush = c.create_color_brush()
             self.card.children.insert_at_top(self.tint)
             self.sheen = c.create_sprite_visual()
-            self.sheen.brush = self.gradient(GLASS["sheen"])
+            self.sheen.brush = self.gradient(theme.sheen())
             self.card.children.insert_at_top(self.sheen)
 
             self.mask = c.create_shape_visual()
@@ -1212,7 +1439,7 @@ class Surface(_Window):
             self.rim = c.create_shape_visual()
             self.rim_geometry = c.create_rounded_rectangle_geometry()
             self.stroke = c.create_sprite_shape(self.rim_geometry)
-            self.stroke.stroke_brush = self.gradient(GLASS["border"])
+            self.stroke.stroke_brush = self.gradient(theme.border())
             self.rim.shapes.append(self.stroke)
             self.card.children.insert_at_top(self.rim)
 
@@ -1252,10 +1479,13 @@ class Surface(_Window):
         style = get_style(self.hwnd, -20)
         set_style(self.hwnd, -20, (style & ~self.extra_style) | 0x80000)  # WS_EX_LAYERED
 
-    def style(self, tint, opacity, radius, solid, reason=None, contrast_rim=None):
-        value = tint, opacity, radius, solid, reason, contrast_rim
+    def style(self, tint, opacity, radius, solid, reason=None, contrast_rim=None, color_mode=None):
+        color_mode = color_mode or theme.mode()
+        value = tint, opacity, radius, solid, reason, contrast_rim, color_mode
         if value == self.appearance:
+            self.update_tint(self.position)
             return
+        radius_changed = self.appearance is not None and self.radius != radius
         self.appearance = value
         self.prepared = False
         self.radius, self.skin = radius, None
@@ -1271,15 +1501,39 @@ class Surface(_Window):
         if self.target:
             try:
                 self.card.brush = self.live if self.glass else self.compositor.create_color_brush((255, *bytes.fromhex(solid[1:])))
-                self.tint.brush = self.compositor.create_color_brush((round(255 * opacity / 100), *bytes.fromhex(tint[1:])))
                 self.tint.is_visible = self.glass
                 self.stroke.stroke_brush = (self.compositor.create_color_brush((255, *bytes.fromhex(contrast_rim[1:])))
-                                            if contrast_rim else self.gradient(GLASS["border"]))
+                                            if contrast_rim else self.gradient(theme.border(color_mode)))
+                self.sheen.brush = self.gradient(theme.sheen(color_mode))
                 self.sheen.is_visible = not contrast_rim
+                if radius_changed and self.card_pixels:
+                    self.resize_scene(*self.card_pixels)
             except OSError as error:
                 self.recover_composition(error)
                 return
+        self.update_tint(self.position)
         self.redraw()
+
+    def update_tint(self, position):
+        if not self.glass or not self.target:
+            return
+        tint, opacity, _, _, _, _, color_mode = self.appearance
+        base = opacity / 100
+        backdrop = None
+        if self.adapt_tint and position is not None:
+            backdrop = _wallpaper_luma(position, color_mode)
+            if backdrop is None:
+                backdrop = 0 if color_mode == "light" else 1
+        rgb, alpha = theme.glass_brush(self.role, backdrop, color_mode, tint=tint, base=base,
+                                       charts=self.chart_contrast)
+        color = (alpha, *rgb)
+        if self.tint_color != color:
+            try:
+                self.tint.brush = self.compositor.create_color_brush(color)
+            except OSError as error:
+                self.recover_composition(error)
+            else:
+                self.tint_color = color
 
     def recover_composition(self, error):
         style, self.appearance = self.appearance, None
@@ -1327,12 +1581,14 @@ class Surface(_Window):
             self._pending_placements = None
 
     def place(self, x, y, w, h, scale, topmost):
+        scale = surface_scale(scale)
+        size = round(w * scale), round(h * scale)
+        position = x, y, *size
+        self.update_tint(position)
         if self._pending_placements is not None:
             self.prepare(w, h, scale)
             self._pending_placements.append((self, (x, y, w, h, scale, topmost)))
             return
-        scale = surface_scale(scale)
-        size = round(w * scale), round(h * scale)
         new_size = self.card_pixels != (size, scale)
         first_frame = new_size or not self.visible
         live_widget = self.visible and self.role == "widget"
@@ -1340,9 +1596,10 @@ class Surface(_Window):
             self.prepare(w, h, scale, defer_scene=live_widget)
         bounds = x - self.margin, y - self.margin, size[0] + 2 * self.margin, size[1] + 2 * self.margin, scale, topmost
         moved = self.bounds != bounds
-        self.position = x, y, *size
+        self.position = position
         if not self.visible:
             self.cancel_hide()
+            # Queue the fade with the first shown frame, before the overlay commit.
             self.fade(True)
         if moved or not self.visible:
             resize = not self.bounds or self.bounds[2:4] != bounds[2:4]
@@ -1388,12 +1645,15 @@ class Surface(_Window):
         self.geometry.corner_radius = (radius, radius)
         self.rim_geometry.size = (width - border, height - border)
         self.rim_geometry.offset = (border / 2, border / 2)
-        self.rim_geometry.corner_radius = (radius - border / 2, radius - border / 2)
+        inner_radius = max(0, radius - border / 2)
+        self.rim_geometry.corner_radius = (inner_radius, inner_radius)
         self.stroke.stroke_thickness = border
         for caster, shadow, layer in self.casters:
             caster.offset, caster.size = origin, size
             shadow.blur_radius = layer["blur"] * scale
             shadow.offset = (layer["x"] * scale, layer["y"] * scale, 0)
+        if self.card_shape is not None:
+            self.card_shape.resize_scene(self, size, scale)
 
     def transform(self, key, value):
         if not self.target:
@@ -1430,9 +1690,13 @@ class Surface(_Window):
         if self.position and msg == 0x84:  # WM_NCHITTEST, screen coordinates
             x, y, w, h = self.position
             px, py = C.c_short(lp & 65535).value - x, C.c_short((lp >> 16) & 65535).value - y
-            r = min(self.radius * self.scale, w / 2, h / 2)
-            dx, dy = max(r - px, 0, px - (w - r)), max(r - py, 0, py - (h - r))
-            if dx * dx + dy * dy > r * r:
+            if self.card_shape is None:
+                r = min(self.radius * self.scale, w / 2, h / 2)
+                dx, dy = max(r - px, 0, px - (w - r)), max(r - py, 0, py - (h - r))
+                inside = dx * dx + dy * dy <= r * r
+            else:
+                inside = self.card_shape.contains(w, h, self.scale, px, py)
+            if not inside:
                 return -1  # HTTRANSPARENT in the shadow gutter and cut-away corners
         if self.position and msg in (0x200, 0x201, 0x202, 0x205):
             x = C.c_short(lp & 65535).value - self.margin
@@ -1497,14 +1761,20 @@ class Surface(_Window):
         frame = ContentCanvas(face.dc, self.scale, width, height)
         try:
             if self.skin is None or self.skin[0] != self.card_pixels:
-                software_skin(frame, m, w, h, self.radius, self.appearance[3], self.appearance[5])
+                software_skin(frame, m, w, h, self.radius, self.appearance[3], self.appearance[5],
+                              self.appearance[6], shape=self.card_shape)
                 bind(gdiplus, "GdipFlush", I, P, I)(frame.graphics, 1)
                 self.skin = self.card_pixels, bytes(frame.pixels)
             else:
                 C.memmove(frame.pixels, self.skin[1], len(frame.pixels))
             # A translated texture brush clips content against the same AA
             # silhouette as the material, including during a resize.
-            path = frame.rounded_path(m / self.scale, m / self.scale, w / self.scale, h / self.scale, self.radius)
+            x, y, width_dip, height_dip = (value / self.scale for value in (m, m, w, h))
+            if self.card_shape is None:
+                path = frame.rounded_path(x, y, width_dip, height_dip, self.radius)
+            else:
+                radius = self.card_shape.radius(w, h, self.scale) / self.scale
+                path = self.card_shape.path(frame, x, y, width_dip, height_dip, radius)
             brush = P()
             try:
                 if path and not bind(gdiplus, "GdipCreateTexture", I, P, I, C.POINTER(P))(
@@ -1524,7 +1794,12 @@ class Surface(_Window):
     def fade(self, opening):
         if not self.target:
             return 0
-        duration = motion_ms("open_close_ms", self.animation_speed)
+        speed = self.animation_speed
+        # Give Clock open room for the compositor's first and last display samples.
+        if opening and self.title == "GlassDesk Clock":
+            duration = round(150 * 100 / speed) if speed else 0
+        else:
+            duration = motion_ms("open_close_ms", speed)
         factor = 1 if opening else MOTION["press_scale"]
         scale = (factor, factor, 1)
         if not duration:

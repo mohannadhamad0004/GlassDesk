@@ -139,6 +139,7 @@ class AppearanceTests(unittest.TestCase):
             with patch("settings_qt.store.broadcast_settings_changed"):
                 window.show()
                 QTest.qWait(100)
+                click(item("advancedSettings"))
                 tint = item("tint")
                 self.assertFalse(tint.property("checked"))
                 palette = item("theme")

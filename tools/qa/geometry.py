@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import runpy
 import sys
+import time
 from struct import pack
 from zlib import compress
 
@@ -23,6 +24,17 @@ def project_box(offset, size, visuals):
     return [x, y, width, height]
 
 
+def rgba(color, opacity=255):
+    if isinstance(color, str):
+        return (*bytes.fromhex(color.removeprefix("#")), opacity / 255)
+    return tuple(color)
+
+
+def dock_text_format(style, size=None, weight=None):
+    return (style["size"] if size is None else size,
+            style["weight"] if weight is None else weight)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("worktree", type=Path)
@@ -36,7 +48,12 @@ def main():
     parser.add_argument("--media-art", type=Path)
     parser.add_argument("--positions-only", action="store_true")
     parser.add_argument("--soak-events", type=Path)
+    parser.add_argument("--contrast", action="store_true")
+    parser.add_argument("--wallpaper-palette", action="store_true")
     args = parser.parse_args()
+    if args.soak_events:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from tools.qa.soak_v3 import service
     source = args.worktree / "src"
     sys.path.insert(0, str(source))
     import v08
@@ -47,39 +64,74 @@ def main():
     import v09_search as search
     import v08_widgets as widgets
 
+    contrast_window = None
+    contrast_revision = 0
+
+    def hide_ink(canvas):
+        return contrast_window is not None and getattr(canvas, "qa_hwnd", None) == contrast_window
+
     widget_text = widgets._widget_text
 
     def observe_widget_text(canvas, bounds, value, size, weight, role, **kwargs):
         if hasattr(canvas, "qa_type") and value and min(bounds[2:]) > 0:
+            ink, alpha = kwargs.get("ink") or widgets._ink(role)
             if kwargs.get("icon"):
-                canvas.qa_glyph(bounds, value, size, kwargs.get("center", False))
+                canvas.qa_glyph(bounds, value, size, kwargs.get("center", False), rgba(ink, alpha))
             else:
-                canvas.qa_line(bounds, value, size, weight)
+                canvas.qa_line(bounds, value, size, weight, rgba(ink, alpha))
                 if args.review:
-                    _, alpha = kwargs.get("ink") or widgets._ink(role)
                     canvas.qa_type.append(dict(value=value, size=size, weight=weight, role=role,
                                                alpha=alpha / 255, tabular=kwargs.get("tabular", False)))
-        return widget_text(canvas, bounds, value, size, weight, role, **kwargs)
+        if not hide_ink(canvas):
+            return widget_text(canvas, bounds, value, size, weight, role, **kwargs)
 
     widgets._widget_text = island._widget_text = search._widget_text = observe_widget_text
 
     dock_text = dock.paint_text
 
-    def observe_dock_text(canvas, bounds, value, role, color, center=False, icon=False, size=None):
+    def observe_dock_text(canvas, bounds, value, role, color, center=False, icon=False, size=None, **kwargs):
         if hasattr(canvas, "qa_type") and value and min(bounds[2:]) > 0:
             style = dock.TYPE[role]
-            actual_size = style["size"] if size is None else size
+            actual_size, actual_weight = dock_text_format(style, size, kwargs.get("weight"))
             if icon:
-                canvas.qa_glyph(bounds, value, actual_size, center)
+                canvas.qa_glyph(bounds, value, actual_size, center, rgba(color))
             else:
-                canvas.qa_line(bounds, value, actual_size, style["weight"])
+                canvas.qa_line(bounds, value, actual_size, actual_weight, rgba(color))
                 if args.review:
                     _, alpha = dock.token_color(color)
-                    canvas.qa_type.append(dict(value=value, size=actual_size, weight=style["weight"], role=role,
+                    canvas.qa_type.append(dict(value=value, size=actual_size, weight=actual_weight, role=role,
                                                alpha=alpha / 255, tabular=False))
-        return dock_text(canvas, bounds, value, role, color, center, icon, size)
+        if not hide_ink(canvas):
+            return dock_text(canvas, bounds, value, role, color, center, icon, size, **kwargs)
 
     dock.paint_text = observe_dock_text
+
+    if args.contrast:
+        sparkline = widgets._sparkline
+        paint_prompt = search.SearchPanel.paint_prompt
+        client_to_screen = native.bind(native.user, "ClientToScreen", native.BOOL, native.P,
+                                      native.C.POINTER(native.W.POINT))
+
+        def observe_sparkline(canvas, bounds, values, color):
+            x, y, width, height = map(canvas.px, bounds)
+            if width > 0 and height > 0 and any(value is not None for value in values):
+                canvas.qa_charts.append([x - 2, y - 2, width + 4, height + 4, color])
+            if not hide_ink(canvas):
+                return sparkline(canvas, bounds, values, color)
+            draw_path, plate = native.gdip_draw_path, canvas.plate
+            try:
+                native.gdip_draw_path = canvas.plate = lambda *_args, **_kwargs: 0
+                return sparkline(canvas, bounds, values, color)
+            finally:
+                native.gdip_draw_path = draw_path
+                canvas.plate = plate
+
+        def observe_prompt(panel, hwnd, dc):
+            if contrast_window != panel.surface.hwnd:
+                return paint_prompt(panel, hwnd, dc)
+
+        widgets._sparkline = observe_sparkline
+        search.SearchPanel.paint_prompt = observe_prompt
 
     if args.media_art:
         artwork = args.media_art.read_bytes()
@@ -172,8 +224,10 @@ def main():
             nonlocal opened_menu
             opened_menu = menu
             frame = sys._getframe(1)
-            source = ("tray" if frame.f_globals.get("__name__") in {"desktop_tray", "v08"} else
-                      "widget" if frame.f_back.f_globals.get("__name__") == "v08_widgets" else "dock")
+            caller = frame.f_globals.get("__name__")
+            parent = frame.f_back.f_globals.get("__name__")
+            source = ("tray" if {caller, parent} & {"desktop_tray", "v08"} else
+                      "widget" if parent == "v08_widgets" else "dock")
             with args.menu_log.open("a", encoding="utf-8") as destination:
                 destination.write(json.dumps({"source": source, "items": menu_items(menu)}) + "\n")
             return popup(menu, *values, **kwargs)
@@ -205,34 +259,41 @@ def main():
             icons, lines = [], []
             draw_text, shell_icon = canvas.text, canvas._shell_icon
 
-            def glyph(bounds, value, size, center):
+            def glyph(bounds, value, size, center, color):
                 x, y, w, h = map(canvas.px, bounds)
                 em = canvas.px(size)
                 icons.append(("glyph", x + (w - em) // 2 if center else x,
-                              y + (h - em) // 2, em, em, value, em))
+                              y + (h - em) // 2, em, em, value, em)
+                             + ((color,) if args.contrast else ()))
 
-            def line(bounds, value, size, weight):
+            def line(bounds, value, size, weight, color):
                 if value and min(bounds[2:]) > 0:
-                    lines.append((*map(canvas.px, bounds), str(value), canvas.px(size), weight))
+                    lines.append((*map(canvas.px, bounds), str(value), canvas.px(size), weight)
+                                 + ((color,) if args.contrast else ()))
 
             def text(x, y, w, h, value, size, color, weight=400, center=False, icon=False):
                 if icon:
-                    glyph((x, y, w, h), value, size, center)
+                    glyph((x, y, w, h), value, size, center, rgba(color))
                 else:
-                    line((x, y, w, h), value, size, weight)
-                return draw_text(x, y, w, h, value, size, color, weight, center, icon)
+                    line((x, y, w, h), value, size, weight, rgba(color))
+                if not hide_ink(canvas):
+                    return draw_text(x, y, w, h, value, size, color, weight, center, icon)
 
             def shell(x, y, size, handle):
                 icons.append(("shell", *map(canvas.px, (x, y, size, size)), None,
                               canvas.px(size), icon_source(handle)))
-                return shell_icon(x, y, size, handle)
+                if not hide_ink(canvas):
+                    return shell_icon(x, y, size, handle)
 
             canvas.text, canvas._shell_icon = text, shell
             canvas.qa_type, canvas.qa_glyph, canvas.qa_line = [], glyph, line
+            canvas.qa_hwnd = current.hwnd
+            canvas.qa_charts = []
             try:
                 render(current, canvas)
                 current.qa_icons = list(dict.fromkeys(icons))
                 current.qa_lines = list(dict.fromkeys(lines))
+                current.qa_charts = canvas.qa_charts
                 if args.review:
                     current.qa_type = canvas.qa_type
                     native.bind(native.gdiplus, "GdipFlush", native.I, native.P, native.I)(canvas.graphics, 1)
@@ -248,8 +309,8 @@ def main():
                     except PermissionError:
                         pass
             finally:
-                canvas.text, canvas._shell_icon = draw_text, shell
-                del canvas.qa_type, canvas.qa_glyph, canvas.qa_line
+                canvas.text, canvas._shell_icon = draw_text, shell_icon
+                del canvas.qa_type, canvas.qa_glyph, canvas.qa_line, canvas.qa_hwnd, canvas.qa_charts
 
         make_surface(surface, title, observe, *values, **kwargs)
 
@@ -262,6 +323,7 @@ def main():
         def __init__(self, root, *values):
             super().__init__(root, *values)
             self.last_update = None
+            self.wallpaper_palette = None
             self.publish_geometry()
             if args.show_settings:
                 root.after_idle(self.keep_settings_visible)
@@ -273,6 +335,24 @@ def main():
                 prefs.attributes("-topmost", True)
 
         def publish_geometry(self):
+            nonlocal contrast_revision, contrast_window
+            if args.soak_events:
+                service(self, args.geometry)
+            request = args.geometry.with_suffix(".contrast")
+            if args.contrast and request.is_file():
+                revision, hwnd, hidden = json.loads(request.read_text(encoding="utf-8"))
+                request.unlink()
+                contrast_window = hwnd if hidden else None
+                for surface in self.surfaces:
+                    if surface.hwnd == hwnd and surface.visible:
+                        surface.redraw()
+                        native.update_window(hwnd)
+                        panel = self.search_panel
+                        if panel and panel.surface.hwnd == hwnd and panel.edit:
+                            native.invalidate(panel.edit, None, True)
+                            native.update_window(panel.edit)
+                        contrast_revision = revision
+                        break
             if args.menu_log:
                 selection = args.menu_log.with_suffix(".selection")
                 if opened_menu is not None and selection.is_file():
@@ -315,12 +395,41 @@ def main():
                                     if surface.role != "search" else []}
                 for surface in self.surfaces if surface.visible and surface.position
             }
+            if args.contrast:
+                for surface in self.surfaces:
+                    if (row := current.get(str(surface.hwnd))) is None:
+                        continue
+                    row["contrast_revision"] = contrast_revision
+                    row["charts"] = getattr(surface, "qa_charts", [])
+                    if surface.role == "dock":
+                        row["tint_argb"] = surface.tint_color
+                panel = self.search_panel
+                if panel and panel.edit and (row := current.get(str(panel.surface.hwnd))):
+                    row.update(edit=panel.edit, query=panel.query)
+                if panel and panel.edit and not panel.query and (row := current.get(str(panel.surface.hwnd))):
+                    rect, origin = native.W.RECT(), native.W.POINT()
+                    panel.send(panel.edit, 0xB2, 0, native.C.addressof(rect))  # EM_GETRECT
+                    if client_to_screen(panel.edit, native.C.byref(origin)):
+                        x, y = row["position"][:2]
+                        body = search.TYPE["body"]
+                        row["prompt"] = [
+                            origin.x + rect.left - x, origin.y + rect.top - y,
+                            rect.right - rect.left, rect.bottom - rect.top, search.PROMPT,
+                            round(body["size"] * row["scale"]), body["weight"], rgba(panel.edit_ink("label"))]
+            if args.wallpaper_palette and (row := current.get(str(self.island.hwnd))):
+                import theme
+                palette = [self.colors["solid"], self.colors["accent"], theme.mode(),
+                           self.cfg["match_wallpaper_overrides"]]
+                if self.wallpaper_palette is None or self.wallpaper_palette[:4] != palette:
+                    self.wallpaper_palette = [*palette, time.perf_counter()]
+                row["qa_wallpaper"] = self.wallpaper_palette
+                row["qa_wallpaper_surface_tint"] = self.island.appearance[0]
             if args.media_art and (row := current.get(str(self.island.hwnd))):
                 row["artwork"] = bool(self.island_controller.media.art.image)
-            if self.search_panel and (search := current.get(str(self.search_panel.surface.hwnd))):
+            if self.search_panel and (search_row := current.get(str(self.search_panel.surface.hwnd))):
                 panel = self.search_panel
-                search.update(result_count=len(panel.results), offset=panel.offset,
-                              busy=bool(panel.loading or panel.icon_jobs))
+                search_row.update(result_count=len(panel.results), offset=panel.offset,
+                                  busy=bool(panel.loading or panel.icon_jobs))
             if args.soak_events:
                 panel = self.search_panel
                 for surface in self.surfaces:

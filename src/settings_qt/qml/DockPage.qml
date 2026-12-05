@@ -21,6 +21,7 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "%1 pinned".arg(preferences.values.shortcuts.length)
+            descriptionKey: "managePins"
             divider: false
             SettingsButton {
                 objectName: "managePins"
@@ -29,6 +30,7 @@ PageLayout {
             }
             SettingsButton {
                 objectName: "reviewPins"
+                Accessible.description: preferences.descriptions.reviewPins
                 text: "Review similar pins…"
                 onClicked: manager.review()
             }

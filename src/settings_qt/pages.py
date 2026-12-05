@@ -1,4 +1,4 @@
-﻿"""Control schema for the five Settings pages and their compound values."""
+﻿"""Control schema and descriptions for the Settings pages."""
 
 from pathlib import Path
 import re
@@ -21,11 +21,84 @@ WIDGET_LIMITS = {"width": (156, 480), "height": (100, 420)}
 APPEARANCE_KEYS = (
     "appearance", "material", "intensity", "opacity", "radius", "theme", "tint",
     "dock_thickness", "dock_icon", "dock_spacing", "dock_transparency", "role_tint",
+    "match_wallpaper", "match_wallpaper_overrides",
 )
+
+DESCRIPTIONS = {
+    "clear": "Let the desktop show through.",
+    "frosted": "Soften the backdrop with a cool tint.",
+    "minimal": "Use a clean finish with motion off.",
+    "vibrant": "Give the glass a richer violet tint.",
+    "wallpaper": "Use colors inspired by your wallpaper.",
+    "wallpaperLegacy": "Requires a GlassDesk v3 settings profile.",
+    "transparency": "Let more of the wallpaper show through the glass.",
+    "roundness": "Adjust how rounded the glass corners are.",
+    "size": "Adjust the thickness of the dock.",
+    "material": "Choose the material behind the overlays.",
+    "opacity": "Control how much of the desktop shows through the tint.",
+    "intensity": "Adjust the strength of the glass tint.",
+    "radius": "Set the corner radius of the glass.",
+    "appearance": "Follow Windows or choose light or dark colors.",
+    "theme": "Choose a preset tint and accent.",
+    "tint": "Use your own tint color in place of the palette tint.",
+    "animation_speed": "Adjust how quickly animations play.",
+    "stackOrder": "Move the stack along the dock or edit its members.",
+    "stackMemberOrder": "Move within the fan or return this pin to the dock.",
+    "dock_thickness": "Set the depth of the dock from its screen edge.",
+    "dock_icon": "Set the size of icons in the dock.",
+    "dock_spacing": "Set the gap between dock icons.",
+    "dock": "Show the dock with your apps and shortcuts.",
+    "dock_position": "Choose the screen edge where the dock appears.",
+    "dock_autohide": "Hide the dock until you point at its screen edge.",
+    "magnification": "Enlarge the dock icon under the pointer.",
+    "builtins": "Include built-in shortcuts alongside your pins.",
+    "notch": "Show the Dynamic Island on your desktop.",
+    "island_style": "Float away from the edge or attach to the top.",
+    "island_edge": "Choose the screen edge where the island appears.",
+    "island_align": "Place the island at the start, middle, or end of its edge.",
+    "topmost": "Keep the dock and island above other windows.",
+    "media_enabled": "Use Windows playback information and media controls.",
+    "managePins": "Add, reorder, or remove dock shortcuts.",
+    "reviewPins": "Find duplicate shortcuts to the same app.",
+    "widget": "Show enabled widgets on your desktop.",
+    "widgets_locked": "Prevent accidental widget moves and resizes.",
+    "resetWidgetPositions": "Restore default widget positions and sizes.",
+    "widgetVisibilitySize": "Show this widget or adjust how much space it uses.",
+    "widgetWidth": "Set how wide the widget is.",
+    "widgetHeight": "Set how tall the widget is.",
+    "clock_face": "Show a digital or analog clock.",
+    "clock_format": "Display time in a 12-hour or 24-hour format.",
+    "clock_seconds": "Include seconds in the displayed time.",
+    "date_format": "Choose how the date is written.",
+    "clock_mode": "Choose a compact or expanded clock.",
+    "clock_side": "Choose which side of the desktop holds the clock.",
+    "clock_topmost": "Keep the clock above other windows.",
+    "week_sunday": "Start the calendar week on Sunday.",
+    "startupShortcut": "Launch GlassDesk automatically at Windows sign-in.",
+    "on_demand": "Keep overlays hidden until you summon them.",
+    "startup_animation": "Animate overlays when GlassDesk opens.",
+    "overlay_hotkey": "Choose the shortcut that shows or hides overlays.",
+    "win_tap": "Tap the Windows key to toggle overlays.",
+    "dismiss_on_launch": "Hide on-demand overlays after launching an app.",
+    "monitor": "Choose the display that hosts the overlays.",
+    "suppress_fullscreen": "Hide overlays over full-screen apps.",
+    "resetAppearance": "Restore default glass, colors, and dock dimensions.",
+    "resetAll": "Restore all defaults and clear dock pins.",
+    "toggleOverlays": "Toggle the visibility of the running overlays.",
+    "exitOverlays": "Close the dock, island, and desktop widgets.",
+    "taskbar_mode": "Choose how the Windows taskbar behaves with GlassDesk.",
+    "restoreTaskbar": "Return the Windows taskbar to its default behavior.",
+    "search_hotkey": "Choose a keyboard shortcut for GlassDesk search.",
+    "search_recent": "Show recently opened items in search results.",
+    "search_web": "Offer a link to search the web in your browser.",
+    "pinOrder": "Move or remove this dock shortcut.",
+    "reviewPin": "Select this duplicate shortcut for removal.",
+}
 
 OPTION_LABELS = {
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
+    "pill": "Floating pill", "notch": "Notch",
     "digital": "Digital", "analog": "Analog",
     "12": "12-hour", "24": "24-hour",
     "full": "Full date", "short": "Short date", "iso": "ISO (2026-12-04)",
@@ -58,8 +131,9 @@ def toggle(key, label):
     return {"key": key, "label": label, "kind": "toggle"}
 
 
-def choice(key, label, options):
-    return {"key": key, "label": label, "kind": "choice", "options": list(options)}
+def choice(key, label, options, *, segmented=False):
+    return {"key": key, "label": label, "kind": "segmented" if segmented else "choice",
+            "options": list(options)}
 
 
 def size(key, label, minimum, maximum):
@@ -81,6 +155,7 @@ GROUPS = {
     ),
     "island": (
         toggle("notch", "Show Dynamic Island"),
+        choice("island_style", "Island style", ("pill", "notch"), segmented=True),
         choice("island_edge", "Island edge", v08_settings.EDGES),
         choice("island_align", "Island alignment", ("start", "center", "end")),
         toggle("topmost", "Keep dock and island above other windows"),

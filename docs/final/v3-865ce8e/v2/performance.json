@@ -1,0 +1,44 @@
+{
+  "commit": "865ce8ea161422f4776a8d8583c2a3924ab5ff8b",
+  "cold_start_ms": 1691.8951999978162,
+  "warm_open": {
+    "samples_ms": [
+      262.1455999906175,
+      252.6802000356838,
+      245.32450002152473,
+      256.98730000294745,
+      251.29440001910552,
+      306.22610001591966,
+      250.73069997597486,
+      337.5438000075519,
+      324.65009996667504,
+      267.07629999145865
+    ],
+    "median_ms": 259.56644999678247
+  },
+  "open_ms": 259.56644999678247,
+  "idle": {
+    "cpu_percent": 0.19507473803251052,
+    "ram_mib": 151.01171875,
+    "processes": [
+      {
+        "pid": 19512,
+        "root": true,
+        "name": "python.exe",
+        "entry_point": "v11.py",
+        "rss_mib": 142.98046875
+      },
+      {
+        "pid": 26628,
+        "root": false,
+        "name": "conhost.exe",
+        "entry_point": null,
+        "rss_mib": 8.03125
+      }
+    ],
+    "sample_seconds": 20.024376499990467,
+    "settle_seconds": 6,
+    "logical_cpus": 16,
+    "accounting": "Windows job"
+  }
+}

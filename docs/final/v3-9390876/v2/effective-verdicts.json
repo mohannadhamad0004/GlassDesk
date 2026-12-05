@@ -1,0 +1,451 @@
+{
+  "required_pass": 14,
+  "required_total": 14,
+  "check3_ink_free": {
+    "criterion": 3,
+    "label": "Wallpaper transmission and blur on both fixtures",
+    "status": "PASS",
+    "evidence": "44/44 required overlay surface/scale pairs show blur and transmission."
+  },
+  "checks": [
+    {
+      "criterion": 1,
+      "label": "400% corner, icon and text crops at 100% and D4 2\u00d7 substitute",
+      "status": "PASS",
+      "evidence": "16/16 mandatory verified crop sets, 8/8 physical 175% companions, 60/60 observed app/result crops across 8/8 required groups."
+    },
+    {
+      "criterion": 2,
+      "label": "Crisp corners, icons and text without fringe or halo",
+      "status": "FAIL",
+      "evidence": "12/44 required sets pass all three detail checks. 18/60 dock/Search icons pass fringe, 12 with source alpha."
+    },
+    {
+      "criterion": 3,
+      "label": "Wallpaper transmission and blur on both fixtures",
+      "status": "PASS",
+      "evidence": "44/44 required overlay surface/scale pairs show blur and transmission."
+    },
+    {
+      "criterion": 4,
+      "label": "Depth recipe across all surfaces",
+      "status": "PASS",
+      "evidence": "11 overlay surfaces, border 11/11, sheen 11/11, shadow 11/11, padding 10/11, typography 11/11. [Readings](summary.json) D26 applies to the measured 8 DIP dock padding."
+    },
+    {
+      "criterion": 5,
+      "label": "Design corner radii",
+      "status": "PASS",
+      "evidence": "24/24 surface/scale groups within 1 DIP, 98 fitted arcs, max error 0.0 DIP."
+    },
+    {
+      "criterion": 6,
+      "label": "Real, crisp icons",
+      "status": "FAIL",
+      "evidence": "96/96 runtime inventories, 40/40 additional Settings pages, 0 stand-ins, 161/969 draws pass fringe and sharpness."
+    },
+    {
+      "criterion": 7,
+      "label": "120\u2013180 ms motion without stutter",
+      "status": "PASS",
+      "evidence": "4/4 checks pass. hover 104.1 ms measured, 139.4 ms estimated full duration, 0 stutter gaps, 4 unverified gaps; press 118.0 ms measured, 122.7 ms estimated full duration, 0 stutter gaps, 4 unverified gaps; open 138.8 ms measured, 179.6 ms estimated full duration, 0 stutter gaps, 6 unverified gaps; close 118.0 ms measured, 160.7 ms estimated full duration, 0 stutter gaps, 3 unverified gaps. [Readings](summary.json)"
+    },
+    {
+      "criterion": 8,
+      "label": "Widget drag and resize without drift",
+      "status": "PASS",
+      "evidence": "2/2 checks pass. drag 36 frames, 13 raster boxes, 0.0 px scene / 0 px raster max error; resize 36 frames, 13 raster boxes, 0.0 px scene / 1 px raster max error. [Readings](summary.json)"
+    },
+    {
+      "criterion": 9,
+      "label": "Modern Settings across scales",
+      "status": "PASS",
+      "evidence": "4/4 scale passes. Keyboard focus, keyboard and pointer toggle persistence, and styled dropdown selection. [Captures](settings/)"
+    },
+    {
+      "criterion": 10,
+      "label": "Idle CPU under 1%, with working set reported",
+      "status": "PASS",
+      "evidence": "0.180% of 16 logical CPUs, 151.3 MiB total working set over 20.0 s."
+    },
+    {
+      "criterion": 11,
+      "label": "Hotkey open time under 300 ms",
+      "status": "PASS",
+      "evidence": "271.3 ms median of 10 warm WM_HOTKEY opens. 1642.1 ms cold startup. [Readings](summary.json)"
+    },
+    {
+      "criterion": 12,
+      "label": "Passing unit tests and 30-minute stable soak",
+      "status": "PASS",
+      "evidence": "Unit test exit 0. Soak samples 181, clean 30-minute soak yes. Slopes rss_mib +0.071/min, gdi +0.003/min, user +0.047/min, threads -0.085/min, windows +0.012/min. Orphaned windows 0."
+    },
+    {
+      "criterion": 13,
+      "label": "Safe mode, taskbar restore and appearance reset",
+      "status": "PASS",
+      "evidence": "3/3 checks pass. safe 2/2 solid overlays, 13 safe-mode renderer records, Settings window 1/1, profile unchanged 1/1; taskbar 2/2 hidden taskbar states, hotkey 1/1, launcher 1/1; reset 14/14 defaults restored, 3/3 QML actions, unrelated preference retained 1/1. [Readings](summary.json)"
+    },
+    {
+      "criterion": 14,
+      "label": "Direct widget drag, position persistence and optional snapping",
+      "status": "PASS",
+      "evidence": "7/7 widgets pass direct drag, persistence and snapping. Passes: clock, date, calendar, battery, performance, network, music. [Frames](widgets/)"
+    },
+    {
+      "criterion": 15,
+      "label": "Widget hover controls, context menu and tray/dock restore",
+      "status": "PASS",
+      "evidence": "7/7 widgets pass hover controls, hide, tray and dock restore. Passes: clock, date, calendar, battery, performance, network, music. [Frames](widgets/)"
+    }
+  ],
+  "mica_pass": true,
+  "d26": true,
+  "notes": [],
+  "material": {
+    "commit": "93908767609a0953f10ad8cc550ae0a863ec06f6",
+    "cases": [
+      {
+        "scale": "100",
+        "windows_scale": 100,
+        "render_scale": 1,
+        "geometry": {
+          "light": {
+            "body": [
+              837,
+              1012,
+              245,
+              56
+            ],
+            "fixture_box": [
+              849,
+              1024,
+              1070,
+              1056
+            ],
+            "inner_inset_px": 12,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 96,
+            "app_scale": 1.0,
+            "verified": true
+          },
+          "dark": {
+            "body": [
+              837,
+              1012,
+              245,
+              56
+            ],
+            "fixture_box": [
+              849,
+              1024,
+              1070,
+              1056
+            ],
+            "inner_inset_px": 12,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 96,
+            "app_scale": 1.0,
+            "verified": true
+          }
+        },
+        "aligned": true,
+        "foreground-visible": {
+          "pass": true,
+          "light": {
+            "tiles": 1,
+            "stripe_gain": -0.0008549614868135845,
+            "contrast_ratio": 0.021160192553605496
+          },
+          "dark": {
+            "tiles": 1,
+            "stripe_gain": -0.001806691394168829,
+            "contrast_ratio": 0.017780355117919748
+          },
+          "wallpaper_retention": 0.09046310718400942
+        },
+        "ink-free": {
+          "pass": true,
+          "light": {
+            "tiles": 13,
+            "stripe_gain": 0.00021428974643803643,
+            "contrast_ratio": 0.018215957082807745
+          },
+          "dark": {
+            "tiles": 13,
+            "stripe_gain": 0.00040664472353020667,
+            "contrast_ratio": 0.014410642362913815
+          },
+          "wallpaper_retention": 0.34225809626931786
+        }
+      },
+      {
+        "scale": "150",
+        "windows_scale": 150,
+        "render_scale": 1.5,
+        "geometry": {
+          "light": {
+            "body": [
+              777,
+              978,
+              365,
+              84
+            ],
+            "fixture_box": [
+              795,
+              996,
+              1124,
+              1044
+            ],
+            "inner_inset_px": 18,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 144,
+            "app_scale": 1.5,
+            "verified": true
+          },
+          "dark": {
+            "body": [
+              777,
+              978,
+              365,
+              84
+            ],
+            "fixture_box": [
+              795,
+              996,
+              1124,
+              1044
+            ],
+            "inner_inset_px": 18,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 144,
+            "app_scale": 1.5,
+            "verified": true
+          }
+        },
+        "aligned": true,
+        "foreground-visible": {
+          "pass": true,
+          "light": {
+            "tiles": 10,
+            "stripe_gain": -0.00033074002989486165,
+            "contrast_ratio": 0.03688201493568185
+          },
+          "dark": {
+            "tiles": 10,
+            "stripe_gain": -0.0008223000651645348,
+            "contrast_ratio": 0.021599933812605006
+          },
+          "wallpaper_retention": 0.0821661147064483
+        },
+        "ink-free": {
+          "pass": true,
+          "light": {
+            "tiles": 38,
+            "stripe_gain": 0.000247438660069618,
+            "contrast_ratio": 0.017137622156603784
+          },
+          "dark": {
+            "tiles": 38,
+            "stripe_gain": -5.85811922676821e-05,
+            "contrast_ratio": 0.011012489650248161
+          },
+          "wallpaper_retention": 0.34207933469623386
+        }
+      },
+      {
+        "scale": "175",
+        "windows_scale": 175,
+        "render_scale": 1.75,
+        "geometry": {
+          "light": {
+            "body": [
+              747,
+              961,
+              425,
+              98
+            ],
+            "fixture_box": [
+              768,
+              982,
+              1151,
+              1038
+            ],
+            "inner_inset_px": 21,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 168,
+            "app_scale": 1.75,
+            "verified": true
+          },
+          "dark": {
+            "body": [
+              747,
+              961,
+              425,
+              98
+            ],
+            "fixture_box": [
+              768,
+              982,
+              1151,
+              1038
+            ],
+            "inner_inset_px": 21,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 168,
+            "app_scale": 1.75,
+            "verified": true
+          }
+        },
+        "aligned": true,
+        "foreground-visible": {
+          "pass": false,
+          "light": {
+            "tiles": 20,
+            "stripe_gain": 0.0,
+            "contrast_ratio": 0.03884041466263233
+          },
+          "dark": {
+            "tiles": 20,
+            "stripe_gain": -0.0005958402324214128,
+            "contrast_ratio": 0.024731888493211993
+          },
+          "wallpaper_retention": 0.027836538669800674
+        },
+        "ink-free": {
+          "pass": true,
+          "light": {
+            "tiles": 66,
+            "stripe_gain": 0.00019842451261506015,
+            "contrast_ratio": 0.017191606135624427
+          },
+          "dark": {
+            "tiles": 66,
+            "stripe_gain": 5.0583455861900074e-05,
+            "contrast_ratio": 0.00899181109876207
+          },
+          "wallpaper_retention": 0.3418950159051497
+        }
+      },
+      {
+        "scale": "app2x-win100",
+        "windows_scale": 100,
+        "render_scale": 2,
+        "geometry": {
+          "light": {
+            "body": [
+              715,
+              944,
+              489,
+              112
+            ],
+            "fixture_box": [
+              739,
+              968,
+              1180,
+              1032
+            ],
+            "inner_inset_px": 24,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 96,
+            "app_scale": 2.0,
+            "verified": true
+          },
+          "dark": {
+            "body": [
+              715,
+              944,
+              489,
+              112
+            ],
+            "fixture_box": [
+              739,
+              968,
+              1180,
+              1032
+            ],
+            "inner_inset_px": 24,
+            "tint_argb": [
+              166,
+              5,
+              7,
+              10
+            ],
+            "dpi": 96,
+            "app_scale": 2.0,
+            "verified": true
+          }
+        },
+        "aligned": true,
+        "foreground-visible": {
+          "pass": false,
+          "light": {
+            "tiles": 31,
+            "stripe_gain": 0.00032553465661907264,
+            "contrast_ratio": 0.033927861335040124
+          },
+          "dark": {
+            "tiles": 30,
+            "stripe_gain": -0.00015196885999879548,
+            "contrast_ratio": 0.015312637129692417
+          },
+          "wallpaper_retention": 0.027793877215594686
+        },
+        "ink-free": {
+          "pass": true,
+          "light": {
+            "tiles": 78,
+            "stripe_gain": 0.00017030424986341238,
+            "contrast_ratio": 0.01931909511900625
+          },
+          "dark": {
+            "tiles": 78,
+            "stripe_gain": -8.870209391413932e-06,
+            "contrast_ratio": 0.009611818827518449
+          },
+          "wallpaper_retention": 0.3413998725501222
+        }
+      }
+    ],
+    "restored": {
+      "scale": 100,
+      "wallpaper": true,
+      "mode": 0
+    }
+  }
+}

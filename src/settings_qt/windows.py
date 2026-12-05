@@ -19,6 +19,7 @@ DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_WINDOW_CORNER_PREFERENCE = 33
 DWMWA_SYSTEMBACKDROP_TYPE = 38
 DWMWCP_ROUND = 2
+DWMSBT_NONE = 1
 DWMSBT_MAINWINDOW = 2
 GWL_STYLE = -16
 GWL_EXSTYLE = -20
@@ -206,7 +207,7 @@ def _enable_mica_caption(hwnd, get_style, set_style, refresh_frame):
     return False
 
 
-def apply_mica(hwnd, backdrop, dark):
+def apply_mica(hwnd, backdrop, dark, *, refresh_tone=False):
     if sys.platform != "win32" or backdrop != "mica":
         return False
 
@@ -222,6 +223,14 @@ def apply_mica(hwnd, backdrop, dark):
     def set_value(attribute, value):
         data = ctypes.c_int(value)
         return set_attribute(hwnd, attribute, ctypes.byref(data), ctypes.sizeof(data))
+
+    if refresh_tone and set_value(DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE) >= 0:
+        # Recreate the backdrop in the new tone in this dispatch. Changing
+        # the tone on the existing backdrop starts a DWM color transition.
+        updated = set_value(DWMWA_USE_IMMERSIVE_DARK_MODE, int(dark))
+        restored = set_value(DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_MAINWINDOW)
+        if updated >= 0 and restored >= 0:
+            return True
 
     set_value(DWMWA_USE_IMMERSIVE_DARK_MODE, int(dark))
     set_value(DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND)

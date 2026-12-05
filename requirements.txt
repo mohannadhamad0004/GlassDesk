@@ -3,6 +3,8 @@
 # Windows x64 composition projections and their runtime dependencies.
 typing_extensions==4.16.0
 winrt-runtime==4.2.1
+winrt-Windows.ApplicationModel==4!10.0.28000.2957
+winrt-Windows.Devices.Radios==4!10.0.28000.2957
 winrt-Windows.Foundation==4!10.0.28000.2957
 winrt-Windows.Foundation.Collections==4!10.0.28000.2957
 winrt-Windows.Foundation.Numerics==4!10.0.28000.2957.1
@@ -15,3 +17,5 @@ winrt-Windows.UI==4!10.0.28000.2957.1
 winrt-Windows.UI.Composition==4!10.0.28000.2957
 winrt-Windows.UI.Composition.Desktop==4!10.0.28000.2957
 winrt-Windows.UI.Composition.Interop==4.0.0
+winrt-Windows.UI.Notifications==4!10.0.28000.2957
+winrt-Windows.UI.Notifications.Management==4!10.0.28000.2957

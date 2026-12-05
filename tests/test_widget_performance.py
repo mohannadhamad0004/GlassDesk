@@ -55,13 +55,13 @@ class PerformanceWidgetTests(unittest.TestCase):
         self.assertEqual(calls[0].args[1][:2], (16, 16))
         self.assertEqual([call.args[2] for call in calls if call.kwargs.get("tabular")], ["100%", "—", "96%"])
         self.assertEqual(self.module._percent_text(0), "0%")
-        self.assertEqual(self.module._ink("label")[1], 153)
+        self.assertEqual(self.module._ink("label")[1], round(self.module.theme.color("label")[3] * 255))
         self.assertEqual([call.args[2] for call in calls if call.args[-1] == "label"
                           and not call.kwargs.get("icon")], ["CPU", "GPU", "RAM"])
         self.assertEqual(sum(bool(call.kwargs.get("icon")) for call in calls), 4)
-        tokens = self.module._TOKENS["color"]["chart"]
-        self.assertEqual([call.args[-1] for call in sparkline.call_args_list],
-                         [tokens["cpu"], tokens["gpu"], tokens["ram"]])
+        self.assertEqual([bytes.fromhex(call.args[-1][1:]) for call in sparkline.call_args_list],
+                         [bytes(self.module.theme.color(f"chart.{metric}")[:3])
+                          for metric in ("cpu", "gpu", "ram")])
         self.assertEqual([call.args[-2] for call in sparkline.call_args_list],
                          [[0, 100], [None, None], [95.4, 95.6]])
         for call in sparkline.call_args_list:
@@ -95,7 +95,7 @@ class PerformanceWidgetTests(unittest.TestCase):
     def test_native_paths_have_antialiased_strokes_translucent_gradient_and_gaps(self):
         native = self.native
         self.assertTrue(native.gdiplus_ready())
-        color = self.module._TOKENS["color"]["chart"]["cpu"]
+        color = "#" + bytes(self.module.theme.color("chart.cpu")[:3]).hex()
         for scale in (1, 1.5, 2):
             with self.subTest(scale=scale):
                 width, height = round(120 * scale), round(40 * scale)

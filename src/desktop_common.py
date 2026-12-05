@@ -3,17 +3,26 @@
 import ctypes as C
 import winreg
 
+import theme
 import v08_native as native
-import v08_settings as settings
 
 
 PALETTES = {
-    False: {"solid": "#111827", "tile": "#34415b", "text": "#f5f8ff", "muted": "#bdc9df",
-            "rim": "#8a9cb9", "highlight": "#e0ecff", "accent": "#a3dbfa", "line": "#657894", "field": "#222e42"},
-    True: {"solid": "#eaf0f8", "tile": "#c7d7eb", "text": "#172238", "muted": "#314763",
-           "rim": "#5e7697", "highlight": "#ffffff", "accent": "#205c82", "line": "#8da1bd", "field": "#e1eaf6"},
+    False: {"tile": "#34415b", "rim": "#8a9cb9", "highlight": "#e0ecff", "line": "#657894", "field": "#222e42"},
+    True: {"tile": "#c7d7eb", "rim": "#5e7697", "highlight": "#ffffff", "line": "#8da1bd", "field": "#e1eaf6"},
 }
-TINTS = {"Midnight": (settings.TOKENS["glass"]["tint"],) * 2, "Ocean": ("#153746", "#c5efec"),
+for light, palette in PALETTES.items():
+    selected = "light" if light else "dark"
+    palette["solid"] = theme.glass_tint(selected)
+    for key, token in (("text", "text_primary"), ("accent", "accent")):
+        palette[key] = "#" + bytes(theme.color(token, selected)[:3]).hex()
+    # Legacy painters take opaque hex colours, so blend the muted ink alone
+    # to preserve its lower emphasis. Native primary text applies its own alpha.
+    background = bytes.fromhex(palette["solid"][1:])
+    *foreground, alpha = theme.color("text_secondary", selected)
+    palette["muted"] = "#" + bytes(round(fg * alpha + bg * (1 - alpha)) for fg, bg in zip(foreground, background)).hex()
+
+TINTS = {"Midnight": (theme.glass_tint("dark"), theme.glass_tint("light")), "Ocean": ("#153746", "#c5efec"),
          "Violet": ("#382b4a", "#e5dcfa")}
 BUILTINS = (("Browser", "browser", "\ue774"), ("Files", "files", "\ue8b7"), ("Terminal", "terminal", "\ue756"))
 

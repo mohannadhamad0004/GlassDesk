@@ -10,10 +10,23 @@ import sys
 SETTINGS_PAGES = ("appearancePage", "dockPage", "widgetPage", "clockPage", "startupPage", "searchPage")
 
 
+def page_name(index):
+    return "quickSetupPage" if index == -1 else SETTINGS_PAGES[index]
+
+
 def visit(item):
     yield item
     for child in item.childItems():
         yield from visit(child)
+
+
+def effective_color(item):
+    color = item.property("color")
+    alpha = color.alphaF()
+    while item is not None:
+        alpha *= item.opacity()
+        item = item.parentItem()
+    return [color.red(), color.green(), color.blue(), alpha]
 
 
 def main():
@@ -22,6 +35,8 @@ def main():
     parser.add_argument("state", type=Path)
     parser.add_argument("profile", type=Path)
     parser.add_argument("--recover", action="store_true")
+    parser.add_argument("--contrast", action="store_true")
+    parser.add_argument("--live-batch", action="store_true")
     args = parser.parse_args()
     sys.path.insert(0, str(args.worktree / "src"))
 
@@ -34,14 +49,36 @@ def main():
         engine, window = create(*values, **kwargs)
         phase = 0
         last_state = None
+        contrast_revision = 0
+        hidden_items = []
 
         def sample():
-            nonlocal phase, last_state
+            nonlocal phase, last_state, contrast_revision
             items = list(visit(window.contentItem()))
+            ink_items = [item for item in items if item.metaObject().className().startswith(
+                ("FluentIcon", "QQuickText", "Label"))]
+            contrast_request = args.state.with_suffix(".contrast")
+            if args.contrast and contrast_request.is_file():
+                revision, hwnd, hidden = json.loads(contrast_request.read_text(encoding="utf-8"))
+                contrast_request.unlink()
+                if hwnd == int(window.winId()):
+                    for item, opacity in hidden_items:
+                        item.setOpacity(opacity)
+                    hidden_items.clear()
+                    if hidden:
+                        hidden_items.extend((item, item.opacity()) for item in ink_items if item.isVisible())
+                        for item, _ in hidden_items:
+                            item.setOpacity(0)
+                    contrast_revision = revision
             by_name = {item.objectName(): item for item in items if item.objectName()}
             request = args.state.with_suffix(".page")
             if request.is_file():
                 page = int(request.read_text(encoding="ascii"))
+                if page >= 0 and (advanced := by_name.get("advancedSettings")) is not None and advanced.isVisible():
+                    advanced.clicked.emit()
+                    if page == 0:
+                        request.unlink()
+                    return
                 request.unlink()
                 if tab := by_name.get(f"page_{page}"):
                     if tab.isVisible() and tab.isEnabled():
@@ -55,6 +92,9 @@ def main():
                     control.forceActiveFocus(Qt.FocusReason.TabFocusReason)
                 return
             if args.recover:
+                if window.property("pageIndex") == -1 and (advanced := by_name.get("advancedSettings")) is not None:
+                    advanced.clicked.emit()
+                    return
                 names = ("page_4", "resetAppearance", "resetAppearanceDialogConfirm")
                 if phase < len(names) and (item := by_name.get(names[phase])) is not None and item.isVisible():
                     item.clicked.emit()
@@ -94,7 +134,8 @@ def main():
                     x, y, w, h = box
                     icons.append(("glyph", x + max(0, round((w - size) / 2)),
                                   y + max(0, round((h - size) / 2)), round(size), round(size),
-                                  item.property("text"), round(size)))
+                                  item.property("text"), round(size))
+                                 + ((effective_color(item),) if args.contrast else ()))
                 elif kind.startswith("ControlFrame"):
                     color = item.property("color")
                     if color.alpha() > 0:
@@ -102,12 +143,16 @@ def main():
                 elif kind.startswith(("QQuickText", "Label")):
                     value = item.property("text")
                     font = item.property("font")
-                    if value and font and font.pixelSize() > 0 and "\n" not in value:
-                        ink_width = min(item.width(), item.property("contentWidth") or item.width())
+                    if value and font and font.pixelSize() > 0 and (args.contrast or "\n" not in value):
+                        ink_width = item.width()
+                        if not args.contrast:
+                            ink_width = min(ink_width, item.property("contentWidth") or ink_width)
                         lines.append([*bounds(item, ink_width, item.height()), value,
                                       round(font.pixelSize() * scale), int(font.weight())])
+                        if args.contrast:
+                            lines[-1].append(effective_color(item))
             page = int(window.property("pageIndex"))
-            ready = SETTINGS_PAGES[page] in by_name
+            ready = page_name(page) in by_name
             visible_pages = [i for i in range(len(SETTINGS_PAGES))
                              if (tab := by_name.get(f"page_{i}")) is not None and tab.isVisible() and tab.isEnabled()]
             clock_controls = {}
@@ -128,6 +173,20 @@ def main():
                                                "control_geometry": controls,
                                                "clock_controls": clock_controls,
                                                "recovery_actions": phase}}
+            if args.contrast:
+                state[str(int(window.winId()))]["contrast_revision"] = contrast_revision
+            if args.live_batch:
+                live = {}
+                prefixes = ("caption", "preset_", "quick_", "page_")
+                for name, item in by_name.items():
+                    if not (name.startswith(prefixes) or name == "advancedSettings"):
+                        continue
+                    if not item.isVisible() or not unclipped(item):
+                        continue
+                    live[name] = {"box": bounds(item, item.width(), item.height()),
+                                  "enabled": item.isEnabled(), "glyph": item.property("glyph"),
+                                  "selected": item.property("selected"), "value": item.property("value")}
+                state[str(int(window.winId()))]["live_controls"] = live
             if state == last_state:
                 return
             temporary = args.state.with_suffix(".tmp")

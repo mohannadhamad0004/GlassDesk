@@ -3,7 +3,9 @@
 import tkinter as tk
 
 from desktop_common import edge_position
+import theme
 import v08_native as native
+from v08_dock import content_ink, token_color
 
 
 class TrayMixin:
@@ -27,9 +29,13 @@ class TrayMixin:
         y += h * (1 - scale) / 2 + native.MOTION["hover_lift"] * hover
         w, h = w * scale, h * scale
         if hover:
-            canvas.plate(x + 1, y + 1, w - 2, h - 2, self.colors["tile"], 8, round(180 * hover))
+            color, opacity = token_color(theme.border()["top"])
+            if self.contrast:
+                color, opacity = self.colors["tile"], 180
+            canvas.plate(x + 1, y + 1, w - 2, h - 2, color, 8, round(opacity * hover))
+        color, _ = token_color(content_ink(self, "icon" if glyph else "text_primary"))
         canvas.text(x + 2, y, w - 4, h, label, (19 if glyph else 13) * scale,
-                    self.colors["text"], 600, True, glyph)
+                    color, 600, True, glyph)
 
     def paint_recovery(self, surface, canvas):
         self.background(surface, canvas)
@@ -60,12 +66,7 @@ class TrayMixin:
         return menu
 
     def menu(self):
-        menu = self.build_tray_menu()
-        try:
-            menu.tk_popup(*native.cursor())
-        finally:
-            menu.grab_release()
-            self.root.after(10000, lambda: menu.destroy() if not menu.winfo_ismapped() else None)
+        self.dock_controller.popup(self.build_tray_menu())
 
     def reset_appearance(self):
         from settings_qt.pages import APPEARANCE_KEYS

@@ -2,24 +2,23 @@
 
 from collections import deque
 from datetime import datetime
-import json
-from pathlib import Path
+from functools import cached_property
 from time import monotonic
 
 import clock_model
+from island_host import IslandHost, Panel
 import platform_api
+import theme
 import v08_media
 import v08_native as native
 import v08_shell as shell
 import v08_telemetry as telemetry
-from v08_dock import FRAME_MS, Transition, ease
+from v08_dock import FRAME_MS, Transition, content_ink, token_color
+from v08_settings import TOKENS
 from v08_widgets import _battery_glyph, _music_artwork, _pixel_centered_plates, _widget_text
 
 
-with (Path(__file__).resolve().parents[1] / "contracts" / "tokens.json").open(encoding="utf-8") as file:
-    TOKENS = json.load(file)
-
-SPACE, TYPE, COLOR, MOTION = (TOKENS[name] for name in ("space", "type", "color", "motion"))
+SPACE, TYPE, MOTION = (TOKENS[name] for name in ("space", "type", "motion"))
 BORDER = TOKENS["glass"]["border"]
 GRID, PAD, GAP, ICON = (SPACE[name] for name in ("grid", "widget_padding", "widget_gap", "icon_small"))
 RADIUS = TOKENS["radius"]["control"]
@@ -51,19 +50,29 @@ def metadata_layout(left, right, center, size):
     return (x, center - ICON, right - x, ICON), (x, center, right - x, ICON)
 
 
-def token_ink(rgba):
-    return "#" + bytes(rgba[:3]).hex(), round(rgba[3] * 255)
-
-
 def timestamp(seconds):
     minutes, seconds = divmod(int(seconds), 60)
     return f"{minutes}:{seconds:02d}"
 
 
-class Island:
-    def __init__(self, desktop):
-        self.desktop, self.root = desktop, desktop.root
-        self.surface = native.Surface("GlassDesk Island", self.paint, self.event)
+class MediaPanel(Panel):
+    id = "media"
+    priority = 0
+    expanded = False
+
+    def __init__(self, host):
+        self.host = host
+
+    @property
+    def desktop(self):
+        return self.host.desktop
+
+    @property
+    def surface(self):
+        return self.host.surface
+
+    def start(self):
+        self.root = self.host.root
         self.media = v08_media.Media(self.root, self.redraw)
         self.telemetry = telemetry.Telemetry()
         self.worker = shell.Worker(self.root)
@@ -73,23 +82,18 @@ class Island:
         self.last_notice = self.last_status = ""
         self.next_agents = 0
         self.sample_pending = False
-        self.expanded = False
-        self.fullscreen = False
-        self.progress = 0.0
-        self.timer = None
         self.controls = {}
         self.control_timer = None
         self.meter = None
         self.levels = deque([0.0] * AUDIO_POINTS, maxlen=AUDIO_POINTS)
-        self.root.after(650, self.refresh)
-        self.root.after(140, self.refresh_audio)
+        self.root.after(650, self.host.refresh)
+        self.root.after(140, self.host.refresh_audio)
 
-    def dimensions(self):
-        return tuple(round(start + (end - start) * self.progress)
-                     for start, end in zip(COMPACT, EXPANDED))
+    def size(self, scale):
+        return EXPANDED if self.expanded else COMPACT
 
     def redraw(self):
-        if self.surface.visible:
+        if self.surface.visible and self.host.current() == self.id:
             self.surface.redraw()
         widgets = getattr(self.desktop, "widgets", None)
         if widgets is not None:
@@ -100,17 +104,18 @@ class Island:
         if not d.running:
             return
         fullscreen = d.cfg["suppress_fullscreen"] and native.fullscreen_on(d.area)
-        if fullscreen != self.fullscreen:
-            self.fullscreen = fullscreen
+        if fullscreen != self.host.fullscreen:
+            self.host.fullscreen = fullscreen
             d.layout()
         widgets = getattr(d, "widgets", None)
         music_visible = widgets is not None and widgets.visible("Music")
         telemetry_visible = widgets is not None and widgets.telemetry_visible()
         if d.cfg["media_enabled"] and (self.surface.visible or music_visible):
             self.media.refresh()
-        if (self.surface.visible and self.expanded or telemetry_visible) and not self.sample_pending:
+        media_expanded = self.surface.visible and self.expanded and self.host.current() == self.id
+        if (media_expanded or telemetry_visible) and not self.sample_pending:
             self.sample_pending = True
-            due = self.next_agents <= monotonic() and self.surface.visible and self.expanded
+            due = self.next_agents <= monotonic() and media_expanded
             if due:
                 self.next_agents = monotonic() + 8
 
@@ -135,13 +140,13 @@ class Island:
         if d.status and d.status != self.last_status:
             self.notify(d.status)
         self.last_status = d.status
-        self.root.after(1100, self.refresh)
+        self.root.after(1100, self.host.refresh)
 
     def refresh_audio(self):
         if not self.desktop.running:
             return
         active = (self.desktop.cfg["media_enabled"] and self.surface.visible and self.expanded and
-                  self.media.playback.playing)
+                  self.host.current() == self.id and self.media.playback.playing)
         if active:
             if self.meter is None:
                 self.meter = telemetry.AudioMeter()
@@ -153,7 +158,7 @@ class Island:
             self.meter.close()
             self.meter = None
             self.levels = deque([0.0] * AUDIO_POINTS, maxlen=AUDIO_POINTS)
-        self.root.after(110 if active else 350, self.refresh_audio)
+        self.root.after(110 if active else 350, self.host.refresh_audio)
 
     def notify(self, message):
         if message != self.last_notice:
@@ -178,26 +183,13 @@ class Island:
 
     def toggle(self):
         self.expanded = not self.expanded
-        if self.timer is not None:
-            self.root.after_cancel(self.timer)
-        self.animate(monotonic(), self.progress)
+        if self.host.current() == self.id:
+            self.host._resize()
 
-    def animate(self, start, initial):
-        target = float(self.expanded)
-        speed = self.desktop.cfg["animation_speed"]
-        duration = MOTION["open_close_ms"] / 1000 * 100 / speed if speed else 0
-        elapsed = min(1.0, (monotonic() - start) / duration) if duration else 1.0
-        self.progress = initial + (target - initial) * ease(elapsed)
-        self.desktop.place_island()
-        if elapsed < 1 and self.surface.visible:
-            native.flush_compositor()
-        self.timer = self.root.after(FRAME_MS, self.animate, start, initial) if elapsed < 1 else None
-
-    def event(self, event, surface, x, y):
-        if event == "display":
-            return self.desktop.surface_event(event, surface, x, y)
+    def event(self, host, event, x, y):
         if event == "context":
-            return
+            return False
+        surface = self.surface
         hover = None
         if event not in ("leave", "cancel"):
             hover = next((key for left, top, right, bottom, _, _, key in reversed(surface.hits)
@@ -214,6 +206,13 @@ class Island:
                 changed = True
         if changed and self.control_timer is None:
             self.animate_controls()
+        return False
+
+    def on_hide(self, host):
+        if self.control_timer is not None:
+            self.root.after_cancel(self.control_timer)
+            self.control_timer = None
+        self.controls.clear()
 
     def animate_controls(self):
         self.control_timer = None
@@ -231,9 +230,8 @@ class Island:
         if moving:
             self.control_timer = self.root.after(FRAME_MS, self.animate_controls)
 
-    def paint(self, surface, canvas):
+    def paint(self, host, canvas):
         d = self.desktop
-        d.background(surface, canvas)
         data = self.media.playback if d.cfg["media_enabled"] else v08_media.Playback()
         left, right = PAD, canvas.width - PAD
         now = monotonic()
@@ -251,33 +249,33 @@ class Island:
             clock = self.clock()
             clock_width = 2 * ICON + (ICON if d.cfg["clock_format"] == "12" else 0)
             header_end -= clock_width
-            self.text(canvas, (header_end, controls_y, clock_width, CONTROL),
+            host.text(canvas, (header_end, controls_y, clock_width, CONTROL),
                       clock, "caption", "text_secondary", center=True, tabular=True)
             header_end -= GRID
 
         if expanded_body:
             label = "Now playing" if data.session else "Overview"
-            self.text(canvas, (left, PAD, header_end - left, CONTROL),
+            host.text(canvas, (left, PAD, header_end - left, CONTROL),
                       label, "caption", "text_secondary")
         else:
             if not data.session:
                 title, artist = "GlassDesk", self.clock()
-            self.metadata(canvas, left, header_end, compact_center, COMPACT_ART,
+            host.metadata(canvas, left, header_end, compact_center, COMPACT_ART,
                           data, title, artist, "body")
 
         self.control(canvas, (controls_x, controls_y, CONTROL, CONTROL), "expand",
-                     "collapse" if self.expanded else "expand", self.toggle, now)
+                     "collapse" if self.expanded else "expand", host.toggle, now)
         self.control(canvas, (controls_right - CONTROL, controls_y, CONTROL, CONTROL), "hide",
                      "hide", lambda: d.change("notch", False), now)
         canvas.hit(0, 0, controls_x, PAD + CONTROL if expanded_body else canvas.height,
-                   lambda: d.defer(self.toggle), lambda: d.defer(self.notification_list))
+                   lambda: d.defer(host.toggle), lambda: d.defer(host.notification_list))
         if not expanded_body:
             return
 
         button_width = ICON + GAP
         buttons_x = right - len(TRANSPORT) * button_width
         art_center = ART_Y + EXPANDED_ART / 2
-        self.metadata(canvas, left, buttons_x - GRID, art_center, EXPANDED_ART,
+        host.metadata(canvas, left, buttons_x - GRID, art_center, EXPANDED_ART,
                       data, title, artist, "title")
         for index, action in enumerate(TRANSPORT):
             glyph = ("pause" if data.playing else "play") if action == "toggle" else action
@@ -296,36 +294,29 @@ class Island:
         return clock_model.time_text(datetime.now(), self.desktop.cfg["clock_format"], False)
 
     def ink(self, role):
-        rgba = COLOR[role]
-        palette = self.desktop.colors
-        light_surface = sum(bytes.fromhex(palette["solid"][1:])) > sum(bytes.fromhex(palette["text"][1:]))
-        if self.desktop.contrast or light_surface:
-            color = palette["text" if role == "text_primary" else "muted"]
-            alpha = 1 if self.desktop.contrast else rgba[3]
-            return (*bytes.fromhex(color.removeprefix("#")), alpha)
-        return rgba
+        return content_ink(self.desktop, role)
 
     def text(self, canvas, bounds, value, style, role, **options):
         font = TYPE[style]
         if font.get("uppercase"):
             value = value.upper()
         _widget_text(canvas, bounds, value, font["size"], font["weight"], role,
-                     ink=token_ink(self.ink(role)), cache=True, **options)
+                     ink=token_color(self.ink(role)), cache=True, **options)
 
     def metadata(self, canvas, left, right, center, size, data, title, artist, style):
         top = center - size / 2
         if not (data.session and _music_artwork(canvas, left, top, size, self.media.art, RADIUS)):
-            self.plate(canvas, (left, top, size, size), BORDER["top"])
+            self.plate(canvas, (left, top, size, size), theme.border()["top"])
             icon_x = left + (size - ICON) / 2
             glyph = "art" if data.session or size == EXPANDED_ART else "home"
             canvas.icon(GLYPHS[glyph], icon_x, center - ICON / 2, ICON,
-                        self.ink("text_secondary"))
+                        self.ink("icon"))
         title_bounds, artist_bounds = metadata_layout(left, right, center, size)
-        self.text(canvas, title_bounds, title, style, "text_primary")
-        self.text(canvas, artist_bounds, artist, "label", "label")
+        self.host.text(canvas, title_bounds, title, style, "text_primary")
+        self.host.text(canvas, artist_bounds, artist, "label", "label")
 
     def plate(self, canvas, bounds, rgba, radius=RADIUS):
-        color, alpha = token_ink(rgba)
+        color, alpha = token_color(rgba)
         canvas.plate(*bounds, color, radius, alpha)
 
     def control(self, canvas, bounds, key, glyph, action, now, label=""):
@@ -336,14 +327,18 @@ class Island:
         inset_y = height * (1 - scale) / 2
         visual = (x + inset_x, y + inset_y + lift, width * scale, height * scale)
         if key == "toggle" or lift:
-            self.plate(canvas, visual, BORDER["top"] if action else BORDER["bottom"], RADIUS * scale)
+            fill = theme.color("control_fill")
+            if action and not self.desktop.contrast and theme.mode() == "light":
+                fill = theme.border()["top"]
+            self.plate(canvas, visual, fill, RADIUS * scale)
         role = "text_primary" if action else "text_secondary"
         size = ICON * scale
         icon_x = visual[0] + GRID if label else x + (width - size) / 2
-        canvas.icon(GLYPHS[glyph], icon_x, y + (height - size) / 2 + lift, size, self.ink(role))
+        canvas.icon(GLYPHS[glyph], icon_x, y + (height - size) / 2 + lift, size,
+                    self.ink("icon" if action else "text_secondary"))
         if label:
             text_x = icon_x + size + GRID
-            self.text(canvas, (text_x, visual[1], visual[0] + visual[2] - text_x, visual[3]),
+            self.host.text(canvas, (text_x, visual[1], visual[0] + visual[2] - text_x, visual[3]),
                       label, "body", role)
         if action:
             canvas.hit(*bounds, lambda: self.desktop.defer(action), key=key)
@@ -352,19 +347,18 @@ class Island:
         thickness = 2 * BORDER["width"]
         width = right - left
         track = (left, TRACK_Y, width, thickness)
-        accent = self.desktop.colors.get("accent", COLOR["accent"])
+        accent, accent_alpha = token_color(self.ink("accent"))
         elapsed = data.elapsed()
         with _pixel_centered_plates(canvas):
-            self.plate(canvas, track, BORDER["top"], thickness / 2)
+            self.plate(canvas, track, theme.border()["top"], thickness / 2)
             if data.duration:
                 fill = width * elapsed / data.duration
                 if canvas.px(fill):
-                    canvas.plate(left, TRACK_Y, fill, thickness, accent, thickness / 2,
-                                 token_ink(COLOR["text_primary"])[1])
+                    canvas.plate(left, TRACK_Y, fill, thickness, accent, thickness / 2, accent_alpha)
         if data.duration:
             time_width = 3 * ICON
             for x, seconds in ((left, elapsed), (right - time_width, data.duration)):
-                self.text(canvas, (x, TIMES_Y, time_width, ICON),
+                self.host.text(canvas, (x, TIMES_Y, time_width, ICON),
                           timestamp(seconds), "caption", "text_secondary", center=x != left, tabular=True)
         if data.playing and self.meter and self.meter.pointer:
             step = width / len(self.levels)
@@ -374,39 +368,98 @@ class Island:
                 if canvas.px(h):
                     x = left + index * step
                     canvas.plate(x, TRACK_Y - GRID - h, thickness, h, accent, thickness / 2,
-                                 token_ink(COLOR["label"])[1])
+                                 round(accent_alpha * self.ink("label")[3]))
 
     def paint_status(self, canvas, left, right, now):
         cpu, ram, gpu, battery, charging, _ = self.samples
         width = right - left
         span = width / len(METRICS)
-        self.plate(canvas, (left, METRICS_Y, width, 2 * ICON), BORDER["bottom"])
+        self.plate(canvas, (left, METRICS_Y, width, 2 * ICON), theme.sheen()["top"])
         for index, (label, value) in enumerate(zip(METRICS, (cpu, gpu, ram, battery))):
             x = left + index * span + RADIUS
             line = (x, METRICS_Y, span - 2 * RADIUS, ICON)
-            self.text(canvas, line, label, "caption", "text_secondary")
+            self.host.text(canvas, line, label, "caption", "text_secondary")
             value_text = "—" if value is None else f"{value}%"
-            self.text(canvas, (x, line[1] + ICON, line[2], ICON),
+            self.host.text(canvas, (x, line[1] + ICON, line[2], ICON),
                       value_text, "body", "text_primary", tabular=True)
             if label == "BATTERY" and charging:
                 canvas.icon(_battery_glyph(battery, charging), x + line[2] - ICON, line[1] + ICON,
-                            ICON, self.ink("text_secondary"))
+                            ICON, self.ink("icon"))
 
         footer = " · ".join(self.agents) + " running" if self.agents else "No agent processes"
         notice_width = 2 * SPACE["dock_icon"] + GAP
         notice_x = right - notice_width
-        self.text(canvas, (left, FOOTER_Y, notice_x - left - GRID, FOOTER_HEIGHT),
+        self.host.text(canvas, (left, FOOTER_Y, notice_x - left - GRID, FOOTER_HEIGHT),
                   footer, "caption", "text_secondary")
         label = f"Notices ({len(self.notices)})" if self.notices else "Notices"
         self.control(canvas, (notice_x, FOOTER_Y, notice_width, FOOTER_HEIGHT),
-                     "notices", "notices", self.notification_list, now, label)
+                     "notices", "notices", self.host.notification_list, now, label)
 
     def close(self):
-        for timer in (self.timer, self.control_timer):
-            if timer is not None:
-                self.root.after_cancel(timer)
         self.worker.close()
         self.telemetry.close()
         self.media.close()
         if self.meter is not None:
             self.meter.close()
+
+
+def _media_property(name):
+    """Expose the media model to widgets and existing off-screen renderers."""
+    return property(lambda island: getattr(island.media_panel, name),
+                    lambda island, value: setattr(island.media_panel, name, value))
+
+
+class Island(IslandHost):
+    """Desktop controller with the built-in media panel and shared media model."""
+
+    media = _media_property("media")
+    worker = _media_property("worker")
+    samples = _media_property("samples")
+    expanded = _media_property("expanded")
+    controls = _media_property("controls")
+    agents = _media_property("agents")
+    notices = _media_property("notices")
+    meter = _media_property("meter")
+    levels = _media_property("levels")
+    progress = 0.0
+
+    def __init__(self, desktop):
+        super().__init__(desktop)
+        self.media_panel.start()
+        self.register(self.media_panel)
+        self.discover_panels()
+
+    @cached_property
+    def media_panel(self):
+        return MediaPanel(self)
+
+    def dimensions(self):
+        if not hasattr(self, "_size"):
+            # Off-screen callers can sample a legacy media frame without a HWND.
+            return tuple(round(a + (b - a) * self.progress) for a, b in zip(COMPACT, EXPANDED))
+        return super().dimensions()
+
+    def paint(self, surface, canvas):
+        if not hasattr(self, "_panels"):
+            self.desktop.background(surface, canvas)
+            self.media_panel.paint(self, canvas)
+        else:
+            super().paint(surface, canvas)
+
+    def refresh(self):
+        self.media_panel.refresh()
+
+    def refresh_audio(self):
+        self.media_panel.refresh_audio()
+
+    def toggle(self):
+        self.media_panel.toggle()
+
+    def notification_list(self):
+        self.media_panel.notification_list()
+
+    def text(self, canvas, bounds, value, style, role, **options):
+        self.media_panel.text(canvas, bounds, value, style, role, **options)
+
+    def metadata(self, canvas, left, right, center, size, data, title, artist, style):
+        self.media_panel.metadata(canvas, left, right, center, size, data, title, artist, style)

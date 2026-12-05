@@ -1,0 +1,204 @@
+{
+  "commit": "72d276566bd452e20ab9dcbf9059946c3d398545",
+  "check": "caption",
+  "scales": {
+    "100": {
+      "dpi": 96,
+      "app_scale": 1.0,
+      "glyphs": {
+        "captionMinimize": {
+          "box": [
+            782,
+            0,
+            46,
+            32
+          ],
+          "enabled": true,
+          "glyph": "\ue921",
+          "selected": null,
+          "value": null
+        },
+        "captionMaximize": {
+          "box": [
+            828,
+            0,
+            46,
+            32
+          ],
+          "enabled": true,
+          "glyph": "\ue922",
+          "selected": null,
+          "value": null
+        },
+        "captionClose": {
+          "box": [
+            874,
+            0,
+            46,
+            32
+          ],
+          "enabled": true,
+          "glyph": "\ue8bb",
+          "selected": null,
+          "value": null
+        }
+      },
+      "glyphs_match": true,
+      "snap_capture": "100-snap-hover.png",
+      "minimized": true,
+      "maximized": true,
+      "restore_glyph": "\ue923",
+      "restored": true,
+      "closed": true
+    },
+    "150": {
+      "dpi": 144,
+      "app_scale": 1.5,
+      "glyphs": {
+        "captionMinimize": {
+          "box": [
+            1173,
+            0,
+            69,
+            48
+          ],
+          "enabled": true,
+          "glyph": "\ue921",
+          "selected": null,
+          "value": null
+        },
+        "captionMaximize": {
+          "box": [
+            1242,
+            0,
+            69,
+            48
+          ],
+          "enabled": true,
+          "glyph": "\ue922",
+          "selected": null,
+          "value": null
+        },
+        "captionClose": {
+          "box": [
+            1311,
+            0,
+            69,
+            48
+          ],
+          "enabled": true,
+          "glyph": "\ue8bb",
+          "selected": null,
+          "value": null
+        }
+      },
+      "glyphs_match": true,
+      "snap_capture": "150-snap-hover.png",
+      "minimized": true,
+      "maximized": true,
+      "restore_glyph": "\ue923",
+      "restored": true,
+      "closed": true
+    },
+    "175": {
+      "dpi": 168,
+      "app_scale": 1.75,
+      "glyphs": {
+        "captionMinimize": {
+          "box": [
+            1368,
+            0,
+            80,
+            56
+          ],
+          "enabled": true,
+          "glyph": "\ue921",
+          "selected": null,
+          "value": null
+        },
+        "captionMaximize": {
+          "box": [
+            1449,
+            0,
+            80,
+            56
+          ],
+          "enabled": true,
+          "glyph": "\ue922",
+          "selected": null,
+          "value": null
+        },
+        "captionClose": {
+          "box": [
+            1530,
+            0,
+            80,
+            56
+          ],
+          "enabled": true,
+          "glyph": "\ue8bb",
+          "selected": null,
+          "value": null
+        }
+      },
+      "glyphs_match": true,
+      "snap_capture": "175-snap-hover.png",
+      "minimized": true,
+      "maximized": true,
+      "restore_glyph": "\ue923",
+      "restored": true,
+      "closed": true
+    },
+    "app2x-win100": {
+      "dpi": 96,
+      "app_scale": 2.0,
+      "glyphs": {
+        "captionMinimize": {
+          "box": [
+            1564,
+            0,
+            92,
+            64
+          ],
+          "enabled": true,
+          "glyph": "\ue921",
+          "selected": null,
+          "value": null
+        },
+        "captionMaximize": {
+          "box": [
+            1656,
+            0,
+            92,
+            64
+          ],
+          "enabled": true,
+          "glyph": "\ue922",
+          "selected": null,
+          "value": null
+        },
+        "captionClose": {
+          "box": [
+            1748,
+            0,
+            92,
+            64
+          ],
+          "enabled": true,
+          "glyph": "\ue8bb",
+          "selected": null,
+          "value": null
+        }
+      },
+      "glyphs_match": true,
+      "snap_capture": "app2x-win100-snap-hover.png",
+      "minimized": true,
+      "maximized": true,
+      "restore_glyph": "\ue923",
+      "restored": true,
+      "closed": true
+    }
+  },
+  "scale_after": 100,
+  "wallpaper_restored": true
+}

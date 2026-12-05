@@ -47,7 +47,7 @@ def main():
 
     try:
         patterns = owned_paths(args.task_file.read_text(encoding="utf-8-sig"))
-        task_id = re.match(r"[A-Z][A-Z0-9]*(?:-\d+)?(?=-|$)", args.task_file.stem)
+        task_id = re.match(r"[A-Za-z][A-Za-z0-9]*(?:-\d+)?(?=-|$)", args.task_file.stem)
         if task_id is None:
             raise ValueError("task filename must start with a task ID")
         patterns.append(f"docs/evidence/{task_id.group()}/**")

@@ -100,7 +100,7 @@ class MusicWidgetTests(unittest.TestCase):
                 self.assertTrue(title_run.endswith("…"))
                 self.assertTrue(title.startswith(title_run[:-1]))
                 artist_run, = [call for call in rasterize.call_args_list if call.args[3][0][0] == "Juniper Vale"]
-                self.assertEqual(artist_run.args[-1], 153)
+                self.assertEqual(artist_run.args[-1], round(self.module.theme.color("label")[3] * 255))
 
     def test_fluent_icons_and_current_media_capabilities(self):
         for playing, toggle in ((True, "\ue769"), (False, "\ue768")):

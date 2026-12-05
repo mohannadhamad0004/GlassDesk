@@ -13,12 +13,23 @@ def request(state, suffix, value):
     temporary.replace(path)
 
 
+def activate_settings(desktop, hwnd, point):
+    """Wait for activation and only send a fallback click to our window."""
+    desktop.raise_window(hwnd)
+
+    def activate():
+        if desktop.root_at(point) == hwnd:
+            desktop.activate(hwnd, point)
+        return desktop.foreground() == hwnd
+
+    if not wait_for(activate):
+        raise RuntimeError("Settings did not become the foreground window")
+
+
 def check(desktop, hwnd, state, profile, out, tag, observe):
     out.mkdir(exist_ok=True)
     left, top, right, bottom = desktop.rectangle(hwnd, painted=True)
-    desktop.activate(hwnd, ((left + right) // 2, top + 10))
-    if desktop.foreground() != hwnd:
-        raise RuntimeError("Settings did not become the foreground window")
+    activate_settings(desktop, hwnd, ((left + right) // 2, top + 10))
 
     def saved(key, value):
         try:

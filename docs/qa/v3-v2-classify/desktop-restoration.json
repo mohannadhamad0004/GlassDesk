@@ -1,0 +1,56 @@
+{
+  "before_volume_restore": {
+    "scale": 100,
+    "wallpaper": "C:\\Users\\mohan\\AppData\\Local\\Packages\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\LocalCache\\Microsoft\\IrisService\\15843667515808165354\\134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "volume": [
+      0.5039371252059937,
+      false
+    ],
+    "brightness": 0.76,
+    "dark": true,
+    "taskbar": {
+      "state": 1,
+      "visible": {
+        "Shell_TrayWnd": true
+      }
+    },
+    "protected_pid_present": false
+  },
+  "readback_after_restore": {
+    "scale": 100,
+    "wallpaper": "C:\\Users\\mohan\\AppData\\Local\\Packages\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\LocalCache\\Microsoft\\IrisService\\15843667515808165354\\134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "volume": [
+      0.7800003290176392,
+      false
+    ],
+    "brightness": 0.76,
+    "dark": true,
+    "taskbar": {
+      "state": 1,
+      "visible": {
+        "Shell_TrayWnd": true
+      }
+    },
+    "protected_pid_present": false
+  },
+  "readback_after_units": {
+    "scale": 100,
+    "wallpaper": "C:\\Users\\mohan\\AppData\\Local\\Packages\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\LocalCache\\Microsoft\\IrisService\\15843667515808165354\\134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "volume": [
+      0.7800003290176392,
+      false
+    ],
+    "brightness": 0.76,
+    "dark": true,
+    "taskbar": {
+      "state": 1,
+      "visible": {
+        "Shell_TrayWnd": true
+      }
+    },
+    "protected_pid_present": false
+  }
+}

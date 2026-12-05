@@ -1,0 +1,73 @@
+[
+  {
+    "stage": "idle",
+    "rows": [
+      {
+        "pid": 8932,
+        "ppid": 3760,
+        "name": "python.exe",
+        "rss_mib": 161.57
+      }
+    ],
+    "total_mib": 161.57
+  },
+  {
+    "query": "desk",
+    "ms": 777,
+    "available": true,
+    "file_result_count": 24
+  },
+  {
+    "query": "desktop",
+    "ms": 410,
+    "available": true,
+    "file_result_count": 24
+  },
+  {
+    "query": "document",
+    "ms": 443,
+    "available": true,
+    "file_result_count": 24
+  },
+  {
+    "query": "picture",
+    "ms": 309,
+    "available": true,
+    "file_result_count": 19
+  },
+  {
+    "query": "desk",
+    "ms": 436,
+    "available": true,
+    "file_result_count": 24
+  },
+  {
+    "stage": "open",
+    "rows": [
+      {
+        "pid": 8932,
+        "ppid": 3760,
+        "name": "python.exe",
+        "rss_mib": 182.023
+      }
+    ],
+    "total_mib": 182.023
+  },
+  {
+    "stage": "closed_60s",
+    "rows": [
+      {
+        "pid": 8932,
+        "ppid": 3760,
+        "name": "python.exe",
+        "rss_mib": 181.906
+      }
+    ],
+    "total_mib": 181.906
+  },
+  {
+    "icon_count": 41,
+    "indexed_count": 24,
+    "catalog_count": 159
+  }
+]

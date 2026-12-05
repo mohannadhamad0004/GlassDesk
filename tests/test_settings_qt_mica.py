@@ -172,27 +172,74 @@ class OffscreenSettingsChecks:
             engine.deleteLater()
             QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 
-    def test_rendered_background_alpha_in_light_and_dark_modes(self):
+    def test_clear_caption_and_sidebar_transmit_more_than_the_content_pane(self):
         from PySide6.QtTest import QTest
 
         for appearance in ("Light", "Dark"):
             with self.subTest(appearance=appearance), self.create_window(appearance) as window:
                 self.assertEqual(window.color().alpha(), 0)
                 self.assertEqual(window.format().alphaBufferSize(), 8)
+                window.openPage("appearance")
                 window.show()
                 QTest.qWait(50)
 
-                def pixel(frame, x, y):
+                def alpha(frame, x, y):
                     ratio = window.devicePixelRatio()
                     return frame.pixelColor(round(x * ratio), round(y * ratio)).alpha()
 
+                samples = [(320, 16), (60, 400), (500, 46)]
                 fallback = window.grabWindow()
-                self.assertEqual(pixel(fallback, 60, 400), 255)
+                self.assertEqual([alpha(fallback, *point) for point in samples], [255] * len(samples))
                 window.setProperty("mica", True)
                 frame = window.grabWindow()
-                self.assertEqual(pixel(frame, 4, 4), 0)
-                self.assertEqual(pixel(frame, 60, 400), 0)
-                self.assertEqual(pixel(frame, 500, 46), 10)
+                self.assertEqual(windows.DWMSBT_MAINWINDOW, 2)
+                caption, sidebar, content = (alpha(frame, *point) for point in samples)
+                # Reserve at least 80% of a DWM channel shift in the clear chrome.
+                self.assertLessEqual(max(caption, sidebar), round(0.20 * 255))
+                self.assertGreaterEqual(content, round(0.80 * 255))
+                self.assertLess(content, 255)
+
+    def test_text_scrims_keep_worst_case_backdrops_legible(self):
+        from PySide6.QtCore import QPointF
+        from PySide6.QtGui import QColor
+        from PySide6.QtTest import QTest
+        from theme import _luminance
+
+        def items(parent):
+            yield parent
+            for child in parent.childItems():
+                yield from items(child)
+
+        def composite(color, backdrop):
+            return tuple(round(channel * color.alphaF() + behind * (1 - color.alphaF()))
+                         for channel, behind in zip(color.getRgb()[:3], backdrop))
+
+        for appearance, backdrop in (("Light", (0, 0, 0)), ("Dark", (255, 255, 255))):
+            with self.create_window(appearance) as window:
+                window.setProperty("mica", True)
+                window.show()
+                QTest.qWait(100)
+                for page, labels in (
+                    ("quick", ("GlassDesk Settings", "Let the desktop show through.")),
+                    ("appearance", ("Quick setup",)),
+                ):
+                    window.openPage(page)
+                    QTest.qWait(100)
+                    for label in labels:
+                        with self.subTest(appearance=appearance, page=page, label=label):
+                            item = next(child for child in items(window.contentItem())
+                                        if child.isVisible() and child.property("text") == label
+                                        and isinstance(child.property("color"), QColor))
+                            point = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+                            ink = item.property("color")
+                            item.setOpacity(0)
+                            frame = window.grabWindow()
+                            item.setOpacity(1)
+                            dpr = window.devicePixelRatio()
+                            pixel = frame.pixelColor(round(point.x() * dpr), round(point.y() * dpr))
+                            background = composite(pixel, backdrop)
+                            low, high = sorted((_luminance(composite(ink, background)), _luminance(background)))
+                            self.assertGreaterEqual((high + 0.05) / (low + 0.05), 4.5)
 
     def test_each_cli_page_id_loads_its_qml_page(self):
         from PySide6.QtQuick import QQuickItem

@@ -1,0 +1,79 @@
+{
+  "commit": "0aeee8e70ec4622b27cf54adf748d7b622816c02",
+  "actions": {
+    "minimize": {
+      "focused_before": true,
+      "foreground": true,
+      "owns_target": true,
+      "point": [
+        1650,
+        64
+      ],
+      "glyph": "\ue921",
+      "window": [
+        40,
+        32,
+        1880,
+        1048
+      ],
+      "pass": true
+    },
+    "maximize": {
+      "focused_before": true,
+      "foreground": true,
+      "owns_target": true,
+      "point": [
+        1742,
+        64
+      ],
+      "glyph": "\ue922",
+      "window": [
+        40,
+        32,
+        1880,
+        1048
+      ],
+      "pass": true
+    },
+    "restore": {
+      "focused_before": true,
+      "foreground": true,
+      "owns_target": true,
+      "point": [
+        1782,
+        32
+      ],
+      "glyph": "\ue923",
+      "window": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "pass": true
+    },
+    "close": {
+      "focused_before": true,
+      "foreground": true,
+      "owns_target": true,
+      "point": [
+        1834,
+        64
+      ],
+      "glyph": "\ue8bb",
+      "window": [
+        40,
+        32,
+        1880,
+        1048
+      ],
+      "pass": true
+    }
+  },
+  "dpi": 96,
+  "app_scale": 2.0,
+  "cleanup": {
+    "clean_exit": false,
+    "orphan_windows": []
+  }
+}

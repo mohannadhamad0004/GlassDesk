@@ -127,10 +127,11 @@ def private_use(value):
         0xe000 <= ord(char) <= 0xf8ff for char in value)
 
 
-def type_contrast(draws, design):
+def type_contrast(draws, design, appearance="dark"):
     """Check the type hierarchy in the live widget, dock, and island draws."""
     definitions = design["type"]
-    label_target = design["color"]["label"][3]
+    palette = design.get("modes", {}).get(appearance, design["color"])
+    label_target = palette["label"][3]
     type_pairs = {(definitions[name]["size"], definitions[name]["weight"])
                   for name in ("clock", "title", "body", "label", "caption")}
     matching = sum((row["size"], row["weight"]) in type_pairs for row in draws)
@@ -170,9 +171,10 @@ def motion(samples, refresh_ms, *, easing=None):
     times, progress = np.array(samples).T
     changed = np.flatnonzero(progress >= .02)
     settled = np.flatnonzero(progress >= .98)
-    if not len(changed) or not len(settled) or settled[0] <= changed[0]:
+    if not len(changed) or not len(settled) or changed[0] == 0 or settled[0] <= changed[0]:
         return {"pass": False, "frames": len(samples), "reason": "no resolved animated transition"}
-    first, last = max(0, int(changed[0]) - 1), int(settled[0])
+    first_changed, last = int(changed[0]), int(settled[0])
+    first = first_changed - 1
     duration = float(times[last] - times[first])
     frame_times = times[first:last + 1]
     changes = np.flatnonzero(abs(np.diff(progress[first:last + 1])) >= .002) + first + 1
@@ -191,12 +193,17 @@ def motion(samples, refresh_ms, *, easing=None):
     stutters = sum(not gap["missed_capture"] for gap in long_gaps)
     unverified = len(long_gaps) - stutters
     fraction = easing_window(easing) if easing else 1
-    full_duration = duration / fraction
+    # The outside timestamps bracket the transition. Use the progress on
+    # either side of each threshold to estimate the crossing within its frame.
+    lower = float(np.interp(.02, progress[first:first_changed + 1], times[first:first_changed + 1]))
+    upper = float(np.interp(.98, progress[last - 1:last + 1], times[last - 1:last + 1]))
+    full_duration = (upper - lower) / fraction
     # L4-6 specifies D20's one-60-Hz-frame duration allowance explicitly.
     # The live refresh above remains the basis for classifying gaps.
     duration_ok = 103.3 <= full_duration <= 196.7
     return {"pass": duration_ok and not stutters, "duration_pass": duration_ok,
             "frames": last - first + 1, "changed_frames": len(changes), "duration_ms": duration,
+            "threshold_crossings_ms": [lower, upper],
             "estimated_full_duration_ms": full_duration, "duration_limits_ms": [103.3, 196.7],
             "max_gap_ms": gap, "max_capture_gap_ms": float(np.diff(frame_times).max()),
             "refresh_ms": refresh_ms, "stutter_gaps": stutters, "capture_gap_count": unverified,

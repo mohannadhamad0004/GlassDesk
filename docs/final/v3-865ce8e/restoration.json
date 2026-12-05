@@ -1,0 +1,44 @@
+{
+  "matched": {
+    "scale": true,
+    "spotlight": true,
+    "wallpaper": true,
+    "mode": true,
+    "volume": true,
+    "muted": true,
+    "brightness": true,
+    "toggles": true,
+    "theme_registry": true,
+    "toggle_fingerprints": true,
+    "taskbar": true,
+    "protected_start": true
+  },
+  "final": {
+    "scale": 100,
+    "spotlight": true,
+    "wallpaper": "134407124651180311.jpg",
+    "mode": 3,
+    "volume": 0.7799999713897705,
+    "muted": false,
+    "brightness": 0.76,
+    "toggles": {
+      "wifi": true,
+      "bluetooth": false,
+      "dark": true
+    },
+    "theme_registry": [
+      0,
+      0
+    ],
+    "taskbar": {
+      "auto_hide_flags": 1,
+      "bars": {
+        "Shell_TrayWnd": true
+      }
+    },
+    "protected_start": null
+  },
+  "verified_toggle_entries": 7,
+  "remaining_qa_processes": [],
+  "remaining_qa_windows": []
+}

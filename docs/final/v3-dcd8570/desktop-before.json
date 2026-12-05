@@ -1,0 +1,34 @@
+{
+  "scale": 100,
+  "spotlight": true,
+  "wallpaper": "134407124651180311.jpg",
+  "mode": 0,
+  "volume": 0.7799999713897705,
+  "muted": false,
+  "brightness": 0.76,
+  "toggles": {
+    "wifi": true,
+    "bluetooth": false,
+    "dark": true
+  },
+  "theme_registry": [
+    0,
+    0
+  ],
+  "toggle_fingerprints": {
+    "default$windows.data.bluelightreduction.bluelightreductionstate/windows.data.bluelightreduction.bluelightreductionstate": "347e4c8c3854bf37089a70804bc5a1180fe24efb33801c23d8dd087c43fcb1c4",
+    "default$windows.data.bluelightreduction.settings/windows.data.bluelightreduction.settings": "95855f7cc32da661d7c8e9f93aada9acada74ba5e18dbff43d52824ad262b315",
+    "{234d5ace-0d8c-4956-83dd-529d658258be}$windows.data.bluelightreduction.bluelightreductionstateperdevice/windows.data.bluelightreduction.bluelightreductionstateperdevice": "be311a1f334ec27056f78644db38b11471890ad38162cf5fde03fc0323d95d4a",
+    "{234d5ace-0d8c-4956-83dd-529d658258be}$windows.data.bluelightreduction.settingsperdevice/windows.data.bluelightreduction.settingsperdevice": "1c6c410100ee68ad95f57536f68d75f1018134b7786f22b00f4c20f2380a59d2",
+    "{234d5ace-0d8c-4956-83dd-529d658258be}$windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/windows.data.donotdisturb.quiethoursprofile$microsoft.quiethoursprofile.alarmsonly": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+    "{234d5ace-0d8c-4956-83dd-529d658258be}$windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/windows.data.donotdisturb.quiethoursprofile$microsoft.quiethoursprofile.unrestricted": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+    "{234d5ace-0d8c-4956-83dd-529d658258be}$windows.data.donotdisturb.quiethourssettings/windows.data.donotdisturb.quiethourssettings": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae"
+  },
+  "taskbar": {
+    "auto_hide_flags": 1,
+    "bars": {
+      "Shell_TrayWnd": true
+    }
+  },
+  "protected_start": null
+}

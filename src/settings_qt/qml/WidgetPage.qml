@@ -12,6 +12,7 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Widget positions and sizes"
+            descriptionKey: "resetWidgetPositions"
             divider: false
             SettingsButton {
                 objectName: "resetWidgetPositions"
@@ -32,6 +33,7 @@ PageLayout {
                 required property int index
                 Layout.fillWidth: true
                 label: modelData
+                descriptionKey: "widgetVisibilitySize"
                 divider: index < preferences.widgetNames.length - 1
                 leading: WidgetMiniature { widget: row.modelData }
                 SettingsButton {
@@ -75,6 +77,7 @@ PageLayout {
                     objectName: "widgetWidth"
                     Layout.fillWidth: true
                     Accessible.name: "Width in DIPs"
+                    Accessible.description: preferences.descriptions.widgetWidth
                     validator: IntValidator {
                         bottom: preferences.widgetLimits.width[0]
                         top: preferences.widgetLimits.width[1]
@@ -85,6 +88,7 @@ PageLayout {
                     objectName: "widgetHeight"
                     Layout.fillWidth: true
                     Accessible.name: "Height in DIPs"
+                    Accessible.description: preferences.descriptions.widgetHeight
                     validator: IntValidator {
                         bottom: preferences.widgetLimits.height[0]
                         top: preferences.widgetLimits.height[1]

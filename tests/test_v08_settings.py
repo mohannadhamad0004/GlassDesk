@@ -9,6 +9,12 @@ import v08_settings as settings
 
 
 class SettingsTests(unittest.TestCase):
+    def test_surface_style_keeps_role_defaults_and_uses_saved_radius(self):
+        defaults = settings.normalize({})
+        for role in ("dock", "island", "widget"):
+            self.assertEqual(settings.surface_style(role, defaults)[0], settings.TOKENS["radius"][role])
+            self.assertEqual(settings.surface_style(role, {**defaults, "radius": 30})[0], 30)
+
     def test_display_selection_accepts_windows_device_and_named_modes(self):
         for display in ("Cursor", "Primary", r"\\.\DISPLAY2"):
             self.assertEqual(settings.normalize({"monitor": display})["monitor"], display)

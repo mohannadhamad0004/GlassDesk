@@ -19,6 +19,7 @@ PageLayout {
         SettingRow {
             Layout.fillWidth: true
             label: "Recovery shortcut: Ctrl+Alt+Shift+G"
+            descriptionKey: "restoreTaskbar"
             divider: false
             SettingsButton {
                 objectName: "restoreTaskbar"

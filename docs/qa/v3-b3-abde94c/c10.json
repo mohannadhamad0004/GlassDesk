@@ -1,0 +1,184 @@
+{
+  "product": "c6491a237f2b6781a4d36fd50df81cf6bfba8519",
+  "access": "ALLOWED",
+  "chrome_start_app_id": "Chrome",
+  "chrome_windows": [
+    {
+      "window": 63834008,
+      "app_id": ""
+    }
+  ],
+  "before": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 0,
+    "levels": [
+      0.7799999713897705,
+      false,
+      0.76
+    ],
+    "theme": [
+      0,
+      0
+    ],
+    "radios": {
+      "BLUETOOTH": "OFF",
+      "WI_FI": "ON"
+    },
+    "protected_pid": 26964,
+    "protected_started": 1796381728.6017888,
+    "taskbar": 1
+  },
+  "windows_before": {
+    "total": 10,
+    "New Outlook": 0,
+    "WhatsApp": 2,
+    "Teams": 0,
+    "Chrome": 0
+  },
+  "closed_initial": {
+    "box": [
+      759,
+      12,
+      402,
+      56
+    ],
+    "items": {
+      "New Outlook": {
+        "badge": null,
+        "running": false
+      },
+      "WhatsApp": {
+        "badge": 2,
+        "running": false
+      },
+      "Teams": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome EXE": {
+        "badge": null,
+        "running": true
+      },
+      "QA window": {
+        "badge": null,
+        "running": false
+      }
+    }
+  },
+  "fixture_visible": true,
+  "opened": {
+    "box": [
+      759,
+      12,
+      402,
+      56
+    ],
+    "items": {
+      "New Outlook": {
+        "badge": null,
+        "running": false
+      },
+      "WhatsApp": {
+        "badge": 2,
+        "running": false
+      },
+      "Teams": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome EXE": {
+        "badge": null,
+        "running": true
+      },
+      "QA window": {
+        "badge": null,
+        "running": true
+      }
+    }
+  },
+  "fixture_closed": true,
+  "closed_final": {
+    "box": [
+      759,
+      12,
+      402,
+      56
+    ],
+    "items": {
+      "New Outlook": {
+        "badge": null,
+        "running": false
+      },
+      "WhatsApp": {
+        "badge": 2,
+        "running": false
+      },
+      "Teams": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome EXE": {
+        "badge": null,
+        "running": true
+      },
+      "QA window": {
+        "badge": null,
+        "running": false
+      }
+    }
+  },
+  "windows_after": {
+    "total": 10,
+    "New Outlook": 0,
+    "WhatsApp": 2,
+    "Teams": 0,
+    "Chrome": 0
+  },
+  "qa_clean_exit": true,
+  "qa_orphan_windows": [],
+  "foreground_restored": true,
+  "pointer_restored": true,
+  "after": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 0,
+    "levels": [
+      0.7799999713897705,
+      false,
+      0.76
+    ],
+    "theme": [
+      0,
+      0
+    ],
+    "radios": {
+      "BLUETOOTH": "OFF",
+      "WI_FI": "ON"
+    },
+    "protected_pid": 26964,
+    "protected_started": 1796381728.6017888,
+    "taskbar": 1
+  },
+  "dot_frame_difference_bbox": [
+    256,
+    48,
+    261,
+    53
+  ],
+  "closed_frames_identical": true,
+  "restoration_matches": true,
+  "settings_fingerprints_matched": 7
+}

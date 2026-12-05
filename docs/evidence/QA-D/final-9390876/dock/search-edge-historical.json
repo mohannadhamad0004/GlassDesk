@@ -1,0 +1,476 @@
+[
+  {
+    "tag": "100-light-bottom-light",
+    "tone": "light",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 33.21,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-light-bottom-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 27.79,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-light-bottom-match",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 26.14,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-light-right-light",
+    "tone": "light",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 32.86,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-light-right-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 28.14,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-light-right-match",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 26.28,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-dark-bottom-light",
+    "tone": "light",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 26.64,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-dark-bottom-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 33.86,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-dark-bottom-match",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 34.72,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-dark-right-light",
+    "tone": "light",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 26.43,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-dark-right-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 34.07,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-dark-right-match",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 35.64,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-busy-bottom-light",
+    "tone": "light",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 26.14,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-busy-bottom-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 35.07,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-busy-bottom-match",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 36.93,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-busy-right-light",
+    "tone": "light",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 25.07,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-busy-right-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 37.14,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "100-busy-right-match",
+    "tone": "dark",
+    "baseline": {
+      "pass": false,
+      "edge_samples": 171,
+      "threshold_luma": 18,
+      "worst_luma": 39.21,
+      "halo_pixels": 2,
+      "points_xy": [
+        [
+          16,
+          11
+        ],
+        [
+          11,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "tag": "200-app-light-bottom-light",
+    "tone": "light",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.0,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-light-bottom-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.0,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-light-right-light",
+    "tone": "light",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.21,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-light-right-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.07,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-dark-bottom-light",
+    "tone": "light",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.0,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-dark-bottom-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.0,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-dark-right-light",
+    "tone": "light",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.0,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  },
+  {
+    "tag": "200-app-dark-right-dark",
+    "tone": "dark",
+    "baseline": {
+      "pass": true,
+      "edge_samples": 418,
+      "threshold_luma": 18,
+      "worst_luma": 0.0,
+      "halo_pixels": 0,
+      "points_xy": []
+    }
+  }
+]

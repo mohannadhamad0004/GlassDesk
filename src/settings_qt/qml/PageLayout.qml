@@ -5,6 +5,7 @@ import QtQuick.Layouts
 ScrollView {
     id: page
     required property string title
+    property int contentInset: Theme.padding * 2
     default property alias sections: body.data
     contentWidth: availableWidth
     clip: true
@@ -12,8 +13,8 @@ ScrollView {
 
     ColumnLayout {
         id: body
-        x: Theme.padding * 2
-        width: Math.max(0, page.availableWidth - 4 * Theme.padding)
+        x: page.contentInset
+        width: Math.max(0, page.availableWidth - 2 * page.contentInset)
         spacing: Theme.gap
 
         Text {

@@ -1,0 +1,113 @@
+........................................................................Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.......................................Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_host.py", line 90, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 22, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\island_panels\levels.py", line 39, in __init__
+    self._unsubscribe = system_levels.subscribe(self.level_changed)
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f2b-106\pinned\src\system_levels.py", line 523, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 391 tests in 126.458s
+
+OK

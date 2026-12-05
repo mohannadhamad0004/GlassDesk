@@ -1,0 +1,297 @@
+{
+  "before": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "volume": [
+      0.7799999713897705,
+      false
+    ],
+    "brightness": 0.76,
+    "theme": {
+      "AppsUseLightTheme": 0,
+      "SystemUsesLightTheme": 0
+    },
+    "protected_start": 1796381728.6017888
+  },
+  "C7": {
+    "panel_at_context": "media",
+    "context_opened": true,
+    "opened_panel": "toggles",
+    "initial_probe": {
+      "wifi": {
+        "enabled": true,
+        "opens_settings": false
+      },
+      "bluetooth": {
+        "enabled": false,
+        "opens_settings": false
+      },
+      "dnd": {
+        "enabled": null,
+        "opens_settings": true
+      },
+      "dark": {
+        "enabled": true,
+        "opens_settings": false
+      },
+      "night": {
+        "enabled": null,
+        "opens_settings": true
+      }
+    },
+    "initial": {
+      "wifi": {
+        "enabled": true,
+        "opens_settings": false
+      },
+      "bluetooth": {
+        "enabled": false,
+        "opens_settings": false
+      },
+      "dnd": {
+        "enabled": null,
+        "opens_settings": true
+      },
+      "dark": {
+        "enabled": true,
+        "opens_settings": false
+      },
+      "night": {
+        "enabled": null,
+        "opens_settings": true
+      }
+    },
+    "panel_levels": {
+      "volume": 0.7799999713897705,
+      "brightness": 0.76
+    },
+    "radios_before": {
+      "wifi": [
+        [
+          "WiFi",
+          "ON"
+        ]
+      ],
+      "bluetooth": [
+        [
+          "Bluetooth",
+          "OFF"
+        ]
+      ]
+    },
+    "toggled": {
+      "bluetooth": {
+        "changed": {
+          "enabled": true,
+          "opens_settings": false
+        },
+        "live_readback": [
+          [
+            "Bluetooth",
+            "ON"
+          ]
+        ],
+        "restored": [
+          [
+            "Bluetooth",
+            "OFF"
+          ]
+        ]
+      },
+      "dark": {
+        "changed": {
+          "enabled": false,
+          "opens_settings": false
+        },
+        "live_readback": {
+          "enabled": false,
+          "opens_settings": false
+        },
+        "restored": {
+          "enabled": true,
+          "opens_settings": false
+        }
+      },
+      "wifi": {
+        "changed": {
+          "enabled": false,
+          "opens_settings": false
+        },
+        "live_readback": [
+          [
+            "WiFi",
+            "OFF"
+          ]
+        ],
+        "restored": [
+          [
+            "WiFi",
+            "ON"
+          ]
+        ]
+      }
+    },
+    "sliders": {
+      "volume": {
+        "before": 0.7799999713897705,
+        "changed": 0.5,
+        "restored": 0.7799999713897705,
+        "restore_return_error": null
+      },
+      "brightness": {
+        "before": 0.76,
+        "changed": 0.5,
+        "restored": 0.76,
+        "restore_return_error": null
+      }
+    },
+    "settings": {
+      "dnd": "ms-settings:notifications",
+      "night": "ms-settings:nightlight"
+    },
+    "radios_after": {
+      "wifi": [
+        [
+          "WiFi",
+          "ON"
+        ]
+      ],
+      "bluetooth": [
+        [
+          "Bluetooth",
+          "OFF"
+        ]
+      ]
+    }
+  },
+  "C8": {
+    "before": [
+      {
+        "name": "qa-alpha.txt",
+        "inode": 7881299349223760,
+        "bytes": 27,
+        "sha256": "0e87cc8c30790da56b269423d5a34e316130e7c178e0fecf251a7863081d6aae"
+      },
+      {
+        "name": "qa-beta.txt",
+        "inode": 6755399442381141,
+        "bytes": 27,
+        "sha256": "30544bcf06630cfa23532f45d59415427e58df3381c95372df8c2d3ea9de1f77"
+      }
+    ],
+    "effects": [
+      4,
+      4
+    ],
+    "drop_pid": 864,
+    "tiles": [
+      "qa-alpha.txt",
+      "qa-beta.txt"
+    ],
+    "stored_paths_match": true,
+    "after": [
+      {
+        "name": "qa-alpha.txt",
+        "inode": 7881299349223760,
+        "bytes": 27,
+        "sha256": "0e87cc8c30790da56b269423d5a34e316130e7c178e0fecf251a7863081d6aae"
+      },
+      {
+        "name": "qa-beta.txt",
+        "inode": 6755399442381141,
+        "bytes": 27,
+        "sha256": "30544bcf06630cfa23532f45d59415427e58df3381c95372df8c2d3ea9de1f77"
+      }
+    ],
+    "profile_files": [
+      "desktop.json",
+      "desktop.runtime.json",
+      "shelf.json"
+    ],
+    "restart_pid": 9928,
+    "restart_tiles": [
+      "qa-alpha.txt",
+      "qa-beta.txt"
+    ],
+    "clear_tiles": 0,
+    "clear_store": []
+  },
+  "C9": {
+    "created_members": [
+      "qa-second.cmd",
+      "qa-launch.cmd"
+    ],
+    "renamed": "QA stack",
+    "reordered": [
+      "qa-launch.cmd",
+      "qa-second.cmd"
+    ],
+    "open": {
+      "target_ms": 150.0,
+      "capture_ms": [
+        -10.3,
+        9.9,
+        30.0,
+        50.8,
+        64.2,
+        79.8,
+        93.2,
+        106.7,
+        120.2,
+        137.2,
+        156.9,
+        168.4,
+        184.8,
+        196.8,
+        210.4,
+        224.1
+      ],
+      "observed_ms": 155.3,
+      "finished": true
+    },
+    "close": {
+      "target_ms": 150.0,
+      "capture_ms": [
+        17.7,
+        31.4,
+        46.3,
+        59.6,
+        73.7,
+        92.1,
+        108.7,
+        122.6,
+        136.0,
+        149.7,
+        165.6,
+        184.1,
+        197.8,
+        212.0,
+        226.7
+      ],
+      "observed_ms": 155.8,
+      "finished": true
+    },
+    "launched": true,
+    "remaining_stacks": 0,
+    "restored_pins": [
+      "qa-launch.cmd",
+      "qa-second.cmd"
+    ]
+  },
+  "after": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "volume": [
+      0.7799999713897705,
+      false
+    ],
+    "brightness": 0.76,
+    "theme": {
+      "AppsUseLightTheme": 0,
+      "SystemUsesLightTheme": 0
+    },
+    "protected_start": 1796381728.6017888
+  }
+}

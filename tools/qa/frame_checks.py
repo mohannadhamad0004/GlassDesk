@@ -146,8 +146,6 @@ def window_clock(app, state):
 
 
 def probe_motion(desktop, target, command, env, scratch, out, readings, easing=None):
-    if not desktop.hotkey_available():
-        raise RuntimeError("Ctrl+Alt+G is already registered")
     profile, state = (scratch / name for name in ("motion.json", "motion.geometry.json"))
     runtime.profile(profile, hidden=True, only_widget="clock", center=(desktop.box, 1), lock_widgets=True)
     position = json.loads(profile.read_text(encoding="utf-8"))
@@ -160,17 +158,26 @@ def probe_motion(desktop, target, command, env, scratch, out, readings, easing=N
         fixture = Image.new("RGB", (32, 32), (128, 128, 128))
         with desktop.plate(fixture), runtime.launch(
                 desktop, [*command(profile, state), "--positions-only"], target, env, out / "logs/motion.txt") as app:
-            if not wait_for(lambda: any(title == "GlassDesk Recovery" for _, title in app.windows().values())):
-                raise RuntimeError("Recovery window did not register the overlay hotkey")
+            def recovery_window():
+                return next((hwnd for hwnd, (_, title) in app.windows().items()
+                             if title == "GlassDesk Recovery"), None)
+
+            hwnd = wait_for(recovery_window)
+            if not hwnd:
+                raise RuntimeError("GlassDesk Recovery window was not found")
+
+            def toggle():
+                if not desktop.post(hwnd, 0x0312, 1, (0x47 << 16) | 3):  # WM_HOTKEY, Ctrl+Alt+G
+                    raise OSError("Could not post Ctrl+Alt+G to GlassDesk Recovery")
+
             sleep(.5)
-            # Warm the real hotkey, then capture the native widget region.
-            desktop.hotkey()
+            toggle()
             x, y, w, h = window_clock(app, state)
             sleep(.4)
             period, clock = frame_timing(desktop)
             with sampler(desktop, (x - 25, y - 25, x + w + 25, y + h + 25), clock) as grab:
                 require_fixture(grab, 128)
-                actions = (("close", desktop.hotkey), ("open", desktop.hotkey),
+                actions = (("close", toggle), ("open", toggle),
                            ("hover", lambda: desktop.move_pointer(x + w // 2, y + h // 2)),
                            ("press", lambda: desktop.button("left-down")))
                 for name, action in actions:

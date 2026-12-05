@@ -20,11 +20,14 @@ QtObject {
     readonly property string fontFamily: typeface
     readonly property string iconFamily: iconFace
     readonly property color base: preferences.dark ? design.glass.tint : "white"
+    readonly property color micaScrim: Qt.alpha(base, 0.80)
+    readonly property color micaChrome: Qt.alpha(base, 0.16)
+    // Over the chrome tint, this restores the 80% scrim under text and controls.
+    readonly property color micaTextScrim: Qt.alpha(base, (micaScrim.a - micaChrome.a) / (1 - micaChrome.a))
     readonly property color ink: preferences.dark ? rgba(design.color.text_primary) : design.glass.tint
-    readonly property color muted: preferences.dark ? rgba(design.color.text_secondary)
-                                                    : Qt.alpha(ink, design.color.text_secondary[3])
+    readonly property color muted: Qt.alpha(ink, 0.80)
     readonly property color accent: design.color.accent
-    readonly property color focus: preferences.dark ? accent : ink
+    readonly property color focus: preferences.dark ? Qt.lighter(accent, 1.25) : ink
     readonly property color accentInk: design.glass.tint
     readonly property color border: Qt.alpha(ink, design.glass.border.top[3])
     readonly property color panel: Qt.alpha(ink, design.glass.border.bottom[3])

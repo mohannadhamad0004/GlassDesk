@@ -6,7 +6,7 @@ ControlFrame {
     required property string widget
     implicitWidth: Theme.iconSize * 4
     implicitHeight: Theme.controlHeight
-    color: Theme.hover
+    color: Theme.micaScrim
     clip: true
 
     Text {

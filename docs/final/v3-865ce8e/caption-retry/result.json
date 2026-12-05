@@ -1,0 +1,49 @@
+{
+  "dpi": 96,
+  "app_scale": 2.0,
+  "glyphs": {
+    "captionMinimize": {
+      "box": [
+        1564,
+        0,
+        92,
+        64
+      ],
+      "enabled": true,
+      "glyph": "\ue921",
+      "selected": null,
+      "value": null
+    },
+    "captionMaximize": {
+      "box": [
+        1656,
+        0,
+        92,
+        64
+      ],
+      "enabled": true,
+      "glyph": "\ue922",
+      "selected": null,
+      "value": null
+    },
+    "captionClose": {
+      "box": [
+        1748,
+        0,
+        92,
+        64
+      ],
+      "enabled": true,
+      "glyph": "\ue8bb",
+      "selected": null,
+      "value": null
+    }
+  },
+  "glyphs_match": true,
+  "snap_capture": "../caption/app2x-win100-snap-hover.png",
+  "minimized": true,
+  "maximized": true,
+  "restore_glyph": "\ue923",
+  "restored": false,
+  "closed": false
+}

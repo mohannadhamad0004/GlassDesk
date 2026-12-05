@@ -1,0 +1,386 @@
+{
+  "commit": "e5121fb4d4674f0fc773524eed8b9c6285e6caf7",
+  "mica": [
+    {
+      "scale": "100",
+      "mode": "Light",
+      "light": {
+        "dpi": 96,
+        "render_scale": 1.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          246.57508116883116,
+          245.55478896103895,
+          237.8429383116883
+        ],
+        "box": [
+          324,
+          24,
+          478,
+          40
+        ],
+        "image": "mica-100-light-light.png"
+      },
+      "dark": {
+        "dpi": 96,
+        "render_scale": 1.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          247.78003246753246,
+          242.4476461038961,
+          249.94805194805195
+        ],
+        "box": [
+          324,
+          24,
+          478,
+          40
+        ],
+        "image": "mica-100-light-dark.png"
+      },
+      "shift_rgb": 12.105113636363654,
+      "pass": true
+    },
+    {
+      "scale": "100",
+      "mode": "Dark",
+      "light": {
+        "dpi": 96,
+        "render_scale": 1.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          30.791801948051948,
+          31.038961038961038,
+          29.902191558441558
+        ],
+        "box": [
+          324,
+          24,
+          478,
+          40
+        ],
+        "image": "mica-100-dark-light.png"
+      },
+      "dark": {
+        "dpi": 96,
+        "render_scale": 1.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          31.54707792207792,
+          29.58198051948052,
+          35.339285714285715
+        ],
+        "box": [
+          324,
+          24,
+          478,
+          40
+        ],
+        "image": "mica-100-dark-dark.png"
+      },
+      "shift_rgb": 5.437094155844157,
+      "pass": true
+    },
+    {
+      "scale": "150",
+      "mode": "Light",
+      "light": {
+        "dpi": 144,
+        "render_scale": 1.5,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          247.22608695652173,
+          245.38260869565218,
+          236.80434782608697
+        ],
+        "box": [
+          487,
+          36,
+          717,
+          60
+        ],
+        "image": "mica-150-light-light.png"
+      },
+      "dark": {
+        "dpi": 144,
+        "render_scale": 1.5,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          247.94347826086957,
+          242.11739130434782,
+          250.0
+        ],
+        "box": [
+          487,
+          36,
+          717,
+          60
+        ],
+        "image": "mica-150-light-dark.png"
+      },
+      "shift_rgb": 13.195652173913032,
+      "pass": true
+    },
+    {
+      "scale": "150",
+      "mode": "Dark",
+      "light": {
+        "dpi": 144,
+        "render_scale": 1.5,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          31.0,
+          31.0,
+          29.230434782608697
+        ],
+        "box": [
+          487,
+          36,
+          717,
+          60
+        ],
+        "image": "mica-150-dark-light.png"
+      },
+      "dark": {
+        "dpi": 144,
+        "render_scale": 1.5,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          31.878260869565217,
+          29.282608695652176,
+          35.0
+        ],
+        "box": [
+          487,
+          36,
+          717,
+          60
+        ],
+        "image": "mica-150-dark-dark.png"
+      },
+      "shift_rgb": 5.769565217391303,
+      "pass": true
+    },
+    {
+      "scale": "175",
+      "mode": "Light",
+      "light": {
+        "dpi": 168,
+        "render_scale": 1.75,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          246.33138608603292,
+          245.96096654275092,
+          238.29912373871483
+        ],
+        "box": [
+          568,
+          42,
+          837,
+          70
+        ],
+        "image": "mica-175-light-light.png"
+      },
+      "dark": {
+        "dpi": 168,
+        "render_scale": 1.75,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          247.2193308550186,
+          242.5018587360595,
+          250.0
+        ],
+        "box": [
+          568,
+          42,
+          837,
+          70
+        ],
+        "image": "mica-175-light-dark.png"
+      },
+      "shift_rgb": 11.700876261285174,
+      "pass": true
+    },
+    {
+      "scale": "175",
+      "mode": "Dark",
+      "light": {
+        "dpi": 168,
+        "render_scale": 1.75,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          30.602230483271377,
+          31.0,
+          29.891131173659055
+        ],
+        "box": [
+          568,
+          42,
+          837,
+          70
+        ],
+        "image": "mica-175-dark-light.png"
+      },
+      "dark": {
+        "dpi": 168,
+        "render_scale": 1.75,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          31.49442379182156,
+          29.992565055762082,
+          35.12267657992565
+        ],
+        "box": [
+          568,
+          42,
+          837,
+          70
+        ],
+        "image": "mica-175-dark-dark.png"
+      },
+      "shift_rgb": 5.231545406266598,
+      "pass": true
+    },
+    {
+      "scale": "app2x-win100",
+      "mode": "Light",
+      "light": {
+        "dpi": 96,
+        "render_scale": 2.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          244.91877035830618,
+          245.96223534201954,
+          240.4589780130293
+        ],
+        "box": [
+          649,
+          48,
+          956,
+          80
+        ],
+        "image": "mica-app2x-win100-light-light.png"
+      },
+      "dark": {
+        "dpi": 96,
+        "render_scale": 2.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          246.52931596091204,
+          242.97048045602605,
+          250.0
+        ],
+        "box": [
+          649,
+          48,
+          956,
+          80
+        ],
+        "image": "mica-app2x-win100-light-dark.png"
+      },
+      "shift_rgb": 9.54102198697069,
+      "pass": true
+    },
+    {
+      "scale": "app2x-win100",
+      "mode": "Dark",
+      "light": {
+        "dpi": 96,
+        "render_scale": 2.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          30.056901465798045,
+          31.054458469055376,
+          30.892304560260587
+        ],
+        "box": [
+          649,
+          48,
+          956,
+          80
+        ],
+        "image": "mica-app2x-win100-dark-light.png"
+      },
+      "dark": {
+        "dpi": 96,
+        "render_scale": 2.0,
+        "scale_verified": true,
+        "foreground": true,
+        "type": 2,
+        "rgb": [
+          31.029010586319217,
+          29.936685667752442,
+          35.789291530944624
+        ],
+        "box": [
+          649,
+          48,
+          956,
+          80
+        ],
+        "image": "mica-app2x-win100-dark-dark.png"
+      },
+      "shift_rgb": 4.896986970684036,
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "stock_search": {
+    "dpi": 96,
+    "mode": "Dark",
+    "wallpaper": "light",
+    "prompt_difference_boxes": {
+      "empty": [
+        1,
+        4,
+        213,
+        17
+      ],
+      "unfocused": [
+        1,
+        4,
+        213,
+        17
+      ],
+      "cleared": [
+        1,
+        4,
+        213,
+        17
+      ]
+    },
+    "unfocused_verified": true,
+    "prompt_stable": true,
+    "pass": true
+  }
+}

@@ -37,6 +37,10 @@ class SettingsStore:
                 and status.get("search_hotkey_collision") is True)
 
     def update(self, edit):
+        self.values = self.persist(edit)
+
+    def persist(self, edit):
+        """Save against the current profile without touching the UI snapshot."""
         # Merge with a fresh read so changes from the overlay since launch survive.
         current = self.read()
         updated = v09_settings.normalize(edit(v09_settings.normalize(current)))
@@ -46,6 +50,5 @@ class SettingsStore:
                 v08_settings.save({**updated, "version": 8}, self.path)
             else:
                 v09_settings.save(updated, self.path)
-        self.values = updated
-        if written:
             broadcast_settings_changed()
+        return updated

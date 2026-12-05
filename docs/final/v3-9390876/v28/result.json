@@ -1,0 +1,346 @@
+{
+  "commit": "93908767609a0953f10ad8cc550ae0a863ec06f6",
+  "cases": [
+    {
+      "scale": "100",
+      "windows_scale": 100,
+      "render_scale": 1,
+      "geometry": {
+        "light": {
+          "body": [
+            837,
+            1012,
+            245,
+            56
+          ],
+          "fixture_box": [
+            849,
+            1024,
+            1070,
+            1056
+          ],
+          "inner_inset_px": 12,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "verified": true
+        },
+        "dark": {
+          "body": [
+            837,
+            1012,
+            245,
+            56
+          ],
+          "fixture_box": [
+            849,
+            1024,
+            1070,
+            1056
+          ],
+          "inner_inset_px": 12,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "verified": true
+        }
+      },
+      "aligned": true,
+      "foreground-visible": {
+        "pass": true,
+        "light": {
+          "tiles": 1,
+          "stripe_gain": -0.0008549614868135845,
+          "contrast_ratio": 0.021160192553605496
+        },
+        "dark": {
+          "tiles": 1,
+          "stripe_gain": -0.001806691394168829,
+          "contrast_ratio": 0.017780355117919748
+        },
+        "wallpaper_retention": 0.09046310718400942
+      },
+      "ink-free": {
+        "pass": true,
+        "light": {
+          "tiles": 13,
+          "stripe_gain": 0.00021428974643803643,
+          "contrast_ratio": 0.018215957082807745
+        },
+        "dark": {
+          "tiles": 13,
+          "stripe_gain": 0.00040664472353020667,
+          "contrast_ratio": 0.014410642362913815
+        },
+        "wallpaper_retention": 0.34225809626931786
+      }
+    },
+    {
+      "scale": "150",
+      "windows_scale": 150,
+      "render_scale": 1.5,
+      "geometry": {
+        "light": {
+          "body": [
+            777,
+            978,
+            365,
+            84
+          ],
+          "fixture_box": [
+            795,
+            996,
+            1124,
+            1044
+          ],
+          "inner_inset_px": 18,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 144,
+          "app_scale": 1.5,
+          "verified": true
+        },
+        "dark": {
+          "body": [
+            777,
+            978,
+            365,
+            84
+          ],
+          "fixture_box": [
+            795,
+            996,
+            1124,
+            1044
+          ],
+          "inner_inset_px": 18,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 144,
+          "app_scale": 1.5,
+          "verified": true
+        }
+      },
+      "aligned": true,
+      "foreground-visible": {
+        "pass": true,
+        "light": {
+          "tiles": 10,
+          "stripe_gain": -0.00033074002989486165,
+          "contrast_ratio": 0.03688201493568185
+        },
+        "dark": {
+          "tiles": 10,
+          "stripe_gain": -0.0008223000651645348,
+          "contrast_ratio": 0.021599933812605006
+        },
+        "wallpaper_retention": 0.0821661147064483
+      },
+      "ink-free": {
+        "pass": true,
+        "light": {
+          "tiles": 38,
+          "stripe_gain": 0.000247438660069618,
+          "contrast_ratio": 0.017137622156603784
+        },
+        "dark": {
+          "tiles": 38,
+          "stripe_gain": -5.85811922676821e-05,
+          "contrast_ratio": 0.011012489650248161
+        },
+        "wallpaper_retention": 0.34207933469623386
+      }
+    },
+    {
+      "scale": "175",
+      "windows_scale": 175,
+      "render_scale": 1.75,
+      "geometry": {
+        "light": {
+          "body": [
+            747,
+            961,
+            425,
+            98
+          ],
+          "fixture_box": [
+            768,
+            982,
+            1151,
+            1038
+          ],
+          "inner_inset_px": 21,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 168,
+          "app_scale": 1.75,
+          "verified": true
+        },
+        "dark": {
+          "body": [
+            747,
+            961,
+            425,
+            98
+          ],
+          "fixture_box": [
+            768,
+            982,
+            1151,
+            1038
+          ],
+          "inner_inset_px": 21,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 168,
+          "app_scale": 1.75,
+          "verified": true
+        }
+      },
+      "aligned": true,
+      "foreground-visible": {
+        "pass": false,
+        "light": {
+          "tiles": 20,
+          "stripe_gain": 0.0,
+          "contrast_ratio": 0.03884041466263233
+        },
+        "dark": {
+          "tiles": 20,
+          "stripe_gain": -0.0005958402324214128,
+          "contrast_ratio": 0.024731888493211993
+        },
+        "wallpaper_retention": 0.027836538669800674
+      },
+      "ink-free": {
+        "pass": true,
+        "light": {
+          "tiles": 66,
+          "stripe_gain": 0.00019842451261506015,
+          "contrast_ratio": 0.017191606135624427
+        },
+        "dark": {
+          "tiles": 66,
+          "stripe_gain": 5.0583455861900074e-05,
+          "contrast_ratio": 0.00899181109876207
+        },
+        "wallpaper_retention": 0.3418950159051497
+      }
+    },
+    {
+      "scale": "app2x-win100",
+      "windows_scale": 100,
+      "render_scale": 2,
+      "geometry": {
+        "light": {
+          "body": [
+            715,
+            944,
+            489,
+            112
+          ],
+          "fixture_box": [
+            739,
+            968,
+            1180,
+            1032
+          ],
+          "inner_inset_px": 24,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 96,
+          "app_scale": 2.0,
+          "verified": true
+        },
+        "dark": {
+          "body": [
+            715,
+            944,
+            489,
+            112
+          ],
+          "fixture_box": [
+            739,
+            968,
+            1180,
+            1032
+          ],
+          "inner_inset_px": 24,
+          "tint_argb": [
+            166,
+            5,
+            7,
+            10
+          ],
+          "dpi": 96,
+          "app_scale": 2.0,
+          "verified": true
+        }
+      },
+      "aligned": true,
+      "foreground-visible": {
+        "pass": false,
+        "light": {
+          "tiles": 31,
+          "stripe_gain": 0.00032553465661907264,
+          "contrast_ratio": 0.033927861335040124
+        },
+        "dark": {
+          "tiles": 30,
+          "stripe_gain": -0.00015196885999879548,
+          "contrast_ratio": 0.015312637129692417
+        },
+        "wallpaper_retention": 0.027793877215594686
+      },
+      "ink-free": {
+        "pass": true,
+        "light": {
+          "tiles": 78,
+          "stripe_gain": 0.00017030424986341238,
+          "contrast_ratio": 0.01931909511900625
+        },
+        "dark": {
+          "tiles": 78,
+          "stripe_gain": -8.870209391413932e-06,
+          "contrast_ratio": 0.009611818827518449
+        },
+        "wallpaper_retention": 0.3413998725501222
+      }
+    }
+  ],
+  "restored": {
+    "scale": 100,
+    "wallpaper": true,
+    "mode": 0
+  }
+}

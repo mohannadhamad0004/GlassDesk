@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 Slider {
     id: control
     signal committed(int amount)
+    property bool commitWhileDragging: false
     stepSize: 1
     snapMode: Slider.SnapAlways
     implicitHeight: Theme.controlHeight
@@ -12,11 +13,11 @@ Slider {
     rightPadding: Theme.unit
     hoverEnabled: true
     onMoved: {
-        if (!pressed)
+        if (commitWhileDragging || !pressed)
             committed(Math.round(value))
     }
     onPressedChanged: {
-        if (!pressed)
+        if (!commitWhileDragging && !pressed)
             committed(Math.round(value))
     }
 

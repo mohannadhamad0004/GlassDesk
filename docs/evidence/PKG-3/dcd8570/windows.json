@@ -1,0 +1,585 @@
+{
+  "product_sha": "dcd85702550cdccc541e6945c8ad8445afb90d09",
+  "zip": "GlassDesk-v3.0-portable.zip",
+  "bytes": 266115857,
+  "zip_sha256": "13c774ae6ca4debe77d1ae1191cfabc26801c4dfa9550a8996bde59741c2e286",
+  "poll_interval_ms": 20,
+  "enumerations": 593,
+  "console_events": [],
+  "processes": {
+    "21144": {
+      "parent": null,
+      "image": "GlassDesk.exe"
+    },
+    "24300": {
+      "parent": 21144,
+      "image": "pythonw.exe"
+    },
+    "4076": {
+      "parent": 24300,
+      "image": "pythonw.exe"
+    }
+  },
+  "desktop_before": {
+    "display_scale_percent": 100,
+    "wallpaper_mode": 0,
+    "taskbar_visible": true,
+    "taskbar_state": 1,
+    "pointer": [
+      960,
+      540
+    ],
+    "foreground": 459668
+  },
+  "extract_path": "C:\\Users\\mohan\\AppData\\Local\\Temp\\GlassDesk-PKG3-clean-extract-paffje40",
+  "build_metadata": [
+    "Source: d29a34ec2f0db7ae0aa3bb379c615ae97345aeb8",
+    "CPython: 3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]"
+  ],
+  "overlay_windows": [
+    {
+      "hwnd": 216862344,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Music",
+      "visible": true,
+      "rect": [
+        781,
+        686,
+        1139,
+        912
+      ]
+    },
+    {
+      "hwnd": 221318670,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Network",
+      "visible": true,
+      "rect": [
+        1394,
+        442,
+        1678,
+        628
+      ]
+    },
+    {
+      "hwnd": 43713222,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Performance",
+      "visible": true,
+      "rect": [
+        806,
+        419,
+        1114,
+        651
+      ]
+    },
+    {
+      "hwnd": 143068500,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Battery",
+      "visible": true,
+      "rect": [
+        242,
+        442,
+        526,
+        628
+      ]
+    },
+    {
+      "hwnd": 193399850,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Calendar",
+      "visible": true,
+      "rect": [
+        1362,
+        121,
+        1710,
+        419
+      ]
+    },
+    {
+      "hwnd": 512559628,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Date",
+      "visible": true,
+      "rect": [
+        814,
+        178,
+        1106,
+        362
+      ]
+    },
+    {
+      "hwnd": 169019606,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Clock",
+      "visible": true,
+      "rect": [
+        235,
+        174,
+        533,
+        366
+      ]
+    },
+    {
+      "hwnd": 375456314,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Island",
+      "visible": true,
+      "rect": [
+        817,
+        -28,
+        1103,
+        116
+      ]
+    },
+    {
+      "hwnd": 54788914,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Dock",
+      "title": "GlassDesk Dock",
+      "visible": true,
+      "rect": [
+        797,
+        972,
+        1122,
+        1108
+      ]
+    }
+  ],
+  "widget_capture_seconds": 20.011,
+  "fixture_background_coverage": [
+    282,
+    282
+  ],
+  "settings_trigger": "Tray callback WM_RBUTTONUP, clicked Settings (second menu item)",
+  "settings_window": {
+    "hwnd": 172887660,
+    "pid": 4076,
+    "class": "Qt6103QWindowIcon",
+    "title": "GlassDesk Settings",
+    "visible": true,
+    "rect": [
+      500,
+      140,
+      1420,
+      940
+    ]
+  },
+  "windows_with_settings": [
+    {
+      "hwnd": 54788914,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Dock",
+      "title": "GlassDesk Dock",
+      "visible": true,
+      "rect": [
+        797,
+        972,
+        1122,
+        1108
+      ]
+    },
+    {
+      "hwnd": 375456314,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Island",
+      "visible": true,
+      "rect": [
+        817,
+        -28,
+        1103,
+        116
+      ]
+    },
+    {
+      "hwnd": 169019606,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Clock",
+      "visible": true,
+      "rect": [
+        235,
+        174,
+        533,
+        366
+      ]
+    },
+    {
+      "hwnd": 512559628,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Date",
+      "visible": true,
+      "rect": [
+        814,
+        178,
+        1106,
+        362
+      ]
+    },
+    {
+      "hwnd": 193399850,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Calendar",
+      "visible": true,
+      "rect": [
+        1362,
+        121,
+        1710,
+        419
+      ]
+    },
+    {
+      "hwnd": 143068500,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Battery",
+      "visible": true,
+      "rect": [
+        242,
+        442,
+        526,
+        628
+      ]
+    },
+    {
+      "hwnd": 43713222,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Performance",
+      "visible": true,
+      "rect": [
+        806,
+        419,
+        1114,
+        651
+      ]
+    },
+    {
+      "hwnd": 221318670,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Network",
+      "visible": true,
+      "rect": [
+        1394,
+        442,
+        1678,
+        628
+      ]
+    },
+    {
+      "hwnd": 216862344,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Music",
+      "visible": true,
+      "rect": [
+        781,
+        686,
+        1139,
+        912
+      ]
+    },
+    {
+      "hwnd": 151654170,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Recovery",
+      "visible": true,
+      "rect": [
+        1828,
+        1010,
+        1952,
+        1112
+      ]
+    },
+    {
+      "hwnd": 172887660,
+      "pid": 4076,
+      "class": "Qt6103QWindowIcon",
+      "title": "GlassDesk Settings",
+      "visible": true,
+      "rect": [
+        500,
+        140,
+        1420,
+        940
+      ]
+    },
+    {
+      "hwnd": 209784476,
+      "pid": 4076,
+      "class": "_q_titlebar",
+      "title": "_q_titlebar",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        920,
+        39
+      ]
+    },
+    {
+      "hwnd": 179766916,
+      "pid": 4076,
+      "class": "Qt6103ThemeChangeObserverWindow",
+      "title": "",
+      "visible": false,
+      "rect": [
+        52,
+        52,
+        1492,
+        841
+      ]
+    },
+    {
+      "hwnd": 327158840,
+      "pid": 4076,
+      "class": "Qt6103ScreenChangeObserverWindow",
+      "title": "",
+      "visible": false,
+      "rect": [
+        26,
+        26,
+        1466,
+        815
+      ]
+    },
+    {
+      "hwnd": 254807572,
+      "pid": 24300,
+      "class": "TkTopLevel",
+      "title": "tk",
+      "visible": false,
+      "rect": [
+        234,
+        234,
+        450,
+        473
+      ]
+    },
+    {
+      "hwnd": 215092506,
+      "pid": 24300,
+      "class": "TclNotifier",
+      "title": "TclNotifier",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        136,
+        39
+      ]
+    },
+    {
+      "hwnd": 79954866,
+      "pid": 24300,
+      "class": "EmbeddedMenuWindowClass",
+      "title": "EmbeddedMenuWindow",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        10,
+        10
+      ]
+    },
+    {
+      "hwnd": 321981700,
+      "pid": 24300,
+      "class": "MenuWindowClass",
+      "title": "MenuWindow",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        10,
+        10
+      ]
+    },
+    {
+      "hwnd": 90178160,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Search",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "hwnd": 190450936,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Dock Previews",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "hwnd": 215026826,
+      "pid": 24300,
+      "class": "GlassDesk.v08.Surface",
+      "title": "GlassDesk Dock Handle",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "hwnd": 12976638,
+      "pid": 24300,
+      "class": "GDI+ Hook Window Class",
+      "title": "GDI+ Window (pythonw.exe)",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "hwnd": 24642022,
+      "pid": 24300,
+      "class": "Wtk_TaskbarHandler",
+      "title": "",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        1674,
+        1023
+      ]
+    },
+    {
+      "hwnd": 410845214,
+      "pid": 24300,
+      "class": "TtkMonitorClass",
+      "title": "TtkMonitorWindow",
+      "visible": false,
+      "rect": [
+        208,
+        208,
+        1648,
+        997
+      ]
+    },
+    {
+      "hwnd": 176361214,
+      "pid": 4076,
+      "class": "MSCTFIME UI",
+      "title": "MSCTFIME UI",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "hwnd": 275843072,
+      "pid": 4076,
+      "class": "IME",
+      "title": "Default IME",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "hwnd": 259263188,
+      "pid": 24300,
+      "class": "MSCTFIME UI",
+      "title": "MSCTFIME UI",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "hwnd": 348258680,
+      "pid": 24300,
+      "class": "IME",
+      "title": "Default IME",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "hwnd": 281741150,
+      "pid": 24300,
+      "class": "IME",
+      "title": "Default IME",
+      "visible": false,
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "forced_termination_pids": [],
+  "leftover_owned_pids": [],
+  "observed_seconds": 23.115,
+  "desktop_after": {
+    "display_scale_percent": 100,
+    "wallpaper_mode": 0,
+    "taskbar_visible": true,
+    "taskbar_state": 1,
+    "pointer": [
+      960,
+      540
+    ],
+    "foreground": 459668
+  },
+  "wallpaper_unchanged": true,
+  "extract_removed": true,
+  "widget_observations": {
+    "evidence": "overlays.png",
+    "performance_percent": {
+      "cpu": 12,
+      "gpu": 1,
+      "ram": 74
+    },
+    "network": {
+      "state": "Connected",
+      "download": "1.3 kB/s",
+      "upload": "276 B/s"
+    }
+  }
+}

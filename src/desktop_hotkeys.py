@@ -55,8 +55,8 @@ class HotkeyMixin:
             prepare(self.dock, x, y, w, h, self.cfg["topmost"])
             self.hidden_dock_icons = len(self.dock_controller.icons)
         if self.cfg["notch"]:
-            w, h, inset = self.island_geometry(self.cfg["dock"])
-            x, y = edge_position(self.area, self.scale, w, h, self.cfg["island_edge"], self.cfg["island_align"], inset)
+            w, h, edge, inset = self._island_geometry(self.cfg["dock"])
+            x, y = edge_position(self.area, self.scale, w, h, edge, self.cfg["island_align"], inset)
             prepare(self.island, x, y, w, h, self.cfg["topmost"])
         if self.cfg["widget"]:
             for name, surface in self.widgets.surfaces.items():

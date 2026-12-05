@@ -1,5 +1,6 @@
 """Local search categories, ranking, and bounded Windows Index access."""
 
+from contextlib import suppress
 from dataclasses import dataclass
 import json
 import ntpath
@@ -7,7 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
-from threading import Lock
+from threading import Lock, Timer, current_thread
 from urllib.parse import urlencode, urlsplit
 
 import app_catalog
@@ -120,25 +121,47 @@ def results_for(query, pins, applications, indexed, recent, web_enabled):
 
 
 class Index:
+    idle_seconds = 1
+    query_timeout = 8
+
     def __init__(self):
         self.process = None
         self.closed = False
         self.lock = Lock()
+        self.query_lock = Lock()
+        self.timer = None
 
     def query(self, query):
-        with self.lock:
-            if self.closed:
+        with self.query_lock:
+            with self.lock:
+                if self.closed:
+                    return False, []
+                if self.process is not None and self.process.poll() is not None:
+                    self._stop()
+                if self.process is None:
+                    exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+                    self.process = subprocess.Popen(
+                        [str(exe), "-NoProfile", "-NonInteractive", "-File",
+                         str(Path(__file__).with_name("v09_index.ps1"))],
+                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                        encoding="utf-8", creationflags=subprocess.CREATE_NO_WINDOW)
+                process = self.process
+                self._expire_after(self.query_timeout, graceful=False)
+            try:
+                process.stdin.write(" ".join(query.split())[:180] + "\n")
+                process.stdin.flush()
+                reply = json.loads(process.stdout.readline(180000))
+            except (OSError, ValueError):
+                with self.lock:
+                    if self.process is process:
+                        self._stop()
                 return False, []
-            if not self.process or self.process.poll() is not None:
-                exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-                self.process = subprocess.Popen(
-                    [str(exe), "-NoProfile", "-NonInteractive", "-File", str(Path(__file__).with_name("v09_index.ps1"))],
-                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                    encoding="utf-8", creationflags=subprocess.CREATE_NO_WINDOW)
-            process = self.process
-        process.stdin.write(" ".join(query.split())[:180] + "\n")
-        process.stdin.flush()
-        reply = json.loads(process.stdout.readline(180000))
+            with self.lock:
+                if self.process is not process:
+                    return False, []
+                # Keep the connection warm for nearby keystrokes only.
+                self._expire_after(self.idle_seconds, graceful=True)
+
         import ctypes as C
         drive_type = C.windll.kernel32.GetDriveTypeW
         files = []
@@ -148,9 +171,42 @@ class Index:
                 files.append(Result(item["name"], target, "Files and folders", target))
         return reply["available"], files
 
+    def _expire_after(self, seconds, *, graceful):
+        if self.timer:
+            self.timer.cancel()
+        self.timer = Timer(seconds, self._expire, args=(graceful,))
+        self.timer.daemon = True
+        self.timer.start()
+
+    def _expire(self, graceful):
+        with self.lock:
+            if self.timer is current_thread():
+                self._stop(graceful=graceful)
+
+    def _stop(self, *, graceful=False):
+        # The state lock excludes a new query until this child is reaped.
+        if self.timer:
+            self.timer.cancel()
+            self.timer = None
+        process, self.process = self.process, None
+        if process is None:
+            return
+        try:
+            if graceful:
+                # EOF exits the input loop and disposes the index connection.
+                process.stdin.close()
+            else:
+                process.kill()
+            process.wait(timeout=2)
+        except (OSError, subprocess.TimeoutExpired):
+            process.kill()
+            process.wait()
+        finally:
+            with suppress(OSError):
+                process.stdin.close()
+            process.stdout.close()
+
     def close(self):
         with self.lock:
             self.closed = True
-            if self.process and self.process.poll() is None:
-                self.process.terminate()
-                self.process.wait(timeout=2)
+            self._stop()

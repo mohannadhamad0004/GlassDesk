@@ -1,0 +1,9 @@
+# C5 level popup recheck on 8cd5c30
+
+**FAIL on the required size-aware early-morph follow-up.** The original Windows SendInput matrix passed all 30 presses at the 150 ms bound. The three first-after-start onsets were 35.4, 38.8, and 52.6 ms. The mid-morph responses were 147.78550004120916, 146.85410005040467, and 124.03199996333569 ms. [Original probe and frame samples](result.json)
+
+The size-aware observer used the same two volume-up presses as the `9390876` follow-up, changing the Windows endpoint from 78% to 80% and then to 82%. The first qualifying samples after the second press took **65.20680000539869**, **185.19840005319566**, and **179.2807999299839 ms**. The first trial measured the change while the HWND was still resizing. In the two late trials, the observer continued to sample a bar near 79.4% at the same intermediate bounds from 39.270800072699785 through 135.78890007920563 ms, and from 55.537299951538444 through 121.17099994793534 ms, respectively. The final samples showed the level in the full-size view. [Size-aware probe and frames](../levels-mid/result.json) · [Previous-head comparison](../../v3-9390876/levels/README.md)
+
+The 27 timer expiries in the primary run occurred **1502.1239999914542–1515.4377999715507 ms** after the last recorded press, and each returned to Media. The three first-after-start collapse frames were at 1528.6, 1528.8, and 1523.8 ms from synthetic input. Steady volume bar error was at most **0.450001192092897 percentage points**. [Timer and visual observations](result.json)
+
+WMI raised brightness from 76% to 77%, produced the popup in **54.4 ms**, and the bar read 76.36%. The probe restored brightness to 76% and volume to 78% unmuted. The native Windows flyout was recorded separately. [Brightness, levels restoration, and flyout](../levels-base/result.json)

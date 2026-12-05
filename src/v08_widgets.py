@@ -14,6 +14,7 @@ from time import monotonic
 import tkinter as tk
 
 import clock_model
+import theme
 import v08_native as native
 import v08_settings as settings
 import v08_shell as shell
@@ -181,12 +182,31 @@ def _network_display(sample, previous):
     return _NetworkDisplay(sample.name, glyph, _NETWORK_STATUS[sample.status], rates)
 
 
-def _ink(role):
-    value = _TOKENS["color"][role]
-    if isinstance(value, str):
-        return value, 255
-    red, green, blue, opacity = value
-    return f"#{red:02x}{green:02x}{blue:02x}", round(opacity * 255)
+def _ink(role, mode=None):
+    red, green, blue, opacity = theme.color(role, mode)
+    return "#" + bytes((red, green, blue)).hex(), round(opacity * 255)
+
+
+class _WidgetMenu(tk.Menu):
+    def __init__(self, parent):
+        super().__init__(parent, tearoff=False, font=tk_body_font(parent),
+                         postcommand=self.apply_theme)
+        self.apply_theme()
+
+    def apply_theme(self):
+        # Tk menus are opaque. Composite translucent tokens over the menu base.
+        base = theme.glass_tint()
+        base_rgb = bytes.fromhex(base[1:])
+
+        def blend(role):
+            *rgb, alpha = theme.color(role)
+            return "#" + bytes(round(channel * alpha + under * (1 - alpha))
+                               for channel, under in zip(rgb, base_rgb)).hex()
+
+        text, _ = _ink("text_primary")
+        self.configure(background=base, foreground=text, activebackground=blend("control_fill_hover"),
+                       activeforeground=text, disabledforeground=blend("text_secondary"),
+                       selectcolor=_ink("accent")[0])
 
 
 def widget_content_rect(canvas):
@@ -348,7 +368,7 @@ def _sparkline(canvas, bounds, values, color):
     _, top, _, height = bounds
     bottom = (top + height) * canvas.scale
     alpha = _ink("text_primary")[1]
-    fill_alpha = round(_TOKENS["glass"]["border"]["top"][3] * 255)
+    fill_alpha = _ink("control_fill_hover")[1]
     try:
         if (native.gdip_path(0, C.byref(stroke)) or native.gdip_path(0, C.byref(fill))
                 or native.gdip_create_brush(native.argb(color, alpha), C.byref(ink))
@@ -656,7 +676,7 @@ def widget_header(canvas, text, glyph, y=None, *, title=False, control_inset=0):
     typography = _TYPE["title" if title else "caption"]
     if glyph:
         _widget_text(canvas, (x, y, icon_size, icon_size), glyph, icon_size, _TYPE["body"]["weight"],
-                     "text_secondary", icon=True)
+                     "icon", icon=True)
         x += icon_size + gap
         width -= icon_size + gap
     _widget_text(canvas, (x, y, width, icon_size), text.upper() if typography.get("uppercase") else text,
@@ -945,6 +965,14 @@ class Widgets:
 
     def layout(self):
         d = self.desktop
+        # Desktop's queued theme.on_change handler styles the surfaces (and
+        # invalidates their content) before calling this layout.
+        menu = getattr(getattr(d, "dock_controller", None), "open_menu", None)
+        if isinstance(menu, _WidgetMenu):
+            menu.apply_theme()
+            for submenu in menu.winfo_children():
+                if isinstance(submenu, _WidgetMenu):
+                    submenu.apply_theme()
         self.displays = _displays() or [_Display("", d.area, d.area, d.scale)]
         for name, surface in self.surfaces.items():
             dragging = self.drag is not None and self.drag.name == name
@@ -1180,14 +1208,12 @@ class Widgets:
 
     def build_menu(self, name):
         d = self.desktop
-        menu = tk.Menu(d.root, tearoff=False)
+        menu = _WidgetMenu(d.root)
         menu.add_command(label="Hide", command=lambda: self.hide(name))
         locked = tk.BooleanVar(menu, value=self.locked(name))
         menu.add_checkbutton(label="Lock position", variable=locked,
                              command=lambda: self.change_widget(name, locked=locked.get()))
-        size = tk.Menu(menu, tearoff=False, font=tk_body_font(menu), background=d.colors["solid"],
-                       foreground=d.colors["text"], activebackground=d.colors["tile"],
-                       activeforeground=d.colors["text"])
+        size = _WidgetMenu(menu)
         for label, dimensions in (("Compact", (_WIDTH_LIMITS[0], _HEIGHT_LIMITS[0])),
                                   ("Default", DIMENSIONS[name]),
                                   ("Large", (_WIDTH_LIMITS[1], _HEIGHT_LIMITS[1]))):
@@ -1210,10 +1236,11 @@ class Widgets:
         self.paint(name, surface, canvas, control_inset=_WIDGET_CONTROL_INSET)
         if not self.locked(name):
             end_x, end_y = canvas.width - 7, canvas.height - 7
+            grip, _ = _ink("icon")
             for length in (4, 8, 12):
-                canvas.line(end_x - length, end_y, end_x, end_y - length, self.desktop.colors["rim"])
+                canvas.line(end_x - length, end_y, end_x, end_y - length, grip)
         if self.guide and self.guide[0] == name:
-            _paint_snap_guides(canvas, self.guide[1], self.desktop.colors["accent"])
+            _paint_snap_guides(canvas, self.guide[1], _ink("accent")[0])
         if controls_present:
             self.paint_controls(name, surface, canvas, opacity, hover.visible)
 
@@ -1226,8 +1253,8 @@ class Widgets:
             ("widget-hide", "hide", lambda: d.defer(self.hide, name)),
             ("widget-lock", lock_icon, lambda: d.defer(self.toggle_lock, name)),
         )
-        color, alpha = _ink("text_primary")
-        border = _TOKENS["glass"]["border"]["top"]
+        color, alpha = _ink("icon")
+        fill, fill_alpha = _ink("control_fill_hover")
         for i, (key, icon_name, action) in enumerate(actions):
             x = canvas.width - pad - size - i * (size + gap)
             if interactive:
@@ -1237,11 +1264,11 @@ class Widgets:
             inset = size * (1 - scale) / 2
             bounds = x + inset, pad + inset + _MOTION["hover_lift"] * hover, size * scale, size * scale
             if hover and opacity:
-                canvas.plate(*bounds, "#" + bytes(border[:3]).hex(), _TOKENS["radius"]["control"] * scale,
-                             round(255 * border[3] * hover * opacity))
+                canvas.plate(*bounds, fill, _TOKENS["radius"]["control"] * scale,
+                             round(fill_alpha * hover * opacity))
             if opacity:
                 _widget_text(canvas, bounds, _WIDGET_CONTROL_GLYPHS[icon_name], icon * scale,
-                             _TYPE["body"]["weight"], "text_primary", center=True, icon=True,
+                             _TYPE["body"]["weight"], "icon", center=True, icon=True,
                              ink=(color, round(alpha * opacity)), cache=True)
 
     def paint(self, name, surface, canvas, *, control_inset=0):
@@ -1368,7 +1395,7 @@ class Widgets:
                 scale, lift = transition.sample(frame_time, cfg["animation_speed"]) if transition else _CHEVRON_IDLE
                 _widget_text(canvas, (button_x, y + lift, button_width, header_height), glyph,
                              min(icon, header_height) * scale, _TYPE["body"]["weight"],
-                             "text_primary", center=True, icon=True, cache=True)
+                             "icon", center=True, icon=True, cache=True)
                 canvas.hit(button_x, y, button_width, header_height,
                            lambda delta=delta: self.desktop.defer(self.shift, delta), key=delta)
 
@@ -1399,7 +1426,9 @@ class Widgets:
         column, row = width / 7, height / 6
         diameter = min(column, row, _SPACE["icon_small"] + _SPACE["grid"])
         accent, accent_alpha = _ink("accent")
-        border = _TOKENS["glass"]["border"]
+        selection_alpha = _ink("control_fill_hover")[1]
+        opposite = "dark" if theme.mode() == "light" else "light"
+        today_ink = _ink("text_primary", opposite)
         body = _TYPE["body"]
         size = min(body["size"], row * body["size"] / (body["size"] + _SPACE["grid"]))
         cells = list(enumerate(calendar_grid(*month, sunday)))
@@ -1412,11 +1441,11 @@ class Widgets:
             current = date[:2] == month
             is_today = current and date == today
             if is_today or (current and interactive and self.selected_day == date[2]):
-                color, alpha = (accent, accent_alpha) if is_today else (accent, round(border["top"][3] * 255))
+                alpha = accent_alpha if is_today else selection_alpha
                 canvas.plate(left + (column - diameter) / 2, top + (row - diameter) / 2,
-                             diameter, diameter, color, diameter / 2, alpha)
+                             diameter, diameter, accent, diameter / 2, alpha)
             role = "text_primary" if current else "label"
-            ink = (_TOKENS["glass"]["tint"], 255) if is_today else None
+            ink = today_ink if is_today else None
             _widget_text(canvas, (left, top, column, row), str(date[2]), size,
                          (_TYPE["label"] if role == "label" else body)["weight"], role,
                          tabular=True, center=True, ink=ink, cache=True)
@@ -1496,12 +1525,11 @@ class Widgets:
         icon, grid = _SPACE["icon_small"], _SPACE["grid"]
         radius = _TOKENS["radius"]["control"]
         body, label = _TYPE["body"], _TYPE["label"]
-        red, green, blue, opacity = _TOKENS["glass"]["border"]["top"]
-        detail = f"#{red:02x}{green:02x}{blue:02x}", round(opacity * 255)
+        detail = _ink("control_fill")
         if size and not (has_track and _music_artwork(canvas, x, y, size, media.art, radius)):
             canvas.plate(x, y, size, size, detail[0], radius, detail[1])
             _widget_text(canvas, (x, y, size, size), _MUSIC_GLYPHS["art"], min(icon, size),
-                         body["weight"], "label", icon=True, center=True, cache=True)
+                         body["weight"], "icon", icon=True, center=True, cache=True)
         if not has_track or not data.artist:
             left, _, width, height = title
             title = left, y + (size - height) / 2, width, height
@@ -1532,11 +1560,12 @@ class Widgets:
             transition = self.transport.get(action)
             scale, lift = transition.sample(now, speed) if transition else _CONTROL_IDLE
             if action == "toggle" or lift:
+                fill, alpha = _ink("control_fill_hover") if lift else detail
                 canvas.plate(x + (w - h * scale) / 2, y + (h - h * scale) / 2 + lift,
-                             h * scale, h * scale, detail[0], radius, detail[1])
+                             h * scale, h * scale, fill, radius, alpha)
             glyph = ("pause" if data.playing else "play") if action == "toggle" else action
             _widget_text(canvas, (x, y + lift, w, h), _MUSIC_GLYPHS[glyph], min(icon, w, h) * scale,
-                         body["weight"], "text_primary", icon=True, center=True, cache=True)
+                         body["weight"], "icon", icon=True, center=True, cache=True)
             canvas.hit(*bounds, lambda action=action: d.defer(media.action, action), key=action)
 
     def music_pointer(self, event, surface, x, y):
@@ -1642,8 +1671,8 @@ class Widgets:
             widget_header(canvas, name, _battery_glyph(percent, charging), control_inset=control_inset + icon)
 
             settings_bounds = (x + width - icon - control_inset, y, icon, icon)
-            settings_ink = "text_primary" if surface.hover == _BATTERY_SETTINGS else "text_secondary"
-            _widget_text(canvas, settings_bounds, "\ue713", icon - grid, _TYPE["body"]["weight"],
+            settings_ink = "text_primary" if surface.hover == _BATTERY_SETTINGS else "icon"
+            _widget_text(canvas, settings_bounds, "\ue713", icon, _TYPE["body"]["weight"],
                          settings_ink, icon=True, center=True, cache=True)
             canvas.hit(*settings_bounds, lambda: d.defer(shell.open_setting, "batterysaver"), key=_BATTERY_SETTINGS)
 
@@ -1662,10 +1691,9 @@ class Widgets:
             _widget_text(canvas, (x, caption_y, width, caption_height), detail.upper(),
                          caption["size"], caption["weight"], "text_secondary")
 
-            red, green, blue, opacity = _TOKENS["glass"]["border"]["top"]
+            track, opacity = _ink("control_fill")
             with _pixel_centered_plates(canvas):
-                canvas.plate(x, bar_y, width, grid, f"#{red:02x}{green:02x}{blue:02x}", grid / 2,
-                             round(opacity * 255))
+                canvas.plate(x, bar_y, width, grid, track, grid / 2, opacity)
                 fill = width * percent / 100
                 if canvas.px(fill) > 0:
                     role = "warning" if percent <= _LOW_BATTERY_PERCENT else "accent"
@@ -1687,8 +1715,8 @@ class Widgets:
             row_height = (y + height - row_top) / len(_PERFORMANCE_ROWS)
             for i, (metric, glyph, channel) in enumerate(_PERFORMANCE_ROWS):
                 top = row_top + i * row_height
-                _widget_text(canvas, (x, top, icon, row_height), glyph, icon - gap,
-                             body["weight"], "label", icon=True, center=True, cache=True)
+                _widget_text(canvas, (x, top, icon, row_height), glyph, icon,
+                             body["weight"], "icon", icon=True, center=True, cache=True)
                 _widget_text(canvas, (label_x, top, label_width, row_height), metric,
                              label["size"], label["weight"], "label", cache=True)
                 _widget_text(canvas, (value_x, top, value_width, row_height), _percent_text(sample[channel]),
@@ -1696,7 +1724,7 @@ class Widgets:
                 inset = gap / 2
                 chart = (chart_x, top + inset, x + width - chart_x - inset, row_height - 2 * inset)
                 _sparkline(canvas, chart, [reading[channel] for reading in self.history],
-                           _TOKENS["color"]["chart"][metric.lower()])
+                           _ink(f"chart.{metric.lower()}")[0])
         elif name == "Network":
             display = self._network_display
             x, y, width, height = widget_content_rect(canvas)
@@ -1712,7 +1740,7 @@ class Widgets:
             for i, (direction, rate) in enumerate(zip(("down", "up"), display.rates)):
                 left = x + i * (column + grid)
                 _widget_text(canvas, (left, rate_top, icon, icon), _NETWORK_GLYPHS[direction], icon - grid,
-                             body["weight"], "text_secondary", icon=True, center=True, cache=True)
+                             body["weight"], "icon", icon=True, center=True, cache=True)
                 _widget_text(canvas, (left + icon + grid, rate_top, column - icon - grid, icon), rate,
                              body["size"], body["weight"], "text_primary", tabular=True, cache=True)
             status_y = rate_top + icon + gap
@@ -1725,9 +1753,8 @@ class Widgets:
             scale, lift = transition.sample(monotonic(), speed) if transition else _CONTROL_IDLE
             action = (x + width * (1 - scale) / 2, action_y + action_height * (1 - scale) / 2 + lift,
                       width * scale, action_height * scale)
-            border = _TOKENS["glass"]["border"]
-            color = "#" + bytes(border["top"][:3]).hex()
-            opacity = round(border["top"][3] * 255)
+            color, opacity = _ink("control_fill_hover" if getattr(surface, "hover", None) == _NETWORK_SETTINGS
+                                  else "control_fill")
             with _pixel_centered_plates(canvas):
                 canvas.plate(*action, color, _TOKENS["radius"]["control"] * scale, opacity)
             _widget_text(canvas, action, "Network settings", body["size"] * scale, body["weight"],

@@ -1,0 +1,72 @@
+2026-12-05 00:03:15,128 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Island [island] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Date [widget] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-05 00:03:15,129 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-05 00:03:15,130 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-05 00:03:15,131 GlassDesk Network [widget] composition/host-backdrop
+2026-12-05 00:03:15,131 GlassDesk Music [widget] composition/host-backdrop
+2026-12-05 00:03:15,131 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-05 00:03:15,131 GlassDesk Search [search] composition/host-backdrop
+2026-12-05 00:03:17,363 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-05 00:03:17,363 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Island [island] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Date [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Network [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Music [widget] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-05 00:03:17,364 GlassDesk Search [search] composition/host-backdrop
+2026-12-05 00:03:25,967 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Island [island] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Date [widget] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-05 00:03:25,968 GlassDesk Network [widget] composition/host-backdrop
+2026-12-05 00:03:25,969 GlassDesk Music [widget] composition/host-backdrop
+2026-12-05 00:03:25,969 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-05 00:03:25,969 GlassDesk Search [search] composition/host-backdrop
+2026-12-05 00:03:52,104 GlassDesk Dock [dock] composition/host-backdrop
+2026-12-05 00:03:52,104 GlassDesk Dock Handle [dock] composition/host-backdrop
+2026-12-05 00:03:52,104 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-05 00:03:52,104 GlassDesk Island [island] composition/host-backdrop
+2026-12-05 00:03:52,104 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-05 00:03:52,104 GlassDesk Date [widget] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Network [widget] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Music [widget] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-05 00:03:52,105 GlassDesk Search [search] composition/host-backdrop
+2026-12-05 00:03:59,793 WM_HOTKEY to open commit 43.3 ms
+2026-12-05 00:04:00,002 WM_HOTKEY to stable commit 252.2 ms
+2026-12-05 00:04:00,891 WM_HOTKEY to open commit 31.3 ms
+2026-12-05 00:04:01,112 WM_HOTKEY to stable commit 252.3 ms
+2026-12-05 00:04:02,007 WM_HOTKEY to open commit 32.1 ms
+2026-12-05 00:04:02,244 WM_HOTKEY to stable commit 269.1 ms
+2026-12-05 00:04:03,126 WM_HOTKEY to open commit 43.1 ms
+2026-12-05 00:04:03,341 WM_HOTKEY to stable commit 258.6 ms
+2026-12-05 00:04:04,218 WM_HOTKEY to open commit 33.0 ms
+2026-12-05 00:04:04,424 WM_HOTKEY to stable commit 239.6 ms
+2026-12-05 00:04:05,349 WM_HOTKEY to open commit 33.0 ms
+2026-12-05 00:04:05,570 WM_HOTKEY to stable commit 254.0 ms
+2026-12-05 00:04:06,502 WM_HOTKEY to open commit 33.9 ms
+2026-12-05 00:04:06,742 WM_HOTKEY to stable commit 273.6 ms
+2026-12-05 00:04:07,705 WM_HOTKEY to open commit 47.7 ms
+2026-12-05 00:04:07,930 WM_HOTKEY to stable commit 272.8 ms
+2026-12-05 00:04:08,840 WM_HOTKEY to open commit 50.3 ms
+2026-12-05 00:04:09,054 WM_HOTKEY to stable commit 263.9 ms
+2026-12-05 00:04:10,004 WM_HOTKEY to open commit 45.0 ms
+2026-12-05 00:04:10,223 WM_HOTKEY to stable commit 264.2 ms

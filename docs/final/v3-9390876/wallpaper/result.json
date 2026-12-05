@@ -1,0 +1,2270 @@
+{
+  "commit": "3c98c4ad16d51f322e88e28d39483ac3a16e4b67",
+  "changes": [
+    {
+      "tone": "light",
+      "ms": 248.0,
+      "previous": [
+        "#130d10",
+        "#929aad",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524747.285535
+      ],
+      "current": [
+        "#000000",
+        "#fff6dc",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524747.5805885
+      ],
+      "frame": {
+        "capture": "step-0-light",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "GlassDesk",
+            "box": [
+              50,
+              16,
+              133,
+              32
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 17.786689139319208,
+              "samples": 58,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.9490196078431372
+            ],
+            "ratio": 17.95448418550513,
+            "pass": true,
+            "samples": 468,
+            "ink_box": [
+              50,
+              19,
+              108,
+              29
+            ],
+            "background_rgb": [
+              8,
+              8,
+              8
+            ],
+            "effective_rgb": [
+              242.4078431372549,
+              242.4078431372549,
+              242.4078431372549
+            ],
+            "background_luminance": 0.0024282158683907,
+            "native": {
+              "ratio": 11.811546092567507,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              50,
+              32,
+              133,
+              48
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.671088298114203,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.6588235294117647
+            ],
+            "ratio": 8.710193007785351,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              50,
+              36,
+              78,
+              45
+            ],
+            "background_rgb": [
+              7,
+              7,
+              7
+            ],
+            "effective_rgb": [
+              170.38823529411764,
+              170.38823529411764,
+              170.38823529411764
+            ],
+            "background_luminance": 0.0021246888848418626,
+            "native": {
+              "ratio": 5.94755305535554,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue80f",
+            "box": [
+              19,
+              24,
+              35,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.819936746824677,
+              "samples": 40,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 11.404224804418188,
+            "pass": true,
+            "samples": 234,
+            "ink_box": [
+              20,
+              24,
+              34,
+              39
+            ],
+            "background_rgb": [
+              52,
+              52,
+              52
+            ],
+            "effective_rgb": [
+              244.85,
+              244.85,
+              244.85
+            ],
+            "background_luminance": 0.03433980680868217,
+            "native": {
+              "ratio": 10.348443841899298,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue70d",
+            "box": [
+              141,
+              24,
+              157,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 13.060166898072643,
+              "samples": 10,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 18.08980375827937,
+            "pass": true,
+            "samples": 174,
+            "ink_box": [
+              143,
+              29,
+              155,
+              36
+            ],
+            "background_rgb": [
+              7,
+              7,
+              7
+            ],
+            "effective_rgb": [
+              242.6,
+              242.6,
+              242.6
+            ],
+            "background_luminance": 0.0021246888848418626,
+            "native": {
+              "ratio": 17.051401759046417,
+              "samples": 8,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue8bb",
+            "box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 17.99383627889085,
+              "samples": 32,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 18.08980375827937,
+            "pass": true,
+            "samples": 252,
+            "ink_box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "background_rgb": [
+              7,
+              7,
+              7
+            ],
+            "effective_rgb": [
+              242.6,
+              242.6,
+              242.6
+            ],
+            "background_luminance": 0.0021246888848418626,
+            "native": {
+              "ratio": 17.051401759046417,
+              "samples": 8,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_frame": {
+        "capture": "step-0-light-dock",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              192,
+              12,
+              237,
+              29
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 15.118055666800364,
+              "samples": 17,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 17.155886930144586,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              200,
+              16,
+              228,
+              25
+            ],
+            "background_rgb": [
+              16,
+              16,
+              16
+            ],
+            "effective_rgb": [
+              243.05,
+              243.05,
+              243.05
+            ],
+            "background_luminance": 0.005181516702338386,
+            "native": {
+              "ratio": 11.457998170849075,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 300
+            }
+          },
+          {
+            "kind": "text",
+            "value": "05 DEC",
+            "box": [
+              192,
+              29,
+              237,
+              44
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 10.20285513052333,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 11,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 17.274954031676504,
+            "pass": true,
+            "samples": 330,
+            "ink_box": [
+              196,
+              32,
+              232,
+              41
+            ],
+            "background_rgb": [
+              15,
+              15,
+              15
+            ],
+            "effective_rgb": [
+              243.0,
+              243.0,
+              243.0
+            ],
+            "background_luminance": 0.004776953480693728,
+            "native": {
+              "ratio": 10.310584393098074,
+              "samples": 143,
+              "pass": true,
+              "size_px": 11,
+              "weight": 500
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue721",
+            "box": [
+              156,
+              18,
+              176,
+              38
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.225783934004276,
+              "samples": 20,
+              "pass": true
+            },
+            "size_px": 20,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.92
+            ],
+            "ratio": 16.299371358732362,
+            "pass": true,
+            "samples": 276,
+            "ink_box": [
+              157,
+              19,
+              175,
+              37
+            ],
+            "background_rgb": [
+              14,
+              14,
+              14
+            ],
+            "effective_rgb": [
+              235.72000000000003,
+              235.72000000000003,
+              235.72000000000003
+            ],
+            "background_luminance": 0.004391442037410293,
+            "native": {
+              "ratio": 16.340787786604853,
+              "samples": 8,
+              "pass": true,
+              "size_px": 20,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_tint_argb": [
+        161,
+        0,
+        0,
+        0
+      ],
+      "surface_tint": "#000000"
+    },
+    {
+      "tone": "dark",
+      "ms": 92.1,
+      "previous": [
+        "#000000",
+        "#fff6dc",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524747.5805885
+      ],
+      "current": [
+        "#130d10",
+        "#929aad",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524748.7126594
+      ],
+      "frame": {
+        "capture": "step-1-dark",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "GlassDesk",
+            "box": [
+              50,
+              16,
+              133,
+              32
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.336443878473556,
+              "samples": 58,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.9490196078431372
+            ],
+            "ratio": 16.630298505373883,
+            "pass": true,
+            "samples": 468,
+            "ink_box": [
+              50,
+              19,
+              108,
+              29
+            ],
+            "background_rgb": [
+              22,
+              19,
+              21
+            ],
+            "effective_rgb": [
+              243.12156862745098,
+              242.9686274509804,
+              243.0705882352941
+            ],
+            "background_luminance": 0.006904608277077348,
+            "native": {
+              "ratio": 11.229184684462906,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              50,
+              32,
+              133,
+              48
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.36441140518401,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.6588235294117647
+            ],
+            "ratio": 8.388257607556813,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              50,
+              36,
+              78,
+              45
+            ],
+            "background_rgb": [
+              22,
+              19,
+              21
+            ],
+            "effective_rgb": [
+              175.50588235294117,
+              174.48235294117646,
+              175.16470588235293
+            ],
+            "background_luminance": 0.006904608277077348,
+            "native": {
+              "ratio": 5.839882097648908,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue80f",
+            "box": [
+              19,
+              24,
+              35,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 7.784561226348158,
+              "samples": 40,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 9.914234646564053,
+            "pass": true,
+            "samples": 234,
+            "ink_box": [
+              20,
+              24,
+              34,
+              39
+            ],
+            "background_rgb": [
+              63,
+              61,
+              62
+            ],
+            "effective_rgb": [
+              245.4,
+              245.3,
+              245.35
+            ],
+            "background_luminance": 0.04742049138554351,
+            "native": {
+              "ratio": 8.958954548301513,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue70d",
+            "box": [
+              141,
+              24,
+              157,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 12.32599008510122,
+              "samples": 10,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.79831143815015,
+            "pass": true,
+            "samples": 174,
+            "ink_box": [
+              143,
+              29,
+              155,
+              36
+            ],
+            "background_rgb": [
+              21,
+              18,
+              20
+            ],
+            "effective_rgb": [
+              243.3,
+              243.15,
+              243.25
+            ],
+            "background_luminance": 0.00642548820585781,
+            "native": {
+              "ratio": 14.909892091022988,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue8bb",
+            "box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.629046082994446,
+              "samples": 32,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.664236721226708,
+            "pass": true,
+            "samples": 252,
+            "ink_box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "background_rgb": [
+              22,
+              19,
+              21
+            ],
+            "effective_rgb": [
+              243.35,
+              243.2,
+              243.3
+            ],
+            "background_luminance": 0.006904608277077348,
+            "native": {
+              "ratio": 14.784355183260736,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_frame": {
+        "capture": "step-1-dark-dock",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              192,
+              12,
+              237,
+              29
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 14.688436286456488,
+              "samples": 17,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.705528068850388,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              200,
+              16,
+              228,
+              25
+            ],
+            "background_rgb": [
+              21,
+              19,
+              20
+            ],
+            "effective_rgb": [
+              243.3,
+              243.2,
+              243.25
+            ],
+            "background_luminance": 0.006756810162774014,
+            "native": {
+              "ratio": 11.25842615023182,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 300
+            }
+          },
+          {
+            "kind": "text",
+            "value": "05 DEC",
+            "box": [
+              192,
+              29,
+              237,
+              44
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 10.03699910547045,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 11,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.838561910572732,
+            "pass": true,
+            "samples": 330,
+            "ink_box": [
+              196,
+              32,
+              232,
+              41
+            ],
+            "background_rgb": [
+              20,
+              18,
+              19
+            ],
+            "effective_rgb": [
+              243.25,
+              243.15,
+              243.2
+            ],
+            "background_luminance": 0.0062835225389853075,
+            "native": {
+              "ratio": 10.041817913710684,
+              "samples": 143,
+              "pass": true,
+              "size_px": 11,
+              "weight": 500
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue721",
+            "box": [
+              156,
+              18,
+              176,
+              38
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 15.70029300405335,
+              "samples": 20,
+              "pass": true
+            },
+            "size_px": 20,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.92
+            ],
+            "ratio": 15.802879262962268,
+            "pass": true,
+            "samples": 276,
+            "ink_box": [
+              157,
+              19,
+              175,
+              37
+            ],
+            "background_rgb": [
+              20,
+              18,
+              19
+            ],
+            "effective_rgb": [
+              236.20000000000002,
+              236.04000000000002,
+              236.12000000000003
+            ],
+            "background_luminance": 0.0062835225389853075,
+            "native": {
+              "ratio": 14.947499772245019,
+              "samples": 16,
+              "pass": true,
+              "size_px": 20,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_tint_argb": [
+        166,
+        9,
+        6,
+        8
+      ],
+      "surface_tint": "#130d10"
+    },
+    {
+      "tone": "white-control",
+      "ms": 111.3,
+      "previous": [
+        "#130d10",
+        "#929aad",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524748.7126594
+      ],
+      "current": [
+        "#000000",
+        "#ffffff",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524749.7857
+      ],
+      "frame": {
+        "capture": "step-2-white-control",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "GlassDesk",
+            "box": [
+              50,
+              16,
+              133,
+              32
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 17.786689139319208,
+              "samples": 58,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.9490196078431372
+            ],
+            "ratio": 17.95448418550513,
+            "pass": true,
+            "samples": 468,
+            "ink_box": [
+              50,
+              19,
+              108,
+              29
+            ],
+            "background_rgb": [
+              8,
+              8,
+              8
+            ],
+            "effective_rgb": [
+              242.4078431372549,
+              242.4078431372549,
+              242.4078431372549
+            ],
+            "background_luminance": 0.0024282158683907,
+            "native": {
+              "ratio": 11.811546092567507,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              50,
+              32,
+              133,
+              48
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.671088298114203,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.6588235294117647
+            ],
+            "ratio": 8.710193007785351,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              50,
+              36,
+              78,
+              45
+            ],
+            "background_rgb": [
+              7,
+              7,
+              7
+            ],
+            "effective_rgb": [
+              170.38823529411764,
+              170.38823529411764,
+              170.38823529411764
+            ],
+            "background_luminance": 0.0021246888848418626,
+            "native": {
+              "ratio": 5.94755305535554,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue80f",
+            "box": [
+              19,
+              24,
+              35,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.819936746824677,
+              "samples": 40,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 11.404224804418188,
+            "pass": true,
+            "samples": 234,
+            "ink_box": [
+              20,
+              24,
+              34,
+              39
+            ],
+            "background_rgb": [
+              52,
+              52,
+              52
+            ],
+            "effective_rgb": [
+              244.85,
+              244.85,
+              244.85
+            ],
+            "background_luminance": 0.03433980680868217,
+            "native": {
+              "ratio": 10.348443841899298,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue70d",
+            "box": [
+              141,
+              24,
+              157,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 13.060166898072643,
+              "samples": 10,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 18.08980375827937,
+            "pass": true,
+            "samples": 174,
+            "ink_box": [
+              143,
+              29,
+              155,
+              36
+            ],
+            "background_rgb": [
+              7,
+              7,
+              7
+            ],
+            "effective_rgb": [
+              242.6,
+              242.6,
+              242.6
+            ],
+            "background_luminance": 0.0021246888848418626,
+            "native": {
+              "ratio": 17.051401759046417,
+              "samples": 8,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue8bb",
+            "box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 17.99383627889085,
+              "samples": 32,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 18.08980375827937,
+            "pass": true,
+            "samples": 252,
+            "ink_box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "background_rgb": [
+              7,
+              7,
+              7
+            ],
+            "effective_rgb": [
+              242.6,
+              242.6,
+              242.6
+            ],
+            "background_luminance": 0.0021246888848418626,
+            "native": {
+              "ratio": 17.051401759046417,
+              "samples": 8,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_frame": {
+        "capture": "step-2-white-control-dock",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              192,
+              12,
+              237,
+              29
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 15.118055666800364,
+              "samples": 17,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 17.155886930144586,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              200,
+              16,
+              228,
+              25
+            ],
+            "background_rgb": [
+              16,
+              16,
+              16
+            ],
+            "effective_rgb": [
+              243.05,
+              243.05,
+              243.05
+            ],
+            "background_luminance": 0.005181516702338386,
+            "native": {
+              "ratio": 11.457998170849075,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 300
+            }
+          },
+          {
+            "kind": "text",
+            "value": "05 DEC",
+            "box": [
+              192,
+              29,
+              237,
+              44
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 10.20285513052333,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 11,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 17.274954031676504,
+            "pass": true,
+            "samples": 330,
+            "ink_box": [
+              196,
+              32,
+              232,
+              41
+            ],
+            "background_rgb": [
+              15,
+              15,
+              15
+            ],
+            "effective_rgb": [
+              243.0,
+              243.0,
+              243.0
+            ],
+            "background_luminance": 0.004776953480693728,
+            "native": {
+              "ratio": 10.310584393098074,
+              "samples": 143,
+              "pass": true,
+              "size_px": 11,
+              "weight": 500
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue721",
+            "box": [
+              156,
+              18,
+              176,
+              38
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.225783934004276,
+              "samples": 20,
+              "pass": true
+            },
+            "size_px": 20,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.92
+            ],
+            "ratio": 16.299371358732362,
+            "pass": true,
+            "samples": 276,
+            "ink_box": [
+              157,
+              19,
+              175,
+              37
+            ],
+            "background_rgb": [
+              14,
+              14,
+              14
+            ],
+            "effective_rgb": [
+              235.72000000000003,
+              235.72000000000003,
+              235.72000000000003
+            ],
+            "background_luminance": 0.004391442037410293,
+            "native": {
+              "ratio": 16.340787786604853,
+              "samples": 8,
+              "pass": true,
+              "size_px": 20,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_tint_argb": [
+        161,
+        0,
+        0,
+        0
+      ],
+      "surface_tint": "#000000"
+    },
+    {
+      "tone": "dark",
+      "ms": 67.4,
+      "previous": [
+        "#000000",
+        "#ffffff",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524749.7857
+      ],
+      "current": [
+        "#130d10",
+        "#929aad",
+        "dark",
+        {
+          "tint": false,
+          "accent": false,
+          "mode": false
+        },
+        524750.7690705
+      ],
+      "frame": {
+        "capture": "step-3-dark",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "GlassDesk",
+            "box": [
+              50,
+              16,
+              133,
+              32
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.336443878473556,
+              "samples": 58,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.9490196078431372
+            ],
+            "ratio": 16.630298505373883,
+            "pass": true,
+            "samples": 468,
+            "ink_box": [
+              50,
+              19,
+              108,
+              29
+            ],
+            "background_rgb": [
+              22,
+              19,
+              21
+            ],
+            "effective_rgb": [
+              243.12156862745098,
+              242.9686274509804,
+              243.0705882352941
+            ],
+            "background_luminance": 0.006904608277077348,
+            "native": {
+              "ratio": 11.229184684462906,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              50,
+              32,
+              133,
+              48
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.36441140518401,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.6588235294117647
+            ],
+            "ratio": 8.388257607556813,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              50,
+              36,
+              78,
+              45
+            ],
+            "background_rgb": [
+              22,
+              19,
+              21
+            ],
+            "effective_rgb": [
+              175.50588235294117,
+              174.48235294117646,
+              175.16470588235293
+            ],
+            "background_luminance": 0.006904608277077348,
+            "native": {
+              "ratio": 5.839882097648908,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue80f",
+            "box": [
+              19,
+              24,
+              35,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 7.784561226348158,
+              "samples": 40,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 9.914234646564053,
+            "pass": true,
+            "samples": 234,
+            "ink_box": [
+              20,
+              24,
+              34,
+              39
+            ],
+            "background_rgb": [
+              63,
+              61,
+              62
+            ],
+            "effective_rgb": [
+              245.4,
+              245.3,
+              245.35
+            ],
+            "background_luminance": 0.04742049138554351,
+            "native": {
+              "ratio": 8.958954548301513,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue70d",
+            "box": [
+              141,
+              24,
+              157,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 12.32599008510122,
+              "samples": 10,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.79831143815015,
+            "pass": true,
+            "samples": 174,
+            "ink_box": [
+              143,
+              29,
+              155,
+              36
+            ],
+            "background_rgb": [
+              21,
+              18,
+              20
+            ],
+            "effective_rgb": [
+              243.3,
+              243.15,
+              243.25
+            ],
+            "background_luminance": 0.00642548820585781,
+            "native": {
+              "ratio": 14.909892091022988,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue8bb",
+            "box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.629046082994446,
+              "samples": 32,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.664236721226708,
+            "pass": true,
+            "samples": 252,
+            "ink_box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "background_rgb": [
+              22,
+              19,
+              21
+            ],
+            "effective_rgb": [
+              243.35,
+              243.2,
+              243.3
+            ],
+            "background_luminance": 0.006904608277077348,
+            "native": {
+              "ratio": 14.784355183260736,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_frame": {
+        "capture": "step-3-dark-dock",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              192,
+              12,
+              237,
+              29
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 14.688436286456488,
+              "samples": 17,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.705528068850388,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              200,
+              16,
+              228,
+              25
+            ],
+            "background_rgb": [
+              21,
+              19,
+              20
+            ],
+            "effective_rgb": [
+              243.3,
+              243.2,
+              243.25
+            ],
+            "background_luminance": 0.006756810162774014,
+            "native": {
+              "ratio": 11.25842615023182,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 300
+            }
+          },
+          {
+            "kind": "text",
+            "value": "05 DEC",
+            "box": [
+              192,
+              29,
+              237,
+              44
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 10.03699910547045,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 11,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.838561910572732,
+            "pass": true,
+            "samples": 330,
+            "ink_box": [
+              196,
+              32,
+              232,
+              41
+            ],
+            "background_rgb": [
+              20,
+              18,
+              19
+            ],
+            "effective_rgb": [
+              243.25,
+              243.15,
+              243.2
+            ],
+            "background_luminance": 0.0062835225389853075,
+            "native": {
+              "ratio": 10.041817913710684,
+              "samples": 143,
+              "pass": true,
+              "size_px": 11,
+              "weight": 500
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue721",
+            "box": [
+              156,
+              18,
+              176,
+              38
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 15.70029300405335,
+              "samples": 20,
+              "pass": true
+            },
+            "size_px": 20,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.92
+            ],
+            "ratio": 15.802879262962268,
+            "pass": true,
+            "samples": 276,
+            "ink_box": [
+              157,
+              19,
+              175,
+              37
+            ],
+            "background_rgb": [
+              20,
+              18,
+              19
+            ],
+            "effective_rgb": [
+              236.20000000000002,
+              236.04000000000002,
+              236.12000000000003
+            ],
+            "background_luminance": 0.0062835225389853075,
+            "native": {
+              "ratio": 14.947499772245019,
+              "samples": 16,
+              "pass": true,
+              "size_px": 20,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_tint_argb": [
+        166,
+        9,
+        6,
+        8
+      ],
+      "surface_tint": "#130d10"
+    },
+    {
+      "tone": "light",
+      "ms": 82.1,
+      "previous": [
+        "#141A24",
+        "#969eb0",
+        "dark",
+        {
+          "tint": true,
+          "accent": false,
+          "mode": false
+        },
+        524751.7484602
+      ],
+      "current": [
+        "#141A24",
+        "#ffffff",
+        "dark",
+        {
+          "tint": true,
+          "accent": false,
+          "mode": false
+        },
+        524751.8370769
+      ],
+      "frame": {
+        "capture": "step-4-light",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "GlassDesk",
+            "box": [
+              50,
+              16,
+              133,
+              32
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.184388958851045,
+              "samples": 58,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.9490196078431372
+            ],
+            "ratio": 16.49218793126877,
+            "pass": true,
+            "samples": 468,
+            "ink_box": [
+              50,
+              19,
+              108,
+              29
+            ],
+            "background_rgb": [
+              19,
+              21,
+              24
+            ],
+            "effective_rgb": [
+              242.9686274509804,
+              243.0705882352941,
+              243.2235294117647
+            ],
+            "background_luminance": 0.007407257258121286,
+            "native": {
+              "ratio": 11.115385406701117,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              50,
+              32,
+              133,
+              48
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 8.39836949506219,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.6588235294117647
+            ],
+            "ratio": 8.38809338362905,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              50,
+              36,
+              78,
+              45
+            ],
+            "background_rgb": [
+              18,
+              20,
+              23
+            ],
+            "effective_rgb": [
+              174.14117647058825,
+              174.8235294117647,
+              175.8470588235294
+            ],
+            "background_luminance": 0.006907717936216218,
+            "native": {
+              "ratio": 5.882264802781582,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue80f",
+            "box": [
+              19,
+              24,
+              35,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 7.728932966412624,
+              "samples": 40,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 9.83872155314362,
+            "pass": true,
+            "samples": 234,
+            "ink_box": [
+              20,
+              24,
+              34,
+              39
+            ],
+            "background_rgb": [
+              61,
+              62,
+              65
+            ],
+            "effective_rgb": [
+              245.3,
+              245.35,
+              245.5
+            ],
+            "background_luminance": 0.04819002475736563,
+            "native": {
+              "ratio": 8.894612362000524,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue70d",
+            "box": [
+              141,
+              24,
+              157,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 12.299442055923246,
+              "samples": 10,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.66339372572811,
+            "pass": true,
+            "samples": 174,
+            "ink_box": [
+              143,
+              29,
+              155,
+              36
+            ],
+            "background_rgb": [
+              18,
+              20,
+              23
+            ],
+            "effective_rgb": [
+              243.15,
+              243.25,
+              243.4
+            ],
+            "background_luminance": 0.006907717936216218,
+            "native": {
+              "ratio": 14.783547308566842,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue8bb",
+            "box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 16.628137407212005,
+              "samples": 32,
+              "pass": true
+            },
+            "size_px": 16,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.66339372572811,
+            "pass": true,
+            "samples": 252,
+            "ink_box": [
+              169,
+              24,
+              185,
+              40
+            ],
+            "background_rgb": [
+              18,
+              20,
+              23
+            ],
+            "effective_rgb": [
+              243.15,
+              243.25,
+              243.4
+            ],
+            "background_luminance": 0.006907717936216218,
+            "native": {
+              "ratio": 14.783547308566842,
+              "samples": 32,
+              "pass": true,
+              "size_px": 16,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_frame": {
+        "capture": "step-4-light-dock",
+        "dpi": 96,
+        "render_scale": 1.0,
+        "draws": [
+          {
+            "kind": "text",
+            "value": "03:15",
+            "box": [
+              192,
+              12,
+              237,
+              29
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 14.735307839432116,
+              "samples": 17,
+              "pass": true
+            },
+            "size_px": 13,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.764364948752895,
+            "pass": true,
+            "samples": 282,
+            "ink_box": [
+              200,
+              16,
+              228,
+              25
+            ],
+            "background_rgb": [
+              19,
+              19,
+              20
+            ],
+            "effective_rgb": [
+              243.2,
+              243.2,
+              243.25
+            ],
+            "background_luminance": 0.006546986452889715,
+            "native": {
+              "ratio": 11.284487991190716,
+              "samples": 182,
+              "pass": true,
+              "size_px": 13,
+              "weight": 300
+            }
+          },
+          {
+            "kind": "text",
+            "value": "05 DEC",
+            "box": [
+              192,
+              29,
+              237,
+              44
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 10.073015273650201,
+              "samples": 26,
+              "pass": true
+            },
+            "size_px": 11,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.95
+            ],
+            "ratio": 16.895808367941235,
+            "pass": true,
+            "samples": 330,
+            "ink_box": [
+              196,
+              32,
+              232,
+              41
+            ],
+            "background_rgb": [
+              18,
+              18,
+              19
+            ],
+            "effective_rgb": [
+              243.15,
+              243.15,
+              243.2
+            ],
+            "background_luminance": 0.006082280233832096,
+            "native": {
+              "ratio": 10.077851373414145,
+              "samples": 143,
+              "pass": true,
+              "size_px": 11,
+              "weight": 500
+            }
+          },
+          {
+            "kind": "glyph",
+            "value": "\ue721",
+            "box": [
+              156,
+              18,
+              176,
+              38
+            ],
+            "minimum_ratio": 4.5,
+            "ink_peak": {
+              "ratio": 15.728193953342323,
+              "samples": 20,
+              "pass": true
+            },
+            "size_px": 20,
+            "foreground_rgba": [
+              255,
+              255,
+              255,
+              0.92
+            ],
+            "ratio": 15.854698453221753,
+            "pass": true,
+            "samples": 276,
+            "ink_box": [
+              157,
+              19,
+              175,
+              37
+            ],
+            "background_rgb": [
+              18,
+              18,
+              19
+            ],
+            "effective_rgb": [
+              236.04000000000002,
+              236.04000000000002,
+              236.12000000000003
+            ],
+            "background_luminance": 0.006082280233832096,
+            "native": {
+              "ratio": 15.001136487761965,
+              "samples": 16,
+              "pass": true,
+              "size_px": 20,
+              "weight": 400
+            }
+          }
+        ]
+      },
+      "dock_tint_argb": [
+        166,
+        6,
+        6,
+        8
+      ],
+      "surface_tint": "#111317"
+    }
+  ],
+  "initial": [
+    "#130d10",
+    "#929aad",
+    "dark",
+    {
+      "tint": false,
+      "accent": false,
+      "mode": false
+    },
+    524747.285535
+  ],
+  "requested_tint": "#111317",
+  "override": [
+    "#141A24",
+    "#969eb0",
+    "dark",
+    {
+      "tint": true,
+      "accent": false,
+      "mode": false
+    },
+    524751.7484602
+  ],
+  "override_surface_tint": "#111317",
+  "override_dock_tint_argb": [
+    166,
+    6,
+    6,
+    8
+  ]
+}

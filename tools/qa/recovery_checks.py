@@ -56,6 +56,20 @@ def taskbar_state(target, env):
         "print(json.dumps([shell.state(), {b.key: b.visible for b in shell.bars()}]))")]))
 
 
+def cleanup_taskbar(target, env, journal, before):
+    restore = ["-c", "import v09_taskbar as t; t.restore_now()"]
+    if journal.is_file():
+        child(target, env, restore)
+    after = taskbar_state(target, env)
+    if after != before:
+        write(journal, {"state": before[0], "bars": before[1], "hide": True})
+        child(target, env, restore)
+        after = taskbar_state(target, env)
+    if journal.exists() or after != before:
+        raise RuntimeError("Explorer taskbar did not return to its original state")
+    return after
+
+
 def restore_taskbar(desktop, target, _command, env, scratch, out):
     real_local = Path(env.get("LOCALAPPDATA", str(Path.home() / "AppData/Local")))
     env = dict(env, LOCALAPPDATA=str(scratch / "taskbar-local"))
@@ -99,13 +113,9 @@ def restore_taskbar(desktop, target, _command, env, scratch, out):
             child(target, env, ["v09.py", "--restore-taskbar"], out / "logs/recovery-shortcut.txt")
             shortcut_ok = verify()
     finally:
-        if taskbar_state(target, env) != before:
-            write(journal, {"state": before[0], "bars": before[1], "hide": True})
-            child(target, env, ["-c", "import v09_taskbar as t; t.restore_now()"])
-        if taskbar_state(target, env) != before:
-            raise RuntimeError("Explorer taskbar did not return to its original state")
+        after = cleanup_taskbar(target, env, journal, before)
     return {"pass": staged == 2 and hotkey_ok and shortcut_ok, "staged": staged,
-            "hotkey": hotkey_ok, "launcher": shortcut_ok, "before": before,
+            "hotkey": hotkey_ok, "launcher": shortcut_ok, "before": before, "after": after,
             "summary": f"{staged}/2 hidden taskbar states, hotkey {int(hotkey_ok)}/1, launcher {int(shortcut_ok)}/1"}
 
 

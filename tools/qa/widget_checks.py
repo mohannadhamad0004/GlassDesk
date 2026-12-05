@@ -164,14 +164,30 @@ def restore_from_dock(desktop, app, state_path, trace, widget):
     dock_state = wait_for(lambda: geometry(state_path, dock))
     if shown():
         raise RuntimeError(f"{widget} was visible before Dock restore")
-    setup = next((hit for hit in dock_state["hits"] if hit[4] and hit[4][0] == "setup"), None) if dock_state else None
+    setup = next((hit for hit in dock_state["hits"]
+                  if hit[4] == "control:settings" or
+                  (isinstance(hit[4], (tuple, list)) and hit[4] and hit[4][0] == "setup")),
+                 None) if dock_state else None
     dock_menu = []
+    dock_hit_verified = False
     if setup:
         dx, dy = dock_state["position"][:2]
-        dock_menu = inspect_menu(trace, "dock", lambda: right_click(
-            desktop, (dx + round((setup[0] + setup[2]) / 2), dy + round((setup[1] + setup[3]) / 2))))
+        scale = dock_state["scale"]
+        point = (dx + round((setup[0] + setup[2]) * scale / 2),
+                 dy + round((setup[1] + setup[3]) * scale / 2))
+        desktop.raise_window(dock)
+        desktop.move_pointer(*point)
+        time.sleep(.15)
+        if desktop.root_at(point) == dock:
+            dock_hit_verified = True
+
+            def open_dock_menu():
+                desktop.button("right-down")
+                desktop.button("right-up")
+
+            dock_menu = inspect_menu(trace, "dock", open_dock_menu)
     dock_restored = choose(desktop, trace, dock_menu, "Show widget", widget) and bool(wait_for(shown))
-    return {"dock_menu": menu_labels(dock_menu),
+    return {"dock_menu": menu_labels(dock_menu), "dock_hit_verified": dock_hit_verified,
             "dock_restore_path": menu_path(dock_menu, ("Show widget", widget)),
             "dock_restore": bool(dock_restored)}
 

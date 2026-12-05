@@ -1,0 +1,77 @@
+{
+  "visible_seconds": 1800.000515099964,
+  "sample_count": 181,
+  "rss_slope_verdict": true,
+  "harness_verdict": true,
+  "steady_rss_mib": {
+    "min": 171.70703125,
+    "median": 176.0625,
+    "max": 177.984375
+  },
+  "trends": {
+    "rss_mib": {
+      "per_minute": 0.0710599448826468,
+      "half_per_minute": [
+        0.39928075803569335,
+        -0.011820671262003122
+      ],
+      "limit": 0.5,
+      "leak": false
+    },
+    "gdi": {
+      "per_minute": 0.0034484798438185883,
+      "half_per_minute": [
+        0.05513616978872664,
+        0.0018273356128341754
+      ],
+      "limit": 0.5,
+      "leak": false
+    },
+    "user": {
+      "per_minute": 0.04661526446216076,
+      "half_per_minute": [
+        0.15164837012433607,
+        -0.0010865660263014824
+      ],
+      "limit": 0.5,
+      "leak": false
+    },
+    "threads": {
+      "per_minute": -0.0848035943813999,
+      "half_per_minute": [
+        -0.21213569099237395,
+        -2.267009393213556e-09
+      ],
+      "limit": 0.25,
+      "leak": false
+    },
+    "windows": {
+      "per_minute": 0.01187541975169917,
+      "half_per_minute": [
+        0.046153863014274946,
+        2.1325976710125713e-17
+      ],
+      "limit": 0.25,
+      "leak": false
+    }
+  },
+  "actions": {
+    "dock_hover": 180,
+    "calendar_hover": 180,
+    "music_hover": 180,
+    "music_seek": 180,
+    "search": 180,
+    "overlay_toggle": 180,
+    "widget_drag": 180,
+    "toggles": 30,
+    "levels": 30,
+    "shelf": 30,
+    "stack": 28,
+    "badge": 30,
+    "settings": 30
+  },
+  "failure_count": 2,
+  "clean_exit": true,
+  "returncode": 0,
+  "orphan_windows": []
+}

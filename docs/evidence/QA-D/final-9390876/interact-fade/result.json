@@ -1,0 +1,103 @@
+{
+  "commit": "50b5ff9cc3351a17f1debfcd4669705419aac77a",
+  "cases": {
+    "bottom": {
+      "before": [
+        {
+          "name": "QA previews",
+          "path": "C:\\Python314\\pythonw.exe"
+        },
+        {
+          "name": "QA Where",
+          "path": "C:\\Windows\\System32\\where.exe"
+        }
+      ],
+      "after": [
+        {
+          "name": "QA Where",
+          "path": "C:\\Windows\\System32\\where.exe"
+        },
+        {
+          "name": "QA previews",
+          "path": "C:\\Python314\\pythonw.exe"
+        }
+      ],
+      "reordered": true,
+      "preview_titles": [
+        "QA-D alpha",
+        "QA-D beta"
+      ],
+      "preview_controls": [
+        [
+          8,
+          8,
+          192,
+          125.0,
+          null,
+          true
+        ],
+        [
+          192,
+          8,
+          376,
+          125.0,
+          null,
+          true
+        ]
+      ],
+      "preview_dismissed": true,
+      "hidden": true,
+      "revealed": true,
+      "hidden_again": true
+    },
+    "right": {
+      "before": [
+        {
+          "name": "QA previews",
+          "path": "C:\\Python314\\pythonw.exe"
+        },
+        {
+          "name": "QA Where",
+          "path": "C:\\Windows\\System32\\where.exe"
+        }
+      ],
+      "after": [
+        {
+          "name": "QA Where",
+          "path": "C:\\Windows\\System32\\where.exe"
+        },
+        {
+          "name": "QA previews",
+          "path": "C:\\Python314\\pythonw.exe"
+        }
+      ],
+      "reordered": true,
+      "preview_titles": [
+        "QA-D alpha",
+        "QA-D beta"
+      ],
+      "preview_controls": [
+        [
+          8,
+          8,
+          192,
+          125.0,
+          null,
+          true
+        ],
+        [
+          192,
+          8,
+          376,
+          125.0,
+          null,
+          true
+        ]
+      ],
+      "preview_dismissed": true,
+      "hidden": true,
+      "revealed": true,
+      "hidden_again": true
+    }
+  }
+}

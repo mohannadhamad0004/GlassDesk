@@ -1,0 +1,19 @@
+{
+  "time": "2026-12-04T17:52:20.181220+02:00",
+  "windows_scale": 100,
+  "wallpaper": "134407124651180311.jpg",
+  "matches_spotlight_image": true,
+  "wallpaper_mode": 3,
+  "volume_pct": 78.0,
+  "muted": false,
+  "brightness_pct": 76.0,
+  "wifi_on": true,
+  "bluetooth_on": false,
+  "apps_use_light_theme": 0,
+  "system_uses_light_theme": 0,
+  "protected_pid": 26964,
+  "protected_started": "2026-12-04T12:55:28.601789+02:00",
+  "protected_start_unchanged": true,
+  "remaining_qa_processes": [],
+  "remaining_qa_windows": []
+}

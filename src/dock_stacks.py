@@ -1,0 +1,568 @@
+"""Dock stack edits and the native fan-out extension."""
+
+from dataclasses import dataclass
+from math import ceil, sqrt
+from time import monotonic
+from types import SimpleNamespace
+from uuid import uuid4
+
+import app_catalog
+import dock_items
+
+
+IDLE_TILE_LIMIT = 4
+
+
+def layout(values):
+    return dock_items._apps(SimpleNamespace(cfg={**values, "builtins": False}))
+
+
+def _stack(values, stack_id):
+    for stack in values["dock_stacks"]:
+        if stack["id"] == stack_id:
+            return stack
+    raise ValueError("That stack no longer exists.")
+
+
+def _name(name):
+    if not name.strip():
+        raise ValueError("Enter a stack name.")
+    return name.strip()
+
+
+def pin_id(path):
+    return f"pin:{app_catalog.path_key(path)}"
+
+
+def _order(values, ids):
+    positions = {item_id: index for index, item_id in enumerate(ids)}
+    for stack in values["dock_stacks"]:
+        stack["position"] = positions[f'stack:{stack["id"]}']
+    pins = values["shortcuts"]
+    ungrouped = sorted((pin for pin in pins if pin_id(pin["path"]) in positions),
+                       key=lambda pin: positions[pin_id(pin["path"])])
+    ordered = iter(ungrouped)
+    values["shortcuts"] = [next(ordered) if pin_id(pin["path"]) in positions else pin for pin in pins]
+
+
+def create(values, name, paths, *, anchor=None):
+    items = layout(values)
+    name = _name(name)
+    pins = {item.id: item.icon_path for item in items if item.kind == "pin"}
+    selected = list(dict.fromkeys(map(pin_id, paths)))
+    if not all(key in pins for key in selected):
+        raise ValueError("Select pins that are outside a stack.")
+    stack_id = uuid4().hex
+    key = f"stack:{stack_id}"
+    ids = [item.id for item in items]
+    anchor = anchor or (selected[0] if selected else None)
+    position = ids.index(anchor) if anchor in ids else len(ids)
+    ids.insert(position, key)
+    ids = [item_id for item_id in ids if item_id not in selected]
+    values["dock_stacks"].append(dict(id=stack_id, name=name,
+                                      members=[pins[item_id] for item_id in selected], position=0))
+    _order(values, ids)
+    return stack_id
+
+
+def rename(values, stack_id, name):
+    _stack(values, stack_id)["name"] = _name(name)
+
+
+def _restore_pins(values, children):
+    # Older profiles can contain stack paths without matching shortcut entries.
+    existing = {pin_id(pin["path"]) for pin in values["shortcuts"]}
+    for child in children:
+        if child.id not in existing:
+            values["shortcuts"].append({"name": child.label, "path": child.icon_path})
+            existing.add(child.id)
+
+
+def delete(values, stack_id):
+    stack = _stack(values, stack_id)
+    items = layout(values)
+    values["dock_stacks"].remove(stack)
+    visible = {item.id for item in layout(values)}
+    other_members = {pin_id(path) for entry in values["dock_stacks"] for path in entry["members"]}
+    ids = []
+    for item in items:
+        if item.id == f"stack:{stack_id}":
+            children = [child for child in item.children if child.id not in other_members]
+            _restore_pins(values, children)
+            ids.extend(child.id for child in children)
+        elif item.id in visible:
+            ids.append(item.id)
+    _order(values, ids)
+
+
+def add_member(values, stack_id, path):
+    stack = _stack(values, stack_id)
+    items = layout(values)
+    key = pin_id(path)
+    pin = next((item for item in items if item.kind == "pin" and item.id == key), None)
+    if pin is None:
+        raise ValueError("Select a pin that is outside a stack.")
+    stack["members"].append(pin.icon_path)
+    _order(values, [item.id for item in items if item.id != key])
+
+
+def remove_member(values, stack_id, path):
+    stack = _stack(values, stack_id)
+    items = layout(values)
+    key, member_id = f"stack:{stack_id}", pin_id(path)
+    item = next(item for item in items if item.id == key)
+    children = [child for child in item.children if child.id == member_id]
+    if not children:
+        return
+    stack["members"] = [member for member in stack["members"] if pin_id(member) != member_id]
+    if any(pin_id(member) == member_id for entry in values["dock_stacks"] for member in entry["members"]):
+        return
+    _restore_pins(values, children)
+    ids = [entry.id for entry in items]
+    ids.insert(ids.index(key) + 1, member_id)
+    _order(values, ids)
+
+
+def forget_pins(values, paths):
+    removed = set(map(pin_id, paths))
+    items = layout(values)
+    values["shortcuts"] = [pin for pin in values["shortcuts"] if pin_id(pin["path"]) not in removed]
+    for stack in values["dock_stacks"]:
+        stack["members"] = [path for path in stack["members"] if pin_id(path) not in removed]
+    _order(values, [item.id for item in items if item.id not in removed])
+
+
+def move_member(values, stack_id, path, delta):
+    members = _stack(values, stack_id)["members"]
+    keys = list(map(pin_id, members))
+    key = pin_id(path)
+    if key in keys:
+        index = keys.index(key)
+        end = index + delta
+        if 0 <= end < len(members):
+            members.insert(end, members.pop(index))
+
+
+def move_item(values, item_id, delta):
+    ids = [item.id for item in layout(values)]
+    if item_id in ids:
+        index = ids.index(item_id)
+        end = index + delta
+        if 0 <= end < len(ids):
+            ids.insert(end, ids.pop(index))
+            _order(values, ids)
+
+
+def _move_relative(values, item_id, target_id, zone):
+    ids = [item.id for item in layout(values)]
+    if item_id not in ids or target_id == item_id or (target_id is not None and target_id not in ids):
+        return
+    ids.remove(item_id)
+    index = (0 if zone == "before" else len(ids)) if target_id is None else ids.index(target_id) + (zone != "before")
+    ids.insert(index, item_id)
+    _order(values, ids)
+
+
+def _edit_dock(dock, operation, *args, **kwargs):
+    from settings_qt.store import SettingsStore
+
+    desktop = dock.desktop
+
+    def edit(values):
+        operation(values, *args, **kwargs)
+        return values
+
+    try:
+        store = SettingsStore(desktop.path)
+        store.update(edit)
+    except (OSError, ValueError) as exc:
+        desktop.status = str(exc)
+        return
+    desktop.apply_settings(store.values)
+    dock_items.items_changed()
+
+
+def handle_drop(dock, source, target, zone):
+    if "dock_stacks" not in dock.desktop.cfg or source.kind not in ("pin", "stack"):
+        return False
+    if target is not None and target.id == source.id:
+        return True
+    if target is not None and target.kind not in ("pin", "stack"):
+        return False
+    if zone == "onto" and target is not None and source.kind == "pin":
+        if target.kind == "pin":
+            _edit_dock(dock, create, "New stack", [target.icon_path, source.icon_path], anchor=target.id)
+        else:
+            _edit_dock(dock, add_member, target.action[1], source.icon_path)
+    else:
+        _edit_dock(dock, _move_relative, source.id, target.id if target else None, zone)
+    return True
+
+
+def _request_icon(dock, path, pixels):
+    target = ("custom", path)
+    dock.icon_keys.add(target)
+    return dock.request_icon(target, pixels)
+
+
+def _prepare_icons(items, desktop):
+    dock = getattr(desktop, "dock_controller", None)
+    if dock is None:
+        return
+    for item in items:
+        if item.kind == "stack":
+            item.stack_icon = lambda path, px: _request_icon(dock, path, px)
+
+
+def _paint_icon(canvas, member, x, y, size, ink, handle=None):
+    if handle:
+        canvas.icon(x, y, size, handle)
+    else:
+        glyph = "\ue8b7" if member is None else "\ue774" if app_catalog.is_web_link(member.icon_path) else "\ue7c3"
+        canvas.icon(glyph, x, y, size, ink)
+
+
+def paint_stack(canvas, item, bounds, state):
+    from v08_dock import ICON
+    import theme
+
+    x, y, w, h = bounds
+    scale = state["scale"]
+    size = min(w, h, ICON) * scale
+    x, y = x + (w - size) / 2, y + (h - size) / 2 + state["lift"]
+    left_px, top_px = canvas.px(x), canvas.px(y)
+    ink = theme.color("icon")
+    if not item.children:
+        _paint_icon(canvas, None, left_px / canvas.scale, top_px / canvas.scale, size, ink)
+        return
+
+    cell_px = canvas.px(size * (1 - .08) / 2)
+    # Put any rounding remainder in the gap so both cells reach the box edges.
+    stride_px = canvas.px(size) - cell_px
+    cell = cell_px / canvas.scale
+    icon = getattr(item, "stack_icon", None)
+    for index, member in enumerate(item.children[:4]):
+        left = (left_px + (index % 2) * stride_px) / canvas.scale
+        top = (top_px + (index // 2) * stride_px) / canvas.scale
+        handle = icon(member.icon_path, cell_px) if icon else None
+        _paint_icon(canvas, member, left, top, cell, ink, handle)
+
+
+TILE_WIDTH, TILE_HEIGHT, TILE_GAP = 184, 48, 6
+ICON_SIZE, TILE_INSET = 24, 16
+MAX_TILES = 7
+FAN_DURATION_MS = 150
+FRAME_MS = 16
+
+
+def fan_geometry(area, anchor, dock_rect, edge, scale, count):
+    """Lay out screen-pixel endpoints on a quarter ellipse inside the work area."""
+    left, top, right, bottom = area
+    ax, ay = (anchor[0] + anchor[2]) / 2, (anchor[1] + anchor[3]) / 2
+    dx, dy, dw, dh = dock_rect
+    gap = round(TILE_GAP * scale)
+    width = min(round(TILE_WIDTH * scale), right - left)
+    height = min(round(TILE_HEIGHT * scale), bottom - top)
+    stride = height + gap
+    base_y, limit_y, direction = dy - gap - height, top, -1
+    inset = min(gap, (right - left - width) // 2)
+    min_x, max_x = left + inset, right - width - inset
+    if edge == "top":
+        base_y, limit_y, direction = dy + dh + gap, bottom - height, 1
+    elif edge in ("left", "right"):
+        if edge == "left":
+            min_x = min(max_x, dx + dw + gap)
+        else:
+            max_x = max(min_x, dx - gap - width)
+        if ay - top >= bottom - ay:
+            base_y = ay - height / 2
+        else:
+            base_y, limit_y, direction = ay - height / 2, bottom - height, 1
+    available = max(1, min(MAX_TILES, 1 + int((limit_y - base_y) * direction // stride)))
+    visible = min(count, available)
+    origin_x = max(min_x, min(max_x, ax - width / 2))
+    sign = 1 if max_x - origin_x >= origin_x - min_x else -1
+    reach = min(max_x - origin_x if sign > 0 else origin_x - min_x, round(132 * scale))
+    ends = []
+    for index in range(visible):
+        fraction = index / max(1, visible - 1)
+        arc_x = reach * sqrt(max(0, 1 - (1 - fraction) ** 2))
+        y = max(top, min(bottom - height, base_y + index * direction * stride))
+        ends.append((round(origin_x + sign * arc_x), round(y)))
+    return (origin_x, max(top, min(bottom - height, ay - height / 2))), ends, (width / scale, height / scale)
+
+
+def paint_tile(desktop, canvas, member, label, icon=None, glyph="\ue76c", *, surface=None):
+    from v08_dock import GRID, content_ink, paint_control_plate, paint_text
+
+    ink = content_ink(desktop, "icon")
+    y = (canvas.height - ICON_SIZE) / 2
+    if member is None:
+        paint_control_plate(surface, canvas, (TILE_INSET, y, ICON_SIZE, ICON_SIZE))
+        canvas.icon(glyph, TILE_INSET, y, ICON_SIZE, ink)
+    else:
+        if not icon:
+            paint_control_plate(surface, canvas, (TILE_INSET, y, ICON_SIZE, ICON_SIZE))
+        _paint_icon(canvas, member, TILE_INSET, y, ICON_SIZE, ink, icon)
+    text_x = TILE_INSET + ICON_SIZE + TILE_GAP
+    text_width = max(1, canvas.width - text_x - TILE_INSET)
+    paint_control_plate(surface, canvas, (text_x - GRID, y, text_width + 2 * GRID, ICON_SIZE))
+    paint_text(canvas, (text_x, 0, text_width, canvas.height), label, "body", content_ink(desktop, "text_primary"))
+
+
+@dataclass(frozen=True)
+class FanMotion:
+    start: float
+    end: float
+    started: float
+    duration: float
+
+    def sample(self, now):
+        from v08_dock import ease
+
+        if not self.duration or now >= self.started + self.duration:
+            return self.end, True
+        progress = ease(max(0, (now - self.started) / self.duration))
+        return self.start + (self.end - self.start) * progress, False
+
+
+def outside_click(position, rectangles):
+    x, y = position
+    return all(not (left <= x < right and top <= y < bottom) for left, top, right, bottom in rectangles)
+
+
+class StackFan:
+    def __init__(self, dock, item, anchor):
+        import v08_native as native
+
+        self.dock, self.desktop = dock, dock.desktop
+        self.item, self.anchor = item, anchor
+        d = self.desktop
+        self.edge, self.area, self.scale = d.cfg["dock_position"], d.area, dock.surface.scale
+        self.dock_rect = dock.surface.position
+        self.settings = d.cfg
+        self.timer = None
+        self.motion = None
+        self.progress = 0
+        self.tiles = []
+        self.buttons = native.bind(native.user, "GetAsyncKeyState", native.C.c_short, native.I)
+        self.down = self._buttons_down()
+        self.escaped = bool(self.buttons(0x1B) & 0x8000)
+
+    def _buttons_down(self):
+        return {key for key in (1, 2, 4) if self.buttons(key) & 0x8000}
+
+    def show_page(self, page=0):
+        self._clear_tiles()
+        count = len(self.item.children)
+        origin, ends, size = fan_geometry(self.area, self.anchor, self.dock_rect, self.edge, self.scale,
+                                          max(1, count))
+        capacity = len(ends)
+        # On a very small work area, allow a member plus the navigation tile.
+        if count > capacity and capacity == 1:
+            origin, ends, size = self._small_area(origin, ends, size)
+            capacity = len(ends)
+        page_size = capacity - 1 if count > capacity else capacity
+        pages = max(1, ceil(count / page_size))
+        page %= pages
+        children = self.item.children[page * page_size:(page + 1) * page_size]
+        entries = [(child, child.label, lambda child=child: self.launch(child), None) for child in children]
+        if pages > 1:
+            entries.append((None, f"Next page ({page + 1}/{pages})", lambda: self.show_page(page + 1), "\ue76c"))
+        if not entries:
+            entries.append((None, "Empty stack", None, "\ue8b7"))
+        if len(entries) != len(ends):
+            origin, ends, size = fan_geometry(self.area, self.anchor, self.dock_rect, self.edge, self.scale,
+                                              len(entries))
+        self.origin, self.ends, self.size = origin, ends, size
+        try:
+            for (member, label, action, glyph), end in zip(entries, self.ends):
+                self._add_tile(member, label, action, glyph, end)
+            self.animate_to(1)
+        except Exception:
+            self.dispose()
+            raise
+
+    def _small_area(self, origin, ends, size):
+        left, _, right, _ = self.area
+        x, y = ends[0]
+        width = min(round(size[0] * self.scale), (right - left) // 2)
+        first = max(left, min(right - 2 * width, x))
+        return origin, [(first, y), (first + width, y)], (width / self.scale, size[1])
+
+    def _add_tile(self, member, label, action, glyph, end):
+        import v08_native as native
+        from v08_dock import CONTROL_RADIUS
+
+        d = self.desktop
+
+        def render(surface, canvas):
+            paint_tile(d, canvas, member, label, surface.member_icon, glyph, surface=surface)
+            if action is not None and (self.motion is None or self.motion.end):
+                canvas.hit(0, 0, canvas.width, canvas.height, action, key=label)
+
+        def event(name, surface, _x, _y):
+            surface.animation_speed = d.cfg["animation_speed"]
+            if action is not None:
+                surface.set_hover(surface.hover is not None)
+                if name in ("down", "up", "cancel"):
+                    surface.set_press(name == "down")
+            if name == "up" and not self.motion.end:
+                return True
+
+        title = f"GlassDesk Stack · {label}"
+        pool = getattr(self.dock, "idle_stack_tiles", ())
+        for index, surface in enumerate(pool):
+            if surface.title == title:
+                pool.pop(index)
+                surface.render, surface.event = render, event
+                break
+        else:
+            surface = native.Surface(title, render, event, role="dock")
+            d.surfaces.append(surface)
+        self.tiles.append((surface, member))
+        surface.ui_actions = d.native_actions
+        surface.adapt_tint = True
+        tint, opacity, _, solid, reason, rim, mode = self.dock.surface.appearance
+        surface.style(tint, opacity, CONTROL_RADIUS, solid, reason, rim, mode)
+        surface.member_icon = (
+            _request_icon(self.dock, member.icon_path, round(ICON_SIZE * self.scale))
+            if member is not None else None
+        )
+        # Render while hidden so the first placement can reveal the prepared frame.
+        width, height = (round(value * self.scale) for value in self.size)
+        surface.update_tint((*self._tile_position(end, self.progress), width, height))
+        surface.prepare(*self.size, self.scale)
+
+    def animate_to(self, end):
+        if self.timer is not None:
+            self.dock.root.after_cancel(self.timer)
+            self.timer = None
+        speed = self.desktop.cfg["animation_speed"]
+        duration = round(FAN_DURATION_MS * 100 / speed) / 1000 if speed else 0
+        self.motion = FanMotion(self.progress, end, monotonic(), duration if self.progress != end else 0)
+        # Submit the first frame in the same UI turn that starts the motion.
+        self.tick(self.motion.started)
+
+    def close(self):
+        if self.motion.end:
+            self.animate_to(0)
+
+    def launch(self, member):
+        self.close()
+        self.dock.activate(member.action, member.icon_path)
+
+    def _tile_position(self, end, progress):
+        x, y = end
+        ox, oy = self.origin
+        return round(ox + (x - ox) * progress), round(oy + (y - oy) * progress)
+
+    def tick(self, now=None):
+        import v08_native as native
+
+        self.timer = None
+        d = self.desktop
+        if (not d.running or not d.summoned or not d.cfg["dock"] or d.island_controller.fullscreen
+                or self.area != d.area or self.settings is not d.cfg or self.scale != self.dock.surface.scale
+                or self.dock.surface.position != self.dock_rect):
+            self.dispose(recycle=d.running)
+            return
+        progress, finished = self.motion.sample(monotonic() if now is None else now)
+        if finished and not self.motion.end:
+            self.dispose(recycle=True)
+            return
+        pressed, escaped = self._buttons_down(), bool(self.buttons(0x1B) & 0x8000)
+        outside = (pressed - self.down) and outside_click(native.cursor(), self._inside_rectangles())
+        dismissed = (escaped and not self.escaped) or outside
+        self.down, self.escaped = pressed, escaped
+        if self.motion.end and dismissed:
+            self.close()
+            return
+        for (surface, member), end in zip(self.tiles, self.ends):
+            if member is not None:
+                icon = _request_icon(self.dock, member.icon_path, round(ICON_SIZE * self.scale))
+                if icon is not surface.member_icon:
+                    surface.member_icon = icon
+                    surface.redraw()
+            if progress != self.progress or not surface.visible:
+                # Surface owns the glass, shadows and hover. Fan motion changes position and opacity.
+                surface.animation_speed = 0
+                surface.place(*self._tile_position(end, progress), *self.size, self.scale, True)
+                if surface.target:
+                    surface.root_visual.opacity = progress
+        self.progress = progress
+        delay = 24
+        if not finished:
+            remaining_ms = ceil((self.motion.started + self.motion.duration - monotonic()) * 1000)
+            delay = max(1, min(FRAME_MS, remaining_ms))
+        self.timer = self.dock.root.after(delay, self.tick)
+
+    def _inside_rectangles(self):
+        if self.dock.surface.visible:
+            yield self.anchor
+        for surface, _ in self.tiles:
+            if surface.visible:
+                x, y, w, h = surface.position
+                yield x, y, x + w, y + h
+
+    def _close_tile(self, surface):
+        surface.visible = False
+        self.desktop.surfaces.remove(surface)
+        surface.close()
+
+    def _park_tile(self, surface):
+        pool = getattr(self.dock, "idle_stack_tiles", None)
+        if pool is None:
+            pool = self.dock.idle_stack_tiles = []
+        if len(pool) == IDLE_TILE_LIMIT:
+            self._close_tile(pool.pop(0))
+        surface.animation_speed = 0
+        surface.hide()
+        surface.hits.clear()
+        surface.render = lambda *_: None
+        surface.event = None
+        surface.member_icon = None
+        # Desktop still owns the HWND and closes parked tiles at shutdown.
+        pool.append(surface)
+
+    def _clear_tiles(self, *, recycle=False):
+        finish = self._park_tile if recycle else self._close_tile
+        for surface, _ in self.tiles:
+            finish(surface)
+        self.tiles.clear()
+
+    def dispose(self, *, recycle=False):
+        if self.timer is not None:
+            self.dock.root.after_cancel(self.timer)
+            self.timer = None
+        self._clear_tiles(recycle=recycle)
+        if getattr(self.dock, "stack_fan", None) is self:
+            self.dock.stack_fan = None
+
+
+def open_fan(dock, item, anchor):
+    current = getattr(dock, "stack_fan", None)
+    if current is not None:
+        if current.item.id == item.id and current.motion.end:
+            current.close()
+            return
+        current.dispose()
+    dock.stack_fan = StackFan(dock, item, anchor)
+    dock.stack_fan.show_page()
+
+
+def stack_context(dock, item):
+    from tkinter import simpledialog
+
+    def rename_stack():
+        name = simpledialog.askstring("Rename stack", "Stack name", initialvalue=item.label, parent=dock.root)
+        if name is not None:
+            _edit_dock(dock, rename, item.action[1], name)
+
+    return [("Rename stack…", rename_stack), ("Delete stack", lambda: _edit_dock(dock, delete, item.action[1]))]
+
+
+def register():
+    dock_items.register_kind("stack", paint=paint_stack, activate=open_fan, context=stack_context)
+    dock_items.register_drop_hook(handle_drop)
+    dock_items.register_decorator(_prepare_icons)

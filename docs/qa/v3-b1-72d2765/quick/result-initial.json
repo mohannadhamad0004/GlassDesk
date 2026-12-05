@@ -1,0 +1,620 @@
+{
+  "commit": "72d276566bd452e20ab9dcbf9059946c3d398545",
+  "check": "quick",
+  "presets": {
+    "clear": [
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 138.8,
+          "GlassDesk Music": 138.8,
+          "GlassDesk Network": 138.8,
+          "GlassDesk Performance": 138.8,
+          "GlassDesk Battery": 138.8,
+          "GlassDesk Calendar": 138.8,
+          "GlassDesk Date": 138.8,
+          "GlassDesk Clock": 138.8,
+          "GlassDesk Island": 138.8,
+          "GlassDesk Dock": 138.8,
+          "GlassDesk Settings": 325.8
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 137.5,
+          "GlassDesk Music": 137.5,
+          "GlassDesk Network": 137.5,
+          "GlassDesk Performance": 137.5,
+          "GlassDesk Battery": 137.5,
+          "GlassDesk Calendar": 137.5,
+          "GlassDesk Date": 137.5,
+          "GlassDesk Clock": 137.5,
+          "GlassDesk Island": 137.5,
+          "GlassDesk Dock": 137.5,
+          "GlassDesk Settings": 346.9
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 138.6,
+          "GlassDesk Music": 138.6,
+          "GlassDesk Network": 138.6,
+          "GlassDesk Performance": 138.6,
+          "GlassDesk Battery": 138.6,
+          "GlassDesk Calendar": 138.6,
+          "GlassDesk Date": 138.6,
+          "GlassDesk Clock": 138.6,
+          "GlassDesk Island": 138.6,
+          "GlassDesk Dock": 138.6,
+          "GlassDesk Settings": 329.2
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 130.2,
+          "GlassDesk Music": 130.2,
+          "GlassDesk Network": 130.2,
+          "GlassDesk Performance": 130.2,
+          "GlassDesk Battery": 130.2,
+          "GlassDesk Calendar": 130.2,
+          "GlassDesk Date": 130.2,
+          "GlassDesk Clock": 130.2,
+          "GlassDesk Island": 130.2,
+          "GlassDesk Dock": 130.2,
+          "GlassDesk Settings": 319.8
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 163.6,
+          "GlassDesk Music": 163.6,
+          "GlassDesk Network": 232.2,
+          "GlassDesk Performance": 163.6,
+          "GlassDesk Battery": 163.6,
+          "GlassDesk Calendar": 163.6,
+          "GlassDesk Date": 163.6,
+          "GlassDesk Clock": 163.6,
+          "GlassDesk Island": 354.1,
+          "GlassDesk Dock": 163.6,
+          "GlassDesk Settings": 354.1
+        },
+        "unchanged_regions": []
+      }
+    ],
+    "frosted": [
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Light",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 134.3,
+          "GlassDesk Music": 134.3,
+          "GlassDesk Network": 134.3,
+          "GlassDesk Performance": 134.3,
+          "GlassDesk Battery": 134.3,
+          "GlassDesk Calendar": 134.3,
+          "GlassDesk Date": 134.3,
+          "GlassDesk Clock": 134.3,
+          "GlassDesk Island": 345.8,
+          "GlassDesk Dock": 134.3,
+          "GlassDesk Settings": 345.8
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Light",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 128.7,
+          "GlassDesk Music": 128.7,
+          "GlassDesk Network": 128.7,
+          "GlassDesk Performance": 128.7,
+          "GlassDesk Battery": 128.7,
+          "GlassDesk Calendar": 128.7,
+          "GlassDesk Date": 128.7,
+          "GlassDesk Clock": 128.7,
+          "GlassDesk Island": 128.7,
+          "GlassDesk Dock": 128.7,
+          "GlassDesk Settings": 314.3
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Light",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 128.0,
+          "GlassDesk Music": 128.0,
+          "GlassDesk Network": 128.0,
+          "GlassDesk Performance": 128.0,
+          "GlassDesk Battery": 128.0,
+          "GlassDesk Calendar": 128.0,
+          "GlassDesk Date": 128.0,
+          "GlassDesk Clock": 128.0,
+          "GlassDesk Island": 128.0,
+          "GlassDesk Dock": 128.0,
+          "GlassDesk Settings": 352.1
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Light",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 131.2,
+          "GlassDesk Music": 131.2,
+          "GlassDesk Network": 131.2,
+          "GlassDesk Performance": 131.2,
+          "GlassDesk Battery": 131.2,
+          "GlassDesk Calendar": 131.2,
+          "GlassDesk Date": 131.2,
+          "GlassDesk Clock": 131.2,
+          "GlassDesk Island": 131.2,
+          "GlassDesk Dock": 131.2,
+          "GlassDesk Settings": 327.3
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Light",
+        "material": "Acrylic",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 129.7,
+          "GlassDesk Music": 129.7,
+          "GlassDesk Network": 129.7,
+          "GlassDesk Performance": 129.7,
+          "GlassDesk Battery": 129.7,
+          "GlassDesk Calendar": 129.7,
+          "GlassDesk Date": 129.7,
+          "GlassDesk Clock": 129.7,
+          "GlassDesk Island": 129.7,
+          "GlassDesk Dock": 129.7,
+          "GlassDesk Settings": 323.5
+        },
+        "unchanged_regions": []
+      }
+    ],
+    "minimal": [
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Solid",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 118.9,
+          "GlassDesk Music": 118.9,
+          "GlassDesk Network": 118.9,
+          "GlassDesk Performance": 118.9,
+          "GlassDesk Battery": 118.9,
+          "GlassDesk Calendar": 118.9,
+          "GlassDesk Date": 118.9,
+          "GlassDesk Clock": 118.9,
+          "GlassDesk Island": 118.9,
+          "GlassDesk Dock": 118.9,
+          "GlassDesk Settings": 317.9
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Solid",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 140.0,
+          "GlassDesk Music": 140.0,
+          "GlassDesk Network": 140.0,
+          "GlassDesk Performance": 140.0,
+          "GlassDesk Battery": 140.0,
+          "GlassDesk Calendar": 140.0,
+          "GlassDesk Date": 140.0,
+          "GlassDesk Clock": 140.0,
+          "GlassDesk Island": 140.0,
+          "GlassDesk Dock": 140.0,
+          "GlassDesk Settings": 294.8
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Solid",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 129.6,
+          "GlassDesk Music": 129.6,
+          "GlassDesk Network": 129.6,
+          "GlassDesk Performance": 129.6,
+          "GlassDesk Battery": 129.6,
+          "GlassDesk Calendar": 129.6,
+          "GlassDesk Date": 129.6,
+          "GlassDesk Clock": 129.6,
+          "GlassDesk Island": 129.6,
+          "GlassDesk Dock": 129.6,
+          "GlassDesk Settings": 311.8
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Solid",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 139.5,
+          "GlassDesk Music": 139.5,
+          "GlassDesk Network": 139.5,
+          "GlassDesk Performance": 139.5,
+          "GlassDesk Battery": 139.5,
+          "GlassDesk Calendar": 139.5,
+          "GlassDesk Date": 139.5,
+          "GlassDesk Clock": 139.5,
+          "GlassDesk Island": 139.5,
+          "GlassDesk Dock": 139.5,
+          "GlassDesk Settings": 328.6
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Solid",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 117.8,
+          "GlassDesk Music": 117.8,
+          "GlassDesk Network": 117.8,
+          "GlassDesk Performance": 117.8,
+          "GlassDesk Battery": 117.8,
+          "GlassDesk Calendar": 117.8,
+          "GlassDesk Date": 117.8,
+          "GlassDesk Clock": 117.8,
+          "GlassDesk Island": 117.8,
+          "GlassDesk Dock": 117.8,
+          "GlassDesk Settings": 328.0
+        },
+        "unchanged_regions": []
+      }
+    ],
+    "vibrant": [
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Blur",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 132.9,
+          "GlassDesk Music": 132.9,
+          "GlassDesk Network": 132.9,
+          "GlassDesk Performance": 132.9,
+          "GlassDesk Battery": 132.9,
+          "GlassDesk Calendar": 132.9,
+          "GlassDesk Date": 132.9,
+          "GlassDesk Clock": 132.9,
+          "GlassDesk Island": 132.9,
+          "GlassDesk Dock": 132.9,
+          "GlassDesk Settings": 351.7
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Blur",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 122.6,
+          "GlassDesk Music": 122.6,
+          "GlassDesk Network": 122.6,
+          "GlassDesk Performance": 122.6,
+          "GlassDesk Battery": 122.6,
+          "GlassDesk Calendar": 122.6,
+          "GlassDesk Date": 122.6,
+          "GlassDesk Clock": 122.6,
+          "GlassDesk Island": 122.6,
+          "GlassDesk Dock": 122.6,
+          "GlassDesk Settings": 338.7
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Blur",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 125.8,
+          "GlassDesk Music": 125.8,
+          "GlassDesk Network": 125.8,
+          "GlassDesk Performance": 125.8,
+          "GlassDesk Battery": 125.8,
+          "GlassDesk Calendar": 125.8,
+          "GlassDesk Date": 125.8,
+          "GlassDesk Clock": 125.8,
+          "GlassDesk Island": 125.8,
+          "GlassDesk Dock": 125.8,
+          "GlassDesk Settings": 331.7
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Blur",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 122.4,
+          "GlassDesk Music": 122.4,
+          "GlassDesk Network": 122.4,
+          "GlassDesk Performance": 122.4,
+          "GlassDesk Battery": 122.4,
+          "GlassDesk Calendar": 122.4,
+          "GlassDesk Date": 122.4,
+          "GlassDesk Clock": 122.4,
+          "GlassDesk Island": 122.4,
+          "GlassDesk Dock": 122.4,
+          "GlassDesk Settings": 339.1
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "Dark",
+        "material": "Blur",
+        "match_wallpaper": false,
+        "first_change_ms": {
+          "GlassDesk Search": 120.7,
+          "GlassDesk Music": 120.7,
+          "GlassDesk Network": 120.7,
+          "GlassDesk Performance": 120.7,
+          "GlassDesk Battery": 120.7,
+          "GlassDesk Calendar": 120.7,
+          "GlassDesk Date": 120.7,
+          "GlassDesk Clock": 120.7,
+          "GlassDesk Island": 120.7,
+          "GlassDesk Dock": 120.7,
+          "GlassDesk Settings": 323.7
+        },
+        "unchanged_regions": []
+      }
+    ],
+    "wallpaper": [
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": true,
+        "first_change_ms": {
+          "GlassDesk Search": 122.8,
+          "GlassDesk Music": 122.8,
+          "GlassDesk Network": 122.8,
+          "GlassDesk Performance": 122.8,
+          "GlassDesk Battery": 122.8,
+          "GlassDesk Calendar": 122.8,
+          "GlassDesk Date": 122.8,
+          "GlassDesk Clock": 122.8,
+          "GlassDesk Island": 122.8,
+          "GlassDesk Dock": 122.8,
+          "GlassDesk Settings": 327.1
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": true,
+        "first_change_ms": {
+          "GlassDesk Search": 119.5,
+          "GlassDesk Music": 119.5,
+          "GlassDesk Network": 119.5,
+          "GlassDesk Performance": 119.5,
+          "GlassDesk Battery": 119.5,
+          "GlassDesk Calendar": 119.5,
+          "GlassDesk Date": 119.5,
+          "GlassDesk Clock": 119.5,
+          "GlassDesk Island": 119.5,
+          "GlassDesk Dock": 119.5,
+          "GlassDesk Settings": 330.5
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": true,
+        "first_change_ms": {
+          "GlassDesk Search": 120.0,
+          "GlassDesk Music": 120.0,
+          "GlassDesk Network": 120.0,
+          "GlassDesk Performance": 120.0,
+          "GlassDesk Battery": 120.0,
+          "GlassDesk Calendar": 120.0,
+          "GlassDesk Date": 120.0,
+          "GlassDesk Clock": 120.0,
+          "GlassDesk Island": 120.0,
+          "GlassDesk Dock": 120.0,
+          "GlassDesk Settings": 329.9
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": true,
+        "first_change_ms": {
+          "GlassDesk Search": 122.3,
+          "GlassDesk Music": 122.3,
+          "GlassDesk Network": 122.3,
+          "GlassDesk Performance": 122.3,
+          "GlassDesk Battery": 122.3,
+          "GlassDesk Calendar": 122.3,
+          "GlassDesk Date": 122.3,
+          "GlassDesk Clock": 122.3,
+          "GlassDesk Island": 122.3,
+          "GlassDesk Dock": 122.3,
+          "GlassDesk Settings": 349.1
+        },
+        "unchanged_regions": []
+      },
+      {
+        "selected": true,
+        "enabled": true,
+        "appearance": "System",
+        "material": "Acrylic",
+        "match_wallpaper": true,
+        "first_change_ms": {
+          "GlassDesk Search": 128.4,
+          "GlassDesk Music": 128.4,
+          "GlassDesk Network": 128.4,
+          "GlassDesk Performance": 128.4,
+          "GlassDesk Battery": 128.4,
+          "GlassDesk Calendar": 128.4,
+          "GlassDesk Date": 128.4,
+          "GlassDesk Clock": 128.4,
+          "GlassDesk Island": 128.4,
+          "GlassDesk Dock": 128.4,
+          "GlassDesk Settings": 301.3
+        },
+        "unchanged_regions": []
+      }
+    ]
+  },
+  "sliders": {
+    "transparency": {
+      "before": 62,
+      "during": 57,
+      "after": 57,
+      "dock_bounds_before": [
+        788,
+        972,
+        1132,
+        1108
+      ],
+      "dock_bounds_during": [
+        788,
+        972,
+        1132,
+        1108
+      ],
+      "dock_pixels_changed": true
+    },
+    "roundness": {
+      "before": 20,
+      "during": 31,
+      "after": 31,
+      "dock_bounds_before": [
+        788,
+        972,
+        1132,
+        1108
+      ],
+      "dock_bounds_during": [
+        788,
+        972,
+        1132,
+        1108
+      ],
+      "dock_pixels_changed": false
+    },
+    "size": {
+      "before": 54,
+      "during": 76,
+      "after": 76,
+      "dock_bounds_before": [
+        788,
+        972,
+        1132,
+        1108
+      ],
+      "dock_bounds_during": [
+        788,
+        952,
+        1132,
+        1108
+      ],
+      "dock_pixels_changed": true
+    }
+  },
+  "pages": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "surfaces": [
+    "GlassDesk Battery",
+    "GlassDesk Calendar",
+    "GlassDesk Clock",
+    "GlassDesk Date",
+    "GlassDesk Dock",
+    "GlassDesk Island",
+    "GlassDesk Music",
+    "GlassDesk Network",
+    "GlassDesk Performance",
+    "GlassDesk Search",
+    "GlassDesk Settings"
+  ],
+  "scale_after": 100,
+  "wallpaper_restored": true
+}

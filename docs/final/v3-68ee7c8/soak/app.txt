@@ -1,0 +1,21 @@
+Exception in Tkinter callback
+Traceback (most recent call last):
+  File "C:\Python314\Lib\tkinter\__init__.py", line 2114, in __call__
+    return self.func(*args)
+           ~~~~~~~~~^^^^^^^
+  File "C:\Python314\Lib\tkinter\__init__.py", line 885, in callit
+    func(*args, **kw)
+    ~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-96\tools\qa\geometry.py", line 333, in publish_geometry
+    service(self, args.geometry)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\.ao\data\worktrees\glassdesk-v0.7\glassdesk-v0.7-96\tools\qa\soak_v3.py", line 10, in service
+    action, argument = json.loads(request.read_text(encoding="utf-8"))
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\mohan\\AppData\\Local\\Temp\\glassdesk-visible-soak-3ximls2b\\state.workload'

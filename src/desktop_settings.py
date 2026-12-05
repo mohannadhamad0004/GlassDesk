@@ -5,10 +5,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-from settings_qt import windows as settings_windows
+from settings_qt import quick_setup, windows as settings_windows
+import theme
 import v08_native as native
 import v08_settings as settings
 import v09_taskbar
+from wallpaper_theme import WallpaperMatch, manual_overrides
 
 
 class SettingsMixin:
@@ -20,6 +22,10 @@ class SettingsMixin:
         self.apply_settings(values, save=True, apply_taskbar=apply)
 
     def apply_settings(self, values, *, save=False, apply_taskbar=True):
+        overrides = manual_overrides(self.cfg, values)
+        if overrides != values.get("match_wallpaper_overrides", {}):
+            values = {**values, "match_wallpaper_overrides": overrides}
+            save = True
         changed = {key for key, value in values.items() if self.cfg.get(key) != value}
         self.cfg = values
         if ("taskbar_mode" in changed and apply_taskbar and self.taskbar
@@ -52,15 +58,37 @@ class SettingsMixin:
         self.layout()
         self.write_settings_runtime()
 
-    def style_surfaces(self, startup):
+    def style_surfaces(self, startup, *, preset=False):
+        matcher = getattr(self, "_wallpaper_match", None)
+        wallpaper = None
+        if self.cfg.get("match_wallpaper"):
+            if matcher is None:
+                matcher = self._wallpaper_match = WallpaperMatch(self)
+            theme._set_appearance(self.cfg["appearance"])
+            wallpaper = matcher.apply(self.cfg)
+        elif matcher is not None:
+            matcher.close()
+            self._wallpaper_match = None
         style = self.palette()
+        if wallpaper and not self.contrast:
+            overrides = self.cfg["match_wallpaper_overrides"]
+            if not overrides["tint"]:
+                style = (style[0], wallpaper.tint, *style[2:])
+                self.colors["solid"] = wallpaper.tint
+            if not overrides["accent"]:
+                self.colors["accent"] = wallpaper.accent
         speed = self.cfg["animation_speed"]
         for surface in self.surfaces:
+            previous = surface.appearance
             surface.prepared = False
             radius, opacity = settings.surface_style(surface.role, self.cfg)
             surface.ink = self.colors["text"]
             surface.style(style[1], opacity, radius, self.colors["solid"], self.fallback_reason,
                           self.colors["rim"] if self.contrast else None)
+            if preset and surface.visible and surface.appearance == previous:
+                # Surface.style invalidates native content when the material
+                # changes. The caption and icons can also change on their own.
+                surface.redraw()
             surface.animation_speed = min(200, speed + 40) if startup and speed else speed
             if startup and not self.cfg["startup_animation"]:
                 surface.animation_speed = 0
@@ -69,8 +97,15 @@ class SettingsMixin:
         register = native.bind(native.user, "RegisterWindowMessageW", native.U, native.W.LPCWSTR)
         changed = register(settings_windows.SETTINGS_CHANGED)
         action = register(settings_windows.SETTINGS_ACTION)
+        preset = register(quick_setup.PRESET_MESSAGE)
 
         def receive(message, wp, lp):
+            if preset and message == preset:
+                if 1 <= wp <= len(quick_setup.PRESETS):
+                    self.defer(self.preview_quick_preset, wp - 1, lp)
+                elif wp == 0:
+                    self.defer(self.finish_quick_preset, lp)
+                return 0
             if changed and message == changed:
                 self.defer(self.reload_settings)
                 return 0
@@ -86,7 +121,45 @@ class SettingsMixin:
         return receive
 
     def reload_settings(self):
-        self.apply_settings(self.edition.load(self.path))
+        values = self.edition.load(self.path)
+        if getattr(self, "_quick_preset", None) is not None:
+            # A queued save for an older click can broadcast before the latest
+            # click is written. Keep the preview while reconciling other keys.
+            values.update({key: self.cfg[key] for key in quick_setup.PRESET_FIELDS if key in self.cfg})
+        if values != self.cfg:
+            self.apply_settings(values)
+
+    def preview_quick_preset(self, index, request):
+        fields = quick_setup.PRESETS[index]["values"]
+        if self.edition is settings and fields["match_wallpaper"]:
+            return
+        self._quick_preset = request
+        self.apply_quick_preset_values({**self.cfg, **{key: value for key, value in fields.items()
+                                                      if key in self.cfg}})
+        # If Settings exits before saving, reconcile with the durable profile.
+        self.root.after(1000, self.finish_quick_preset, request)
+
+    def finish_quick_preset(self, request):
+        if getattr(self, "_quick_preset", None) != request:
+            return
+        self._quick_preset = None
+        values = self.edition.load(self.path)
+        if values.keys() == self.cfg.keys() and all(
+                value == self.cfg[key] for key, value in values.items() if key not in quick_setup.PRESET_FIELDS):
+            self.apply_quick_preset_values(values)
+        elif values != self.cfg:
+            self.apply_settings(values)
+
+    def apply_quick_preset_values(self, values):
+        if values == self.cfg:
+            return
+        self.cfg = values
+        self.prepared_layout = None
+        self.style_surfaces(False, preset=True)
+        if self.search_panel and self.search_panel.surface.visible:
+            native.invalidate(self.search_panel.edit, None, True)
+        if not self.summoned:
+            self.root.after_idle(self.prepare_hidden)
 
     def refresh_settings_hotkeys(self):
         # The existing registration path reports failures through the overlay status.
@@ -96,6 +169,9 @@ class SettingsMixin:
         self.status = self.status or previous
 
     def write_settings_runtime(self):
+        recovery = getattr(self, "recovery", None)
+        if recovery and not getattr(self, "_quick_preset_registered", False):
+            self._quick_preset_registered = quick_setup.register_receiver(recovery.hwnd, self.path)
         try:
             settings.save_normalized({
                 "search_hotkey": self.cfg.get("search_hotkey", "Disabled"),

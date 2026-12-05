@@ -112,6 +112,7 @@ class IslandTests(unittest.TestCase):
                         self.assertEqual(list(hits), ["expand", "hide"])
 
     def test_long_metadata_rasterizes_with_ellipsis_and_token_opacity(self):
+        import theme
         from v08_widgets import _rasterize_text, _widget_pixels
 
         title = "A particularly long track title from a very wide collection " * 3
@@ -126,8 +127,8 @@ class IslandTests(unittest.TestCase):
                     run, = (value for value in runs if value.startswith("A "))
                     self.assertTrue(run.endswith("…"))
                     self.assertTrue(title.startswith(run[:-1]))
-                    self.assertEqual(runs[run][-1], round(.95 * 255))
-                    self.assertEqual(runs["Juniper Vale"][-1], round(.60 * 255))
+                    self.assertEqual(runs[run][-1], round(theme.color("text_primary")[3] * 255))
+                    self.assertEqual(runs["Juniper Vale"][-1], round(theme.color("label")[3] * 255))
 
     def test_compact_content_leaves_most_of_the_pill_clear_at_100_percent(self):
         m = self.module

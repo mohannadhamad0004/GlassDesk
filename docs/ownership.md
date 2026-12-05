@@ -1,42 +1,32 @@
-﻿# File ownership (orchestrator-maintained)
+﻿# File ownership (orchestrator-maintained), SESSION v3
 
-One owner per file at a time. A task may edit only its "Owns" list. `contracts/` is orchestrator-only. Evidence under `docs/evidence/<task-id>/` is always allowed. Before every merge, `tools/premerge_scope.py <branch> <task-file>` must pass (TOOL-1 merged db5c9d4).
+One owner per file at a time. A task edits only its "Owns" list (`tasks/v3/<task>.md`). `contracts/**` is orchestrator-only. Evidence under `docs/evidence/<task-id>/` is always allowed. Before every merge, `tools/premerge_scope.py <branch> tasks/v3/<task>.md` must pass.
 
-## Module map after Phase 0 (d94a3e9)
-| Area | Modules |
-|---|---|
-| App startup | `src/app_startup.py` (`main`, DPI, root). `src/v11.py` / `src/v09.py` / `src/v10.py` are entry points |
-| Desktop core | `src/desktop_core.py` (`Desktop`, layout, palette, tick, close), `src/desktop_common.py` (shared constants/helpers) |
-| Dock | `src/desktop_dock.py` (dock items/placement), `src/v08_dock.py` (dock surface, menus, previews), `src/v08_shell.py` (shell icons) |
-| Island | `src/desktop_island.py` (placement), `src/v08_island.py` (surface) |
-| Widgets | `src/v08_widgets.py` |
-| Windows/apps | `src/desktop_windows.py`, `src/window_tracker.py` |
-| Hotkeys | `src/desktop_hotkeys.py`, `src/hotkeys.py` |
-| Tray/recovery | `src/desktop_tray.py` |
-| Taskbar | `src/desktop_taskbar.py`, `src/v09_taskbar.py` |
-| Settings bridge | `src/desktop_settings.py` (launch, receiver, runtime sidecar), `src/settings_qt/**` (Qt app), `src/v08_settings.py` / `src/v09_settings.py` (schema/normalize) |
-| Config (legacy v7) | `src/config.py` (shim), `src/config_paths.py`, `src/config_legacy.py` |
-| Rendering core | `src/v08_native.py`, `src/windows_icons.py` |
-| Media | `src/v08_media.py` |
-| Search | `src/v09_search.py` |
-| Compat shims | `src/v08.py`, `src/config.py`: re-exports only, never edited by lanes |
-
-## Running (batch 9, from ~00:05)
+## Running (from 14:11)
 | Task (session) | Owns |
 |---|---|
-| L4-3 QA (`-32`) | `tools/qa/**` (except `tools/premerge_scope.py`), `tests/test_qa_tools.py`, `docs/qa/**` |
-| BUG-6 | `src/desktop_hotkeys.py`, `src/v09_search.py`, `src/v08_dock.py` (`popup` only), `src/v08_native.py` (WNDPROC dispatch guard only), `tests/test_popup_reentry.py` |
-| SET-4 | `src/settings_qt/**`, `tests/test_settings_qt_icons.py` |
-| L3-9a widget controls | `src/v08_widgets.py`, `src/desktop_tray.py` (tray menu), `src/desktop_settings.py` (`open_settings` page forwarding), `tests/test_widget_controls.py` |
-| SET-5 Mica + page deep-links | `src/settings_qt/**`, `tests/test_settings_qt_mica.py` |
-| orchestrator | `contracts/**`, `docs/**` (except `docs/qa`, `docs/evidence`), `tasks/**`, root `*.md` |
+| A3 dock items (-69) | `src/dock_items.py`, `src/desktop_dock.py`, `src/v08_dock.py`, `tests/test_dock_items.py` |
+| I1b levels panel (-70) | `src/island_panels/levels.py`, `tests/test_levels.py` |
+| Q1 Quick setup (-71) | `src/settings_qt/**`, `tests/test_quick_setup.py` |
+| QA-R (-63) | `tools/qa/**` (except `premerge_scope.py`), `tests/test_qa_tools.py`, `docs/qa/**` |
+| orchestrator | `contracts/**`, `docs/**` (except `docs/qa`, `docs/evidence`, `docs/final`), `tasks/**`, root `*.md` |
 
-## Queued (start only when no running task overlaps)
-| Task | Owns | Blocked by |
-|---|---|---|
-| L3-9b dock 'Show widget' | `src/v08_dock.py` (context menu), `tests/test_dock_show_widget.py` | BUG-6, L3-9a |
-| BUG-4 GDI trend | `src/v08_native.py` (Canvas/buffer lifetime), `src/v08_shell.py`, `tests/test_gdi_lifetime.py` | BUG-6 (`v08_native.py`); re-measure after BUG-6 |
-| MENU-1 glass menus | `src/v08_native.py`, `src/desktop_tray.py`, `src/v08_dock.py`, `src/v08_widgets.py`, `tests/test_popup_menu.py` | BUG-6, L3-9, BUG-4 |
+Merged: A1a, A1b, A1c, A2, I1a, FIX-2.
+
+## Queued (Phase A serial: A1a → A1b ∥ A1c → A2 → A3)
+| Task | Owns |
+|---|---|
+| A1b widget colours | `src/v08_widgets.py`, `tests/test_theme_widgets.py` |
+| A1c island/dock/search/tray colours | `src/v08_island.py`, `src/v08_dock.py`, `src/v09_search.py`, `src/desktop_tray.py`, `tests/test_theme_surfaces.py` |
+| A2 island panel host | `src/island_host.py`, `src/v08_island.py`, `src/desktop_island.py`, `src/v09_settings.py` (keys `island_style`, `dock_stacks` only), `src/island_panels/__init__.py`, `tests/test_island_host.py` |
+| A3 dock item model | `src/desktop_dock.py`, `src/v08_dock.py`, `src/dock_items.py` (new), `tests/test_dock_items.py` |
+
+## Phase B lanes (after Phase A, per ORCHESTRATION.md "Session v3")
+| Lane | Owns |
+|---|---|
+| B-Island | `src/island_panels/levels.py`, `src/island_style.py`, the island-style region of `src/island_host.py` (I2) |
+| B-Panels | `src/island_panels/toggles.py`, `src/island_panels/shelf.py`, `src/system_controls.py`, `src/shelf_store.py` |
+| B-Dock+Settings | `src/dock_stacks.py`, `src/dock_badges.py`, `src/settings_qt/**`, `src/wallpaper_theme.py` |
 
 
 

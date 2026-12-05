@@ -7,7 +7,15 @@ ApplicationWindow {
     id: window
     objectName: "settingsWindow"
     property bool mica: false
-    property int pageIndex: 0
+    property bool nativeCaption: false
+    property bool nativeMaximized: false
+    readonly property bool maximized: nativeCaption ? nativeMaximized : visibility === Window.Maximized
+    property int nativeCaptionHover: 0
+    property int nativeCaptionPress: 0
+    signal nativeMaximizeRequested()
+    readonly property int resizeMargin: Theme.unit
+    property int pageIndex: -1
+    readonly property bool quickSetup: pageIndex === -1
     property var pendingPinReview: null
     readonly property var pages: [
         { key: "appearance", title: "Appearance", icon: "\ue790", source: "AppearancePage.qml" },
@@ -24,11 +32,16 @@ ApplicationWindow {
     title: "GlassDesk Settings"
     flags: Qt.Window | Qt.FramelessWindowHint | Qt.WindowMinMaxButtonsHint | Qt.WindowSystemMenuHint
     color: "transparent"
-    background: Rectangle { color: window.mica ? "transparent" : Theme.base }
+    background: Rectangle { color: window.mica ? Theme.micaChrome : Theme.base }
     font.family: Theme.fontFamily
     font.pixelSize: Theme.bodySize
 
     function openPage(key) {
+        if (key === "quick") {
+            pendingPinReview = null
+            pageIndex = -1
+            return
+        }
         const index = pages.findIndex(page => page.key === key)
         if (index < 0 || (pages[index].requiresSearch && !preferences.searchAvailable))
             return
@@ -51,7 +64,9 @@ ApplicationWindow {
     }
 
     function toggleMaximized() {
-        if (visibility === Window.Maximized)
+        if (nativeCaption)
+            nativeMaximizeRequested()
+        else if (maximized)
             showNormal()
         else
             showMaximized()
@@ -60,20 +75,33 @@ ApplicationWindow {
     component CaptionButton: ToolButton {
         id: button
         required property string glyph
+        required property int hitCode
         property bool destructive: false
-        implicitWidth: Theme.controlHeight + 2 * Theme.unit
-        implicitHeight: Theme.controlHeight
+        readonly property bool captionHovered: hovered || window.nativeCaptionHover === hitCode
+        readonly property bool pressedHere: down || (captionHovered && window.nativeCaptionPress === hitCode)
+        implicitWidth: 46
+        implicitHeight: 32
+        padding: 0
         hoverEnabled: true
         contentItem: FluentIcon {
             text: button.glyph
-            color: button.destructive && button.hovered ? "white" : Theme.ink
-            font.pixelSize: design.type.caption.size
+            color: button.destructive && (button.captionHovered || button.pressedHere) ? "white" : Theme.ink
+            font.pixelSize: 10
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
         background: Rectangle {
-            color: button.hovered || button.down
-                   ? button.destructive ? palette.accent : Theme.hover : "transparent"
+            Rectangle {
+                anchors.centerIn: parent
+                width: 24
+                height: 24
+                radius: Theme.radius
+                z: -1
+                color: window.mica ? Theme.micaTextScrim : "transparent"
+            }
+            color: button.pressedHere ? (button.destructive ? "#b91d2a" : Qt.alpha(Theme.ink, 0.18))
+                   : button.captionHovered ? (button.destructive ? "#c42b1c" : Qt.alpha(Theme.ink, 0.10))
+                   : "transparent"
             border.width: button.visualFocus ? Theme.line * 2 : 0
             border.color: Theme.focus
         }
@@ -84,12 +112,23 @@ ApplicationWindow {
         spacing: 0
 
         RowLayout {
+            id: titleBar
+            objectName: "titleBar"
             Layout.fillWidth: true
             spacing: 0
             Item {
+                id: captionDragArea
+                objectName: "captionDragArea"
                 Layout.fillWidth: true
-                Layout.preferredHeight: Theme.controlHeight
+                Layout.preferredHeight: minimizeButton.implicitHeight
+                Rectangle {
+                    anchors.fill: captionLabel
+                    anchors.margins: -Theme.unit
+                    radius: Theme.radius
+                    color: window.mica ? Theme.micaTextScrim : "transparent"
+                }
                 Row {
+                    id: captionLabel
                     anchors.left: parent.left
                     anchors.leftMargin: Theme.padding
                     anchors.verticalCenter: parent.verticalCenter
@@ -109,16 +148,23 @@ ApplicationWindow {
                 }
             }
             CaptionButton {
+                id: minimizeButton
+                objectName: "captionMinimize"
+                hitCode: 8
                 glyph: "\ue921"
                 Accessible.name: "Minimize"
                 onClicked: window.showMinimized()
             }
             CaptionButton {
-                glyph: window.visibility === Window.Maximized ? "\ue923" : "\ue922"
-                Accessible.name: window.visibility === Window.Maximized ? "Restore" : "Maximize"
+                objectName: "captionMaximize"
+                hitCode: 9
+                glyph: window.maximized ? "\ue923" : "\ue922"
+                Accessible.name: window.maximized ? "Restore" : "Maximize"
                 onClicked: window.toggleMaximized()
             }
             CaptionButton {
+                objectName: "captionClose"
+                hitCode: 20
                 glyph: "\ue8bb"
                 destructive: true
                 Accessible.name: "Close"
@@ -131,6 +177,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             spacing: 0
             ColumnLayout {
+                visible: !window.quickSetup
                 Layout.fillWidth: false
                 Layout.preferredWidth: Theme.controlHeight * 5 + Theme.padding
                 Layout.fillHeight: true
@@ -138,7 +185,17 @@ ApplicationWindow {
                 Layout.leftMargin: Theme.padding
                 Layout.rightMargin: Theme.gap
                 spacing: Theme.unit
+                SettingsButton {
+                    objectName: "quickSetupNavigation"
+                    Layout.fillWidth: true
+                    quiet: true
+                    scrim: window.mica ? Theme.micaTextScrim : "transparent"
+                    text: "Quick setup"
+                    glyph: "\ue713"
+                    onClicked: window.openPage("quick")
+                }
                 Repeater {
+                    id: advancedPages
                     model: window.pages
                     SettingsButton {
                         required property var modelData
@@ -147,6 +204,7 @@ ApplicationWindow {
                         visible: !modelData.requiresSearch || preferences.searchAvailable
                         Layout.fillWidth: true
                         quiet: true
+                        scrim: window.mica ? Theme.micaTextScrim : "transparent"
                         selected: window.pageIndex === index
                         text: modelData.title
                         glyph: modelData.icon
@@ -160,10 +218,18 @@ ApplicationWindow {
             Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                Layout.leftMargin: window.quickSetup ? Theme.padding * 4 : 0
+                Layout.rightMargin: window.quickSetup ? Theme.padding * 4 : 0
                 color: Theme.panel
                 radius: Theme.radius
                 border.color: Theme.border
                 border.width: Theme.line
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    z: -1
+                    color: window.mica ? Theme.micaTextScrim : "transparent"
+                }
                 ColumnLayout {
                     anchors.fill: parent
                     spacing: 0
@@ -180,8 +246,16 @@ ApplicationWindow {
                         // Dock & Island owns nested dialogs and their delegates.
                         // Finish creating them before this Loader can replace the page.
                         asynchronous: window.pageIndex > 1
-                        source: window.pages[window.pageIndex].source
+                        source: window.quickSetup ? "QuickSetupPage.qml"
+                                                  : window.pages[window.pageIndex].source
                         onLoaded: Qt.callLater(window.openPendingPins)
+                        Connections {
+                            target: window.quickSetup ? pageLoader.item : null
+                            function onAdvancedRequested() {
+                                window.openPage("appearance")
+                                Qt.callLater(() => advancedPages.itemAt(0).forceActiveFocus(Qt.TabFocusReason))
+                            }
+                        }
                     }
                 }
             }
@@ -190,7 +264,7 @@ ApplicationWindow {
 
     Repeater {
         model: [Qt.LeftEdge, Qt.TopEdge, Qt.RightEdge, Qt.BottomEdge,
-                Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.TopEdge,
+                Qt.LeftEdge | Qt.TopEdge,
                 Qt.LeftEdge | Qt.BottomEdge, Qt.RightEdge | Qt.BottomEdge]
         MouseArea {
             required property int modelData
@@ -199,11 +273,14 @@ ApplicationWindow {
             readonly property bool topEdge: (modelData & Qt.TopEdge) !== 0
             readonly property bool bottomEdge: (modelData & Qt.BottomEdge) !== 0
             readonly property bool corner: (leftEdge || rightEdge) && (topEdge || bottomEdge)
-            enabled: window.visibility !== Window.Maximized
-            width: leftEdge || rightEdge ? Theme.unit : window.width
-            height: topEdge || bottomEdge ? Theme.unit : window.height
+            enabled: !window.maximized
+            width: leftEdge || rightEdge ? window.resizeMargin
+                   : topEdge ? captionDragArea.width : window.width
+            height: topEdge || bottomEdge ? window.resizeMargin
+                    : rightEdge ? window.height - titleBar.height : window.height
             x: rightEdge ? window.width - width : 0
-            y: bottomEdge ? window.height - height : 0
+            y: bottomEdge ? window.height - height
+               : rightEdge ? titleBar.height : 0
             cursorShape: corner ? (leftEdge === topEdge ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)
                        : leftEdge || rightEdge ? Qt.SizeHorCursor : Qt.SizeVerCursor
             onPressed: window.startSystemResize(modelData)

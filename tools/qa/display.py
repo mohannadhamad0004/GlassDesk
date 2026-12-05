@@ -3,7 +3,7 @@
 from contextlib import contextmanager
 import ctypes as C
 from ctypes import wintypes as W
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 import time
 
@@ -15,6 +15,7 @@ SPOTLIGHT = Path.home() / (
     "Microsoft/IrisService/15843667515808165354/134407124651180311.jpg"
 )
 SCALES = (100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500)
+WALLPAPER_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers"
 
 
 def bind(library, name, result, *arguments):
@@ -73,6 +74,12 @@ class GuiThreadInfo(C.Structure):
     _fields_ = [("size", W.DWORD), ("flags", W.DWORD), ("active", W.HWND),
                 ("focus", W.HWND), ("capture", W.HWND), ("menu_owner", W.HWND),
                 ("move_size", W.HWND), ("caret", W.HWND), ("rect", W.RECT)]
+
+
+class CharFormat(C.Structure):
+    _fields_ = [("size", W.UINT), ("mask", W.DWORD), ("effects", W.DWORD),
+                ("height", W.LONG), ("offset", W.LONG), ("color", W.DWORD),
+                ("charset", W.BYTE), ("pitch", W.BYTE), ("face", W.WCHAR * 32)]
 
 
 class Desktop:
@@ -164,18 +171,39 @@ class Desktop:
                 raise C.WinError(C.get_last_error())
             time.sleep(0.7)
 
+    def wallpaper_mode(self):
+        import winreg
+
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, WALLPAPER_KEY) as key:
+                return winreg.QueryValueEx(key, "BackgroundType")[0]
+        except FileNotFoundError:
+            return None
+
+    def restore_wallpaper_mode(self, mode):
+        import winreg
+
+        if mode is not None and self.wallpaper_mode() != mode:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, WALLPAPER_KEY, 0, winreg.KEY_SET_VALUE) as key:
+                winreg.SetValueEx(key, "BackgroundType", 0, winreg.REG_DWORD, mode)
+
     @contextmanager
-    def restore_after(self, original):
+    def restore_after(self, original, *, scale=100):
         original = original.resolve(strict=True)
+        original_mode = self.wallpaper_mode()
         try:
             yield
         finally:
             try:
-                self.set_scale(100)
+                self.set_scale(scale)
             finally:
-                self.set_wallpaper(original)
-            if self.scale() != 100 or self.wallpaper() != original:
-                raise RuntimeError("Could not verify the restored 100% scale and original wallpaper")
+                try:
+                    self.set_wallpaper(original)
+                finally:
+                    self.restore_wallpaper_mode(original_mode)
+            if (self.scale() != scale or self.wallpaper() != original
+                    or (original_mode is not None and self.wallpaper_mode() != original_mode)):
+                raise RuntimeError("Could not verify the restored scale, wallpaper and background mode")
 
     def flush(self):
         check(self.dwm.DwmFlush())
@@ -203,8 +231,16 @@ class Desktop:
         if not self.position(hwnd, W.HWND(-1), 0, 0, 0, 0, 0x13):
             raise C.WinError(C.get_last_error())
 
+    def root_at(self, point):
+        hit = bind(self.user, "WindowFromPoint", W.HWND, W.POINT)(W.POINT(*point))
+        return bind(self.user, "GetAncestor", W.HWND, W.HWND, W.UINT)(hit, 2) if hit else None
+
     def foreground(self):
         return bind(self.user, "GetForegroundWindow", W.HWND)()
+
+    def restore_foreground(self, hwnd):
+        if hwnd and self.foreground() != hwnd:
+            bind(self.user, "SetForegroundWindow", W.BOOL, W.HWND)(hwnd)
 
     def menu_owner(self, hwnd):
         thread = bind(self.user, "GetWindowThreadProcessId", W.DWORD, W.HWND, C.POINTER(W.DWORD))(
@@ -317,11 +353,14 @@ class Desktop:
         # The app registers this system-wide chord. No window is activated for it.
         self.chord((0x11, 0x12, 0x47))
 
+    @cached_property
+    def native_input(self):
+        from .live_drag import NativePointer
+
+        return NativePointer(self)
+
     def chord(self, keys):
-        for key in keys:
-            self.user.keybd_event(key, 0, 0, 0)
-        for key in reversed(keys):
-            self.user.keybd_event(key, 0, 2, 0)
+        self.native_input.chord(keys)
 
     def pointer(self):
         position = W.POINT()
@@ -330,16 +369,14 @@ class Desktop:
         return position.x, position.y
 
     def move_pointer(self, x, y):
-        if not self.user.SetCursorPos(x, y):
-            raise C.WinError(C.get_last_error())
+        self.native_input.move((x, y))
 
     def button(self, action):
         flags = {"left-down": 2, "left-up": 4, "right-down": 8, "right-up": 16}
-        self.user.mouse_event(flags[action], 0, 0, 0, 0)
+        self.native_input.mouse(flags[action])
 
     def key(self, key):
-        self.user.keybd_event(key, 0, 0, 0)
-        self.user.keybd_event(key, 0, 2, 0)
+        self.native_input.key(key)
 
     def hotkey_available(self):
         register = bind(self.user, "RegisterHotKey", W.BOOL, W.HWND, C.c_int, W.UINT, W.UINT)
@@ -349,8 +386,53 @@ class Desktop:
         unregister(None, 0x4510)
         return True
 
+    def contrast_reference(self, text, foreground, background, *, icon=False):
+        """Capture an owned, nonactivating native Rich Edit control with and without ink."""
+        edit_library = C.WinDLL("msftedit")
+        x, y = self.box[0] + 100, self.box[1] + 100
+        width, height = 260, 58
+        create = bind(self.user, "CreateWindowExW", W.HWND, W.DWORD, W.LPCWSTR, W.LPCWSTR,
+                      W.DWORD, C.c_int, C.c_int, C.c_int, C.c_int,
+                      W.HWND, W.HMENU, W.HINSTANCE, C.c_void_p)
+        editor = create(0x08000088, "RICHEDIT50W", text, 0x80000800,
+                        x, y, width, height, None, None, None, None)
+        if not editor:
+            raise C.WinError(C.get_last_error())
+        font = None
+        send = bind(self.user, "SendMessageW", C.c_ssize_t, W.HWND, W.UINT, W.WPARAM, W.LPARAM)
+        update = bind(self.user, "UpdateWindow", W.BOOL, W.HWND)
+        try:
+            font = bind(self.gdi, "CreateFontW", W.HANDLE, *([C.c_int] * 13), W.LPCWSTR)(
+                -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 4, 0,
+                "Segoe MDL2 Assets" if icon else "Segoe UI")
+            if not font:
+                raise C.WinError(C.get_last_error())
+            send(editor, 0x30, font, 0)  # WM_SETFONT
+            send(editor, 0x443, 0, int.from_bytes(bytes(background), "little"))  # EM_SETBKGNDCOLOR
+            formatting = CharFormat()
+            formatting.size = C.sizeof(CharFormat)
+            formatting.mask = 0x40000000  # CFM_COLOR
+            formatting.color = int.from_bytes(bytes(foreground), "little")
+            if not send(editor, 0x444, 4, C.addressof(formatting)):  # EM_SETCHARFORMAT / SCF_ALL
+                raise RuntimeError("Rich Edit did not accept the QA text color")
+            if not self.position(editor, W.HWND(-1), x, y, width, height, 0x50):
+                raise C.WinError(C.get_last_error())
+            update(editor)
+            self.pump()
+            box = self.rectangle(editor)
+            ink = self.grab(box)
+            empty = C.create_unicode_buffer("")
+            send(editor, 0x0C, 0, C.addressof(empty))  # WM_SETTEXT
+            update(editor)
+            self.pump()
+            return ink, self.grab(box)
+        finally:
+            self.destroy(editor)
+            if font:
+                self.delete_bitmap(font)
+
     @lru_cache(maxsize=512)
-    def glyph(self, text, size, icon=False, weight=400):
+    def glyph(self, text, size, icon=False, weight=400, *, foreground=None, background=None):
         """Draw a system glyph or same-size text in the native Windows Rich Edit control."""
         gdi = self.gdi
         width, height = size * (len(text) + 2), size * 2
@@ -370,9 +452,11 @@ class Desktop:
                 raise RuntimeError("Could not allocate Windows GDI reference")
             old_bitmap, old_font = select(dc, bitmap), select(dc, font)
             if icon:
-                C.memset(pixels, 0, width * height * 4)
+                data = bytes((*reversed(background or (0, 0, 0)), 0)) * (width * height)
+                C.memmove(pixels, data, len(data))
                 bind(gdi, "SetBkMode", C.c_int, W.HDC, C.c_int)(dc, 1)
-                bind(gdi, "SetTextColor", W.DWORD, W.HDC, W.DWORD)(dc, 0xFFFFFF)
+                color = 0xFFFFFF if foreground is None else int.from_bytes(bytes(foreground), "little")
+                bind(gdi, "SetTextColor", W.DWORD, W.HDC, W.DWORD)(dc, color)
                 bind(gdi, "TextOutW", W.BOOL, W.HDC, C.c_int, C.c_int, W.LPCWSTR, C.c_int)(
                     dc, size // 2, size // 4, text, len(text))
             else:
@@ -386,6 +470,15 @@ class Desktop:
                     raise C.WinError(C.get_last_error())
                 send = bind(self.user, "SendMessageW", C.c_ssize_t, W.HWND, W.UINT, W.WPARAM, W.LPARAM)
                 send(editor, 0x30, font, 0)  # WM_SETFONT
+                if background is not None:
+                    send(editor, 0x443, 0, int.from_bytes(bytes(background), "little"))
+                if foreground is not None:
+                    formatting = CharFormat()
+                    formatting.size = C.sizeof(CharFormat)
+                    formatting.mask = 0x40000000  # CFM_COLOR
+                    formatting.color = int.from_bytes(bytes(foreground), "little")
+                    if not send(editor, 0x444, 4, C.addressof(formatting)):
+                        raise RuntimeError("Rich Edit did not accept the QA reference color")
                 send(editor, 0x318, dc, 0x0C)  # WM_PRINTCLIENT | PRF_CLIENT | PRF_ERASEBKGND
             gdi.GdiFlush()
             return Image.frombytes("RGB", (width, height), C.string_at(pixels, width * height * 4),

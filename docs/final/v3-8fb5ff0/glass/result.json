@@ -1,0 +1,263 @@
+{
+  "commit": "0aeee8e70ec4622b27cf54adf748d7b622816c02",
+  "windows_scale": 100,
+  "cases": {
+    "bottom": {
+      "geometry": {
+        "light-dock": {
+          "box": [
+            883,
+            1012,
+            1036,
+            1068
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 12
+        },
+        "light-tile-1": {
+          "box": [
+            951,
+            904,
+            1135,
+            952
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 calc"
+        },
+        "light-tile-2": {
+          "box": [
+            819,
+            958,
+            1003,
+            1006
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 notepad"
+        },
+        "dark-dock": {
+          "box": [
+            883,
+            1012,
+            1036,
+            1068
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 12
+        },
+        "dark-tile-1": {
+          "box": [
+            951,
+            904,
+            1135,
+            952
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 calc"
+        },
+        "dark-tile-2": {
+          "box": [
+            819,
+            958,
+            1003,
+            1006
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 notepad"
+        }
+      },
+      "comparisons": {
+        "dock": {
+          "pass": true,
+          "light": {
+            "tiles": 2,
+            "stripe_gain": -0.00957295464059547,
+            "contrast_ratio": 0.0733347079853513
+          },
+          "dark": {
+            "tiles": 1,
+            "stripe_gain": 0.0007139411071999585,
+            "contrast_ratio": 0.02201783187822756
+          },
+          "wallpaper_retention": 0.29351245519790775
+        },
+        "tile-1": {
+          "pass": true,
+          "light": {
+            "tiles": 5,
+            "stripe_gain": 0.0017042742795572382,
+            "contrast_ratio": 0.26769138784178753
+          },
+          "dark": {
+            "tiles": 6,
+            "stripe_gain": -0.00010467233075348084,
+            "contrast_ratio": 0.21096734235817013
+          },
+          "wallpaper_retention": 0.16356796436158338
+        },
+        "tile-2": {
+          "pass": true,
+          "light": {
+            "tiles": 3,
+            "stripe_gain": 0.0017129474512976607,
+            "contrast_ratio": 0.09832514844790677
+          },
+          "dark": {
+            "tiles": 5,
+            "stripe_gain": 0.00010256218992714575,
+            "contrast_ratio": 0.09889924234014653
+          },
+          "wallpaper_retention": 0.16301684065478836
+        }
+      },
+      "clean_exit": {
+        "light": true,
+        "dark": true
+      }
+    },
+    "right": {
+      "geometry": {
+        "light-dock": {
+          "box": [
+            1847,
+            466,
+            1908,
+            614
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 12
+        },
+        "light-tile-1": {
+          "box": [
+            1525,
+            524,
+            1709,
+            572
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 calc"
+        },
+        "light-tile-2": {
+          "box": [
+            1657,
+            470,
+            1841,
+            518
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 notepad"
+        },
+        "dark-dock": {
+          "box": [
+            1847,
+            466,
+            1908,
+            614
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 12
+        },
+        "dark-tile-1": {
+          "box": [
+            1525,
+            524,
+            1709,
+            572
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 calc"
+        },
+        "dark-tile-2": {
+          "box": [
+            1657,
+            470,
+            1841,
+            518
+          ],
+          "dpi": 96,
+          "app_scale": 1.0,
+          "composition": "host-backdrop",
+          "inset_px": 8,
+          "title": "GlassDesk Stack \u00b7 notepad"
+        }
+      },
+      "comparisons": {
+        "dock": {
+          "pass": true,
+          "light": {
+            "tiles": 4,
+            "stripe_gain": 0.001234822213623958,
+            "contrast_ratio": 0.043508543560810034
+          },
+          "dark": {
+            "tiles": 4,
+            "stripe_gain": -7.428757506883401e-05,
+            "contrast_ratio": 0.017820465213872577
+          },
+          "wallpaper_retention": 0.2910392714887473
+        },
+        "tile-1": {
+          "pass": true,
+          "light": {
+            "tiles": 5,
+            "stripe_gain": -0.0012008110401444546,
+            "contrast_ratio": 0.08219792049521533
+          },
+          "dark": {
+            "tiles": 6,
+            "stripe_gain": -0.0009687946390505926,
+            "contrast_ratio": 0.07800050306970105
+          },
+          "wallpaper_retention": 0.1624921145734311
+        },
+        "tile-2": {
+          "pass": true,
+          "light": {
+            "tiles": 3,
+            "stripe_gain": 0.00036792153493611494,
+            "contrast_ratio": 0.13041924347579725
+          },
+          "dark": {
+            "tiles": 5,
+            "stripe_gain": 0.0004626409068704714,
+            "contrast_ratio": 0.10448171875445138
+          },
+          "wallpaper_retention": 0.16499795061488795
+        }
+      },
+      "clean_exit": {
+        "light": true,
+        "dark": true
+      }
+    }
+  },
+  "restored": false
+}

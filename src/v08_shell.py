@@ -8,7 +8,8 @@ import os
 from operator import index
 from pathlib import Path
 from queue import Empty, SimpleQueue
-from threading import Thread
+from threading import Lock, Thread
+from weakref import WeakValueDictionary
 
 import app_catalog
 import v08_native as n
@@ -69,10 +70,7 @@ def shell_image(info, list_size):
         n.com_call(image_list, 2, n.U)(image_list)
 
 
-@lru_cache(maxsize=128)
-def _cached_bitmap(path, px):
-    # Only pixel data enters the LRU. Native resources can be freed
-    # even before eviction, and eviction cannot invalidate a caller's HICON.
+def _load_bitmap(path, px, *, fixed_size=False):
     info = FileInfo()
     ole = C.windll.ole32
     init = n.bind(ole, "CoInitializeEx", C.c_long, n.P, n.D)
@@ -98,6 +96,18 @@ def _cached_bitmap(path, px):
                         handles.callback(destroy_icon, handle)
                     return handle
 
+                if fixed_size:
+                    # Search paints at this exact size. Use the closest shell
+                    # lists and keep only the final premultiplied pixels.
+                    for list_size in ((0, 2) if px <= 32 else (2, 0)):
+                        if handle := acquire(list_size):
+                            try:
+                                pixels = windows_icons.load_bitmap(handle, px).pixels
+                            except OSError:
+                                continue
+                            return windows_icons.IconBitmap(pixels, px, (pixels, px, px))
+                    raise FileNotFoundError(path)
+
                 if jumbo := acquire(4):  # SHIL_JUMBO
                     try:
                         return windows_icons.load_bitmap(jumbo, px, extra_large=lambda: acquire(2))
@@ -113,16 +123,49 @@ def _cached_bitmap(path, px):
             uninit()
 
 
-def icon_bitmap(path, px):
+_bitmap_originals = WeakValueDictionary()
+_bitmap_originals_lock = Lock()
+
+
+@lru_cache(maxsize=128)
+def _cached_bitmap(path, px):
+    bitmap = _load_bitmap(path, px)
+    if isinstance(bitmap, windows_icons.IconBitmap):
+        # Hover sizes keep their exact pixels but share equal originals. The
+        # index does not prolong the lifetime of any cached bitmap.
+        with _bitmap_originals_lock:
+            previous = _bitmap_originals.get(path)
+            if previous is not None and previous.source == bitmap.source:
+                if bitmap.pixels is bitmap.source[0]:
+                    bitmap.pixels = previous.source[0]
+                bitmap.source = previous.source
+            _bitmap_originals[path] = bitmap
+    return bitmap
+
+
+def _icon_bitmap(path, px, load):
     px = index(px)
     if px <= 0:
         raise ValueError("icon size must be positive")
     if not path or app_catalog.is_web_link(os.fspath(path)):
         return None
     try:
-        return _cached_bitmap(os.fspath(path), px)
+        return load(os.fspath(path), px)
     except OSError:
         return None
+
+
+def icon_bitmap(path, px):
+    return _icon_bitmap(path, px, _cached_bitmap)
+
+
+def fixed_icon_bitmap(path, px):
+    """Return ready-to-paint pixels without retaining a shell handle or source."""
+    return _icon_bitmap(path, px, _load_fixed_bitmap)
+
+
+def _load_fixed_bitmap(path, px):
+    return _load_bitmap(path, px, fixed_size=True)
 
 
 def get_icon(path, px=48):

@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import sysconfig
@@ -8,9 +9,30 @@ import textwrap
 import unittest
 from zipfile import ZipFile
 
+from tools.build_portable import default_output, scan_imports
+
 
 ROOT = Path(__file__).resolve().parents[1]
-TAG = "GlassDesk-v1.1"
+TAG = "GlassDesk-v3.0"
+
+
+class ImportScanTests(unittest.TestCase):
+    def test_reports_missing_deferred_imports_and_symbols(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory)
+            (source / "widget.py").write_text(textwrap.dedent("""\
+                def load():
+                    from math import sqrt
+                    import glassdesk_missing_projection
+                    from math import glassdesk_missing_symbol
+            """), encoding="utf-8")
+            with self.assertRaises(SystemExit) as caught:
+                scan_imports(source)
+            self.assertIn("widget.py:3: ModuleNotFoundError", str(caught.exception))
+            self.assertIn("widget.py:4: ImportError", str(caught.exception))
+
+    def test_v3_default_zip_path(self):
+        self.assertEqual(default_output("3.0"), ROOT / "dist" / "GlassDesk-v3.0-portable.zip")
 
 
 @unittest.skipUnless(sysconfig.get_platform() == "win-amd64", "Requires Windows x64 CPython")
@@ -18,8 +40,9 @@ class PortableBuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         work = Path(cls.enterClassContext(TemporaryDirectory(prefix="GlassDesk portable test ")))
+        output = work / f"{TAG}-portable.zip"
         result = subprocess.run(
-            [sys.executable, str(ROOT / "tools" / "build_portable.py")],
+            [sys.executable, str(ROOT / "tools" / "build_portable.py"), "--version", "3.0", str(output)],
             cwd=work, capture_output=True, text=True, timeout=600,
         )
         if result.returncode:
@@ -27,7 +50,7 @@ class PortableBuildTests(unittest.TestCase):
         cls.outside = work / "outside"
         cls.outside.mkdir()
         cls.bundle = work / "extract" / TAG
-        with ZipFile(work / f"{TAG}-Portable-x64.zip") as archive:
+        with ZipFile(output) as archive:
             cls.members = set(archive.namelist())
             archive.extractall(cls.bundle.parent)
 
@@ -58,6 +81,22 @@ class PortableBuildTests(unittest.TestCase):
         self.assertIn("GlassDesk v1.1", help_text)
         self.run_extracted("GlassDesk.exe", "--help")
 
+    def test_launcher_and_pythonw_use_the_windows_gui_subsystem(self):
+        for program in ("GlassDesk.exe", "runtime/pythonw.exe"):
+            with self.subTest(program=program), (self.bundle / program).open("rb") as executable:
+                executable.seek(0x3C)
+                pe_header = struct.unpack("<I", executable.read(4))[0]
+                executable.seek(pe_header)
+                self.assertEqual(executable.read(4), b"PE\0\0")
+                executable.seek(pe_header + 4 + 20 + 68)
+                self.assertEqual(struct.unpack("<H", executable.read(2))[0], 2)
+
+    def test_every_tracked_source_and_contract_is_bundled(self):
+        tracked = subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "src", "contracts"], cwd=ROOT,
+        ).decode("utf-8").split("\0")
+        self.assertTrue({f"{TAG}/{file}" for file in tracked if file} <= self.members)
+
     def test_phase_zero_modules_are_bundled_without_legacy_media_script(self):
         modules = (
             "app_startup", "config", "config_legacy", "config_paths",
@@ -80,11 +119,12 @@ class PortableBuildTests(unittest.TestCase):
             for member in self.members
             if member.startswith(prefix) and member.endswith(".dist-info/METADATA")
         }
-        for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
-            if "==" in line:
-                name, version = line.split("==")
-                normalized = name.translate(str.maketrans({"-": "_", ".": "_"}))
-                self.assertIn(f"{normalized}-{version}".lower(), metadata)
+        for requirements in ("requirements.txt", "requirements-settings.txt"):
+            for line in (ROOT / requirements).read_text(encoding="utf-8").splitlines():
+                if "==" in line:
+                    name, version = line.split("==")
+                    normalized = name.translate(str.maketrans({"-": "_", ".": "_"}))
+                    self.assertIn(f"{normalized}-{version}".lower(), metadata)
 
         self.run_extracted("runtime/python.exe", "-c", textwrap.dedent("""
             from pathlib import Path

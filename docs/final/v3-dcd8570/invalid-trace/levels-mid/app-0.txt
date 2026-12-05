@@ -1,0 +1,24 @@
+Exception in Tkinter callback
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\src\desktop_hotkeys.py", line 91, in poll_hotkeys
+    action(*args)
+    ~~~~~~^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\src\system_levels.py", line 560, in deliver_queued
+    self.deliver(pressed_at, step)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\src\system_levels.py", line 646, in deliver_volume_key
+    callback(initial_volume, pressed_at, step)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: observe_key() takes 3 positional arguments but 4 were given
+Exception in Tkinter callback
+Traceback (most recent call last):
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\src\island_host.py", line 248, in drain_actions
+    action(*args)
+    ~~~~~~^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\src\system_levels.py", line 560, in deliver_queued
+    self.deliver(pressed_at, step)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\AppData\Local\Temp\glassdesk-qa-f-dcd8570-124\pinned\src\system_levels.py", line 646, in deliver_volume_key
+    callback(initial_volume, pressed_at, step)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: observe_key() takes 3 positional arguments but 4 were given

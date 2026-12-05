@@ -9,36 +9,34 @@ from time import monotonic
 import tkinter as tk
 
 import app_catalog
+import theme
 import v08_native as n
 import v08_shell as shell
-from v08_dock import FRAME_MS, IDLE, Transition, font_family
+from v08_dock import BORDER_WIDTH, FRAME_MS, IDLE, Transition, blend_ink, content_ink, font_family, token_color
 from v08_settings import TOKENS
 from v08_widgets import _pixel_centered_plates, _widget_text
 from v09_search_model import Index, discover, recent_items, results_for
 
 
-SPACE, TYPE, COLOR, MOTION = (TOKENS[key] for key in ("space", "type", "color", "motion"))
+SPACE, TYPE, MOTION = (TOKENS[key] for key in ("space", "type", "motion"))
 PAD, GRID, ICON = (SPACE[key] for key in ("widget_padding", "grid", "icon_small"))
 RADIUS = TOKENS["radius"]["control"]
-BORDER = TOKENS["glass"]["border"]
 ROW_HEIGHT = SPACE["dock_icon"]
 FIELD_HEIGHT = ROW_HEIGHT - GRID
 ROW_ICON = ICON + 2 * GRID
+ICON_CACHE_LIMIT = 64
 ROW_STRIDE = ROW_HEIGHT + GRID
 ROWS_TOP = PAD + FIELD_HEIGHT + SPACE["widget_gap"]
 CHROME_HEIGHT = ROWS_TOP + GRID + ICON + PAD
 PROMPT = "Search apps, files, settings and websites"
+EDIT_X, EDIT_Y, EDIT_WIDTH_INSET, EDIT_HEIGHT = 53, 22, 77, 27
 RESULT_GLYPHS = {"Web": 0xE774, "Windows settings": "settings", "Recent": 0xE81C,
                  "Desktop apps": 0xE71D, "Store apps": 0xE71D}
 
-get_dc = n.bind(n.user, "GetDC", n.P, n.P)
-release_dc = n.bind(n.user, "ReleaseDC", n.I, n.P, n.P)
 text_length = n.bind(n.user, "GetWindowTextLengthW", n.I, n.P)
+client_rect = n.bind(n.user, "GetClientRect", n.BOOL, n.P, C.POINTER(W.RECT))
 set_background = n.bind(n.gdi, "SetBkColor", n.D, n.P, n.D)
-
-
-def ink(rgba):
-    return "#" + bytes(rgba[:3]).hex(), round(rgba[3] * 255)
+invalidate = n.bind(n.user, "InvalidateRect", n.BOOL, n.P, n.P, n.BOOL)
 
 
 def placement(area, anchor, edge, scale, width, height):
@@ -135,12 +133,13 @@ class SearchPanel:
             y = top if edge == "top" else bottom if edge == "bottom" else (top + bottom) // 2
             anchor = x, y, 0, 0
         x, y = placement(d.area, anchor, d.cfg["dock_position"], scale, width, height)
-        self.surface.place(x, y, width, height, scale, True)
-        origin_x, origin_y = self.surface.content_origin
-        n.set_pos(self.edit, None, origin_x + round(53 * scale), origin_y + round(22 * scale),
-                  round((width - 77) * scale), round(27 * scale), 0x14)
+        margin = n.shadow_margin(scale)
+        n.set_pos(self.edit, None, margin + round(EDIT_X * scale), margin + round(EDIT_Y * scale),
+                  max(0, round((width - EDIT_WIDTH_INSET) * scale)), round(EDIT_HEIGHT * scale), 0x14)
         body = TYPE["body"]
         self.send(self.edit, 0x30, n.font(round(body["size"] * scale), body["weight"], font_family(False)), 1)
+        invalidate(self.edit, None, True)
+        self.surface.place(x, y, width, height, scale, True)
         if self.results:
             self.load_icons()
 
@@ -161,16 +160,19 @@ class SearchPanel:
             text = C.create_unicode_buffer(181)
             getter = n.bind(n.user, "GetWindowTextW", n.I, n.P, W.LPWSTR, n.I)
             getter(self.edit, text, len(text))
+            invalidate(self.edit, None, True)
+            self.surface.redraw()
             self.desktop.defer(self.changed, text.value)
             return 0
-        if msg == 0x133 and lp == self.edit:
-            color = self.desktop.colors["field"]
+        if msg == 0x133 and lp == self.edit:  # WM_CTLCOLOREDIT
+            color = self.field_background()
             if color != self.brush_color:
-                if self.brush:
-                    n.delete(self.brush)
-                self.brush = n.make_brush(n.rgb(color))
-                self.brush_color = color
-            n.set_text(wp, n.rgb(self.edit_ink("text_primary")))
+                brush = n.make_brush(n.rgb(color))
+                if brush:
+                    if self.brush:
+                        n.delete(self.brush)
+                    self.brush, self.brush_color = brush, color
+            n.set_text(wp, n.rgb(blend_ink(self.color("text_primary"), color)))
             set_background(wp, n.rgb(color))
             return self.brush
         if msg == 0x20A:
@@ -188,30 +190,37 @@ class SearchPanel:
                 return 0
         if msg == 0x102 and wp in (0x1B, 0x0D):
             return 0
+        if msg == 0x0F and not text_length(hwnd):  # WM_PAINT
+            paint = n.Paint()
+            dc = n.begin(hwnd, C.byref(paint))
+            try:
+                # Keep the native field and prompt in one paint cycle so
+                # EndPaint restores the caret on top of both.
+                if dc:
+                    self.send(hwnd, 0x318, dc, 0xC)  # WM_PRINTCLIENT, client and background
+            finally:
+                n.end(hwnd, C.byref(paint))
+            return 0
         result = self.default_edit(hwnd, msg, wp, lp)
-        if msg in (0x0F, 0x318) and not text_length(hwnd):  # WM_PAINT / WM_PRINTCLIENT
-            dc = wp if msg == 0x318 else get_dc(hwnd)
-            if dc:
-                try:
-                    self.paint_prompt(hwnd, dc)
-                finally:
-                    if msg == 0x0F:
-                        release_dc(hwnd, dc)
+        if msg == 0x318 and wp and not text_length(hwnd):  # WM_PRINTCLIENT
+            self.paint_prompt(hwnd, wp)
+        if msg in (0x7, 0x8) and not text_length(hwnd):  # WM_SETFOCUS / WM_KILLFOCUS
+            invalidate(hwnd, None, True)
+        if msg in (0x7, 0x8, 0xB1, 0x100, 0x201, 0x202, 0x203) or (msg == 0x200 and wp & 1):
+            # Focus, selection, and horizontal scrolling can change without EN_CHANGE.
+            self.surface.redraw()
         return result
 
     def color(self, role):
-        rgba = COLOR[role]
-        palette = self.desktop.colors
-        light_surface = sum(bytes.fromhex(palette["solid"][1:])) > sum(bytes.fromhex(palette["text"][1:]))
-        if self.desktop.contrast or light_surface:
-            color = palette["text" if role == "text_primary" else "muted"]
-            return (*bytes.fromhex(color[1:]), 1 if self.desktop.contrast else rgba[3])
-        return rgba
+        return content_ink(self.desktop, role)
+
+    def field_background(self):
+        if self.desktop.contrast:
+            return self.desktop.colors["field"]
+        return blend_ink(theme.color("control_fill"), theme.glass_tint())
 
     def edit_ink(self, role):
-        *rgb, alpha = self.color(role)
-        field = bytes.fromhex(self.desktop.colors["field"][1:])
-        return "#" + bytes(round(bg + (fg - bg) * alpha) for fg, bg in zip(rgb, field)).hex()
+        return blend_ink(self.color(role), self.field_background())
 
     def paint_prompt(self, hwnd, dc):
         bounds = W.RECT()
@@ -225,6 +234,45 @@ class SearchPanel:
             n.set_text(dc, color)
             n.set_mode(dc, mode)
             n.select(dc, old)
+
+    def composite_edit(self, canvas):
+        # The composition target can omit child HWND pixels. Submit the EDIT's
+        # own client rendering in the Search texture as well.
+        edit = getattr(self, "edit", None)
+        rect = W.RECT()
+        if not edit or not client_rect(edit, C.byref(rect)) or rect.right <= 0 or rect.bottom <= 0:
+            return
+        width, height = rect.right, rect.bottom
+        header = (n.I * 10)(40, width, -height, (32 << 16) | 1)
+        bits, image = n.P(), n.P()
+        dib = n.bind(n.gdi, "CreateDIBSection", n.P, n.P, n.P, n.U, C.POINTER(n.P), n.P, n.D)(
+            canvas.dc, header, 0, C.byref(bits), None, 0)
+        if not dib:
+            raise C.WinError()
+        dc = n.make_dc(canvas.dc)
+        try:
+            if not dc:
+                raise C.WinError()
+            previous = n.select(dc, dib)
+            try:
+                self.send(edit, 0x318, dc, 0xC)  # WM_PRINTCLIENT: client and background
+                n.gdi.GdiFlush()
+                make_image = n.bind(n.gdiplus, "GdipCreateBitmapFromScan0", n.I,
+                                    n.I, n.I, n.I, n.I, n.P, C.POINTER(n.P))
+                # GDI writes opaque BGR pixels. GDI+ must ignore the unused alpha byte.
+                if make_image(width, height, width * 4, 0x22009, bits, C.byref(image)):
+                    raise OSError("Unable to composite the Search edit control")
+                if n.gdip_draw_image(canvas.graphics, image, canvas.px(EDIT_X), canvas.px(EDIT_Y), width, height):
+                    raise OSError("Unable to draw the Search edit control")
+                n.bind(n.gdiplus, "GdipFlush", n.I, n.P, n.I)(canvas.graphics, 1)
+            finally:
+                if image:
+                    n.gdip_delete_image(image)
+                n.select(dc, previous)
+        finally:
+            if dc:
+                n.delete_dc(dc)
+            n.delete(dib)
 
     def changed(self, text):
         self.query = text
@@ -297,16 +345,13 @@ class SearchPanel:
 
             def ready(value, key=key):
                 self.icon_jobs.discard(key)
-                if len(self.icons) >= 128:
-                    old = self.icons.pop(next(iter(self.icons)))
-                    if old:
-                        shell.destroy_icon(old)
+                if len(self.icons) >= ICON_CACHE_LIMIT:
+                    self.icons.pop(next(iter(self.icons)))
                 self.icons[key] = None if isinstance(value, Exception) else value
                 if self.surface.visible:
                     self.surface.redraw()
 
-            self.icon_worker.submit(lambda key=key: shell.get_icon(*key), ready,
-                                    lambda handle: handle and shell.destroy_icon(handle))
+            self.icon_worker.submit(lambda key=key: shell.fixed_icon_bitmap(*key), ready)
 
     def event(self, event, surface, x, y):
         if event == "display":
@@ -352,19 +397,23 @@ class SearchPanel:
         if font.get("uppercase"):
             value = value.upper()
         _widget_text(canvas, bounds, value, font["size"], font["weight"], role,
-                     ink=ink(self.color(role)), cache=True)
+                     ink=token_color(self.color(role)), cache=True)
 
     def paint(self, surface, canvas):
         d = self.desktop
         d.background(surface, canvas)
         width = canvas.width - 2 * PAD
-        stroke = BORDER["width"]
-        outline, opacity = ink(self.color("text_primary") if d.contrast else BORDER["top"])
+        stroke = BORDER_WIDTH
+        primary = self.color("text_primary")
+        accent, accent_alpha = token_color(self.color("accent"))
+        outline, opacity = token_color(primary if d.contrast else theme.border()["top"])
         with _pixel_centered_plates(canvas):
             canvas.plate(PAD, PAD, width, FIELD_HEIGHT, outline, RADIUS, opacity)
             canvas.plate(PAD + stroke, PAD + stroke, width - 2 * stroke, FIELD_HEIGHT - 2 * stroke,
-                         d.colors["field"], RADIUS - stroke, 255)
-        canvas.icon("search", PAD + 2 * GRID, PAD + (FIELD_HEIGHT - ICON) / 2, ICON, self.color("label"))
+                         self.field_background(), RADIUS - stroke, 255)
+        canvas.icon("search", PAD + 2 * GRID, PAD + (FIELD_HEIGHT - ICON) / 2, ICON, self.color("icon"))
+        if isinstance(canvas, n.ContentCanvas):
+            self.composite_edit(canvas)
         if not self.results:
             message = ("Loading installed apps…" if self.loading else
                        "No matching items" if self.query.strip() else "No items to show")
@@ -376,28 +425,29 @@ class SearchPanel:
             scale, lift = motion.sample(now, speed) if motion else IDLE
             selected = self.offset + slot == self.selected
             if selected or lift:
-                shade, opacity = (d.colors["accent"], ink(BORDER["top"])[1]) if selected else ink(BORDER["bottom"])
+                fill = theme.color("control_fill_hover" if selected else "control_fill")
+                shade, opacity = token_color((*self.color("accent")[:3], fill[3]) if selected else fill)
                 with _pixel_centered_plates(canvas) if selected else nullcontext():
                     if d.contrast:
                         # The outline's centered stroke also needs room inside the padding.
                         inset = stroke if selected else 0
                         canvas.box(PAD + inset, y + lift, width - 2 * inset, ROW_HEIGHT, None, RADIUS,
-                                   d.colors["text"])
+                                   outline)
                     else:
                         canvas.plate(PAD + width * (1 - scale) / 2, y + lift + ROW_HEIGHT * (1 - scale) / 2,
                                  width * scale, ROW_HEIGHT * scale, shade, RADIUS * scale, opacity)
             if selected:
                 mark_height = ROW_HEIGHT - 4 * GRID
                 canvas.plate(PAD + GRID, y + lift + 2 * GRID, 2 * stroke, mark_height,
-                             d.colors["accent"], stroke, 255)
+                             accent, stroke, accent_alpha)
             icon_x = PAD + 3 * GRID
-            handle = self.icons.get((item.target, canvas.px(ROW_ICON)))
-            if handle:
-                canvas.icon(icon_x, y + lift + (ROW_HEIGHT - ROW_ICON) / 2, ROW_ICON, handle)
+            bitmap = self.icons.get((item.target, canvas.px(ROW_ICON)))
+            if bitmap:
+                canvas.icon(icon_x, y + lift + (ROW_HEIGHT - ROW_ICON) / 2, ROW_ICON, bitmap)
             else:
                 glyph = 0xE774 if app_catalog.is_web_link(item.target) else RESULT_GLYPHS.get(item.category, 0xE8B7)
                 canvas.icon(glyph, icon_x + (ROW_ICON - ICON) / 2, y + lift + (ROW_HEIGHT - ICON) / 2,
-                            ICON, self.color("text_secondary"))
+                            ICON, self.color("icon"))
             text_x = icon_x + ROW_ICON + 2 * GRID
             text_width = PAD + width - text_x - 2 * GRID
             self.text(canvas, (text_x, y + lift + GRID, text_width, ICON), item.name, "body", "text_primary")
@@ -456,6 +506,4 @@ class SearchPanel:
         self.remove_subclass(self.edit, self.edit_callback, 1)
         if self.brush:
             n.delete(self.brush)
-        for handle in self.icons.values():
-            if handle:
-                shell.destroy_icon(handle)
+        self.icons.clear()

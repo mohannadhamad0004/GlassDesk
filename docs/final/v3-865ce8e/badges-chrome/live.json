@@ -1,0 +1,193 @@
+{
+  "product": "865ce8ea161422f4776a8d8583c2a3924ab5ff8b",
+  "access": "ALLOWED",
+  "chrome_start_app_id": "Chrome",
+  "chrome_windows": [
+    {
+      "window": 15401896,
+      "app_id": ""
+    }
+  ],
+  "before": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "levels": [
+      0.7799999713897705,
+      false,
+      0.76
+    ],
+    "theme": [
+      0,
+      0
+    ],
+    "radios": {
+      "BLUETOOTH": "OFF",
+      "WI_FI": "ON"
+    },
+    "toggle_fingerprints": {
+      "windows.data.bluelightreduction.bluelightreductionstate/0": "347e4c8c3854bf37089a70804bc5a1180fe24efb33801c23d8dd087c43fcb1c4",
+      "windows.data.bluelightreduction.settings/0": "95855f7cc32da661d7c8e9f93aada9acada74ba5e18dbff43d52824ad262b315",
+      "windows.data.bluelightreduction.bluelightreductionstateperdevice/0": "be311a1f334ec27056f78644db38b11471890ad38162cf5fde03fc0323d95d4a",
+      "windows.data.bluelightreduction.settingsperdevice/0": "1c6c410100ee68ad95f57536f68d75f1018134b7786f22b00f4c20f2380a59d2",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/1": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethourssettings/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae"
+    },
+    "protected_pid": 26964,
+    "protected_started": null,
+    "taskbar": 1
+  },
+  "windows_before": {
+    "total": 11,
+    "New Outlook": 0,
+    "WhatsApp": 2,
+    "Teams": 0,
+    "Chrome": 0
+  },
+  "closed_initial": {
+    "box": [
+      759,
+      12,
+      402,
+      56
+    ],
+    "items": {
+      "New Outlook": {
+        "badge": null,
+        "running": false
+      },
+      "WhatsApp": {
+        "badge": 2,
+        "running": false
+      },
+      "Teams": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome": {
+        "badge": null,
+        "running": true
+      },
+      "Chrome EXE": {
+        "badge": null,
+        "running": true
+      },
+      "QA window": {
+        "badge": null,
+        "running": false
+      }
+    }
+  },
+  "fixture_visible": true,
+  "opened": {
+    "box": [
+      759,
+      12,
+      402,
+      56
+    ],
+    "items": {
+      "New Outlook": {
+        "badge": null,
+        "running": false
+      },
+      "WhatsApp": {
+        "badge": 2,
+        "running": false
+      },
+      "Teams": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome": {
+        "badge": null,
+        "running": true
+      },
+      "Chrome EXE": {
+        "badge": null,
+        "running": true
+      },
+      "QA window": {
+        "badge": null,
+        "running": true
+      }
+    }
+  },
+  "fixture_closed": true,
+  "closed_final": {
+    "box": [
+      759,
+      12,
+      402,
+      56
+    ],
+    "items": {
+      "New Outlook": {
+        "badge": null,
+        "running": false
+      },
+      "WhatsApp": {
+        "badge": 2,
+        "running": false
+      },
+      "Teams": {
+        "badge": null,
+        "running": false
+      },
+      "Chrome": {
+        "badge": null,
+        "running": true
+      },
+      "Chrome EXE": {
+        "badge": null,
+        "running": true
+      },
+      "QA window": {
+        "badge": null,
+        "running": false
+      }
+    }
+  },
+  "windows_after": {
+    "total": 11,
+    "New Outlook": 0,
+    "WhatsApp": 2,
+    "Teams": 0,
+    "Chrome": 0
+  },
+  "qa_clean_exit": true,
+  "qa_orphan_windows": [],
+  "foreground_restored": true,
+  "pointer_restored": true,
+  "after": {
+    "scale": 100,
+    "wallpaper": "134407124651180311.jpg",
+    "wallpaper_mode": 3,
+    "levels": [
+      0.7799999713897705,
+      false,
+      0.76
+    ],
+    "theme": [
+      0,
+      0
+    ],
+    "radios": {
+      "BLUETOOTH": "OFF",
+      "WI_FI": "ON"
+    },
+    "toggle_fingerprints": {
+      "windows.data.bluelightreduction.bluelightreductionstate/0": "347e4c8c3854bf37089a70804bc5a1180fe24efb33801c23d8dd087c43fcb1c4",
+      "windows.data.bluelightreduction.settings/0": "95855f7cc32da661d7c8e9f93aada9acada74ba5e18dbff43d52824ad262b315",
+      "windows.data.bluelightreduction.bluelightreductionstateperdevice/0": "be311a1f334ec27056f78644db38b11471890ad38162cf5fde03fc0323d95d4a",
+      "windows.data.bluelightreduction.settingsperdevice/0": "1c6c410100ee68ad95f57536f68d75f1018134b7786f22b00f4c20f2380a59d2",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethoursprofile$quiethoursprofilelist/1": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae",
+      "windows.data.donotdisturb.quiethourssettings/0": "9158f78b1165a7831e3988ec72419b3dacaa798760e29df83edc49dec3a5f8ae"
+    },
+    "protected_pid": 26964,
+    "protected_started": null,
+    "taskbar": 1
+  }
+}

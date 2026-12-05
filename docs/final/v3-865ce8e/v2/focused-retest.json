@@ -1,0 +1,4521 @@
+{
+  "commit": "865ce8ea161422f4776a8d8583c2a3924ab5ff8b",
+  "captures": [
+    {
+      "scale": "100",
+      "wallpaper": "light",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        828,
+        1012,
+        1092,
+        1068
+      ],
+      "body_in_image": [
+        44,
+        44,
+        308,
+        100
+      ],
+      "size": [
+        264,
+        56
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "glass_inset_px": [
+        12,
+        12
+      ],
+      "corner": {
+        "rows": 15,
+        "radius_px": 22,
+        "intermediate_fraction": 1.0,
+        "longest_hard_run_px": 0,
+        "fringe_rgb": 130.7415506178252,
+        "halo_luma": 43.40133924450936,
+        "arc_error_px": 0.7392643276512132,
+        "steps_pass": true,
+        "fringe_pass": false,
+        "halo_pass": false,
+        "pass": false
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 140,
+          "gradient": 0.8164164908886,
+          "rise_px": 1.2789634370368623
+        },
+        "native": {
+          "edges": 141,
+          "gradient": 0.8014209869675345,
+          "rise_px": 1.2846852236677968
+        },
+        "noise": {
+          "gradient": 0.03,
+          "rise_px": 0.15
+        },
+        "region_in_frame": [
+          50,
+          50,
+          94,
+          94
+        ],
+        "reference_value": null,
+        "reference_size_px": 40,
+        "reference_kind": "Windows Shell artwork"
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 35,
+          "gradient": 0.8074479007289752,
+          "rise_px": 1.3568130377765102
+        },
+        "native": {
+          "edges": 37,
+          "gradient": 0.9106145251396648,
+          "rise_px": 0.8785276073619632
+        },
+        "noise": {
+          "gradient": 0.03,
+          "rise_px": 0.15
+        },
+        "reference_crop": "crops/100-light-dock-text-native-400.png",
+        "region_in_frame": [
+          244,
+          56,
+          300,
+          73
+        ],
+        "reference_value": "00:07",
+        "reference_size_px": 13,
+        "reference_kind": "Windows Rich Edit"
+      },
+      "crops": {
+        "corner": "crops/100-light-dock-corner-400.png",
+        "icon": "crops/100-light-dock-icon-400.png",
+        "text": "crops/100-light-dock-text-400.png"
+      },
+      "inventory": [
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            50,
+            50,
+            94,
+            94
+          ],
+          "size_px": 40,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "reference": "icon-sources/48975006c4f4f0e51fd3917c.bgra.z",
+            "pass": true,
+            "method": "area-source-over",
+            "threshold_luma": 8,
+            "fractional": {
+              "samples": 148,
+              "min_luma": -3.84,
+              "max_luma": 0.8,
+              "failures": 0,
+              "points_xy": []
+            },
+            "clear_exterior": {
+              "samples": 176,
+              "min_luma": -4.05,
+              "max_luma": 0.13,
+              "failures": 0,
+              "points_xy": []
+            },
+            "opaque_samples": 1184
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 140,
+              "gradient": 0.8164164908886,
+              "rise_px": 1.2789634370368623
+            },
+            "native": {
+              "edges": 141,
+              "gradient": 0.8014209869675345,
+              "rise_px": 1.2846852236677968
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            96,
+            50,
+            140,
+            94
+          ],
+          "size_px": 40,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "reference": "icon-sources/fe05e47a719818ecab04ce2e.bgra.z",
+            "pass": true,
+            "method": "area-source-over",
+            "threshold_luma": 8,
+            "fractional": {
+              "samples": 86,
+              "min_luma": -1.1,
+              "max_luma": 0.44,
+              "failures": 0,
+              "points_xy": []
+            },
+            "clear_exterior": {
+              "samples": 129,
+              "min_luma": -0.96,
+              "max_luma": 0.3,
+              "failures": 0,
+              "points_xy": []
+            },
+            "opaque_samples": 1277
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 147,
+              "gradient": 0.8819733679669186,
+              "rise_px": 1.0727056648161837
+            },
+            "native": {
+              "edges": 146,
+              "gradient": 0.8816233196008364,
+              "rise_px": 1.0690529738453471
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            142,
+            50,
+            186,
+            94
+          ],
+          "size_px": 40,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "reference": "icon-sources/1fcf1a5d4f893e597a55ecee.bgra.z",
+            "pass": true,
+            "method": "area-source-over",
+            "threshold_luma": 8,
+            "fractional": {
+              "samples": 193,
+              "min_luma": -3.23,
+              "max_luma": 0.23,
+              "failures": 0,
+              "points_xy": []
+            },
+            "clear_exterior": {
+              "samples": 160,
+              "min_luma": -1.17,
+              "max_luma": -0.34,
+              "failures": 0,
+              "points_xy": []
+            },
+            "opaque_samples": 1167
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 30,
+              "gradient": 0.812788906009245,
+              "rise_px": 1.2899552883132905
+            },
+            "native": {
+              "edges": 30,
+              "gradient": 0.812788906009245,
+              "rise_px": 1.2899552883132905
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        },
+        {
+          "kind": "glyph",
+          "value": "\ue721",
+          "bounds": [
+            206,
+            60,
+            230,
+            84
+          ],
+          "size_px": 20,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "method": "glyph-contour",
+            "pass": true,
+            "edge_samples": 171,
+            "threshold_luma": 18,
+            "worst_luma": 0.8,
+            "halo_pixels": 0,
+            "points_xy": [],
+            "native": {
+              "pass": true,
+              "edge_samples": 223,
+              "threshold_luma": 18,
+              "worst_luma": 0.0,
+              "halo_pixels": 0,
+              "points_xy": []
+            }
+          },
+          "sharpness": {
+            "pass": false,
+            "sample": {
+              "edges": 24,
+              "gradient": 0.6544668602764538,
+              "rise_px": 1.5749674231611355
+            },
+            "native": {
+              "edges": 49,
+              "gradient": 0.8066666666666666,
+              "rise_px": 1.358791678540895
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        }
+      ],
+      "image": "captures/100-light-dock.png",
+      "dock_icons": [
+        {
+          "index": 1,
+          "kind": "shell",
+          "region_in_frame": [
+            50,
+            50,
+            94,
+            94
+          ],
+          "crop": "crops/100-light-dock-app-icon-01-400.png",
+          "reference": "icon-sources/48975006c4f4f0e51fd3917c.bgra.z",
+          "pass": true,
+          "method": "area-source-over",
+          "threshold_luma": 8,
+          "fractional": {
+            "samples": 148,
+            "min_luma": -3.84,
+            "max_luma": 0.8,
+            "failures": 0,
+            "points_xy": []
+          },
+          "clear_exterior": {
+            "samples": 176,
+            "min_luma": -4.05,
+            "max_luma": 0.13,
+            "failures": 0,
+            "points_xy": []
+          },
+          "opaque_samples": 1184
+        },
+        {
+          "index": 2,
+          "kind": "shell",
+          "region_in_frame": [
+            96,
+            50,
+            140,
+            94
+          ],
+          "crop": "crops/100-light-dock-app-icon-02-400.png",
+          "reference": "icon-sources/fe05e47a719818ecab04ce2e.bgra.z",
+          "pass": true,
+          "method": "area-source-over",
+          "threshold_luma": 8,
+          "fractional": {
+            "samples": 86,
+            "min_luma": -1.1,
+            "max_luma": 0.44,
+            "failures": 0,
+            "points_xy": []
+          },
+          "clear_exterior": {
+            "samples": 129,
+            "min_luma": -0.96,
+            "max_luma": 0.3,
+            "failures": 0,
+            "points_xy": []
+          },
+          "opaque_samples": 1277
+        },
+        {
+          "index": 3,
+          "kind": "shell",
+          "region_in_frame": [
+            142,
+            50,
+            186,
+            94
+          ],
+          "crop": "crops/100-light-dock-app-icon-03-400.png",
+          "reference": "icon-sources/1fcf1a5d4f893e597a55ecee.bgra.z",
+          "pass": true,
+          "method": "area-source-over",
+          "threshold_luma": 8,
+          "fractional": {
+            "samples": 193,
+            "min_luma": -3.23,
+            "max_luma": 0.23,
+            "failures": 0,
+            "points_xy": []
+          },
+          "clear_exterior": {
+            "samples": 160,
+            "min_luma": -1.17,
+            "max_luma": -0.34,
+            "failures": 0,
+            "points_xy": []
+          },
+          "opaque_samples": 1167
+        },
+        {
+          "index": 4,
+          "kind": "glyph",
+          "region_in_frame": [
+            200,
+            54,
+            236,
+            90
+          ],
+          "crop": "crops/100-light-dock-app-icon-04-400.png",
+          "method": "glyph-contour",
+          "pass": true,
+          "edge_samples": 306,
+          "threshold_luma": 18,
+          "worst_luma": 0.21,
+          "halo_pixels": 0,
+          "points_xy": []
+        },
+        {
+          "index": 5,
+          "kind": "glyph",
+          "region_in_frame": [
+            246,
+            54,
+            298,
+            90
+          ],
+          "crop": "crops/100-light-dock-app-icon-05-400.png",
+          "method": "glyph-contour",
+          "pass": true,
+          "edge_samples": 709,
+          "threshold_luma": 18,
+          "worst_luma": 0.15,
+          "halo_pixels": 0,
+          "points_xy": []
+        }
+      ],
+      "search_dpi": 96,
+      "search_app_scale": 1.0,
+      "search_inventory": [
+        {
+          "kind": "glyph",
+          "value": "\ue721",
+          "bounds": [
+            66,
+            68,
+            86,
+            88
+          ],
+          "size_px": 16,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "method": "glyph-contour",
+            "pass": true,
+            "edge_samples": 131,
+            "threshold_luma": 18,
+            "worst_luma": 0.0,
+            "halo_pixels": 0,
+            "points_xy": [],
+            "native": {
+              "pass": true,
+              "edge_samples": 184,
+              "threshold_luma": 18,
+              "worst_luma": 0.0,
+              "halo_pixels": 0,
+              "points_xy": []
+            }
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 12,
+              "gradient": 0.767843966517286,
+              "rise_px": 1.4390204251864411
+            },
+            "native": {
+              "edges": 29,
+              "gradient": 0.5337078651685394,
+              "rise_px": 1.598173747622067
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            114,
+            98,
+            142
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            158,
+            98,
+            186
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-01.png"
+        },
+        {
+          "kind": "glyph",
+          "value": "\ue721",
+          "bounds": [
+            66,
+            68,
+            86,
+            88
+          ],
+          "size_px": 16,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "method": "glyph-contour",
+            "pass": true,
+            "edge_samples": 131,
+            "threshold_luma": 18,
+            "worst_luma": 0.0,
+            "halo_pixels": 0,
+            "points_xy": [],
+            "native": {
+              "pass": true,
+              "edge_samples": 184,
+              "threshold_luma": 18,
+              "worst_luma": 0.0,
+              "halo_pixels": 0,
+              "points_xy": []
+            }
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 12,
+              "gradient": 0.767843966517286,
+              "rise_px": 1.4390204251864411
+            },
+            "native": {
+              "edges": 29,
+              "gradient": 0.5337078651685394,
+              "rise_px": 1.598173747622067
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          },
+          "image": "captures/100-light-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            114,
+            98,
+            142
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            158,
+            98,
+            186
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-light-search-05.png"
+        }
+      ],
+      "search_images": [
+        "captures/100-light-search-01.png",
+        "captures/100-light-search-05.png"
+      ],
+      "search_icons": [
+        {
+          "index": 1,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            114,
+            98,
+            142
+          ],
+          "crop": "crops/100-light-search-01-app-icon-01-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 2,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            158,
+            98,
+            186
+          ],
+          "crop": "crops/100-light-search-01-app-icon-02-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 3,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "crop": "crops/100-light-search-01-app-icon-03-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 4,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "crop": "crops/100-light-search-01-app-icon-04-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 5,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "crop": "crops/100-light-search-01-app-icon-05-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 6,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "crop": "crops/100-light-search-01-app-icon-06-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 7,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "crop": "crops/100-light-search-05-app-icon-07-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 8,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "crop": "crops/100-light-search-05-app-icon-08-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 9,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "crop": "crops/100-light-search-05-app-icon-09-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 10,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "crop": "crops/100-light-search-05-app-icon-10-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        }
+      ],
+      "search_result_count": 10
+    },
+    {
+      "scale": "100",
+      "wallpaper": "dark",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        828,
+        1012,
+        1092,
+        1068
+      ],
+      "body_in_image": [
+        44,
+        44,
+        308,
+        100
+      ],
+      "size": [
+        264,
+        56
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "glass_inset_px": [
+        12,
+        12
+      ],
+      "corner": {
+        "rows": 14,
+        "radius_px": 22,
+        "intermediate_fraction": 0.9285714285714286,
+        "longest_hard_run_px": 1,
+        "fringe_rgb": 14.8429994603212,
+        "halo_luma": 14.558200000000001,
+        "arc_error_px": 3.2344918473562423,
+        "steps_pass": true,
+        "fringe_pass": true,
+        "halo_pass": true,
+        "pass": true
+      },
+      "icon": {
+        "pass": true,
+        "sample": {
+          "edges": 241,
+          "gradient": 0.829607630406107,
+          "rise_px": 1.2597104811502842
+        },
+        "native": {
+          "edges": 240,
+          "gradient": 0.8294815124620365,
+          "rise_px": 1.2583866769360734
+        },
+        "noise": {
+          "gradient": 0.03,
+          "rise_px": 0.15
+        },
+        "region_in_frame": [
+          50,
+          50,
+          94,
+          94
+        ],
+        "reference_value": null,
+        "reference_size_px": 40,
+        "reference_kind": "Windows Shell artwork"
+      },
+      "text": {
+        "pass": false,
+        "sample": {
+          "edges": 34,
+          "gradient": 0.8072914641259965,
+          "rise_px": 1.3572106276558158
+        },
+        "native": {
+          "edges": 36,
+          "gradient": 0.9112149532710281,
+          "rise_px": 0.877948717948718
+        },
+        "noise": {
+          "gradient": 0.03,
+          "rise_px": 0.15
+        },
+        "reference_crop": "crops/100-dark-dock-text-native-400.png",
+        "region_in_frame": [
+          244,
+          56,
+          300,
+          73
+        ],
+        "reference_value": "00:07",
+        "reference_size_px": 13,
+        "reference_kind": "Windows Rich Edit"
+      },
+      "crops": {
+        "corner": "crops/100-dark-dock-corner-400.png",
+        "icon": "crops/100-dark-dock-icon-400.png",
+        "text": "crops/100-dark-dock-text-400.png"
+      },
+      "inventory": [
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            50,
+            50,
+            94,
+            94
+          ],
+          "size_px": 40,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "reference": "icon-sources/48975006c4f4f0e51fd3917c.bgra.z",
+            "pass": true,
+            "method": "area-source-over",
+            "threshold_luma": 8,
+            "fractional": {
+              "samples": 148,
+              "min_luma": -4.37,
+              "max_luma": 0.78,
+              "failures": 0,
+              "points_xy": []
+            },
+            "clear_exterior": {
+              "samples": 176,
+              "min_luma": -4.96,
+              "max_luma": 0.03,
+              "failures": 0,
+              "points_xy": []
+            },
+            "opaque_samples": 1184
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 241,
+              "gradient": 0.829607630406107,
+              "rise_px": 1.2597104811502842
+            },
+            "native": {
+              "edges": 240,
+              "gradient": 0.8294815124620365,
+              "rise_px": 1.2583866769360734
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            96,
+            50,
+            140,
+            94
+          ],
+          "size_px": 40,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "reference": "icon-sources/fe05e47a719818ecab04ce2e.bgra.z",
+            "pass": true,
+            "method": "area-source-over",
+            "threshold_luma": 8,
+            "fractional": {
+              "samples": 86,
+              "min_luma": -0.7,
+              "max_luma": 0.91,
+              "failures": 0,
+              "points_xy": []
+            },
+            "clear_exterior": {
+              "samples": 129,
+              "min_luma": -0.81,
+              "max_luma": 0.28,
+              "failures": 0,
+              "points_xy": []
+            },
+            "opaque_samples": 1277
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 173,
+              "gradient": 0.8806732803071956,
+              "rise_px": 1.0841244479595278
+            },
+            "native": {
+              "edges": 173,
+              "gradient": 0.8803681697631783,
+              "rise_px": 1.068849838566674
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            142,
+            50,
+            186,
+            94
+          ],
+          "size_px": 40,
+          "real": true,
+          "pass": true,
+          "fringe": {
+            "reference": "icon-sources/1fcf1a5d4f893e597a55ecee.bgra.z",
+            "pass": true,
+            "method": "area-source-over",
+            "threshold_luma": 8,
+            "fractional": {
+              "samples": 193,
+              "min_luma": -4.96,
+              "max_luma": 0.41,
+              "failures": 0,
+              "points_xy": []
+            },
+            "clear_exterior": {
+              "samples": 160,
+              "min_luma": -1.49,
+              "max_luma": 0.79,
+              "failures": 0,
+              "points_xy": []
+            },
+            "opaque_samples": 1167
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 68,
+              "gradient": 0.7950051572409859,
+              "rise_px": 1.4185199481421542
+            },
+            "native": {
+              "edges": 68,
+              "gradient": 0.798981163672157,
+              "rise_px": 1.4096452857023407
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        },
+        {
+          "kind": "glyph",
+          "value": "\ue721",
+          "bounds": [
+            206,
+            60,
+            230,
+            84
+          ],
+          "size_px": 20,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "method": "glyph-contour",
+            "pass": false,
+            "edge_samples": 171,
+            "threshold_luma": 18,
+            "worst_luma": 37.64,
+            "halo_pixels": 2,
+            "points_xy": [
+              [
+                16,
+                11
+              ],
+              [
+                11,
+                16
+              ]
+            ],
+            "native": {
+              "pass": true,
+              "edge_samples": 223,
+              "threshold_luma": 18,
+              "worst_luma": 13.0,
+              "halo_pixels": 0,
+              "points_xy": []
+            }
+          },
+          "sharpness": {
+            "pass": false,
+            "sample": {
+              "edges": 24,
+              "gradient": 0.6531457614864666,
+              "rise_px": 1.5746216145246825
+            },
+            "native": {
+              "edges": 49,
+              "gradient": 0.8011363636363638,
+              "rise_px": 1.3723201621073957
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          }
+        }
+      ],
+      "image": "captures/100-dark-dock.png",
+      "dock_icons": [
+        {
+          "index": 1,
+          "kind": "shell",
+          "region_in_frame": [
+            50,
+            50,
+            94,
+            94
+          ],
+          "crop": "crops/100-dark-dock-app-icon-01-400.png",
+          "reference": "icon-sources/48975006c4f4f0e51fd3917c.bgra.z",
+          "pass": true,
+          "method": "area-source-over",
+          "threshold_luma": 8,
+          "fractional": {
+            "samples": 148,
+            "min_luma": -4.37,
+            "max_luma": 0.78,
+            "failures": 0,
+            "points_xy": []
+          },
+          "clear_exterior": {
+            "samples": 176,
+            "min_luma": -4.96,
+            "max_luma": 0.03,
+            "failures": 0,
+            "points_xy": []
+          },
+          "opaque_samples": 1184
+        },
+        {
+          "index": 2,
+          "kind": "shell",
+          "region_in_frame": [
+            96,
+            50,
+            140,
+            94
+          ],
+          "crop": "crops/100-dark-dock-app-icon-02-400.png",
+          "reference": "icon-sources/fe05e47a719818ecab04ce2e.bgra.z",
+          "pass": true,
+          "method": "area-source-over",
+          "threshold_luma": 8,
+          "fractional": {
+            "samples": 86,
+            "min_luma": -0.7,
+            "max_luma": 0.91,
+            "failures": 0,
+            "points_xy": []
+          },
+          "clear_exterior": {
+            "samples": 129,
+            "min_luma": -0.81,
+            "max_luma": 0.28,
+            "failures": 0,
+            "points_xy": []
+          },
+          "opaque_samples": 1277
+        },
+        {
+          "index": 3,
+          "kind": "shell",
+          "region_in_frame": [
+            142,
+            50,
+            186,
+            94
+          ],
+          "crop": "crops/100-dark-dock-app-icon-03-400.png",
+          "reference": "icon-sources/1fcf1a5d4f893e597a55ecee.bgra.z",
+          "pass": true,
+          "method": "area-source-over",
+          "threshold_luma": 8,
+          "fractional": {
+            "samples": 193,
+            "min_luma": -4.96,
+            "max_luma": 0.41,
+            "failures": 0,
+            "points_xy": []
+          },
+          "clear_exterior": {
+            "samples": 160,
+            "min_luma": -1.49,
+            "max_luma": 0.79,
+            "failures": 0,
+            "points_xy": []
+          },
+          "opaque_samples": 1167
+        },
+        {
+          "index": 4,
+          "kind": "glyph",
+          "region_in_frame": [
+            200,
+            54,
+            236,
+            90
+          ],
+          "crop": "crops/100-dark-dock-app-icon-04-400.png",
+          "method": "glyph-contour",
+          "pass": true,
+          "edge_samples": 310,
+          "threshold_luma": 18,
+          "worst_luma": 0.69,
+          "halo_pixels": 0,
+          "points_xy": []
+        },
+        {
+          "index": 5,
+          "kind": "glyph",
+          "region_in_frame": [
+            246,
+            54,
+            298,
+            90
+          ],
+          "crop": "crops/100-dark-dock-app-icon-05-400.png",
+          "method": "glyph-contour",
+          "pass": false,
+          "edge_samples": 709,
+          "threshold_luma": 18,
+          "worst_luma": 183.58,
+          "halo_pixels": 42,
+          "points_xy": [
+            [
+              14,
+              6
+            ],
+            [
+              21,
+              6
+            ],
+            [
+              31,
+              6
+            ],
+            [
+              36,
+              6
+            ],
+            [
+              37,
+              6
+            ],
+            [
+              38,
+              6
+            ],
+            [
+              39,
+              6
+            ],
+            [
+              40,
+              6
+            ],
+            [
+              26,
+              8
+            ],
+            [
+              26,
+              9
+            ],
+            [
+              26,
+              13
+            ],
+            [
+              14,
+              14
+            ],
+            [
+              21,
+              14
+            ],
+            [
+              26,
+              14
+            ],
+            [
+              31,
+              14
+            ],
+            [
+              37,
+              14
+            ],
+            [
+              10,
+              23
+            ],
+            [
+              12,
+              23
+            ],
+            [
+              15,
+              23
+            ],
+            [
+              24,
+              23
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              15,
+              24
+            ],
+            [
+              24,
+              24
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              15,
+              25
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              26
+            ],
+            [
+              18,
+              27
+            ],
+            [
+              24,
+              27
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              38,
+              27
+            ],
+            [
+              18,
+              28
+            ],
+            [
+              24,
+              28
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              38,
+              28
+            ],
+            [
+              9,
+              29
+            ],
+            [
+              10,
+              29
+            ],
+            [
+              12,
+              29
+            ],
+            [
+              24,
+              29
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              35,
+              30
+            ]
+          ]
+        }
+      ],
+      "search_dpi": 96,
+      "search_app_scale": 1.0,
+      "search_inventory": [
+        {
+          "kind": "glyph",
+          "value": "\ue721",
+          "bounds": [
+            66,
+            68,
+            86,
+            88
+          ],
+          "size_px": 16,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "method": "glyph-contour",
+            "pass": false,
+            "edge_samples": 131,
+            "threshold_luma": 18,
+            "worst_luma": 113.28,
+            "halo_pixels": 8,
+            "points_xy": [
+              [
+                7,
+                3
+              ],
+              [
+                9,
+                3
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                13,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                13,
+                9
+              ],
+              [
+                7,
+                13
+              ],
+              [
+                9,
+                13
+              ]
+            ],
+            "native": {
+              "pass": false,
+              "edge_samples": 184,
+              "threshold_luma": 18,
+              "worst_luma": 46.0,
+              "halo_pixels": 8,
+              "points_xy": [
+                [
+                  17,
+                  4
+                ],
+                [
+                  19,
+                  4
+                ],
+                [
+                  13,
+                  8
+                ],
+                [
+                  23,
+                  8
+                ],
+                [
+                  13,
+                  10
+                ],
+                [
+                  23,
+                  10
+                ],
+                [
+                  17,
+                  14
+                ],
+                [
+                  19,
+                  14
+                ]
+              ]
+            }
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 12,
+              "gradient": 0.767843966517286,
+              "rise_px": 1.4390204251864411
+            },
+            "native": {
+              "edges": 29,
+              "gradient": 0.5337078651685394,
+              "rise_px": 1.598173747622067
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            114,
+            98,
+            142
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            158,
+            98,
+            186
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-01.png"
+        },
+        {
+          "kind": "glyph",
+          "value": "\ue721",
+          "bounds": [
+            66,
+            68,
+            86,
+            88
+          ],
+          "size_px": 16,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "method": "glyph-contour",
+            "pass": false,
+            "edge_samples": 131,
+            "threshold_luma": 18,
+            "worst_luma": 113.28,
+            "halo_pixels": 8,
+            "points_xy": [
+              [
+                7,
+                3
+              ],
+              [
+                9,
+                3
+              ],
+              [
+                3,
+                7
+              ],
+              [
+                13,
+                7
+              ],
+              [
+                3,
+                9
+              ],
+              [
+                13,
+                9
+              ],
+              [
+                7,
+                13
+              ],
+              [
+                9,
+                13
+              ]
+            ],
+            "native": {
+              "pass": false,
+              "edge_samples": 184,
+              "threshold_luma": 18,
+              "worst_luma": 46.0,
+              "halo_pixels": 8,
+              "points_xy": [
+                [
+                  17,
+                  4
+                ],
+                [
+                  19,
+                  4
+                ],
+                [
+                  13,
+                  8
+                ],
+                [
+                  23,
+                  8
+                ],
+                [
+                  13,
+                  10
+                ],
+                [
+                  23,
+                  10
+                ],
+                [
+                  17,
+                  14
+                ],
+                [
+                  19,
+                  14
+                ]
+              ]
+            }
+          },
+          "sharpness": {
+            "pass": true,
+            "sample": {
+              "edges": 12,
+              "gradient": 0.767843966517286,
+              "rise_px": 1.4390204251864411
+            },
+            "native": {
+              "edges": 29,
+              "gradient": 0.5337078651685394,
+              "rise_px": 1.598173747622067
+            },
+            "noise": {
+              "gradient": 0.03,
+              "rise_px": 0.15
+            }
+          },
+          "image": "captures/100-dark-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            114,
+            98,
+            142
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            158,
+            98,
+            186
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-05.png"
+        },
+        {
+          "kind": "shell",
+          "value": null,
+          "bounds": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "size_px": 24,
+          "real": true,
+          "pass": false,
+          "fringe": {
+            "pass": false,
+            "reason": "original premultiplied shell artwork unavailable"
+          },
+          "image": "captures/100-dark-search-05.png"
+        }
+      ],
+      "search_images": [
+        "captures/100-dark-search-01.png",
+        "captures/100-dark-search-05.png"
+      ],
+      "search_icons": [
+        {
+          "index": 1,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            114,
+            98,
+            142
+          ],
+          "crop": "crops/100-dark-search-01-app-icon-01-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 2,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            158,
+            98,
+            186
+          ],
+          "crop": "crops/100-dark-search-01-app-icon-02-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 3,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "crop": "crops/100-dark-search-01-app-icon-03-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 4,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "crop": "crops/100-dark-search-01-app-icon-04-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 5,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "crop": "crops/100-dark-search-01-app-icon-05-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 6,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "crop": "crops/100-dark-search-01-app-icon-06-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 7,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            202,
+            98,
+            230
+          ],
+          "crop": "crops/100-dark-search-05-app-icon-07-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 8,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            246,
+            98,
+            274
+          ],
+          "crop": "crops/100-dark-search-05-app-icon-08-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 9,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            290,
+            98,
+            318
+          ],
+          "crop": "crops/100-dark-search-05-app-icon-09-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        },
+        {
+          "index": 10,
+          "kind": "shell",
+          "region_in_frame": [
+            70,
+            334,
+            98,
+            362
+          ],
+          "crop": "crops/100-dark-search-05-app-icon-10-400.png",
+          "pass": false,
+          "reason": "original premultiplied shell artwork unavailable"
+        }
+      ],
+      "search_result_count": 10
+    },
+    {
+      "scale": "100",
+      "wallpaper": "flat",
+      "surface": "dock",
+      "dpi": 96,
+      "app_scale": 1.0,
+      "backdrop": "host-backdrop",
+      "body_screen": [
+        828,
+        12,
+        1092,
+        68
+      ],
+      "body_in_image": [
+        44,
+        12,
+        308,
+        68
+      ],
+      "size": [
+        264,
+        56
+      ],
+      "exterior_error": 0.0,
+      "valid": true,
+      "glass_inset_px": [
+        12,
+        12
+      ],
+      "depth": {
+        "pass": false,
+        "border_top_alpha": 0.18329898981532203,
+        "border_bottom_alpha": 0.03820864759945984,
+        "border_pass": true,
+        "sheen_top_alpha": 0.056722296898034825,
+        "sheen_end_alpha": 0.0005691528955682687,
+        "sheen_pass": true,
+        "shadow_contact_luma": 49.0,
+        "shadow_24dip_luma": 4.0,
+        "shadow_contact_excess_luma": 17.322807017543884,
+        "shadow_pass": true,
+        "padding_dip": 7.0,
+        "padding_pass": false,
+        "typography_pass": true,
+        "ink_box_px": [
+          8,
+          8,
+          257,
+          49
+        ],
+        "first_ink_edge": "right",
+        "first_ink_in_frame": [
+          300,
+          23
+        ],
+        "first_ink_crop": "crops/100-flat-dock-first-ink-400.png"
+      },
+      "radii": [
+        {
+          "pass": true,
+          "radius_dip": 22.0,
+          "expected_dip": 22,
+          "requested_dip": 22,
+          "geometry_radius_dip": [
+            22.0,
+            22.0
+          ],
+          "residual_dip": 1.4210854715202004e-14,
+          "samples": 31,
+          "method": "live rounded rectangle geometry"
+        }
+      ],
+      "typography": {
+        "pass": true,
+        "draws": 2,
+        "token_sizes_and_weights": 2,
+        "labels": 0,
+        "labels_at_token_alpha": 0,
+        "captions": 1,
+        "uppercase_captions": 1
+      },
+      "type_draws": [
+        {
+          "value": "00:08",
+          "size": 13.0,
+          "weight": 400,
+          "role": "body",
+          "alpha": 0.9490196078431372,
+          "tabular": false
+        },
+        {
+          "value": "05 DEC",
+          "size": 11.0,
+          "weight": 500,
+          "role": "caption",
+          "alpha": 0.6980392156862745,
+          "tabular": false
+        }
+      ],
+      "image": "captures/100-flat-dock.png",
+      "search_flat": {
+        "image": "captures/100-flat-search.png",
+        "radii": [
+          {
+            "pass": true,
+            "radius_dip": 20.0,
+            "expected_dip": 20,
+            "requested_dip": 20,
+            "geometry_radius_dip": [
+              20.0,
+              20.0
+            ],
+            "residual_dip": 1.4210854715202004e-14,
+            "samples": 31,
+            "method": "live rounded rectangle geometry"
+          }
+        ],
+        "depth": {
+          "pass": true,
+          "border_top_alpha": 0.17490507676348543,
+          "border_bottom_alpha": 0.03787788077967744,
+          "border_pass": true,
+          "sheen_top_alpha": 0.0562366344598301,
+          "sheen_end_alpha": 0.00040267087096181736,
+          "sheen_pass": true,
+          "shadow_contact_luma": 49.0,
+          "shadow_24dip_luma": 4.0,
+          "shadow_contact_excess_luma": 17.322807017543884,
+          "shadow_pass": true,
+          "padding_dip": 16.0,
+          "padding_pass": true,
+          "typography_pass": true,
+          "ink_box_px": [
+            16,
+            16,
+            508,
+            345
+          ],
+          "first_ink_edge": "left",
+          "first_ink_in_frame": [
+            60,
+            65
+          ],
+          "first_ink_crop": "crops/100-flat-search-first-ink-400.png"
+        },
+        "typography": {
+          "pass": true,
+          "draws": 13,
+          "token_sizes_and_weights": 13,
+          "labels": 0,
+          "labels_at_token_alpha": 0,
+          "captions": 7,
+          "uppercase_captions": 7
+        },
+        "type_draws": [
+          {
+            "value": "Administrative Tools",
+            "size": 13,
+            "weight": 400,
+            "role": "text_primary",
+            "alpha": 0.9490196078431372,
+            "tabular": false
+          },
+          {
+            "value": "DESKTOP APPS",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          },
+          {
+            "value": "Android Studio",
+            "size": 13,
+            "weight": 400,
+            "role": "text_primary",
+            "alpha": 0.9490196078431372,
+            "tabular": false
+          },
+          {
+            "value": "DESKTOP APPS",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          },
+          {
+            "value": "Application Stack Builder",
+            "size": 13,
+            "weight": 400,
+            "role": "text_primary",
+            "alpha": 0.9490196078431372,
+            "tabular": false
+          },
+          {
+            "value": "DESKTOP APPS",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          },
+          {
+            "value": "Application Verifier (WOW)",
+            "size": 13,
+            "weight": 400,
+            "role": "text_primary",
+            "alpha": 0.9490196078431372,
+            "tabular": false
+          },
+          {
+            "value": "DESKTOP APPS",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          },
+          {
+            "value": "Application Verifier (X64)",
+            "size": 13,
+            "weight": 400,
+            "role": "text_primary",
+            "alpha": 0.9490196078431372,
+            "tabular": false
+          },
+          {
+            "value": "DESKTOP APPS",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          },
+          {
+            "value": "Armoury Crate",
+            "size": 13,
+            "weight": 400,
+            "role": "text_primary",
+            "alpha": 0.9490196078431372,
+            "tabular": false
+          },
+          {
+            "value": "STORE APPS",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          },
+          {
+            "value": "ARROW KEYS TO NAVIGATE  \u00b7  ENTER TO OPEN  \u00b7  ESC TO CLOSE",
+            "size": 11,
+            "weight": 500,
+            "role": "text_secondary",
+            "alpha": 0.6980392156862745,
+            "tabular": false
+          }
+        ]
+      }
+    }
+  ],
+  "glass": [
+    {
+      "scale": "100",
+      "surface": "dock",
+      "pass": false,
+      "light": null,
+      "dark": {
+        "tiles": 2,
+        "stripe_gain": -0.0007573020639644809,
+        "contrast_ratio": 0.17648973975910054
+      },
+      "wallpaper_retention": 0.21296387439708628
+    },
+    {
+      "scale": "100",
+      "surface": "search",
+      "pass": true,
+      "light": {
+        "tiles": 466,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.019331986154279314
+      },
+      "dark": {
+        "tiles": 467,
+        "stripe_gain": 0.0,
+        "contrast_ratio": 0.012222190286103898
+      },
+      "wallpaper_retention": 0.10949532097102797
+    }
+  ],
+  "errors": [],
+  "motion": [
+    {
+      "close": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 7,
+        "changed_frames": 6,
+        "duration_ms": 124.95169999999999,
+        "threshold_crossings_ms": [
+          48.82805458532207,
+          172.3179895379894
+        ],
+        "estimated_full_duration_ms": 169.28836568873942,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 27.76800000000003,
+        "max_capture_gap_ms": 27.76800000000003,
+        "refresh_ms": 6.9425,
+        "stutter_gaps": 0,
+        "capture_gap_count": 5,
+        "long_gaps": [
+          {
+            "start_ms": 48.591100000000004,
+            "end_ms": 69.4149,
+            "duration_ms": 20.8238,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 69.4149,
+            "end_ms": 90.2383,
+            "duration_ms": 20.823399999999992,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 90.2383,
+            "end_ms": 111.06349999999998,
+            "duration_ms": 20.82519999999998,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 111.06349999999998,
+            "end_ms": 131.8895,
+            "duration_ms": 20.826000000000022,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 145.77479999999997,
+            "end_ms": 173.5428,
+            "duration_ms": 27.76800000000003,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 31,
+        "changed_pixels": 30506,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.884,
+            0.0
+          ],
+          [
+            27.7678,
+            0.0
+          ],
+          [
+            48.591100000000004,
+            0.01569320614851087
+          ],
+          [
+            69.4149,
+            0.3941784491445163
+          ],
+          [
+            90.2383,
+            0.6738782044963733
+          ],
+          [
+            111.06349999999998,
+            0.8075210992029385
+          ],
+          [
+            131.8895,
+            0.8942272839497188
+          ],
+          [
+            145.77479999999997,
+            0.9447831414857817
+          ],
+          [
+            173.5428,
+            0.9816250487412459
+          ],
+          [
+            194.3679,
+            0.9893638778049013
+          ],
+          [
+            215.1941,
+            1.0
+          ],
+          [
+            229.07879999999997,
+            1.0
+          ],
+          [
+            242.9634,
+            1.0
+          ],
+          [
+            256.84819999999996,
+            1.0
+          ],
+          [
+            277.67589999999996,
+            1.0
+          ],
+          [
+            291.5607,
+            1.0
+          ],
+          [
+            305.44599999999997,
+            1.0
+          ],
+          [
+            319.3309,
+            1.0
+          ],
+          [
+            333.21410000000003,
+            1.0
+          ],
+          [
+            347.09659999999997,
+            1.0
+          ],
+          [
+            360.97839999999997,
+            1.0
+          ],
+          [
+            374.8611,
+            1.0
+          ],
+          [
+            388.7462,
+            1.0
+          ],
+          [
+            402.6309,
+            1.0
+          ],
+          [
+            416.5163,
+            1.0
+          ],
+          [
+            430.4009,
+            1.0
+          ],
+          [
+            444.2859,
+            1.0
+          ],
+          [
+            458.1709,
+            1.0
+          ],
+          [
+            472.0566,
+            1.0
+          ],
+          [
+            485.9417,
+            1.0
+          ]
+        ],
+        "summary": "125.0 ms measured, 169.3 ms estimated full duration, 0 stutter gaps, 5 unverified gaps"
+      },
+      "open": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 8,
+        "changed_frames": 7,
+        "duration_ms": 152.70980000000003,
+        "threshold_crossings_ms": [
+          19.147455132186884,
+          164.5225071151853
+        ],
+        "estimated_full_duration_ms": 199.28996619481794,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 27.765700000000002,
+        "max_capture_gap_ms": 27.765700000000002,
+        "refresh_ms": 6.9425,
+        "stutter_gaps": 0,
+        "capture_gap_count": 7,
+        "long_gaps": [
+          {
+            "start_ms": 13.886399999999966,
+            "end_ms": 34.71329999999995,
+            "duration_ms": 20.82689999999998,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 34.71329999999995,
+            "end_ms": 62.47899999999995,
+            "duration_ms": 27.765700000000002,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 62.47899999999995,
+            "end_ms": 83.30349999999997,
+            "duration_ms": 20.82450000000002,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 83.30349999999997,
+            "end_ms": 104.12749999999993,
+            "duration_ms": 20.823999999999955,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 104.12749999999993,
+            "end_ms": 124.95060000000002,
+            "duration_ms": 20.823100000000096,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 124.95060000000002,
+            "end_ms": 145.77299999999994,
+            "duration_ms": 20.822399999999917,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 145.77299999999994,
+            "end_ms": 166.59619999999998,
+            "duration_ms": 20.823200000000043,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 31,
+        "changed_pixels": 30506,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.886399999999966,
+            0.0
+          ],
+          [
+            34.71329999999995,
+            0.07917385192404414
+          ],
+          [
+            62.47899999999995,
+            0.4547300554729193
+          ],
+          [
+            83.30349999999997,
+            0.6789718134846529
+          ],
+          [
+            104.12749999999993,
+            0.812177481670414
+          ],
+          [
+            124.95060000000002,
+            0.9005273330383544
+          ],
+          [
+            145.77299999999994,
+            0.9469618319042998
+          ],
+          [
+            166.59619999999998,
+            0.9836540168062272
+          ],
+          [
+            180.4789,
+            0.9866793916273441
+          ],
+          [
+            208.24379999999996,
+            1.0
+          ],
+          [
+            222.12659999999994,
+            1.0
+          ],
+          [
+            236.0093999999999,
+            1.0
+          ],
+          [
+            249.89399999999995,
+            1.0
+          ],
+          [
+            263.7783,
+            1.0
+          ],
+          [
+            277.66139999999996,
+            1.0
+          ],
+          [
+            291.5454,
+            1.0
+          ],
+          [
+            305.43,
+            1.0
+          ],
+          [
+            319.3152,
+            1.0
+          ],
+          [
+            333.1999,
+            1.0
+          ],
+          [
+            347.0848,
+            1.0
+          ],
+          [
+            360.9690999999999,
+            1.0
+          ],
+          [
+            374.85449999999986,
+            1.0
+          ],
+          [
+            388.73939999999993,
+            1.0
+          ],
+          [
+            402.6246,
+            1.0
+          ],
+          [
+            416.5091999999999,
+            1.0
+          ],
+          [
+            430.39399999999995,
+            1.0
+          ],
+          [
+            444.2789,
+            1.0
+          ],
+          [
+            458.1641000000001,
+            1.0
+          ],
+          [
+            472.0496999999999,
+            1.0
+          ],
+          [
+            485.93550000000005,
+            1.0
+          ]
+        ],
+        "summary": "152.7 ms measured, 199.3 ms estimated full duration, 0 stutter gaps, 7 unverified gaps"
+      },
+      "hover": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 6,
+        "changed_frames": 5,
+        "duration_ms": 83.29640000000005,
+        "threshold_crossings_ms": [
+          15.153416531055008,
+          90.20316129233719
+        ],
+        "estimated_full_duration_ms": 102.88327255872497,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 20.826000000000015,
+        "max_capture_gap_ms": 20.826000000000015,
+        "refresh_ms": 6.9425,
+        "stutter_gaps": 0,
+        "capture_gap_count": 2,
+        "long_gaps": [
+          {
+            "start_ms": 27.767899999999955,
+            "end_ms": 48.58999999999991,
+            "duration_ms": 20.822099999999956,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 48.58999999999991,
+            "end_ms": 69.41599999999993,
+            "duration_ms": 20.826000000000015,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 25,
+        "changed_pixels": 3556,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.88569999999989,
+            0.0
+          ],
+          [
+            27.767899999999955,
+            0.21901110634639961
+          ],
+          [
+            48.58999999999991,
+            0.5519390278811864
+          ],
+          [
+            69.41599999999993,
+            0.8180225458626986
+          ],
+          [
+            83.29949999999985,
+            0.9571150844853421
+          ],
+          [
+            97.18209999999993,
+            1.0031344522773893
+          ],
+          [
+            118.00769999999994,
+            1.0361402412586365
+          ],
+          [
+            138.83230000000003,
+            1.044683493112759
+          ],
+          [
+            152.71559999999985,
+            1.0449858800525342
+          ],
+          [
+            166.59959999999984,
+            1.0449858800525342
+          ],
+          [
+            187.4228,
+            1.0449858800525342
+          ],
+          [
+            208.2489999999999,
+            1.0449858800525342
+          ],
+          [
+            222.13289999999986,
+            1.0449858800525342
+          ],
+          [
+            256.84229999999997,
+            0.47497039095746924
+          ],
+          [
+            277.67089999999996,
+            0.4749678679446729
+          ],
+          [
+            298.49550000000005,
+            0.4749678679446729
+          ],
+          [
+            319.32019999999994,
+            0.474975701403617
+          ],
+          [
+            340.14569999999986,
+            0.47497993213249823
+          ],
+          [
+            360.97029999999995,
+            0.47497993213249823
+          ],
+          [
+            388.73709999999994,
+            0.0035316450036821665
+          ],
+          [
+            416.5061999999999,
+            0.21901110634639961
+          ],
+          [
+            444.27430000000004,
+            0.7169978853627159
+          ],
+          [
+            465.1000999999999,
+            0.8464678955656034
+          ],
+          [
+            485.92349999999993,
+            1.0
+          ]
+        ],
+        "summary": "83.3 ms measured, 102.9 ms estimated full duration, 0 stutter gaps, 2 unverified gaps"
+      },
+      "press": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 20,
+        "changed_frames": 6,
+        "duration_ms": 367.9303999999999,
+        "threshold_crossings_ms": [
+          48.2146427200649,
+          387.99846596558905
+        ],
+        "estimated_full_duration_ms": 465.7986753880288,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 256.8599999999997,
+        "max_capture_gap_ms": 34.71309999999983,
+        "refresh_ms": 6.9425,
+        "stutter_gaps": 0,
+        "capture_gap_count": 6,
+        "long_gaps": [
+          {
+            "start_ms": 20.82549999999994,
+            "end_ms": 48.592399999999984,
+            "duration_ms": 27.766900000000042,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 48.592399999999984,
+            "end_ms": 69.41810000000004,
+            "duration_ms": 20.825700000000055,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 69.41810000000004,
+            "end_ms": 90.24680000000006,
+            "duration_ms": 20.828700000000026,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 90.24680000000006,
+            "end_ms": 111.07149999999977,
+            "duration_ms": 20.82469999999971,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 111.07149999999977,
+            "end_ms": 131.89590000000018,
+            "duration_ms": 20.82440000000041,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 131.89590000000018,
+            "end_ms": 388.7558999999998,
+            "duration_ms": 256.8599999999997,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 28,
+        "changed_pixels": 30792,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            20.82549999999994,
+            0.0
+          ],
+          [
+            48.592399999999984,
+            0.020275844544530665
+          ],
+          [
+            69.41810000000004,
+            0.05857628157614357
+          ],
+          [
+            90.24680000000006,
+            0.07247913363914586
+          ],
+          [
+            111.07149999999977,
+            0.07915518621707746
+          ],
+          [
+            131.89590000000018,
+            0.08230396187613136
+          ],
+          [
+            145.78009999999986,
+            0.08340268794487993
+          ],
+          [
+            159.66429999999997,
+            0.08340268794487993
+          ],
+          [
+            173.54789999999974,
+            0.08340268794487993
+          ],
+          [
+            187.43209999999988,
+            0.08340268794487993
+          ],
+          [
+            201.3163,
+            0.08340268794487993
+          ],
+          [
+            222.14259999999996,
+            0.08340268794487993
+          ],
+          [
+            242.96800000000007,
+            0.08340268794487993
+          ],
+          [
+            263.79260000000016,
+            0.08340268794487993
+          ],
+          [
+            284.6192000000001,
+            0.08340268794487993
+          ],
+          [
+            305.44639999999987,
+            0.08340268794487993
+          ],
+          [
+            319.3324000000002,
+            0.08340268794487993
+          ],
+          [
+            333.21659999999986,
+            0.08340268794487993
+          ],
+          [
+            354.0428,
+            0.08340268794487993
+          ],
+          [
+            388.7558999999998,
+            1.0
+          ],
+          [
+            402.6411999999999,
+            1.0
+          ],
+          [
+            416.5267000000001,
+            1.0
+          ],
+          [
+            430.4123000000002,
+            1.0
+          ],
+          [
+            444.2978999999998,
+            1.0
+          ],
+          [
+            458.1839999999999,
+            1.0
+          ],
+          [
+            472.0698000000001,
+            1.0
+          ],
+          [
+            485.95540000000017,
+            1.0
+          ]
+        ],
+        "summary": "367.9 ms measured, 465.8 ms estimated full duration, 0 stutter gaps, 6 unverified gaps"
+      }
+    },
+    {
+      "close": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 7,
+        "changed_frames": 6,
+        "duration_ms": 131.9033,
+        "threshold_crossings_ms": [
+          41.89281399739837,
+          167.97680523950928
+        ],
+        "estimated_full_duration_ms": 172.84447372226307,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 27.769199999999998,
+        "max_capture_gap_ms": 27.769199999999998,
+        "refresh_ms": 6.9427,
+        "stutter_gaps": 0,
+        "capture_gap_count": 6,
+        "long_gaps": [
+          {
+            "start_ms": 41.65579999999999,
+            "end_ms": 62.483399999999996,
+            "duration_ms": 20.827600000000004,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 62.483399999999996,
+            "end_ms": 83.31089999999999,
+            "duration_ms": 20.827499999999993,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 83.31089999999999,
+            "end_ms": 111.08009999999999,
+            "duration_ms": 27.769199999999998,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 111.08009999999999,
+            "end_ms": 131.906,
+            "duration_ms": 20.82590000000002,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 131.906,
+            "end_ms": 152.732,
+            "duration_ms": 20.825999999999993,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 152.732,
+            "end_ms": 173.5591,
+            "duration_ms": 20.8271,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 31,
+        "changed_pixels": 30506,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            20.8313,
+            0.0
+          ],
+          [
+            41.65579999999999,
+            0.015692913267345805
+          ],
+          [
+            62.483399999999996,
+            0.3941780686493275
+          ],
+          [
+            83.31089999999999,
+            0.6738786025143668
+          ],
+          [
+            111.08009999999999,
+            0.8450533473905278
+          ],
+          [
+            131.906,
+            0.9206287386609273
+          ],
+          [
+            152.732,
+            0.9575769217271857
+          ],
+          [
+            173.5591,
+            0.9882108121678066
+          ],
+          [
+            194.38459999999998,
+            0.9872031707905699
+          ],
+          [
+            208.26909999999998,
+            1.0
+          ],
+          [
+            229.0938,
+            1.0
+          ],
+          [
+            242.9791,
+            1.0
+          ],
+          [
+            256.8648,
+            1.0
+          ],
+          [
+            270.7503,
+            1.0
+          ],
+          [
+            284.6349,
+            1.0
+          ],
+          [
+            298.5196,
+            1.0
+          ],
+          [
+            312.40490000000005,
+            1.0
+          ],
+          [
+            326.29,
+            1.0
+          ],
+          [
+            340.17260000000005,
+            1.0
+          ],
+          [
+            354.0571,
+            1.0
+          ],
+          [
+            367.94200000000006,
+            1.0
+          ],
+          [
+            381.826,
+            1.0
+          ],
+          [
+            395.7102,
+            1.0
+          ],
+          [
+            409.59470000000005,
+            1.0
+          ],
+          [
+            423.47900000000004,
+            1.0
+          ],
+          [
+            437.36250000000007,
+            1.0
+          ],
+          [
+            451.24640000000005,
+            1.0
+          ],
+          [
+            465.1286,
+            1.0
+          ],
+          [
+            479.0125,
+            1.0
+          ],
+          [
+            492.8964000000001,
+            1.0
+          ]
+        ],
+        "summary": "131.9 ms measured, 172.8 ms estimated full duration, 0 stutter gaps, 6 unverified gaps"
+      },
+      "open": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 8,
+        "changed_frames": 7,
+        "duration_ms": 166.59900000000007,
+        "threshold_crossings_ms": [
+          31.289169613970813,
+          181.8930818563342
+        ],
+        "estimated_full_duration_ms": 206.4580419417359,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 34.709900000000076,
+        "max_capture_gap_ms": 34.709900000000076,
+        "refresh_ms": 6.9427,
+        "stutter_gaps": 0,
+        "capture_gap_count": 7,
+        "long_gaps": [
+          {
+            "start_ms": 27.769799999999954,
+            "end_ms": 62.47970000000003,
+            "duration_ms": 34.709900000000076,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 62.47970000000003,
+            "end_ms": 83.30550000000004,
+            "duration_ms": 20.825800000000008,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 83.30550000000004,
+            "end_ms": 111.07350000000005,
+            "duration_ms": 27.768000000000015,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 111.07350000000005,
+            "end_ms": 131.89790000000002,
+            "duration_ms": 20.82439999999997,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 131.89790000000002,
+            "end_ms": 152.72180000000003,
+            "duration_ms": 20.82390000000001,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 152.72180000000003,
+            "end_ms": 173.54579999999999,
+            "duration_ms": 20.823999999999955,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 173.54579999999999,
+            "end_ms": 194.36880000000002,
+            "duration_ms": 20.823000000000036,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 31,
+        "changed_pixels": 30506,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.885999999999953,
+            0.0
+          ],
+          [
+            27.769799999999954,
+            0.0
+          ],
+          [
+            62.47970000000003,
+            0.1972506659272844
+          ],
+          [
+            83.30550000000004,
+            0.55104381382824
+          ],
+          [
+            111.07350000000005,
+            0.769724221618051
+          ],
+          [
+            131.89790000000002,
+            0.8699841356285914
+          ],
+          [
+            152.72180000000003,
+            0.9313238726559002
+          ],
+          [
+            173.54579999999999,
+            0.9752917839245824
+          ],
+          [
+            194.36880000000002,
+            0.9870368268051011
+          ],
+          [
+            215.19319999999996,
+            1.0
+          ],
+          [
+            229.07699999999997,
+            1.0
+          ],
+          [
+            242.96030000000002,
+            1.0
+          ],
+          [
+            256.8439,
+            1.0
+          ],
+          [
+            270.72739999999993,
+            1.0
+          ],
+          [
+            284.61150000000004,
+            1.0
+          ],
+          [
+            298.4958,
+            1.0
+          ],
+          [
+            312.3796,
+            1.0
+          ],
+          [
+            326.2638,
+            1.0
+          ],
+          [
+            340.14809999999994,
+            1.0
+          ],
+          [
+            354.03219999999993,
+            1.0
+          ],
+          [
+            367.916,
+            1.0
+          ],
+          [
+            381.79949999999997,
+            1.0
+          ],
+          [
+            395.6841000000001,
+            1.0
+          ],
+          [
+            409.56819999999993,
+            1.0
+          ],
+          [
+            423.4508,
+            1.0
+          ],
+          [
+            437.3349999999999,
+            1.0
+          ],
+          [
+            451.21869999999996,
+            1.0
+          ],
+          [
+            465.1021999999999,
+            1.0
+          ],
+          [
+            478.9852,
+            1.0
+          ],
+          [
+            492.8684,
+            1.0
+          ]
+        ],
+        "summary": "166.6 ms measured, 206.5 ms estimated full duration, 0 stutter gaps, 7 unverified gaps"
+      },
+      "hover": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 8,
+        "changed_frames": 7,
+        "duration_ms": 117.99399999999994,
+        "threshold_crossings_ms": [
+          15.273265159679072,
+          118.56194330309904
+        ],
+        "estimated_full_duration_ms": 141.5951148063351,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 20.822799999999916,
+        "max_capture_gap_ms": 20.822799999999916,
+        "refresh_ms": 6.9427,
+        "stutter_gaps": 0,
+        "capture_gap_count": 3,
+        "long_gaps": [
+          {
+            "start_ms": 27.763899999999843,
+            "end_ms": 48.586400000000026,
+            "duration_ms": 20.822500000000183,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 48.586400000000026,
+            "end_ms": 69.40919999999994,
+            "duration_ms": 20.822799999999916,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 83.29089999999995,
+            "end_ms": 104.11289999999984,
+            "duration_ms": 20.82199999999989,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 34,
+        "changed_pixels": 3712,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.882399999999961,
+            0.0
+          ],
+          [
+            27.763899999999843,
+            0.1996095725512675
+          ],
+          [
+            48.586400000000026,
+            0.5053870920529627
+          ],
+          [
+            69.40919999999994,
+            0.7497537544345985
+          ],
+          [
+            83.29089999999995,
+            0.8920682352460136
+          ],
+          [
+            104.11289999999984,
+            0.963514607455286
+          ],
+          [
+            117.9946999999999,
+            0.9792577396587716
+          ],
+          [
+            131.8763999999999,
+            0.9974224942227031
+          ],
+          [
+            145.75779999999995,
+            0.99963962425108
+          ],
+          [
+            159.64009999999985,
+            1.0
+          ],
+          [
+            173.52210000000002,
+            1.0
+          ],
+          [
+            187.4061,
+            1.0
+          ],
+          [
+            201.2912,
+            1.0
+          ],
+          [
+            215.17589999999998,
+            1.0
+          ],
+          [
+            229.0607,
+            1.0
+          ],
+          [
+            242.94749999999988,
+            1.0
+          ],
+          [
+            256.8344999999999,
+            1.0
+          ],
+          [
+            270.7202,
+            1.0
+          ],
+          [
+            284.6065,
+            1.0
+          ],
+          [
+            298.4935,
+            1.0
+          ],
+          [
+            312.3826999999999,
+            1.0
+          ],
+          [
+            326.26869999999997,
+            1.0
+          ],
+          [
+            340.1596999999998,
+            1.0
+          ],
+          [
+            354.0467999999999,
+            1.0
+          ],
+          [
+            367.9363,
+            1.0
+          ],
+          [
+            381.8241,
+            1.0
+          ],
+          [
+            395.71389999999985,
+            1.0
+          ],
+          [
+            416.5447,
+            1.0
+          ],
+          [
+            430.43370000000004,
+            1.0
+          ],
+          [
+            444.326,
+            1.0
+          ],
+          [
+            458.21289999999993,
+            1.0
+          ],
+          [
+            472.0977,
+            1.0
+          ],
+          [
+            485.98209999999995,
+            1.0
+          ]
+        ],
+        "summary": "118.0 ms measured, 141.6 ms estimated full duration, 0 stutter gaps, 3 unverified gaps"
+      },
+      "press": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 7,
+        "changed_frames": 6,
+        "duration_ms": 111.07360000000011,
+        "threshold_crossings_ms": [
+          8.921200779460893,
+          100.54633969405404
+        ],
+        "estimated_full_duration_ms": 125.60594536551062,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 20.82649999999986,
+        "max_capture_gap_ms": 20.82649999999986,
+        "refresh_ms": 6.9427,
+        "stutter_gaps": 0,
+        "capture_gap_count": 4,
+        "long_gaps": [
+          {
+            "start_ms": 0.0,
+            "end_ms": 20.82649999999986,
+            "duration_ms": 20.82649999999986,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 20.82649999999986,
+            "end_ms": 41.65259999999993,
+            "duration_ms": 20.826100000000068,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 41.65259999999993,
+            "end_ms": 62.47899999999995,
+            "duration_ms": 20.82640000000002,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 76.36390000000004,
+            "end_ms": 97.18999999999988,
+            "duration_ms": 20.82609999999984,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 34,
+        "changed_pixels": 4439,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            20.82649999999986,
+            0.04668990310799485
+          ],
+          [
+            41.65259999999993,
+            0.6415380532872669
+          ],
+          [
+            62.47899999999995,
+            0.8638240945687009
+          ],
+          [
+            76.36390000000004,
+            0.9295807666544318
+          ],
+          [
+            97.18999999999988,
+            0.9762055696241856
+          ],
+          [
+            111.07360000000011,
+            0.9919013448935906
+          ],
+          [
+            124.95809999999975,
+            0.9988578239218779
+          ],
+          [
+            138.84110000000004,
+            1.0
+          ],
+          [
+            152.72549999999984,
+            1.0
+          ],
+          [
+            166.61070000000012,
+            1.0
+          ],
+          [
+            180.49589999999992,
+            1.0
+          ],
+          [
+            194.38069999999996,
+            1.0
+          ],
+          [
+            208.26559999999984,
+            1.0
+          ],
+          [
+            222.15089999999992,
+            1.0
+          ],
+          [
+            236.03599999999992,
+            1.0
+          ],
+          [
+            249.92029999999988,
+            1.0
+          ],
+          [
+            263.80500000000006,
+            1.0
+          ],
+          [
+            277.69060000000013,
+            1.0
+          ],
+          [
+            291.57559999999984,
+            1.0
+          ],
+          [
+            305.4608999999999,
+            1.0
+          ],
+          [
+            319.34569999999997,
+            1.0
+          ],
+          [
+            333.22899999999976,
+            1.0
+          ],
+          [
+            347.1131999999999,
+            1.0
+          ],
+          [
+            360.99820000000005,
+            1.0
+          ],
+          [
+            374.88209999999975,
+            1.0
+          ],
+          [
+            388.7668999999998,
+            1.0
+          ],
+          [
+            402.6521000000001,
+            1.0
+          ],
+          [
+            416.5367999999998,
+            1.0
+          ],
+          [
+            430.42150000000004,
+            1.0
+          ],
+          [
+            444.30619999999976,
+            1.0
+          ],
+          [
+            458.1904999999997,
+            1.0
+          ],
+          [
+            472.0751000000001,
+            1.0
+          ],
+          [
+            485.9594,
+            1.0
+          ]
+        ],
+        "summary": "111.1 ms measured, 125.6 ms estimated full duration, 0 stutter gaps, 4 unverified gaps"
+      }
+    },
+    {
+      "close": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 8,
+        "changed_frames": 7,
+        "duration_ms": 152.7251,
+        "threshold_crossings_ms": [
+          43.99205724388234,
+          186.0395417309641
+        ],
+        "estimated_full_duration_ms": 194.7283113253857,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 27.768699999999995,
+        "max_capture_gap_ms": 27.768699999999995,
+        "refresh_ms": 6.9424,
+        "stutter_gaps": 0,
+        "capture_gap_count": 6,
+        "long_gaps": [
+          {
+            "start_ms": 41.65090000000001,
+            "end_ms": 69.4166,
+            "duration_ms": 27.765699999999995,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 69.4166,
+            "end_ms": 90.24320000000002,
+            "duration_ms": 20.826600000000013,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 90.24320000000002,
+            "end_ms": 111.0684,
+            "duration_ms": 20.82519999999998,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 111.0684,
+            "end_ms": 131.8959,
+            "duration_ms": 20.827500000000015,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 131.8959,
+            "end_ms": 152.7223,
+            "duration_ms": 20.82639999999998,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 166.6073,
+            "end_ms": 194.376,
+            "duration_ms": 27.768699999999995,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 32,
+        "changed_pixels": 30506,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.8838,
+            0.0
+          ],
+          [
+            27.768500000000003,
+            0.0
+          ],
+          [
+            41.65090000000001,
+            0.0
+          ],
+          [
+            69.4166,
+            0.23719637006488448
+          ],
+          [
+            90.24320000000002,
+            0.6076670551547577
+          ],
+          [
+            111.0684,
+            0.7686979109439847
+          ],
+          [
+            131.8959,
+            0.8754562271863877
+          ],
+          [
+            152.7223,
+            0.9317303466543723
+          ],
+          [
+            166.6073,
+            0.9635415142417334
+          ],
+          [
+            194.376,
+            0.9870607128912298
+          ],
+          [
+            215.2019,
+            1.0
+          ],
+          [
+            229.086,
+            1.0
+          ],
+          [
+            242.971,
+            1.0
+          ],
+          [
+            256.85580000000004,
+            1.0
+          ],
+          [
+            270.7411,
+            1.0
+          ],
+          [
+            284.6261,
+            1.0
+          ],
+          [
+            298.51160000000004,
+            1.0
+          ],
+          [
+            312.3969,
+            1.0
+          ],
+          [
+            326.2819,
+            1.0
+          ],
+          [
+            340.16610000000003,
+            1.0
+          ],
+          [
+            354.0487,
+            1.0
+          ],
+          [
+            367.9315,
+            1.0
+          ],
+          [
+            381.8145,
+            1.0
+          ],
+          [
+            395.69750000000005,
+            1.0
+          ],
+          [
+            409.58,
+            1.0
+          ],
+          [
+            423.4628,
+            1.0
+          ],
+          [
+            437.346,
+            1.0
+          ],
+          [
+            451.229,
+            1.0
+          ],
+          [
+            465.1118,
+            1.0
+          ],
+          [
+            478.99460000000005,
+            1.0
+          ],
+          [
+            492.8772,
+            1.0
+          ]
+        ],
+        "summary": "152.7 ms measured, 194.7 ms estimated full duration, 0 stutter gaps, 6 unverified gaps"
+      },
+      "open": {
+        "pass": false,
+        "duration_pass": false,
+        "frames": 6,
+        "changed_frames": 5,
+        "duration_ms": 152.71529999999998,
+        "threshold_crossings_ms": [
+          38.226497244464056,
+          185.48373474408248
+        ],
+        "estimated_full_duration_ms": 201.87019356439058,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 34.70819999999997,
+        "max_capture_gap_ms": 34.70819999999997,
+        "refresh_ms": 6.9424,
+        "stutter_gaps": 0,
+        "capture_gap_count": 5,
+        "long_gaps": [
+          {
+            "start_ms": 34.7073,
+            "end_ms": 69.41549999999997,
+            "duration_ms": 34.70819999999997,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 69.41549999999997,
+            "end_ms": 97.18329999999997,
+            "duration_ms": 27.76780000000001,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 97.18329999999997,
+            "end_ms": 131.89019999999996,
+            "duration_ms": 34.70689999999999,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 131.89019999999996,
+            "end_ms": 159.6548,
+            "duration_ms": 27.76460000000003,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 159.6548,
+            "end_ms": 187.4226,
+            "duration_ms": 27.767799999999994,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 23,
+        "changed_pixels": 30506,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            20.82450000000002,
+            0.0
+          ],
+          [
+            34.7073,
+            0.0
+          ],
+          [
+            69.41549999999997,
+            0.1972506659272844
+          ],
+          [
+            97.18329999999997,
+            0.6207624804668602
+          ],
+          [
+            131.89019999999996,
+            0.8468691480324968
+          ],
+          [
+            159.6548,
+            0.9313238726559002
+          ],
+          [
+            187.4226,
+            0.9836539041596252
+          ],
+          [
+            215.18859999999995,
+            1.0
+          ],
+          [
+            242.9536,
+            1.0
+          ],
+          [
+            256.83579999999995,
+            1.0
+          ],
+          [
+            277.66059999999993,
+            1.0
+          ],
+          [
+            298.48679999999996,
+            1.0
+          ],
+          [
+            319.3121,
+            1.0
+          ],
+          [
+            347.08149999999995,
+            1.0
+          ],
+          [
+            367.908,
+            1.0
+          ],
+          [
+            388.7326999999999,
+            1.0
+          ],
+          [
+            409.5569,
+            1.0
+          ],
+          [
+            423.4401,
+            1.0
+          ],
+          [
+            444.26489999999995,
+            1.0
+          ],
+          [
+            458.1487000000001,
+            1.0
+          ],
+          [
+            478.97559999999993,
+            1.0
+          ],
+          [
+            492.86029999999994,
+            1.0
+          ]
+        ],
+        "summary": "152.7 ms measured, 201.9 ms estimated full duration, 0 stutter gaps, 5 unverified gaps"
+      },
+      "hover": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 6,
+        "changed_frames": 5,
+        "duration_ms": 111.07480000000014,
+        "threshold_crossings_ms": [
+          15.337576686995423,
+          122.35228937788906
+        ],
+        "estimated_full_duration_ms": 146.70301529460866,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 27.768299999999964,
+        "max_capture_gap_ms": 27.768299999999964,
+        "refresh_ms": 6.9424,
+        "stutter_gaps": 0,
+        "capture_gap_count": 5,
+        "long_gaps": [
+          {
+            "start_ms": 13.88569999999989,
+            "end_ms": 41.653999999999854,
+            "duration_ms": 27.768299999999964,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 41.653999999999854,
+            "end_ms": 62.48039999999988,
+            "duration_ms": 20.826400000000028,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 62.48039999999988,
+            "end_ms": 83.30669999999985,
+            "duration_ms": 20.826299999999968,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 83.30669999999985,
+            "end_ms": 104.13439999999996,
+            "duration_ms": 20.827700000000107,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 104.13439999999996,
+            "end_ms": 124.96050000000002,
+            "duration_ms": 20.826100000000068,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 30,
+        "changed_pixels": 3712,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            13.88569999999989,
+            0.0
+          ],
+          [
+            41.653999999999854,
+            0.38251595674372046
+          ],
+          [
+            62.48039999999988,
+            0.6931267745876161
+          ],
+          [
+            83.30669999999985,
+            0.8605980835714591
+          ],
+          [
+            104.13439999999996,
+            0.92483614870161
+          ],
+          [
+            124.96050000000002,
+            0.9878976735410214
+          ],
+          [
+            145.7850999999999,
+            0.9980077363374632
+          ],
+          [
+            159.66919999999996,
+            1.0
+          ],
+          [
+            180.49509999999992,
+            1.0
+          ],
+          [
+            201.32119999999998,
+            1.0
+          ],
+          [
+            215.20689999999988,
+            1.0
+          ],
+          [
+            229.09329999999994,
+            1.0
+          ],
+          [
+            242.97879999999995,
+            1.0
+          ],
+          [
+            256.8651,
+            1.0
+          ],
+          [
+            270.7512999999999,
+            1.0
+          ],
+          [
+            291.5806999999999,
+            1.0
+          ],
+          [
+            312.4083,
+            1.0
+          ],
+          [
+            326.2940999999999,
+            1.0
+          ],
+          [
+            340.1802999999999,
+            1.0
+          ],
+          [
+            354.06610000000006,
+            1.0
+          ],
+          [
+            367.95219999999995,
+            1.0
+          ],
+          [
+            381.83860000000004,
+            1.0
+          ],
+          [
+            395.7241,
+            1.0
+          ],
+          [
+            409.6077,
+            1.0
+          ],
+          [
+            430.4364999999999,
+            1.0
+          ],
+          [
+            451.2628999999999,
+            1.0
+          ],
+          [
+            465.1478,
+            1.0
+          ],
+          [
+            479.0338999999999,
+            1.0
+          ],
+          [
+            499.86369999999994,
+            1.0
+          ]
+        ],
+        "summary": "111.1 ms measured, 146.7 ms estimated full duration, 0 stutter gaps, 5 unverified gaps"
+      },
+      "press": {
+        "pass": true,
+        "duration_pass": true,
+        "frames": 6,
+        "changed_frames": 5,
+        "duration_ms": 124.96590000000008,
+        "threshold_crossings_ms": [
+          14.872066656301685,
+          116.9838807458558
+        ],
+        "estimated_full_duration_ms": 139.98178986294488,
+        "duration_limits_ms": [
+          103.3,
+          196.7
+        ],
+        "max_gap_ms": 34.71079999999982,
+        "max_capture_gap_ms": 34.71079999999982,
+        "refresh_ms": 6.9424,
+        "stutter_gaps": 0,
+        "capture_gap_count": 5,
+        "long_gaps": [
+          {
+            "start_ms": 0.0,
+            "end_ms": 34.71079999999982,
+            "duration_ms": 34.71079999999982,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 34.71079999999982,
+            "end_ms": 55.53689999999989,
+            "duration_ms": 20.826100000000068,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 55.53689999999989,
+            "end_ms": 76.36439999999989,
+            "duration_ms": 20.8275,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 76.36439999999989,
+            "end_ms": 97.19449999999985,
+            "duration_ms": 20.83009999999996,
+            "missed_capture": true
+          },
+          {
+            "start_ms": 97.19449999999985,
+            "end_ms": 124.96590000000008,
+            "duration_ms": 27.771400000000227,
+            "missed_capture": true
+          }
+        ],
+        "captured_frames": 28,
+        "changed_pixels": 4437,
+        "trace": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            34.71079999999982,
+            0.04667918830943639
+          ],
+          [
+            55.53689999999989,
+            0.6415062681031531
+          ],
+          [
+            76.36439999999989,
+            0.8638237613764636
+          ],
+          [
+            97.19449999999985,
+            0.9505152868105606
+          ],
+          [
+            124.96590000000008,
+            0.9918926181371446
+          ],
+          [
+            145.79350000000014,
+            1.0
+          ],
+          [
+            166.62200000000004,
+            1.0
+          ],
+          [
+            180.5085999999998,
+            1.0
+          ],
+          [
+            194.3950999999997,
+            1.0
+          ],
+          [
+            208.28160000000005,
+            1.0
+          ],
+          [
+            222.16750000000008,
+            1.0
+          ],
+          [
+            249.94010000000011,
+            1.0
+          ],
+          [
+            263.82660000000004,
+            1.0
+          ],
+          [
+            277.71250000000003,
+            1.0
+          ],
+          [
+            291.59749999999974,
+            1.0
+          ],
+          [
+            305.48059999999987,
+            1.0
+          ],
+          [
+            319.36379999999986,
+            1.0
+          ],
+          [
+            333.24690000000004,
+            1.0
+          ],
+          [
+            347.1293999999998,
+            1.0
+          ],
+          [
+            367.95409999999976,
+            1.0
+          ],
+          [
+            388.7786,
+            1.0
+          ],
+          [
+            402.66399999999993,
+            1.0
+          ],
+          [
+            416.5487000000001,
+            1.0
+          ],
+          [
+            444.32059999999996,
+            1.0
+          ],
+          [
+            458.2057999999998,
+            1.0
+          ],
+          [
+            472.09199999999976,
+            1.0
+          ],
+          [
+            485.97759999999977,
+            1.0
+          ]
+        ],
+        "summary": "125.0 ms measured, 140.0 ms estimated full duration, 0 stutter gaps, 5 unverified gaps"
+      }
+    }
+  ],
+  "restored": true
+}

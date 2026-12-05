@@ -1,0 +1,185 @@
+{
+  "product": "abde94c5b2fa219f8f0d5c01f5cc17faecffbe4d",
+  "C7": {
+    "dnd": {
+      "foreground": true,
+      "controls": [
+        "Do not disturb",
+        "Notifications"
+      ]
+    },
+    "night": {
+      "foreground": true,
+      "controls": [
+        "Night light",
+        "Strength"
+      ]
+    },
+    "settings_before": {
+      "existing_frame": true,
+      "controls": [
+        "Display",
+        "Night light",
+        "Strength"
+      ]
+    },
+    "settings_after": {
+      "same_frame": true,
+      "controls": [
+        "Display",
+        "Night light",
+        "Strength"
+      ]
+    }
+  },
+  "C8": {
+    "source_before": [
+      {
+        "name": "qa-alpha.txt",
+        "size": 28,
+        "inode": 6192449488956875,
+        "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+      },
+      {
+        "name": "qa-beta.rtf",
+        "size": 38,
+        "inode": 5629499535535570,
+        "sha256": "d0a682e44873401200fb85cdf38dbef50aa0bbef2f9e04bc7e1d81e0f5560e25"
+      }
+    ],
+    "selected": [
+      "qa-alpha",
+      "qa-beta"
+    ],
+    "drag_points": [
+      [
+        252,
+        418
+      ],
+      [
+        962,
+        33
+      ]
+    ],
+    "stored_files": [
+      "qa-alpha.txt",
+      "qa-beta.rtf"
+    ],
+    "exact_references": true,
+    "source_after_drag_in": [
+      {
+        "name": "qa-alpha.txt",
+        "size": 28,
+        "inode": 6192449488956875,
+        "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+      },
+      {
+        "name": "qa-beta.rtf",
+        "size": 38,
+        "inode": 5629499535535570,
+        "sha256": "d0a682e44873401200fb85cdf38dbef50aa0bbef2f9e04bc7e1d81e0f5560e25"
+      }
+    ],
+    "profile_files": [
+      "settings.json",
+      "settings.render.log",
+      "settings.runtime.json",
+      "shelf.json"
+    ],
+    "explorer": {
+      "files": [
+        {
+          "name": "qa-alpha.txt",
+          "size": 28,
+          "inode": 8162774325931477,
+          "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+        }
+      ]
+    },
+    "chromium": {
+      "fixture_window_closed": true,
+      "observed_result": "qa-alpha.txt (28 bytes)"
+    },
+    "word": {
+      "fixture_window_closed": true,
+      "observed_result": "RTF text inserted in target document"
+    },
+    "sources_after": [
+      {
+        "name": "qa-alpha.txt",
+        "size": 28,
+        "inode": 6192449488956875,
+        "sha256": "079b17b0c4fdf475031bf2b4b276ea1774028f60a7deef6698135a2d4d7e0c10"
+      },
+      {
+        "name": "qa-beta.rtf",
+        "size": 38,
+        "inode": 5629499535535570,
+        "sha256": "d0a682e44873401200fb85cdf38dbef50aa0bbef2f9e04bc7e1d81e0f5560e25"
+      }
+    ],
+    "store_after_clear": [],
+    "explorer_windows_closed": [
+      true,
+      true
+    ]
+  },
+  "C7_state": {
+    "observed_values": {
+      "scale": 100,
+      "wallpaper": "134407124651180311.jpg",
+      "wallpaper_mode": 0,
+      "levels": [
+        0.7799999713897705,
+        false,
+        0.76
+      ],
+      "theme": [
+        0,
+        0
+      ],
+      "radios": {
+        "BLUETOOTH": "OFF",
+        "WI_FI": "ON"
+      },
+      "protected_pid": 26964,
+      "protected_started": 1796381728.6017888,
+      "taskbar": 1
+    },
+    "before_and_after_equal": true,
+    "settings_fingerprints_matched": 7,
+    "foreground_restored": true,
+    "pointer_restored": true,
+    "fixture_exited_cleanly": true,
+    "orphan_windows": []
+  },
+  "C8_state": {
+    "observed_values": {
+      "scale": 100,
+      "wallpaper": "134407124651180311.jpg",
+      "wallpaper_mode": 0,
+      "levels": [
+        0.7799999713897705,
+        false,
+        0.76
+      ],
+      "theme": [
+        0,
+        0
+      ],
+      "radios": {
+        "BLUETOOTH": "OFF",
+        "WI_FI": "ON"
+      },
+      "protected_pid": 26964,
+      "protected_started": 1796381728.6017888,
+      "taskbar": 1
+    },
+    "before_and_after_equal": true,
+    "settings_fingerprints_matched": 0,
+    "foreground_restored": true,
+    "pointer_restored": true,
+    "fixture_exited_cleanly": true,
+    "orphan_windows": []
+  }
+}

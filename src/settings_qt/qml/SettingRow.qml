@@ -4,6 +4,8 @@ import QtQuick.Layouts
 Item {
     id: row
     required property string label
+    required property string descriptionKey
+    readonly property string description: preferences.descriptions[descriptionKey] ?? ""
     property bool divider: true
     property Component leading
     default property alias controls: fields.data
@@ -19,13 +21,25 @@ Item {
             visible: row.leading !== null
             sourceComponent: row.leading
         }
-        Text {
+        ColumnLayout {
             Layout.fillWidth: true
-            text: row.label
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.bodySize
-            color: Theme.ink
-            wrapMode: Text.Wrap
+            spacing: Theme.unit
+            Text {
+                Layout.fillWidth: true
+                text: row.label
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.bodySize
+                color: Theme.ink
+                wrapMode: Text.Wrap
+            }
+            Text {
+                Layout.fillWidth: true
+                text: row.description
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.bodySize
+                color: Theme.muted
+                wrapMode: Text.WordWrap
+            }
         }
         RowLayout {
             id: fields

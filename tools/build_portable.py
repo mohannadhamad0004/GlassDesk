@@ -1,8 +1,10 @@
 """Build a local x64 Windows ZIP using the current CPython installation."""
 
 import argparse
+import ast
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import sysconfig
@@ -12,6 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERSION = "1.1"
+VERSIONS = ("0.8", "0.9", "1.0", "1.1", "3.0")
 EXCLUDED = {"site-packages", "__pycache__", "test", "tests", "idlelib", "turtledemo", "ensurepip"}
 RUNTIME_PATHS = ".\nDLLs\nLib\nLib/site-packages\n../src\n"
 
@@ -30,7 +33,7 @@ def runtime_files(runtime):
 def compile_launcher(output, version):
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     defines = {"0.9": ["/define:GLASSDESK09"], "1.0": ["/define:GLASSDESK10"],
-               "1.1": ["/define:GLASSDESK11"]}
+               "1.1": ["/define:GLASSDESK11"], "3.0": ["/define:GLASSDESK30"]}
     subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
                     "/reference:System.Windows.Forms.dll", *defines.get(version, []), f"/out:{output}",
                     str(ROOT / "tools/PortableLauncher.cs")], check=True)
@@ -42,6 +45,35 @@ def install_dependencies(target):
         "--ignore-installed", "--only-binary=:all:", "--no-compile", "--target", str(target),
         "-r", str(ROOT / "requirements.txt"),
     ], check=True)
+
+
+def scan_imports(source):
+    """Run each import statement in the staged Python, including deferred imports."""
+    failures = []
+    for path in sorted(source.rglob("*.py")):
+        relative = path.relative_to(source)
+        package = ".".join(relative.parent.parts)
+        for node in ast.walk(ast.parse(path.read_bytes(), filename=str(relative))):
+            if not isinstance(node, (ast.Import, ast.ImportFrom)):
+                continue
+            statement = ast.Module(body=[node], type_ignores=[])
+            try:
+                exec(compile(statement, str(relative), "exec"), {"__package__": package})
+            except Exception as error:
+                failures.append(f"{relative}:{node.lineno}: {type(error).__name__}: {error}")
+    if failures:
+        raise SystemExit("Unresolved portable imports:\n" + "\n".join(failures))
+
+
+def stage_file(item, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(item, target)
+
+
+def default_output(version):
+    if version == "3.0":
+        return ROOT / "dist" / "GlassDesk-v3.0-portable.zip"
+    return Path(f"GlassDesk-v{version}-Portable-x64.zip")
 
 
 def package(out, source, version=DEFAULT_VERSION):
@@ -57,33 +89,41 @@ def package(out, source, version=DEFAULT_VERSION):
     dirty = subprocess.check_output(["git", "diff", "HEAD", "--name-only"], cwd=ROOT, text=True)
     source_id = f"{commit} (working-tree build)" if dirty.strip() else commit
     docs = ("README-v08.md", "Restore-Taskbar-Settings.cmd")
-    if version in ("0.9", "1.0", "1.1"):
+    if version in ("0.9", "1.0", "1.1", "3.0"):
         docs += ("README-v09.md", "Start-GlassDesk-v09-Safe.cmd", "Restore-GlassDesk-Taskbar.cmd")
     if version == "1.0":
         docs += ("README-v10.md", "Start-GlassDesk-v10-Safe.cmd")
-    if version == "1.1":
+    if version in ("1.1", "3.0"):
         docs += ("README-v11.md", "Start-GlassDesk-v11-Safe.cmd")
     with TemporaryDirectory(prefix="GlassDeskBuild-") as temp:
-        staging = Path(temp)
-        launcher = staging / "GlassDesk.exe"
-        dependencies = staging / "site-packages"
-        compile_launcher(launcher, version)
-        install_dependencies(dependencies)
+        staging = Path(temp) / tag
+        staged_runtime = staging / "runtime"
+        staged_runtime.mkdir(parents=True)
+        compile_launcher(staging / "GlassDesk.exe", version)
+        for item in runtime_files(runtime):
+            stage_file(item, staged_runtime / item.relative_to(runtime))
+        # Both hosts, including the Settings child, resolve imports only inside the extract.
+        for host in ("python", "pythonw"):
+            (staged_runtime / f"{host}._pth").write_text(RUNTIME_PATHS, encoding="ascii")
+        install_dependencies(staged_runtime / "Lib/site-packages")
+        for file in files:
+            if file.startswith(("src/", "contracts/")) or file in docs:
+                stage_file(ROOT / file, staging / file)
+        if version == "3.0":
+            subprocess.run([
+                str(staged_runtime / "python.exe"), "-B", "-c",
+                "import runpy, sys; from pathlib import Path; "
+                "runpy.run_path(sys.argv[1])['scan_imports'](Path(sys.argv[2]))",
+                str(Path(__file__).resolve()), str(staging / "src"),
+            ], cwd=temp, check=True)
+        (staging / "BUILD.txt").write_text(f"Source: {source_id}\nCPython: {sys.version}\n",
+                                           encoding="utf-8")
+        if out == default_output("3.0"):
+            out.parent.mkdir(parents=True, exist_ok=True)
         with ZipFile(out, "x", compression=ZIP_DEFLATED, compresslevel=6) as bundle:
-            bundle.write(launcher, f"{tag}/GlassDesk.exe")
-            for item in runtime_files(runtime):
-                bundle.write(item, f"{tag}/runtime/{item.relative_to(runtime).as_posix()}")
-            # Both hosts, including the Settings child, resolve imports only inside the extract.
-            for host in ("python", "pythonw"):
-                bundle.writestr(f"{tag}/runtime/{host}._pth", RUNTIME_PATHS)
-            for item in sorted(dependencies.rglob("*")):
+            for item in sorted(staging.rglob("*")):
                 if item.is_file() and item.suffix != ".pyc" and "__pycache__" not in item.parts:
-                    relative = item.relative_to(dependencies).as_posix()
-                    bundle.write(item, f"{tag}/runtime/Lib/site-packages/{relative}")
-            for file in files:
-                if file.startswith("src/") or file == "contracts/tokens.json" or file in docs:
-                    bundle.write(ROOT / file, f"{tag}/{file}")
-            bundle.writestr(f"{tag}/BUILD.txt", f"Source: {source_id}\nCPython: {sys.version}\n")
+                    bundle.write(item, item.relative_to(staging.parent).as_posix())
         if source:
             with ZipFile(source, "x", compression=ZIP_DEFLATED, compresslevel=6) as archive:
                 for file in files:
@@ -93,9 +133,9 @@ def package(out, source, version=DEFAULT_VERSION):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, nargs="?", help="ZIP file (default: GlassDesk-v<VERSION>-Portable-x64.zip)")
+    parser.add_argument("output", type=Path, nargs="?", help="Override the version's default ZIP path")
     parser.add_argument("--source", type=Path)
-    parser.add_argument("--version", choices=("0.8", "0.9", "1.0", "1.1"), default=DEFAULT_VERSION)
+    parser.add_argument("--version", choices=VERSIONS, default=DEFAULT_VERSION)
     args = parser.parse_args()
-    output = args.output or Path(f"GlassDesk-v{args.version}-Portable-x64.zip")
+    output = args.output or default_output(args.version)
     package(output, args.source, args.version)

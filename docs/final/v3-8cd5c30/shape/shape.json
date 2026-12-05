@@ -1,0 +1,362 @@
+[
+  {
+    "tag": "100",
+    "windows": 100,
+    "notch": {
+      "pid": 3016,
+      "hwnd": 268567160,
+      "label": "notch",
+      "position": [
+        857,
+        0,
+        206,
+        64
+      ],
+      "margin": 40,
+      "scale": 1.0,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        18.0,
+        18.0
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "card": [
+        857,
+        0,
+        1063,
+        64
+      ],
+      "native_dpi": 96,
+      "work_top": 0,
+      "top_gap": 0
+    },
+    "pill": {
+      "pid": 3016,
+      "hwnd": 268567160,
+      "label": "pill",
+      "position": [
+        857,
+        12,
+        206,
+        64
+      ],
+      "margin": 40,
+      "scale": 1.0,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": null,
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 12
+    },
+    "returned": {
+      "pid": 3016,
+      "hwnd": 268567160,
+      "label": "notch-return",
+      "position": [
+        857,
+        0,
+        206,
+        64
+      ],
+      "margin": 40,
+      "scale": 1.0,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        18.0,
+        18.0
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 0
+    }
+  },
+  {
+    "tag": "150",
+    "windows": 150,
+    "notch": {
+      "pid": 28236,
+      "hwnd": 106892696,
+      "label": "notch",
+      "position": [
+        805,
+        0,
+        309,
+        96
+      ],
+      "margin": 60,
+      "scale": 1.5,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        27.0,
+        27.0
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "card": [
+        805,
+        0,
+        1114,
+        96
+      ],
+      "native_dpi": 144,
+      "work_top": 0,
+      "top_gap": 0
+    },
+    "pill": {
+      "pid": 28236,
+      "hwnd": 106892696,
+      "label": "pill",
+      "position": [
+        805,
+        18,
+        309,
+        96
+      ],
+      "margin": 60,
+      "scale": 1.5,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": null,
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 18
+    },
+    "returned": {
+      "pid": 28236,
+      "hwnd": 106892696,
+      "label": "notch-return",
+      "position": [
+        805,
+        0,
+        309,
+        96
+      ],
+      "margin": 60,
+      "scale": 1.5,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        27.0,
+        27.0
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 0
+    }
+  },
+  {
+    "tag": "175",
+    "windows": 175,
+    "notch": {
+      "pid": 2860,
+      "hwnd": 281415190,
+      "label": "notch",
+      "position": [
+        780,
+        0,
+        360,
+        112
+      ],
+      "margin": 70,
+      "scale": 1.75,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        31.5,
+        31.5
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "card": [
+        780,
+        0,
+        1140,
+        112
+      ],
+      "native_dpi": 168,
+      "work_top": 0,
+      "top_gap": 0
+    },
+    "pill": {
+      "pid": 2860,
+      "hwnd": 281415190,
+      "label": "pill",
+      "position": [
+        780,
+        21,
+        360,
+        112
+      ],
+      "margin": 70,
+      "scale": 1.75,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": null,
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 21
+    },
+    "returned": {
+      "pid": 2860,
+      "hwnd": 281415190,
+      "label": "notch-return",
+      "position": [
+        780,
+        0,
+        360,
+        112
+      ],
+      "margin": 70,
+      "scale": 1.75,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        31.5,
+        31.5
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 0
+    }
+  },
+  {
+    "tag": "app2x",
+    "windows": 100,
+    "notch": {
+      "pid": 14260,
+      "hwnd": 121769716,
+      "label": "notch",
+      "position": [
+        754,
+        0,
+        412,
+        128
+      ],
+      "margin": 80,
+      "scale": 2.0,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        36.0,
+        36.0
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "card": [
+        754,
+        0,
+        1166,
+        128
+      ],
+      "native_dpi": 96,
+      "work_top": 0,
+      "top_gap": 0
+    },
+    "pill": {
+      "pid": 14260,
+      "hwnd": 121769716,
+      "label": "pill",
+      "position": [
+        754,
+        24,
+        412,
+        128
+      ],
+      "margin": 80,
+      "scale": 2.0,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": null,
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 24
+    },
+    "returned": {
+      "pid": 14260,
+      "hwnd": 121769716,
+      "label": "notch-return",
+      "position": [
+        754,
+        0,
+        412,
+        128
+      ],
+      "margin": 80,
+      "scale": 2.0,
+      "area": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "visible": true,
+      "clip_radius": [
+        36.0,
+        36.0
+      ],
+      "backend": "DesktopWindowTarget",
+      "reason": null,
+      "top_gap": 0
+    }
+  }
+]

@@ -44,9 +44,9 @@ class PremergeScopeTests(unittest.TestCase):
         self.git("add", "--all")
         self.git("commit", "--quiet", "-m", "Test fixture")
 
-    def check_scope(self, *args):
+    def check_scope(self, *args, task_file="L3-8-example.md"):
         return subprocess.run(
-            [sys.executable, str(SCRIPT), "test-branch", "L3-8-example.md", *args],
+            [sys.executable, str(SCRIPT), "test-branch", task_file, *args],
             cwd=self.repo, capture_output=True, text=True,
         )
 
@@ -62,6 +62,16 @@ class PremergeScopeTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, "scope OK (5 files)\n")
+
+    def test_mixed_case_task_id_allows_its_evidence_directory(self):
+        self.write("docs/evidence/A1a/proof.txt")
+        self.commit()
+        self.write("A1a-theme-core.md", "## Owns\n\n`src/theme.py`\n")
+
+        result = self.check_scope(task_file="A1a-theme-core.md")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "scope OK (1 files)\n")
 
     def test_lists_every_out_of_scope_path(self):
         violations = (
