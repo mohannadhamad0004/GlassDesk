@@ -1,0 +1,64 @@
+{
+  "actual_wallpaper": "#022c2e",
+  "dock_brush": {
+    "appearance": [
+      "#022c2e",
+      62,
+      22,
+      "#022c2e",
+      null,
+      null,
+      "dark"
+    ],
+    "tint_bytes": [
+      161,
+      2,
+      44,
+      46
+    ],
+    "backdrop_luma": 0.4442345621905826,
+    "glass": true,
+    "reason": null
+  },
+  "warm": {
+    "tint": "#4b2810",
+    "appearance": "dark",
+    "input": "injected wallpaper image on real desktop; OS wallpaper unchanged",
+    "minimum_modeled_text_contrast": 5.22
+  },
+  "cool": {
+    "tint": "#0d344f",
+    "appearance": "dark",
+    "input": "injected wallpaper image on real desktop; OS wallpaper unchanged",
+    "minimum_modeled_text_contrast": 5.244
+  },
+  "dark": {
+    "tint": "#331b54",
+    "appearance": "dark",
+    "input": "injected wallpaper image on real desktop; OS wallpaper unchanged",
+    "minimum_modeled_text_contrast": 5.518
+  },
+  "arc_centers": [
+    [
+      798,
+      74
+    ],
+    [
+      836,
+      164
+    ],
+    [
+      926,
+      202
+    ],
+    [
+      1016,
+      164
+    ],
+    [
+      1054,
+      74
+    ]
+  ],
+  "wallpaper_minimum_modeled_text_contrast": 5.497
+}

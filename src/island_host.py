@@ -94,6 +94,8 @@ class IslandHost:
         self.surface.ui_actions = self._actions
         self._edge_target = None
         self._edge_bounds = None
+        self._indicator = self._indicator_drop = None
+        self._indicator_count = 0
         self._drop_target = None
         hwnd = getattr(self.surface, "hwnd", None)
         if hwnd:
@@ -319,6 +321,50 @@ class IslandHost:
         shelf = self._panels.get("shelf")
         return shelf if shelf and self.desktop.cfg.get("island_shelf", True) and shelf.accepts_drop() else None
 
+    def show_shelf_indicator(self, bounds, count):
+        if not bounds:
+            if self._indicator and self._indicator.visible:
+                self._indicator.hide()
+            return
+        if self._indicator is None:
+            self._indicator = native.Surface("GlassDesk Shelf", self._paint_indicator, role="island")
+            self._indicator.animation_speed = 0
+            self._indicator.ui_actions = self._actions
+            try:
+                self._indicator_drop = _DropTarget(self, self._indicator.hwnd)
+            except OSError:
+                logging.getLogger(__name__).exception("Could not register shelf indicator for file drops")
+        indicator = self._indicator
+        if (indicator.visible and indicator.position == bounds and self._indicator_count == count
+                and indicator.appearance == self.surface.appearance and indicator.scale == self.desktop.scale):
+            return
+        if self.surface.appearance:
+            indicator.style(*self.surface.appearance)
+        changed = self._indicator_count != count
+        self._indicator_count = count
+        x, y, width, height = bounds
+        scale = self.desktop.scale
+        indicator.place(x, y, width / scale, height / scale, scale, True)
+        if changed:
+            indicator.redraw()
+
+    def _paint_indicator(self, surface, canvas):
+        import theme
+        ink = self.desktop.colors["text"] if self.desktop.contrast else "#" + bytes(theme.color("text_primary")[:3]).hex()
+        canvas.text(6, 0, 18, canvas.height, "\ue8b7", 12, ink, center=True, icon=True)
+        canvas.text(25, 0, canvas.width - 29, canvas.height, str(self._indicator_count), 12, ink, 600, center=True)
+
+        canvas.hit(0, 0, canvas.width, canvas.height, self._open_shelf, key="shelf-indicator")
+
+    def _open_shelf(self):
+        panel = self._drop_panel()
+        if panel:
+            self._show_drop(panel)
+
+    def shelf_drag_active(self):
+        return any(target and target.file_drag for target in
+                   (self._edge_target, self._indicator_drop, self._drop_target))
+
     def set_drop_edge(self, bounds):
         if bounds == self._edge_bounds:
             return
@@ -348,6 +394,9 @@ class IslandHost:
     def _show_drop(self, panel):
         if self._closed:
             return
+        reveal = getattr(self, "edge_reveal", None)
+        if reveal:
+            reveal.notify()
         # An explicit file drag takes precedence over a transient level popup.
         for other in tuple(self._shown):
             if self._panels[other].priority > panel.priority:
@@ -379,6 +428,10 @@ class IslandHost:
         if self._morph_timer is not None:
             self.root.after_cancel(self._morph_timer)
             self._morph_timer = None
+        if self._indicator_drop:
+            self._indicator_drop.close()
+        if self._indicator:
+            self._indicator.close()
         if self._edge_target is not None:
             self._edge_target.close()
             native.destroy(self._edge_target.hwnd)

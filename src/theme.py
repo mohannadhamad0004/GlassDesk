@@ -195,9 +195,9 @@ def _dock_ink_ratios(rgb, alpha, luma, appearance, palette):
 
 
 @lru_cache(maxsize=512)
-def _dock_glass(tint, start, appearance):
+def _dock_glass(tint, start, appearance, backdrops=(0, 1)):
     def passes(rgb, alpha, palette):
-        for luma in (0, 1):
+        for luma in backdrops:
             if min(_dock_ink_ratios(rgb, alpha, luma, appearance, palette)) < _DOCK_CONTRAST_FLOOR:
                 return False
         return True
@@ -341,7 +341,12 @@ def glass_brush(role: str, backdrop_luma: float | None = None, mode: str | None 
     if role == "dock":
         rgb = tuple(bytes.fromhex(tint[1:]))
         alpha = round(min(base, _DOCK_TINT_LIMIT) * 255)
-        return (rgb, alpha) if backdrop_luma is None else _dock_glass(rgb, alpha, selected)
+        if backdrop_luma is None:
+            return rgb, alpha
+        # Preserve the wallpaper pigment against the actual plate under the dock.
+        # Manual colours retain their existing full-range contrast calibration.
+        samples = (backdrop_luma,) if tint == _tint_override and max(rgb) - min(rgb) >= 20 else (0, 1)
+        return _dock_glass(rgb, alpha, selected, samples)
     return _glass_brush(tint, base, backdrop_luma, selected, role == "widget" if charts is None else charts)
 
 

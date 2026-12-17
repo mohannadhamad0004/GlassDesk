@@ -1,6 +1,7 @@
 """Derive overlay colors from the current Windows wallpaper."""
 
 from collections import Counter
+from colorsys import rgb_to_hsv, hsv_to_rgb
 from contextlib import ExitStack
 from dataclasses import dataclass
 from functools import lru_cache
@@ -48,34 +49,15 @@ def contrast_ratio(first, second):
     return (light + .05) / (dark + .05)
 
 
-def _text_safe_tint(rgb, channel, mode, opacity):
-    light = mode == "light"
-    endpoint = (255 if light else 0,) * 3
-    # Match the native sampler's channel bound before applying the shadow,
-    # sheen, control fills and quantized role alphas in the FIX-1b brush model.
-    luma = theme._LINEAR[channel]
-    ceiling = int(255 * theme._CONTRAST["tint_opacity_ceiling"])
-    base = min(opacity, ceiling / 255)
-    # If even the safest tint needs more opacity, use the lowest floor the
-    # compositor can reach. Keep as much wallpaper color as fits at that floor.
-    _, floor = theme._glass_brush(_hex(endpoint), base, luma, mode, False)
-
-    def passes(amount):
-        candidate = theme._over(endpoint, rgb, amount / 255)
-        calibrated, alpha = theme._glass_brush(_hex(candidate), floor / 255, luma, mode, False)
-        return calibrated == candidate and alpha == floor
-
-    amount = 0 if passes(0) else theme._first_passing_byte(1, 255, passes)
-    return theme._over(endpoint, rgb, amount / 255)
-
-
 def _match_text_tint(dominant, backdrops, mode, opacity):
     """Calibrate the derived tint against the interior of the glass."""
     light = mode == "light"
     edge = min if light else max
     channel = edge(edge(pixel) for pixel in backdrops)
     endpoint = (255 if light else 0,) * 3
-    candidate = _text_safe_tint(_blend(endpoint, dominant, .82), channel, mode, opacity)
+    # At the wallpaper preset's 62% glass opacity, this contributes
+    # about one third wallpaper pigment to the composited surface.
+    candidate = _blend(endpoint, dominant, .46)
     transmission = prod(1 - layer["color"][3] for layer in theme._GLASS["shadow"])
     *hover, hover_alpha = theme.color("control_fill_hover", mode)
     *sheen, sheen_alpha = theme.sheen(mode)["top"]
@@ -132,7 +114,15 @@ def derive(pixels, mode=None, tint=None, opacity=.55):
         total_luma += theme._luminance(pixel)
     centers = {key: tuple(round(channel / counts[key]) for channel in channels)
                for key, channels in bins.items()}
-    dominant = centers[counts.most_common(1)[0][0]]
+    # Sand, clouds and deep shadows often outnumber any individual colour.
+    # Rank only chromatic clusters, retaining a neutral fallback for grayscale photos.
+    chromatic = [key for key, rgb in centers.items()
+                 if max(rgb) >= 40 and min(rgb) <= 222 and max(rgb) - min(rgb) >= max(26, .30 * max(rgb))]
+    dominant = centers[max(chromatic or counts, key=counts.get)]
+    if chromatic:
+        hue, saturation, value = rgb_to_hsv(*(channel / 255 for channel in dominant))
+        dominant = tuple(round(channel * 255) for channel in
+                         hsv_to_rgb(hue, max(.68, saturation), value))
     automatic_mode = mode is None
     mode = mode or ("light" if total_luma / len(pixels) >= .35 else "dark")
     backdrops = set(pixels)
@@ -159,6 +149,16 @@ def derive(pixels, mode=None, tint=None, opacity=.55):
         return select((_blend(rgb, pixel, opacity) for pixel in backdrops), key=theme._luminance)
 
     background = composite_extreme(tint_rgb, worst)
+    if not tint and max(accent) - min(accent) > 100:
+        # Keep a distinguishable accent on bright highlights without whitening it away.
+        pastel = _blend(endpoint, accent, .81)
+        if contrast_ratio(pastel, background) < MIN_RATIO:
+            for amount in (.10, .20, .30, .40, .50, .60):
+                stronger = _blend(extreme, tint_rgb, amount)
+                candidate = composite_extreme(stronger, worst)
+                if contrast_ratio(pastel, candidate) >= MIN_RATIO:
+                    tint_rgb, background = stronger, candidate
+                    break
     if not tint and contrast_ratio(endpoint, background) < MIN_RATIO:
         # Strengthen the automatic tint on mixed images before giving up on
         # an accent with the foreground polarity of the selected mode.
@@ -206,12 +206,13 @@ def _themes_dir():
 
 
 def _sources(screen=None):
+    monitor_source = None
     current = native.monitor_wallpaper(screen)
     if current:
         path = Path(current)
         try:
             stat = path.stat()
-            return ((path, stat.st_mtime_ns, stat.st_size),)
+            monitor_source = (path, stat.st_mtime_ns, stat.st_size)
         except OSError:
             pass
     system_parameters = native.bind(native.user, "SystemParametersInfoW", W.BOOL, W.UINT, W.UINT, native.P, W.UINT)
@@ -224,7 +225,10 @@ def _sources(screen=None):
         except OSError:
             pass
     directory = _themes_dir()
-    paths = (directory / "TranscodedWallpaper" if directory else None, Path(original) if original else None)
+    transcoded = directory / "TranscodedWallpaper" if directory else None
+    paths = (transcoded, Path(original) if original else None)
+    if monitor_source:
+        paths = (monitor_source[0], *paths)
     result = {}
     for path in paths:
         if path is None:
@@ -394,7 +398,11 @@ class WallpaperMatch:
         sources = _sources(getattr(self.desktop, "dock_screen", None))
         # The transcoded file comes first at launch. A changed SPI source wins
         # when Windows has reported a new path and has yet to replace the cache.
-        prioritized = sorted(sources, key=lambda item: (item in self.sources, item != self.preferred_source))
+        prioritized = list(sources)
+        if len(sources) > 1:
+            # For global-cache fallback, SPI may update before the transcoded image.
+            if sources[0][0].name == "TranscodedWallpaper":
+                prioritized.sort(key=lambda item: (item in self.sources, item != self.preferred_source))
         self.sources = sources
         self.preferred_source = prioritized[0] if prioritized else None
         self.retry_source = False

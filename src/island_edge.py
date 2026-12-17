@@ -55,7 +55,9 @@ class EdgeReveal:
         mode = cfg.get("island_trigger", "Always visible")
         blocked = not enabled or protected_foreground(desktop.area, desktop.window_list)
         now = monotonic()
-        drop_bounds = None
+        drop_bounds = indicator = None
+        shelf = host._panels.get("shelf") if cfg.get("island_shelf", True) else None
+        count = len(shelf.paths) if shelf else 0
         if not blocked:
             point = native.cursor()
             edge = "top" if host.style() == "notch" else cfg["island_edge"]
@@ -69,18 +71,32 @@ class EdgeReveal:
             if mode != "Always visible" and "shelf" in host._panels and cfg.get("island_shelf", True):
                 drop_bounds = edge_bounds(area, desktop.scale, edge, cfg["island_align"])
             at_edge = edge_hit(area, desktop.scale, edge, cfg["island_align"], point)
-            dragging = at_edge and native.bind(native.user, "GetAsyncKeyState", ctypes.c_short, native.I)(1) < 0
-            trigger = at_edge and (mode == "Edge and alerts" or dragging)
+            if count and mode != "Always visible":
+                width, height = 38 + 8 * len(str(count)), 22
+                x, y = edge_position(area, desktop.scale, width, height, "top", cfg["island_align"], inset=0)
+                indicator = (x, y, round(width * desktop.scale), round(height * desktop.scale))
+                at_edge |= x <= point[0] < x + indicator[2] and y <= point[1] < y + indicator[3]
+            pressed = native.bind(native.user, "GetAsyncKeyState", ctypes.c_short, native.I)(1) < 0
+            near_top = (area[1] <= point[1] < area[1] + round(24 * desktop.scale)
+                        and area[0] <= point[0] < area[2])
+            dragging = pressed and (at_edge or near_top)
+            trigger = (at_edge and (mode == "Edge and alerts" or bool(count))) or (shelf and dragging)
             inside = False
             if host.surface.visible:
                 x, y, w, h = host.surface.position
                 inside = x <= point[0] < x + w and y <= point[1] < y + h
-            if trigger or inside:
+            holding = shelf and (shelf.dragging or host.shelf_drag_active())
+            if trigger or inside or holding:
                 self.deadline = now + cfg.get("island_hide_ms", 700) / 1000
-            panel = "shelf" if dragging else "toggles"
-            if trigger and host.current() == "media" and panel in host._panels:
+            panel = "shelf" if shelf and (dragging or count) else "toggles"
+            if trigger and panel in host._panels and host.current() != panel:
                 self.opened_controls = panel
-                host.show(panel)
+                if panel == "shelf":
+                    host._show_drop(shelf)
+                else:
+                    host.show(panel)
+            if mode != "Always visible" and host.current() == "shelf":
+                self.opened_controls = "shelf"
         host.set_drop_edge(drop_bounds)
         if self.opened_controls and (blocked or now >= self.deadline):
             host.hide(self.opened_controls)
@@ -89,6 +105,10 @@ class EdgeReveal:
             self.deadline = 0
         wanted = not blocked and (mode == "Always visible" or now < self.deadline
                                   or host.current() != "media")
+        if shelf:
+            host.show_shelf_indicator(indicator if not wanted else None, count)
+        elif getattr(host, "_indicator", None):
+            host.show_shelf_indicator(None, 0)
         if wanted != self.visible:
             self.visible = wanted
             desktop.place_island()

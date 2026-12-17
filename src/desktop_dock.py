@@ -27,35 +27,17 @@ class DockMixin:
                                and self.cfg.get("taskbar_mode") == v09_taskbar.ONLY)
         dimensions, _, _ = self.dock_controller.geometry(self.dock_items())
         self.dock_band = None
-        if self.dock_flush:
-            edge = self.cfg["dock_position"]
-            thickness = dimensions[1] if edge in ("top", "bottom") else dimensions[0]
+        if manager and manager.active and self.cfg.get("taskbar_mode") == v09_taskbar.ONLY:
+            screen = self.dock_screen
+            area = list(screen)
+            if self.dock_flush:
+                self.dock_band = screen
+                if not self.cfg.get("windows_behind_dock"):
+                    edge = v09_taskbar.EDGES.index(self.cfg["dock_position"])
+                    thickness = round(dimensions[edge % 2] * self.scale)
+                    area[edge] += thickness if edge < 2 else -thickness
             try:
-                self.dock_band = manager.appbar.reserve(
-                    manager.dock_hwnd, self.dock_screen, edge, round(thickness * self.scale), self.scale)
-                manager.appbar.place_window()
+                manager.set_work_area(tuple(area))
             except OSError as error:
-                self.status = str(error)
-                self.dock_flush = False
-                manager.appbar.remove()
-                dimensions, _, _ = self.dock_controller.geometry(self.dock_items())
-        elif manager:
-            manager.appbar.remove()
+                self.status = f"Could not request the dock work area: {error}"
         self.dock_controller.place(*dimensions)
-
-    def dock_appbar_message(self, msg, wp, lp):
-        from v08_native import shell_message
-
-        bar = self.taskbar.appbar
-        if msg == shell_message:
-            bar.forget()
-            self.defer(self.display_changed)
-        elif bar.hwnd and msg == v09_taskbar.APPBAR_CALLBACK and wp == 1:  # ABN_POSCHANGED
-            bar.request = None
-            self.defer(self.display_changed)
-            return 0
-        elif bar.hwnd and msg in (0x0006, 0x0047):  # WM_ACTIVATE / WM_WINDOWPOSCHANGED
-            message = 6 if msg == 0x0006 else 9
-            data = v09_taskbar.AppBarData()
-            data.size, data.hwnd = v09_taskbar.C.sizeof(data), bar.hwnd
-            v09_taskbar.appbar_message(message, data)

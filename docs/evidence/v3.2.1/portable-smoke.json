@@ -1,0 +1,105 @@
+{
+  "extracted_to": "C:\\Users\\mohan\\Downloads\\GlassDesk-v0.7\\.qa-temp\\acceptance-r9jhxxgh",
+  "existing_docks": [],
+  "PE_subsystem": {
+    "GlassDesk.exe": 2,
+    "pythonw.exe": 2
+  },
+  "runs": [
+    {
+      "profile_mode": "GlassDesk Only",
+      "new_visible_console": false,
+      "shell": {
+        "SPI_GETWORKAREA": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "windows_taskbar": [
+          true
+        ]
+      },
+      "visible_windows": [
+        "GlassDesk Clock",
+        "GlassDesk Dock",
+        "GlassDesk Island",
+        "GlassDesk Recovery",
+        "GlassDesk Shelf"
+      ],
+      "launcher_status": null,
+      "runtime_status": true,
+      "dock_visible_after_each_toggle": [
+        false,
+        true
+      ],
+      "after_exit": {
+        "SPI_GETWORKAREA": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "windows_taskbar": [
+          true
+        ]
+      }
+    },
+    {
+      "profile_mode": "Windows Default",
+      "new_visible_console": false,
+      "shell": {
+        "SPI_GETWORKAREA": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "windows_taskbar": [
+          true
+        ]
+      },
+      "visible_windows": [
+        "GlassDesk Clock",
+        "GlassDesk Dock",
+        "GlassDesk Island",
+        "GlassDesk Recovery",
+        "GlassDesk Shelf"
+      ],
+      "launcher_status": null,
+      "runtime_status": true,
+      "dock_visible_after_each_toggle": [
+        false,
+        true
+      ],
+      "after_exit": {
+        "SPI_GETWORKAREA": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "windows_taskbar": [
+          true
+        ]
+      }
+    }
+  ],
+  "before": {
+    "SPI_GETWORKAREA": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "windows_taskbar": [
+      true
+    ]
+  },
+  "shelf_after_restart": true,
+  "sign_in_read": {
+    "code": 1,
+    "error": "Access is denied. (Exception from HRESULT: 0x80070005 (E_ACCESSDENIED))"
+  },
+  "watchdog_log": "{\"time\": \"2026-12-17T10:29:19.819633+00:00\", \"pid\": 3324, \"event\": \"apply-error\", \"reason\": \"Windows could not register the recovery hotkey or tray icon.\"}\n"
+}

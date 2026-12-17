@@ -1,0 +1,12 @@
+[
+  {
+    "case": "pdf",
+    "browser_exit": 4294930433,
+    "foreground_is_test_browser": false
+  },
+  {
+    "case": "video",
+    "browser_exit": 4294930433,
+    "foreground_is_test_browser": false
+  }
+]

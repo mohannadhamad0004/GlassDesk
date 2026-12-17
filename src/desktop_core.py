@@ -79,13 +79,10 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         self.dock_controller = v08_dock.Dock(self)
         self.dock = self.dock_controller.surface
         self.search_panel = v09_search.SearchPanel(self) if edition is v09_settings else None
-        # Explorer tracks the AppBar HWND's bounds. The painted dock HWND also
-        # includes transparent shadow margins and moves during animations.
-        self.reservation = (native.Surface("GlassDesk AppBar", None)
+        # This invisible HWND shares physical work-area coordinates with the watchdog.
+        self.reservation = (native.Surface("GlassDesk Work Area", None)
                             if self.search_panel else None)
         self.taskbar = v09_taskbar.Manager(self.reservation.hwnd) if self.reservation else None
-        if self.taskbar:
-            self.reservation.message_hook = self.dock_appbar_message
         self.taskbar_allowed = bool(self.taskbar and self.path.resolve() == edition.path().resolve() and not safe)
         self.emergency_registered = False
         self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action,

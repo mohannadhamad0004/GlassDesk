@@ -50,6 +50,7 @@ DESCRIPTIONS = {
     "dock_spacing": "Set the gap between dock icons.",
     "dock": "Show the dock with your apps and shortcuts.",
     "dock_position": "Choose the screen edge where the dock appears.",
+    "windows_behind_dock": "Use the entire monitor for maximized windows in GlassDesk Only mode.",
     "dock_autohide": "Hide the dock until you point at its screen edge.",
     "magnification": "Enlarge the dock icon under the pointer.",
     "dock_power": "Lock, sleep, sign out, restart or shut down Windows.",
@@ -165,6 +166,7 @@ GROUPS = {
     "dock": (
         toggle("dock", "Show dock"),
         choice("dock_position", "Dock edge", v08_settings.EDGES),
+        toggle("windows_behind_dock", "Windows go behind the dock"),
         toggle("dock_autohide", "Auto-hide dock"),
         choice("stack_layout", "Stack layout", ("arc", "v", "grid"), segmented=True),
         toggle("magnification", "Magnify icons on hover"),

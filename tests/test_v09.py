@@ -36,30 +36,29 @@ class ShellFixture:
 
 
 class TaskbarTests(unittest.TestCase):
-    def test_dock_appbar_reserves_exact_band_and_releases_it(self):
-        screen = (-1920, -300, 0, 780)
-        for side, edge in enumerate(taskbar.EDGES):
-            calls = []
-            def send(message, data):
-                calls.append(message)
-                self.assertEqual(data.hwnd, 310)
-                if message == 2:
-                    field = ("left", "top", "right", "bottom")[side]
-                    setattr(data.rect, field, screen[side] + (2 if side < 2 else -2))
-                return 1
-            bar = taskbar.DockAppBar()
-            with self.subTest(edge=edge), patch.object(taskbar, "appbar_message", side_effect=send):
-                for scale in (1, 1.5, 1.75):
-                    thickness = round(68 * scale)
-                    band = bar.reserve(310, screen, edge, thickness, scale)
-                    self.assertEqual(band[side], screen[side])
-                    self.assertEqual(abs(band[side] - band[(side + 2) % 4]), thickness)
-                    self.assertEqual(bar.reserve(310, screen, edge, thickness, scale), band)
-                bar.request = None  # ABN_POSCHANGED resulting from our own SETPOS
-                bar.reserve(310, screen, edge, thickness, scale)
-                bar.remove()
-                bar.remove()
-                self.assertEqual(calls, [0, 2, 3, 2, 3, 2, 3, 2, 1])
+    def test_monitor_work_areas_follow_dock_then_restore_after_parent_exit(self):
+        primary = (0, 0, 1920, 1080)
+        second = (-1600, -300, 0, 600)
+        areas = {"A": (primary, (8, 0, 1912, 1000)), "B": (second, (-1590, -300, 0, 550))}
+        original = areas.copy()
+        shell = ShellFixture()
+        shell.monitor_areas = lambda: areas.copy()
+        shell.requested_area = Mock(return_value=None)
+        def set_area(area):
+            device = "B" if area[0] < 0 else "A"
+            areas[device] = (areas[device][0], area)
+        shell.set_work_area = set_area
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "journal.json"
+            lease = Lease(shell, path)
+            snapshot = lease.enter(ONLY, (310, 42))
+            for desired in ((0, 0, 1920, 999), (-1600, -300, 0, 515), second):
+                shell.requested_area.return_value = desired
+                lease.update(snapshot)
+                for screen, work in areas.values():
+                    self.assertEqual(work, desired if screen[0] == desired[0] else screen)
+            Lease(shell, path).restore()
+            self.assertEqual(areas, original)
 
     def test_watchdog_recovers_dock_reservation_and_explorer_state(self):
         with TemporaryDirectory() as folder:
@@ -68,7 +67,12 @@ class TaskbarTests(unittest.TestCase):
             file = Path(folder) / "journal.json"
             original = shell.displays.copy()
             lease = Lease(shell, file)
-            lease.enter(ONLY, (310, 42))
+            # Simulate the on-disk journal left by a v3.2 AppBar owner.
+            lease.enter(ONLY)
+            record = json.loads(file.read_text())
+            record["dock"] = [310, 42]
+            file.write_text(json.dumps(record))
+            shell.flags = 1
             self.assertEqual(shell.state(), 1)
             self.assertFalse(any(shell.displays.values()))
             with patch.object(taskbar, "appbar_message") as send:

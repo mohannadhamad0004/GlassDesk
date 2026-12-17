@@ -30,16 +30,15 @@ FIXTURES = ROOT / "tools" / "qa" / "fixtures"
 TEXT_ROLES = ("text_primary", "label", "icon", "text_secondary")
 
 
-def contrast_plate(pixels, mode, opacity):
-    """Return the FIX-1b limiting backdrop and the earliest safe brush alpha."""
+def contrast_plate(pixels, mode, opacity, tint):
+    """Return the limiting backdrop and the wallpaper brush drawn over it."""
     edge = min if mode == "light" else max
     channel = edge(edge(pixel) for pixel in pixels)
-    endpoint = "#ffffff" if mode == "light" else "#000000"
     base = min(opacity, int(.85 * 255) / 255)
-    _, floor = theme._glass_brush(endpoint, base, theme._LINEAR[channel], mode, False)
+    material, alpha = theme._glass_brush(tint, base, theme._LINEAR[channel], mode, False)
     if mode == "light":
         channel = round(channel * prod(1 - layer["color"][3] for layer in theme._GLASS["shadow"]))
-    return (channel,) * 3, floor
+    return (channel,) * 3, material, alpha
 
 
 def text_ratio(role, tint, plate, alpha, mode):
@@ -155,6 +154,24 @@ class WallpaperThemeTests(unittest.TestCase):
         self.addCleanup(lambda: overlay._wallpaper_match and overlay._wallpaper_match.close())
         return overlay
 
+    def test_warm_image_tints_every_glass_surface_despite_larger_gray_regions(self):
+        image = Image.new("RGB", (96, 64), (123, 123, 123))
+        ImageDraw.Draw(image).rectangle((48, 8, 89, 55), fill=(230, 108, 35))
+        path = self.temp / "sunset.png"
+        image.save(path)
+        overlay = self.overlay()
+        self.sources.return_value = (signature(path),)
+        overlay.surfaces = [Mock(role=role) for role in ("dock", "island", "widget")]
+        overlay.layout()
+        for surface in overlay.surfaces:
+            tint = surface.style.call_args.args[0]
+            r, g, b = bytes.fromhex(tint[1:])
+            self.assertGreater(r - b, 45)
+            self.assertGreater(g, b)
+        pixels = wallpaper._sample(*signature(path))
+        colors = wallpaper.derive(pixels, opacity=.62)
+        self.assertGreaterEqual(min(modeled_ratios(pixels, colors, .62).values()), 4.5)
+
     def test_selected_monitor_precedes_global_theme_cache(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "monitor.jpg"
@@ -237,10 +254,9 @@ class WallpaperThemeTests(unittest.TestCase):
                 for opacity in (.55, .62, .85):
                     with self.subTest(fixture=fixture.name, mode=mode, opacity=opacity):
                         colors = wallpaper.derive(pixels, mode, opacity=opacity)
-                        plate, alpha = contrast_plate(pixels, mode, opacity)
+                        plate, tint, alpha = contrast_plate(pixels, mode, opacity, colors.tint)
                         self.assertEqual(colors.mode, mode)
                         self.assertLessEqual(alpha / 255, .85)
-                        tint = bytes.fromhex(colors.tint[1:])
                         for role in TEXT_ROLES:
                             self.assertGreaterEqual(text_ratio(role, tint, plate, alpha, mode), 4.5, role)
 
@@ -275,10 +291,13 @@ class WallpaperThemeTests(unittest.TestCase):
         self.assertLess(modeled_ratios(pixels, forced, .55)["label"], 5.2)
         self.assertGreaterEqual(modeled_ratios(pixels, chosen, .55)["label"], 5.2)
 
-    def test_dark_fixture_keeps_its_default_palette(self):
+    def test_dark_fixture_uses_a_chromatic_tint_and_legible_accent(self):
         pixels = wallpaper._sample(*signature(self.dark))
         colors = wallpaper.derive(pixels)
-        self.assertEqual((colors.mode, colors.tint, colors.accent), ("dark", "#130d10", "#929aad"))
+        self.assertEqual(colors.mode, "dark")
+        tint = bytes.fromhex(colors.tint[1:])
+        self.assertGreater(max(tint) - min(tint), 12)
+        self.assertGreaterEqual(wallpaper.contrast_ratio(bytes.fromhex(colors.accent[1:]), colors.background), 4.5)
 
     def test_slideshow_notification_updates_overlay_inside_two_seconds(self):
         overlay = self.overlay()

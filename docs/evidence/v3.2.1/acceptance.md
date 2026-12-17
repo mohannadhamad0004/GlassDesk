@@ -1,0 +1,19 @@
+# GlassDesk v3.2.1 candidate
+
+The candidate is an uncommitted working-tree build on agent/v3.2.1 based on 30168f4. All changes remain unstaged. Use archive.json for the ZIP digest and candidate-suite.txt for the full test run. All 475 tests ran and the 13 failure IDs, including their scale subtests, matched v3.2.
+
+| Item | Status | Commits | Evidence |
+| --- | --- | --- | --- |
+| 1. Maximized work area, behind-dock setting and crash recovery | Implemented. Regression covers a secondary display with negative coordinates, a dock move, the full-screen setting and restoring both areas. Windows denied SPI_SETWORKAREA on the available desktop. Maximized Chrome/Electron and physical second-monitor screenshots are pending. | Working tree | ../EDGE-3/baseline.json, ../EDGE-3/desktop-access.json, portable-smoke.json |
+| 2. Match wallpaper | Real current wallpaper sampled and applied to three native surfaces. Warm, cool and dark file sources were also injected into the matcher while running the real UI. The minimum modeled text ratios were 5.22, 5.24 and 5.52 respectively. Windows denied changing its wallpaper. Live Spotlight/slideshow switching is pending. | Working tree | ../WALL-2/desktop-before-*.png, ../WALL-2/desktop-match-*.png, ../WALL-2/fixture-*.png, ../WALL-2/native-render.json |
+| 3. File shelf | Native file-data drop, auto-hide indicator, overlay hide/show, restart and reopening by indicator click observed. The portable EXE also reopened the persisted shelf. Physical drag-out to Explorer, Chrome and VS Code remains pending. | Working tree | ../SHELF-3/01-file-dropped.png through 05-restored-file.png, portable-shelf-reopened.png |
+| 4. Single volume/brightness popup | Blocked. Windows rejected the volume input and no brightness reading was available. | v3.2 code | system-flyout.json |
+| 5. Dock clock | Captured in dark and light at actual Windows 100%. Additional captures use the actual native renderer with supplied scales of 125% and 150%. The OS refused those scale changes. | v3.2 code | dark-dock-windows-100.png, light-dock-windows-100.png, dock-rendering/ |
+| 6. Dock icon squares and halos | Examined the dock in both themes at Windows 100%. The additional native-renderer captures cover fractional DPI. Real Windows 125%/150% verification is pending. | v3.2 code | dock-rendering/, ../WALL-2/desktop-access.json |
+| 7. Island over fullscreen YouTube/PDF | Blocked. The isolated Chrome process exited before presenting either test window. | v3.2 code | fullscreen.json |
+| 8. Stack arc | PASS at Windows 100%. Clicked a configured five-app stack before and after hide/show, then repeated from a new process. The fan used three distinct tile heights in both runs. | v3.2 code | stack-start.png, stack-restart.png |
+| 9. Launch folder | PASS. Clicked a pinned GUI shortcut and the terminal button after hide/show and repeated from a new process. Both reported the user's home folder. | v3.2 code | app-launch-folder.png, cwd-start.json, cwd-restart.json |
+| 10. Sign-in, hidden taskbar and recovery | Both GUI executables used the Windows GUI subsystem and launched without a new visible console. Scheduler access, recovery-hotkey registration and tray registration were denied. Explorer remained visible in GlassDesk Only mode. Real logon and the recovery shortcut are pending. | v3.2 code with working-tree work-area changes | portable-smoke.json |
+| Build and clean-extract smoke | ZIP passed all member CRCs and every bundled source and contract matched the working tree. The EXE launched, hid, showed, exited and restarted. No preexisting GlassDesk dock was present at launch. | Working tree | archive.json, portable-smoke.json, portable-start-dock.png, portable-restart-dock.png |
+
+The requested release notes are in ../../release-v3.2.1.md. The Downloads directory above the checkout is outside this session's writable scope. Mohannad will run the publication commands after interactive acceptance.

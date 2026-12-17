@@ -38,6 +38,50 @@ class IslandEdgeTests(unittest.TestCase):
             self.assertFalse(reveal.visible)
             host.hide.assert_called_once_with("toggles")
 
+    def test_shelf_reappears_after_restart_and_stays_open_through_drag(self):
+        from tempfile import TemporaryDirectory
+        from island_edge import EdgeReveal
+        from island_panels.shelf import create
+        from shelf_store import ShelfStore
+
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "file.txt"
+            source.touch()
+            store = ShelfStore(Path(folder) / "shelf.json")
+            store.add([str(source)])
+            shelf = create(SimpleNamespace(desktop=SimpleNamespace(path=Path(folder) / "settings.json")))
+            cfg = dict(notch=True, island_align="center", island_edge="top",
+                       island_trigger="Edge and alerts", island_hide_ms=200)
+            desktop = SimpleNamespace(cfg=cfg, area=(0, 0, 1920, 1080), scale=1.25,
+                                      window_list=[], running=True, summoned=True, place_island=Mock())
+            host = Mock(desktop=desktop, _panels={"shelf": shelf})
+            host.current.return_value = "media"
+            host.surface.visible = False
+            host._show_drop.side_effect = lambda _: setattr(host.current, "return_value", "shelf")
+            host.hide.side_effect = lambda _: setattr(host.current, "return_value", "media")
+            host.shelf_drag_active.return_value = False
+            reveal = EdgeReveal(host)
+            with (patch("island_edge.protected_foreground", return_value=False),
+                  patch("island_edge.native.get_monitor", return_value=False),
+                  patch("island_edge.native.cursor") as cursor,
+                  patch("island_edge.monotonic") as clock):
+                cursor.return_value, clock.return_value = (0, 400), 1
+                reveal.tick()
+                bounds, count = host.show_shelf_indicator.call_args.args
+                self.assertEqual((bounds[1], count), (0, 1))
+                cursor.return_value = (960, 12)
+                reveal.tick()
+                self.assertTrue(reveal.visible)
+                host._show_drop.assert_called_once_with(shelf)
+                cursor.return_value, clock.return_value = (40, 400), 5
+                shelf.dragging = True
+                reveal.tick()
+                host.hide.assert_not_called()
+                shelf.dragging, clock.return_value = False, 6
+                reveal.tick()
+                self.assertFalse(reveal.visible)
+                self.assertEqual(store.load(), [str(source)])
+
     def test_weather_cache_expires_thirty_minutes_after_success(self):
         from island_panels.weather import WeatherPanel
         host = Mock()

@@ -30,7 +30,9 @@ DRAG_THRESHOLD = 4  # DIP
 def create(host):
     profile = getattr(host.desktop, "path", None)
     location = Path(profile).with_name("shelf.json") if isinstance(profile, (str, PathLike)) else None
-    return ShelfPanel(ShelfStore(location))
+    panel = ShelfPanel(ShelfStore(location))
+    panel.on_show(host)  # Restore the hidden indicator before the first reveal.
+    return panel
 
 
 class ShelfPanel(Panel):
@@ -43,6 +45,7 @@ class ShelfPanel(Panel):
         self.page = 0
         self.error = False
         self._tile_press = None
+        self.dragging = False
         self._icon_bitmap = lru_cache(maxsize=2 * PAGE_SIZE)(fixed_icon_bitmap)
 
     @property
@@ -113,10 +116,13 @@ class ShelfPanel(Panel):
                 surface = host.surface
                 surface.pressed = None
                 surface.motion.set_keys(surface.hover, None)
+                self.dragging = True
                 try:
                     start_drag(paths, surface.hwnd)
                 except OSError:
                     _log.exception("Could not start dragging a shelf file")
+                finally:
+                    self.dragging = False
                 return True
         if event != "context":
             return False

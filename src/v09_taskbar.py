@@ -36,64 +36,11 @@ def appbar_message(message, data):
     return send(message, C.byref(data))
 
 
-class DockAppBar:
-    def __init__(self):
-        self.hwnd = None
-        self.request = self.approved = self.band = None
+WORK_AREA_READY = "GlassDesk.WorkAreaReady"
 
-    def forget(self):
-        self.hwnd = self.request = self.approved = self.band = None
 
-    def remove(self):
-        if self.hwnd:
-            appbar_message(1, AppBarData(C.sizeof(AppBarData), self.hwnd))  # ABM_REMOVE
-        self.forget()
-
-    def place_window(self):
-        import v08_native as native
-
-        # Use the actual ABM_SETPOS result for the registered window. The
-        # painted band may extend two pixels further over the activation strip.
-        left, top, right, bottom = self.approved[1]
-        current = W.RECT()
-        if native.user.GetWindowRect(W.HWND(self.hwnd), C.byref(current)) and (
-            current.left, current.top, current.right, current.bottom
-        ) == (left, top, right, bottom):
-            return
-        if not native.set_pos(self.hwnd, None, left, top, right - left, bottom - top, 0x14):
-            raise C.WinError()
-
-    def reserve(self, hwnd, screen, edge, thickness, scale):
-        request = (hwnd, screen, edge, thickness, scale)
-        if request == self.request:
-            return self.band
-        side = EDGES.index(edge)
-        data = AppBarData(C.sizeof(AppBarData), hwnd, APPBAR_CALLBACK, side, W.RECT(*screen))
-        if hwnd != self.hwnd:
-            self.remove()
-            if not appbar_message(0, data):  # ABM_NEW
-                raise OSError("Explorer refused the dock AppBar")
-            self.hwnd = hwnd
-        proposal = list(screen)
-        proposal[(side + 2) % 4] = screen[side] + (thickness if side < 2 else -thickness)
-        data.rect = W.RECT(*proposal)
-        appbar_message(2, data)  # ABM_QUERYPOS
-        rect = list((data.rect.left, data.rect.top, data.rect.right, data.rect.bottom))
-        outer = rect[side]
-        # Include Explorer's thin auto-hide activation strip in the total reservation.
-        # Leave larger reservations owned by other appbars alone.
-        boundary = screen[side] if abs(outer - screen[side]) <= round(2 * scale) else outer
-        rect[(side + 2) % 4] = boundary + (thickness if side < 2 else -thickness)
-        if (side, rect) != self.approved:
-            data.rect = W.RECT(*rect)
-            appbar_message(3, data)  # ABM_SETPOS
-            rect = [data.rect.left, data.rect.top, data.rect.right, data.rect.bottom]
-            self.approved = side, rect.copy()
-        if rect[side] == outer:
-            rect[side] = boundary
-        self.band = tuple(rect)
-        self.request = request
-        return self.band
+def rect_tuple(rect):
+    return (rect.left, rect.top, rect.right, rect.bottom)
 
 
 @dataclass(frozen=True)
@@ -158,6 +105,8 @@ class Lease:
         snapshot = {"state": state, "bars": {bar.key: bar.visible for bar in bars}, "hide": mode == ONLY}
         if mode == ONLY and dock:
             snapshot["dock"] = dock
+            snapshot["areas"] = {key: [screen, work] for key, (screen, work)
+                                 in self.shell.monitor_areas().items()}
         self.write(snapshot)
         # Explorer reveals auto-hidden trays on edge hover, even after SW_HIDE.
         target_state = (state & ~1) if mode == ONLY and not dock else (state | 1)
@@ -195,6 +144,25 @@ class Lease:
             if bar.visible:
                 self.shell.show(bar, False)
 
+        if "areas" in snapshot:
+            areas = self.shell.monitor_areas()
+            added = {key: [screen, work] for key, (screen, work) in areas.items()
+                     if key not in snapshot["areas"]}
+            if added:
+                snapshot["areas"].update(added)
+                self.write(snapshot)
+            target = self.shell.requested_area(*snapshot["dock"])
+            if target:
+                for screen, work in areas.values():
+                    desired = target if self.contains(screen, target) else screen
+                    if desired != work:
+                        self.shell.set_work_area(desired)
+
+    @staticmethod
+    def contains(screen, area):
+        return (screen[0] <= area[0] < area[2] <= screen[2] and
+                screen[1] <= area[1] < area[3] <= screen[3])
+
     def restore(self):
         if not self.path.exists():
             return
@@ -212,7 +180,7 @@ class Lease:
                 raise ValueError("Invalid dock AppBar in recovery journal.")
             # A dead HWND can still have an Explorer registration. Never remove a
             # live window belonging to a process that subsequently reused its handle.
-            if self.shell.owner(hwnd) in (0, pid):
+            if "areas" not in snapshot and self.shell.owner(hwnd) in (0, pid):
                 appbar_message(1, AppBarData(C.sizeof(AppBarData), hwnd))
         deadline = monotonic() + 2
         while True:
@@ -233,6 +201,13 @@ class Lease:
             if monotonic() >= deadline:
                 raise OSError("Explorer has not confirmed taskbar recovery. Keep the recovery journal.")
             sleep(.08)
+        if "areas" in snapshot:
+            for key, (screen, work) in self.shell.monitor_areas().items():
+                if key in snapshot["areas"]:
+                    old_screen, old_work = snapshot["areas"][key]
+                    desired = tuple(s + w - o for s, w, o in zip(screen, old_work, old_screen))
+                    if self.contains(screen, desired) and work != desired:
+                        self.shell.set_work_area(desired)
         self.path.unlink()
 
 
@@ -242,6 +217,7 @@ class WindowsTaskbar:
         from ctypes import wintypes as W
         import v08_native as n
 
+        n.enable_dpi()
         self.C, self.W, self.n, self.AppBar = C, W, n, AppBarData
         self.shell_window = n.bind(n.user, "GetShellWindow", n.P)
         self.class_name = n.bind(n.user, "GetClassNameW", n.I, n.P, W.LPWSTR, n.I)
@@ -250,6 +226,27 @@ class WindowsTaskbar:
         self.monitor_of = n.bind(n.user, "MonitorFromWindow", n.P, n.P, n.D)
         self.visibility = n.bind(n.user, "ShowWindowAsync", n.BOOL, n.P, n.I)
         self.appbar = n.bind(n.shell, "SHAppBarMessage", C.c_size_t, n.D, C.POINTER(AppBarData))
+
+    def monitor_areas(self):
+        areas = {}
+        for device, handle in self.n.display_handles().items():
+            info = self.n.Monitor(C.sizeof(self.n.Monitor))
+            if self.n.get_monitor(handle, C.byref(info)):
+                areas[device] = rect_tuple(info.monitor), rect_tuple(info.work)
+        return areas
+
+    def requested_area(self, hwnd, pid):
+        if self.owner(hwnd) != pid:
+            return None
+        ready = self.n.bind(self.n.user, "GetPropW", W.HANDLE, W.HWND, W.LPCWSTR)
+        rect = W.RECT()
+        if ready(hwnd, WORK_AREA_READY) and self.n.user.GetWindowRect(W.HWND(hwnd), C.byref(rect)):
+            return rect_tuple(rect)
+
+    def set_work_area(self, area):
+        rect = W.RECT(*area)
+        if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(rect), 2):
+            raise C.WinError()
 
     def owner(self, hwnd):
         pid = self.n.D()
@@ -492,11 +489,23 @@ def unreserved_edge(screen):
 class Manager:
     def __init__(self, dock_hwnd=None):
         self.dock_hwnd = dock_hwnd
-        self.appbar = DockAppBar()
+        self.work_area = None
         self.active = False
         self.process = None
         self.events = SimpleQueue()
         self.initial_state = Event()
+
+    def set_work_area(self, area):
+        import v08_native as n
+        if self.work_area == area:
+            return
+        left, top, right, bottom = area
+        if not n.set_pos(self.dock_hwnd, None, left, top, right-left, bottom-top, 0x14):
+            raise C.WinError()
+        ready = n.bind(n.user, "SetPropW", W.BOOL, W.HWND, W.LPCWSTR, W.HANDLE)
+        if not ready(self.dock_hwnd, WORK_AREA_READY, 1):
+            raise C.WinError()
+        self.work_area = area
 
     def start(self, mode):
         self.stop()
@@ -541,7 +550,10 @@ class Manager:
 
     def stop(self):
         self.active = False
-        self.appbar.remove()
+        if self.work_area is not None:
+            import v08_native as n
+            n.bind(n.user, "RemovePropW", W.HANDLE, W.HWND, W.LPCWSTR)(self.dock_hwnd, WORK_AREA_READY)
+            self.work_area = None
         if self.process:
             process = self.process
             if not process.stdin.closed:
@@ -564,8 +576,6 @@ class Manager:
                 return None
             if process is self.process:
                 self.active = event in ("active", "resumed")
-                if not self.active:
-                    self.appbar.remove()
                 return event
 
 

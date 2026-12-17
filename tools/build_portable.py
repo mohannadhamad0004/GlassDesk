@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERSION = "1.1"
-VERSIONS = ("0.8", "0.9", "1.0", "1.1", "3.0", "3.2")
+VERSIONS = ("0.8", "0.9", "1.0", "1.1", "3.0", "3.2", "3.2.1")
 EXCLUDED = {"site-packages", "__pycache__", "test", "tests", "idlelib", "turtledemo", "ensurepip"}
 RUNTIME_PATHS = ".\nDLLs\nLib\nLib/site-packages\n../src\n"
 
@@ -34,7 +34,7 @@ def compile_launcher(output, version):
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     defines = {"0.9": ["/define:GLASSDESK09"], "1.0": ["/define:GLASSDESK10"],
                "1.1": ["/define:GLASSDESK11"], "3.0": ["/define:GLASSDESK30"],
-               "3.2": ["/define:GLASSDESK32"]}
+               "3.2": ["/define:GLASSDESK32"], "3.2.1": ["/define:GLASSDESK321"]}
     subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
                     "/reference:System.Windows.Forms.dll", *defines.get(version, []), f"/out:{output}",
                     str(ROOT / "tools/PortableLauncher.cs")], check=True)
@@ -72,7 +72,7 @@ def stage_file(item, target):
 
 
 def default_output(version):
-    if version in ("3.0", "3.2"):
+    if version in ("3.0", "3.2", "3.2.1"):
         return ROOT / "dist" / f"GlassDesk-v{version}-portable.zip"
     return Path(f"GlassDesk-v{version}-Portable-x64.zip")
 
@@ -90,11 +90,11 @@ def package(out, source, version=DEFAULT_VERSION):
     dirty = subprocess.check_output(["git", "diff", "HEAD", "--name-only"], cwd=ROOT, text=True)
     source_id = f"{commit} (working-tree build)" if dirty.strip() else commit
     docs = ("README-v08.md", "Restore-Taskbar-Settings.cmd")
-    if version in ("0.9", "1.0", "1.1", "3.0", "3.2"):
+    if version in ("0.9", "1.0", "1.1", "3.0", "3.2", "3.2.1"):
         docs += ("README-v09.md", "Start-GlassDesk-v09-Safe.cmd", "Restore-GlassDesk-Taskbar.cmd")
     if version == "1.0":
         docs += ("README-v10.md", "Start-GlassDesk-v10-Safe.cmd")
-    if version in ("1.1", "3.0", "3.2"):
+    if version in ("1.1", "3.0", "3.2", "3.2.1"):
         docs += ("README-v11.md", "Start-GlassDesk-v11-Safe.cmd")
     with TemporaryDirectory(prefix="GlassDeskBuild-") as temp:
         staging = Path(temp) / tag
@@ -110,7 +110,7 @@ def package(out, source, version=DEFAULT_VERSION):
         for file in files:
             if file.startswith(("src/", "contracts/")) or file in docs:
                 stage_file(ROOT / file, staging / file)
-        if version in ("3.0", "3.2"):
+        if version in ("3.0", "3.2", "3.2.1"):
             subprocess.run([
                 str(staged_runtime / "python.exe"), "-B", "-c",
                 "import runpy, sys; from pathlib import Path; "

@@ -92,6 +92,14 @@ class DockOnGlassTests(unittest.TestCase):
         self.assertEqual(text.call_args.args[3:5], ("caption", (*theme.color("text_primary", "light")[:3], 1.0)))
         self.assertGreaterEqual(min(theme._dock_ink_ratios(rgb, alpha, luma, "dark", "light")), 5.2)
 
+    def test_chromatic_wallpaper_brush_retains_hue_over_sampled_dock(self):
+        tint = "#022c2e"
+        with patch.object(theme, "_tint_override", tint):
+            rgb, alpha = theme.glass_brush("dock", .444, "dark", tint=tint, base=.62)
+            self.assertEqual(rgb, tuple(bytes.fromhex(tint[1:])))
+            palette = theme.ink_mode("dock", .444, "dark", brush=(rgb, alpha))
+            self.assertGreaterEqual(min(theme._dock_ink_ratios(rgb, alpha, .444, "dark", palette)), 4.5)
+
     def test_dock_clock_font_is_created_at_device_pixel_size(self):
         native = dock.native
         dc = native.make_dc(None)

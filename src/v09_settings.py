@@ -51,6 +51,7 @@ def normalize(raw, legacy=False):
     for key in ("search_web", "search_recent"):
         if isinstance(raw.get(key), bool):
             values[key] = raw[key]
+    values["windows_behind_dock"] = raw.get("windows_behind_dock") is True
     values["dock_power"] = raw.get("dock_power") is True
     values["match_wallpaper"] = raw.get("match_wallpaper") is True
     overrides = raw.get("match_wallpaper_overrides")

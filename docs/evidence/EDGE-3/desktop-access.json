@@ -1,0 +1,12 @@
+{
+  "taskbar_visible": true,
+  "work_area": [
+    0,
+    0,
+    1920,
+    1080
+  ],
+  "work_area_same_value_write": false,
+  "winerror": 5,
+  "glassdesk_dock_present": true
+}

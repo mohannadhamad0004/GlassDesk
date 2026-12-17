@@ -32,7 +32,7 @@ class DockTests(unittest.TestCase):
 
     def test_visible_card_inset_tracks_taskbar_reservation(self):
         from desktop_core import Desktop
-        for scale in (1, 1.5, 1.75):
+        for scale in (1, 1.25, 1.5, 1.75):
             for reserved, hidden in ((0, False), (round(48 * scale), False),
                                      (round(48 * scale), True), (2, True)):
                 desktop = Desktop.__new__(Desktop)
@@ -67,33 +67,33 @@ class DockTests(unittest.TestCase):
         from desktop_core import Desktop
         import v09_taskbar as taskbar
 
-        for scale in (1, 1.5, 1.75):
+        for scale in (1, 1.25, 1.5, 1.75):
             desktop = Desktop.__new__(Desktop)
             desktop.cfg = dict(dock=True, topmost=True, dock_autohide=False, dock_position="bottom",
                                taskbar_mode=taskbar.ONLY)
             desktop.dock_screen = (0, 0, 1920, 1080)
             desktop.dock_area = (0, 0, 1920, 1032)
             desktop.scale, desktop.summoned = scale, True
-            desktop.taskbar = SimpleNamespace(active=True, dock_hwnd=200, appbar=taskbar.DockAppBar())
+            desktop.taskbar = Mock(active=True)
             desktop.island_controller = SimpleNamespace(fullscreen=False)
             desktop.dock_items = Mock(return_value=APPS)
             dock = desktop.dock_controller = Dock.__new__(Dock)
             dock.desktop, dock.surface, dock.reveal = desktop, Mock(hwnd=100), Mock()
             desktop.dock = dock.surface
             dock.update_icons = Mock()
-            with patch.object(taskbar, "appbar_message", return_value=1), patch.object(desktop.taskbar.appbar, "place_window") as place:
-                desktop.place_dock()
-                _, y, _, height, _, _ = dock.surface.place.call_args.args
-                place.assert_called_once()
-                self.assertEqual(desktop.taskbar.appbar.hwnd, 200)
-                self.assertEqual(height, 68)
-                self.assertEqual(y, desktop.dock_band[1])
-                self.assertEqual(y + round(height * scale), 1080)
-                desktop.cfg["taskbar_mode"] = taskbar.DEFAULT
-                desktop.place_dock()
-                _, y, _, height, _, _ = dock.surface.place.call_args.args
-                self.assertIsNone(desktop.taskbar.appbar.hwnd)
-                self.assertEqual(y + round(height * scale), 1032 - round(12 * scale))
+            desktop.place_dock()
+            _, y, _, height, _, _ = dock.surface.place.call_args.args
+            self.assertEqual(height, 68)
+            self.assertEqual(y + round(height * scale), 1080)
+            desktop.taskbar.set_work_area.assert_called_with((0, 0, 1920, y))
+            desktop.cfg["windows_behind_dock"] = True
+            desktop.place_dock()
+            desktop.taskbar.set_work_area.assert_called_with(desktop.dock_screen)
+            self.assertEqual(dock.surface.place.call_args.args[1], y)
+            desktop.cfg["taskbar_mode"] = taskbar.DEFAULT
+            desktop.place_dock()
+            _, y, _, height, _, _ = dock.surface.place.call_args.args
+            self.assertEqual(y + round(height * scale), 1032 - round(12 * scale))
 
     def test_saved_non_default_metrics(self):
         dock = Dock.__new__(Dock)

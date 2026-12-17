@@ -1,0 +1,7 @@
+{
+  "bytes": 266204632,
+  "sha256": "602c723775a51bd14586e5cd7d654804f6b38197e45b790f6eb73ac31a29c303",
+  "revision": "Source: 30168f4bf6e2d11c2fab9fbb9c1d3d3911309de1 (working-tree build)",
+  "CRC": "all members passed",
+  "source_comparison": "archived src/ and contracts/ match the working tree byte for byte"
+}

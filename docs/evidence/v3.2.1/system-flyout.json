@@ -1,0 +1,9 @@
+{
+  "volume_key_events_delivered": 0,
+  "winerror": 5,
+  "panels": [
+    "media"
+  ],
+  "volume_status": "input blocked before hardware/OSD comparison",
+  "brightness_readable": false
+}

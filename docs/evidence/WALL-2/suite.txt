@@ -1,0 +1,467 @@
+...........................................................................ERROR: The user name or password is incorrect.
+.......ERROR: The user name or password is incorrect.
+............Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+.............................................FF..............Could not load island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+......F.F.....................................................................................F...s.F........F.........................FFFFF..................................F.........ERROR: The user name or password is incorrect.
+........ERROR: The user name or password is incorrect.
+...ERROR: The user name or password is incorrect.
+.....ERROR: The user name or password is incorrect.
+ERROR: The user name or password is incorrect.
+.ERROR: The user name or password is incorrect.
+................................................................................................................
+======================================================================
+FAIL: test_private_dock_transmission_and_contrast (test_live_contrast.CompositedTests.test_private_dock_transmission_and_contrast)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 99, in test_private_dock_transmission_and_contrast
+    self.check_private("dock")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 105, in check_private
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 285, in <module>
+    check_private(sys.argv[2])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 110, in check_private
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_private_material_and_stationary_radius (test_live_contrast.CompositedTests.test_private_material_and_stationary_radius)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 96, in test_private_material_and_stationary_radius
+    self.check_private("widget")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 105, in check_private
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 285, in <module>
+    check_private(sys.argv[2])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_live_contrast.py", line 110, in check_private
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_mainloop_hover_during_search_query (test_popup_reentry.PopupReentryTests.test_mainloop_hover_during_search_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 269, in test_mainloop_hover_during_search_query
+    self.check_child("--query")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 275, in check_child
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 282, in <module>
+    exercise(int(sys.argv[2]), sys.argv[1] == "--soak")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 19, in exercise
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_search_hotkey_and_modal_hover (test_popup_reentry.PopupReentryTests.test_search_hotkey_and_modal_hover)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 266, in test_search_hotkey_and_modal_hover
+    self.check_child("--soak", 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 275, in check_child
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 282, in <module>
+    exercise(int(sys.argv[2]), sys.argv[1] == "--soak")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_popup_reentry.py", line 19, in exercise
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_offscreen_navigation_presets_and_live_sliders (test_quick_setup.QuickSetupTests.test_offscreen_navigation_presets_and_live_sliders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_quick_setup.py", line 55, in test_offscreen_navigation_presets_and_live_sliders
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_quick_setup.py", line 216, in <module>
+    exercise_offscreen()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_quick_setup.py", line 202, in exercise_offscreen
+    advanced_keys.update(check_descriptions(advanced_page))
+                         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_quick_setup.py", line 104, in check_descriptions
+    check.assertTrue(row.property("description").strip(), key)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\unittest\case.py", line 762, in assertTrue
+    raise self.failureException(msg)
+AssertionError: '' is not true : 
+
+
+======================================================================
+FAIL: test_search_cue_survives_composition_and_tracks_native_input (test_search.CompositedSearchTests.test_search_cue_survives_composition_and_tracks_native_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_search.py", line 254, in test_search_cue_survives_composition_and_tracks_native_input
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_search.py", line 346, in <module>
+    check_composited_search(Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_search.py", line 259, in check_composited_search
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_indexer_exits_when_idle_and_launches_without_a_console_window (test_search_memory.SearchMemoryTests.test_indexer_exits_when_idle_and_launches_without_a_console_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_search_memory.py", line 29, in test_indexer_exits_when_idle_and_launches_without_a_console_window
+    self.assertEqual(index.query("!!"), (True, []))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, []) != (True, [])
+
+First differing element 0:
+False
+True
+
+- (False, [])
++ (True, [])
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale (test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 63, in test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale (test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1.5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 63, in test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale (test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1.75)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 63, in test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale (test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 63, in test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_ignores_inherited_screen_scale (test_settings_titlebar.SettingsTitlebarTests.test_native_caption_ignores_inherited_screen_scale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 68, in test_native_caption_ignores_inherited_screen_scale
+    self.run_check("windows", "--private-desktop", 1.75)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_posted_dock_hover_returns_safely_to_tk (test_threading.ThreadingTests.test_posted_dock_hover_returns_safely_to_tk)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 177, in test_posted_dock_hover_returns_safely_to_tk
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 206, in <module>
+    exercise(0)
+    ~~~~~~~~^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 33, in exercise
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+----------------------------------------------------------------------
+Ran 472 tests in 300.071s
+
+FAILED (failures=13, skipped=1)
