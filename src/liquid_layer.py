@@ -20,9 +20,13 @@ def quality(policy, fullscreen, ac, battery):
 
 
 def power():
-    info = (C.c_ubyte * 12)()
-    if C.windll.kernel32.GetSystemPowerStatus(info):
-        return info[0], info[2]
+    # Widgets bind this shared ctypes function too. Use the same structure
+    # so reading the battery cannot break subsequent live material changes.
+    from v08_shell import PowerStatus
+    info = PowerStatus()
+    read = n.bind(C.windll.kernel32, "GetSystemPowerStatus", n.BOOL, C.POINTER(PowerStatus))
+    if read(C.byref(info)):
+        return info.ac, info.percentage
     return 255, 255
 
 

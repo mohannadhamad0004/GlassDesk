@@ -9,6 +9,7 @@ from .windows import GWL_STYLE, SWP_REFRESH_FRAME, WM_NCDESTROY, _bind
 
 WM_SIZE = 0x0005
 WM_CANCELMODE = 0x001F
+WM_GETMINMAXINFO = 0x0024
 WM_STYLECHANGING = 0x007C
 WM_NCCALCSIZE = 0x0083
 WM_NCHITTEST = 0x0084
@@ -63,6 +64,11 @@ class TrackMouseEvent(ctypes.Structure):
                 ("hwnd", wintypes.HWND), ("hover_time", wintypes.DWORD)]
 
 
+class MinMaxInfo(ctypes.Structure):
+    _fields_ = [(name, wintypes.POINT) for name in
+                ("reserved", "max_size", "max_position", "min_track", "max_track")]
+
+
 class MonitorInfo(ctypes.Structure):
     _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT),
                 ("work", wintypes.RECT), ("flags", wintypes.DWORD)]
@@ -95,6 +101,9 @@ def _native_api():
         ("GetCapture", wintypes.HWND, ()),
         ("ReleaseCapture", wintypes.BOOL, ()),
         ("IsZoomed", wintypes.BOOL, (wintypes.HWND,)),
+        ("MonitorFromWindow", wintypes.HMONITOR, (wintypes.HWND, wintypes.DWORD)),
+        ("GetDpiForWindow", wintypes.UINT, (wintypes.HWND,)),
+        ("GetSystemMetricsForDpi", ctypes.c_int, (ctypes.c_int, wintypes.UINT)),
         ("MonitorFromRect", wintypes.HMONITOR, (ctypes.POINTER(wintypes.RECT), wintypes.DWORD)),
         ("GetMonitorInfoW", wintypes.BOOL, (wintypes.HMONITOR, ctypes.POINTER(MonitorInfo))),
         ("GetWindowLongW", ctypes.c_long, (wintypes.HWND, ctypes.c_int)),
@@ -108,6 +117,26 @@ def _native_api():
     _bind(controls, "SetWindowSubclass", wintypes.BOOL, *subclass, ctypes.c_size_t)
     _bind(controls, "RemoveWindowSubclass", wintypes.BOOL, *subclass)
     return user, controls, callback_type
+
+
+def _fit_maximized_frame(user, hwnd, lparam):
+    # A hidden Explorer tray can leave the outer maximize rectangle as large
+    # as the monitor. Keep both resize borders symmetric so Qt locates the
+    # client correctly when the dock reserves space along one edge.
+    monitor = user.MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST)
+    info = MonitorInfo(ctypes.sizeof(MonitorInfo))
+    if not user.GetMonitorInfoW(monitor, ctypes.byref(info)):
+        return
+    screen, work = info.monitor, info.work
+    dpi = user.GetDpiForWindow(hwnd) or 96
+    pad = user.GetSystemMetricsForDpi(92, dpi)  # SM_CXPADDEDBORDER
+    dx = user.GetSystemMetricsForDpi(32, dpi) + pad
+    dy = user.GetSystemMetricsForDpi(33, dpi) + pad
+    limits = MinMaxInfo.from_address(lparam)
+    limits.max_position.x = work.left - screen.left - dx
+    limits.max_position.y = work.top - screen.top - dy
+    limits.max_size.x = work.right - work.left + 2*dx
+    limits.max_size.y = work.bottom - work.top + 2*dy
 
 
 def _fit_maximized_client(user, lparam):
@@ -192,6 +221,10 @@ def install_caption(window, hwnd):
         elif message == WM_STYLECHANGING and ctypes.c_int(wparam).value == GWL_STYLE:
             style = StyleStruct.from_address(lparam)
             style.new = _caption_style(style.new)
+        elif message == WM_GETMINMAXINFO:
+            result = controls.DefSubclassProc(handle, message, wparam, lparam)
+            _fit_maximized_frame(user, handle, lparam)
+            return result
         elif message == WM_NCCALCSIZE:
             # Qt owns the whole client, including the caption. Retain the
             # work-area inset for the invisible maximized resize frame.

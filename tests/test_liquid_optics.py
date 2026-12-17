@@ -13,6 +13,14 @@ import v09_settings as settings
 
 
 class LiquidOptics(unittest.TestCase):
+    def test_battery_widget_and_live_glass_share_the_native_signature(self):
+        import v08_shell
+        for _ in range(2):
+            v08_shell.power_status()
+            ac, percent = layer.power()
+            self.assertIn(ac, (0, 1, 255))
+            self.assertTrue(0 <= percent <= 100 or percent == 255)
+
     def test_frost_and_modes_roundtrip(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "settings.json"
