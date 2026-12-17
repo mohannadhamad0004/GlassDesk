@@ -1,4 +1,28 @@
-# GlassDesk 3.4.0 release candidate
+# GlassDesk 3.4.0
+
+## Install or update on Windows x64
+
+Download **GlassDesk-v3.4.0-portable.zip** from the release assets. Exit the previous copy from the tray, extract the entire ZIP into a new folder and open **GlassDesk.exe**. GlassDesk reuses your existing profile. Keep the old folder until you have checked your setup.
+
+For automatic startup, open Settings in the new copy and enable launch at Windows sign-in. Keep that folder in place. To change the installation location later, update the sign-in setting from the new location.
+
+## GlassDesk Studio
+
+Open **GlassDesk Studio** from the tray and select **Glass**. Choose the dock and island finishes independently, tune refraction, frost, edge width, highlights and transparency, then select **Apply glass**.
+
+- **Liquid** refracts the wallpaper over the live Windows backdrop.
+- **Silk** adds colored reflections using the bundled Studio scene. Your wallpaper stays unchanged.
+- **Economy** disables the GPU effects. Adaptive reduces them on battery. Solid mode and high contrast retain a readable fallback.
+
+The Direct3D 11 effects keep icons and text on a separate layer. The Studio sample uses a generated scene. The effect does not capture or refract other windows' contents.
+
+Studio also includes workspace tools, timers, clipboard and file utilities, stack previews, and optional settings history.
+
+## Use the whole screen
+
+Choose **GlassDesk Only** to hide the Windows taskbar while GlassDesk is active. Under **Dock & Island**, turn on **Windows go behind the dock** for full-size maximized windows. Use the on-demand dock with always-on-top enabled to bring it over your apps. The default shortcut is **Ctrl + Alt + G**. Tapping the Windows key is optional.
+
+This release fixes Explorer edge reveal and work-area sizing, keeps glass settings responsive after battery updates and improves Settings maximization. Exit GlassDesk normally to restore the Windows taskbar. If recovery is needed, run **Restore-GlassDesk-Taskbar.cmd** from the extracted folder.
 
 ## Choose a dock and island
 
@@ -27,9 +51,3 @@ City data is derived from [GeoNames](https://www.geonames.org/) under [CC BY 4.0
 - Refresh window titles in menus without repainting unchanged dock icons.
 - Avoid reapplying the settings backdrop when its tone has stayed the same.
 - Improve Quick setup previews, media and level controls, and startup checks on a new installation.
-
-## Test the portable build
-
-Exit all running GlassDesk copies from their tray menus. Extract the entire archive into its own folder and run GlassDesk.exe. The app reuses your existing profile. Back up that profile before trying a review build if you want to restore the exact old settings. Keep your previous installation in its own folder for rollback.
-
-Before release, try both physical keys with the dock and island hidden, check a full-screen app and test the display scales you use. Verify the chosen designs and weather city survive a restart. To switch back, exit the review build and start the previous copy.
