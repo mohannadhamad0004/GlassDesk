@@ -20,7 +20,7 @@ import v09_taskbar
 if sys.platform == "win32":
     import theme
 
-from . import pages, quick_setup, windows
+from . import location, pages, quick_setup, windows
 
 
 # The overlay palette presets, without importing its Tk entry point.
@@ -202,6 +202,31 @@ class SettingsController(QObject):
     @Property(bool, notify=tasksChanged)
     def startupEnabled(self):
         return self.startup
+
+    @Property(bool, notify=tasksChanged)
+    def locating(self):
+        return "city" in self.jobs
+
+    @Slot()
+    def useLocation(self):
+        if self.safe or self.store.legacy_profile or "city" in self.jobs:
+            return
+        initial = self.values["weather_city"], self.values["weather_city_id"]
+        self._set_error("")
+
+        def ready(result):
+            code, name = result
+            def set_city(current):
+                if (current["weather_city"], current["weather_city_id"]) != initial:
+                    return current
+                return {**current, "weather_city": name, "weather_city_id": code}
+            self._save(lambda: self.store.update(set_city))
+
+        self._submit("city", location.locate, ready)
+
+    @Property(bool, constant=True)
+    def canLocate(self):
+        return sys.platform == "win32" and not self.safe and not self.store.legacy_profile
 
     @Property(bool, notify=tasksChanged)
     def catalogBusy(self):

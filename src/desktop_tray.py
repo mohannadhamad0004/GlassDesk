@@ -49,6 +49,8 @@ class TrayMixin:
         menu.add_command(label="Hide overlays" if self.summoned else "Show overlays", command=self.toggle)
         menu.add_command(label="Settings", command=self.open_settings)
         if self.search_panel:
+            from studio_bridge import open_studio
+            menu.add_command(label="GlassDesk Studio", command=lambda: open_studio(self))
             menu.add_command(label="Search", command=self.open_search)
             menu.add_command(label="Restore Windows taskbar", command=self.restore_taskbar)
         menu.add_command(label="Reset appearance", command=self.reset_appearance)

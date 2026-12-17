@@ -190,6 +190,21 @@ class TogglePanelTests(unittest.TestCase):
         self.host.paint(self.host.surface, canvas)
         return canvas
 
+    def test_playback_moves_slider_hit_area_with_its_track(self):
+        from v08_media import Playback
+        self.host.desktop.cfg["media_enabled"] = True
+        panel = self.host.media_panel = Mock()
+        panel.media.playback = Playback(session=True, playing=True, duration=120, position=30)
+        self.show()
+        canvas = self.canvas()
+        panel.metadata.assert_called_once()
+        self.assertEqual(panel.control.call_count, 3)
+        self.assertIn("0:30", [call.args[4] for call in canvas.text.call_args_list])
+        self.assertFalse(self.panel.event(self.host, "down", 160, 168))
+        self.assertTrue(self.panel.event(self.host, "down", 160, 168 + 104))
+        self.assertEqual(self.panel.drag[0], "volume")
+        self.assertTrue(self.panel.event(self.host, "cancel", 160, 168 + 104))
+
     def test_right_click_preserves_notification_hit_and_opens_from_expand_control(self):
         surface = self.host.surface
         original_event = self.panel.previous_event

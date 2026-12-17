@@ -64,6 +64,45 @@ class DockOnGlassTests(unittest.TestCase):
         self.assertEqual(date.kwargs, dict(center=True, size=11, weight=600))
         self.assertEqual(date.args[4], (*theme.color("text_primary", "dark")[:3], 1.0))
 
+    def test_studio_uses_full_size_icons_and_no_idle_tiles_in_flush_mode(self):
+        for scale in (1, 1.25, 1.5, 2):
+            with self.subTest(scale=scale):
+                controller = controller_for("bottom", "12", scale)
+                controller.desktop.dock_flush = True
+                controller.desktop.cfg.update(dock_look="Studio", dock_thickness=56,
+                                              dock_icon=39, dock_spacing=8)
+                controller.request_icon = Mock(return_value=None)
+                (width, height), boxes, divider = controller.geometry(items())
+                self.assertEqual(height, 56)
+                self.assertEqual(boxes[1][0] - boxes[0][0], 47)
+                canvas = SimpleNamespace(width=width, height=height, px=lambda x: round(x * scale),
+                                         icon=Mock(), plate=Mock(), hit=Mock())
+                surface = SimpleNamespace(backdrop_luma=0)
+                with patch.object(dock, "paint_text") as text:
+                    controller.paint(surface, canvas)
+                self.assertEqual(controller.request_icon.call_args_list[0].args[1], round(39 * scale))
+                canvas.plate.assert_called_once()  # Only the group divider.
+                self.assertEqual([c.kwargs["size"] for c in text.call_args_list], [14, 12])
+                self.assertEqual([c.args[:4] for c in canvas.hit.call_args_list], boxes)
+                controller.desktop.cfg["dock_look"] = "Classic"
+                self.assertEqual(controller.geometry(items())[0][1], 56 + dock.DOCK_EDGE_MARGIN)
+
+    def test_studio_clear_glass_adapts_to_backdrop_and_preserves_ink_contrast(self):
+        surface = dock.DockSurface.__new__(dock.DockSurface)
+        surface.glass = surface.target = surface.studio = True
+        surface.appearance = ("#15202e", 40, 18, "#15202e", None, None, "dark")
+        surface.tint_color = None
+        surface.compositor, surface.tint = Mock(), Mock()
+        for level in (0, .025, .2, .45, .8, 1):
+            with patch.object(dock.native, "_wallpaper_luma", return_value=level):
+                surface.update_tint((0, 0, 649, 56))
+            alpha, *rgb = surface.tint_color
+            if level < .1:
+                self.assertEqual(alpha, 102)
+            brush = tuple(rgb), alpha
+            palette = theme.ink_mode("dock", level, "dark", brush=brush)
+            self.assertGreaterEqual(min(theme._dock_ink_ratios(*brush, level, "dark", palette)), 5.2)
+
     def test_match_tint_uses_dock_sample_and_primary_date_ink(self):
         controller = controller_for("bottom")
         size, _, _ = controller.geometry(items())

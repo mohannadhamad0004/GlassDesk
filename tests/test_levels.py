@@ -51,6 +51,17 @@ class LevelsTests(unittest.TestCase):
         self.root.advance(25)
         self.root.drain()
 
+    def test_custom_deadline_and_optional_percentage(self):
+        self.desktop.cfg.update(level_timeout_ms=900, show_level_percent=False)
+        self.emit("volume", .43, False)
+        self.paint().text.assert_not_called()
+        self.root.advance(899)
+        self.assertEqual(self.host.current(), "levels")
+        self.desktop.cfg["show_level_percent"] = True
+        self.assertEqual(self.paint().text.call_args.args[4], "43%")
+        self.root.advance(1)
+        self.assertEqual(self.host.current(), "media")
+
     def test_volume_shows_within_budget_eases_to_endpoint_and_expires(self):
         self.assertEqual(self.host.current(), "media")
         self.emit("volume", .45, False)
@@ -79,6 +90,7 @@ class LevelsTests(unittest.TestCase):
         self.emit("volume", 1, True)
         self.assertEqual(self.paint().icon.call_args.args[0], levels.MUTE)
         self.root.advance(1000)
+        self.desktop.cfg["brightness_key_popup"] = False
         self.emit("brightness", .6, None)
         self.assertEqual(self.paint().icon.call_args.args[0], levels.MUTE)
         self.desktop.cfg["brightness_slider_popup"] = True

@@ -16,7 +16,7 @@ import v08_shell as shell
 from v08_dock import BORDER_WIDTH, FRAME_MS, IDLE, Transition, blend_ink, content_ink, font_family, token_color
 from v08_settings import TOKENS
 from v08_widgets import _pixel_centered_plates, _widget_text
-from v09_search_model import Index, discover, recent_items, results_for
+from v09_search_model import Result, Index, discover, recent_items, results_for
 
 
 SPACE, TYPE, MOTION = (TOKENS[key] for key in ("space", "type", "motion"))
@@ -286,7 +286,7 @@ class SearchPanel:
 
     def request_index(self):
         self.timer = None
-        if self.pending or not self.surface.visible or len(self.query.strip()) < 2:
+        if self.query.lstrip().startswith(">") or self.pending or not self.surface.visible or len(self.query.strip()) < 2:
             return
         query = self.query
         self.pending = True
@@ -318,6 +318,14 @@ class SearchPanel:
         cfg = self.desktop.cfg
         self.results = results_for(self.query, cfg["shortcuts"], self.catalog, self.indexed,
                                    self.recent if cfg["search_recent"] else (), cfg["search_web"])
+        from studio_model import command
+        action = command(self.query)
+        if action:
+            entry = Result(action[2], self.query.strip(), "GlassDesk", "Studio command")
+            if self.query.strip().startswith(">") or action[0] not in ("open","settings"):
+                self.results.insert(0,entry)
+            else:
+                self.results.insert(min(1,len(self.results)),entry)
         self.selected = self.results.index(selected) if selected in self.results else 0
         if self.surface.visible:
             self.position()
@@ -337,7 +345,7 @@ class SearchPanel:
     def load_icons(self):
         px = round(ROW_ICON * self.surface.scale)
         for item in self.results[self.offset:self.offset + self.page_size]:
-            if item.category in ("Web", "Windows settings") or app_catalog.is_web_link(item.target):
+            if item.category in ("Web", "Windows settings","GlassDesk") or app_catalog.is_web_link(item.target):
                 continue
             key = item.target, px
             if key in self.icons or key in self.icon_jobs:
@@ -468,7 +476,10 @@ class SearchPanel:
     def open(self, item):
         self.hide()
         try:
-            if item.category == "Windows settings":
+            if item.category == "GlassDesk":
+                from studio_bridge import execute
+                execute(self.desktop, item.target)
+            elif item.category == "Windows settings":
                 os.startfile(item.target, cwd=str(Path.home()))
             elif app_catalog.is_app_id(item.target) or app_catalog.is_web_link(item.target):
                 self.desktop.launch("custom", item.target)

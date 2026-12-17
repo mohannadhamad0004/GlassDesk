@@ -34,6 +34,9 @@ class ImportScanTests(unittest.TestCase):
     def test_v321_default_zip_path(self):
         self.assertEqual(default_output("3.2.1"), ROOT / "dist" / "GlassDesk-v3.2.1-portable.zip")
 
+    def test_v340_default_zip_path(self):
+        self.assertEqual(default_output("3.4.0"), ROOT / "dist" / "GlassDesk-v3.4.0-portable.zip")
+
     def test_v322_default_zip_path(self):
         self.assertEqual(default_output("3.2.2"), ROOT / "dist" / "GlassDesk-v3.2.2-portable.zip")
 
@@ -89,6 +92,9 @@ class PortableBuildTests(unittest.TestCase):
         help_text = self.run_extracted("runtime/python.exe", self.bundle / "src/v11.py", "--help")
         self.assertIn("GlassDesk v1.1", help_text)
         self.run_extracted("GlassDesk.exe", "--help")
+
+    def test_fresh_launcher_can_read_signin_status_without_registering_a_task(self):
+        self.run_extracted("GlassDesk.exe", "--signin", "read")
 
     def test_launcher_and_pythonw_use_the_windows_gui_subsystem(self):
         for program in ("GlassDesk.exe", "runtime/pythonw.exe"):

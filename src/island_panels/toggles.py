@@ -58,8 +58,18 @@ class TogglesPanel(Panel):
         return sorted((panel.quick_link, key) for key, panel in self.host._panels.items()
                       if getattr(panel, "quick_link", None))
 
+    def _media(self):
+        panel = getattr(self.host, "media_panel", None)
+        if (panel and self.host.desktop.cfg.get("media_enabled", False)
+                and panel.media.playback.session):
+            return panel
+        return None
+
+    def _offset(self):
+        return 104 if self._media() else 0
+
     def size(self, scale):
-        return WIDTH, HEIGHT + (40 if self.links() else 0)
+        return WIDTH, HEIGHT + self._offset() + (40 if self.links() else 0)
 
     def _surface_event(self, event, surface, x, y):
         if event == "context" and self.host.current() == "media":
@@ -108,7 +118,7 @@ class TogglesPanel(Panel):
         self.poll = None
         if self.visible and not self.refreshing:
             weather = self.host._panels.get("weather")
-            if weather:
+            if weather and self.host.desktop.cfg.get("island_weather", True):
                 weather.refresh()
             self.refreshing = True
             self.worker.submit(self.controls.read, self._states_received)
@@ -197,7 +207,7 @@ class TogglesPanel(Panel):
             return True
         if event == "down" and TRACK_X - 8 <= x <= TRACK_END + 8:
             for name, _, _, center in SLIDERS:
-                if abs(y - center) <= 14 and self.levels[name] is not None:
+                if abs(y - self._offset() - center) <= 14 and self.levels[name] is not None:
                     self.drag = name, self.levels[name]
                     break
         if self.drag is None or event not in ("down", "move", "up"):
@@ -222,22 +232,46 @@ class TogglesPanel(Panel):
         accent = ink if host.desktop.contrast else theme.color("accent")
         canvas.text(PAD, PAD, WIDTH - 2 * PAD - 28, 24, "Quick toggles", 15, text, 600)
         weather = host._panels.get("weather")
-        if weather:
+        if weather and host.desktop.cfg.get("island_weather", True):
             canvas.text(152, PAD, WIDTH - 216, 24, weather.summary, 13, text, 500, True)
         close_x = WIDTH - PAD - 24
         canvas.icon(0xE8BB, close_x + 5, PAD + 5, 14, ink)
         canvas.hit(close_x, PAD, 24, 24, partial(host.hide, self.id), key="toggles-close")
 
+        offset = self._offset()
+        if offset:
+            panel = self._media()
+            song = panel.media.playback
+            panel.metadata(canvas, PAD, WIDTH - PAD - 130, 80, 60, song,
+                           song.title or "Untitled track", song.artist, "title")
+            for index, action in enumerate(("previous", "toggle", "next")):
+                glyph = ("pause" if song.playing else "play") if action == "toggle" else action
+                enabled = getattr(song, action)
+                panel.control(canvas, (WIDTH - PAD - 120 + index * 40, 62, 36, 36),
+                              action, glyph, partial(panel.media.action, action) if enabled else None, 0)
+            if song.duration > 0:
+                start = PAD + 48
+                width = WIDTH - 2 * start
+                def stamp(seconds):
+                    minutes, seconds = divmod(int(seconds), 60)
+                    return f"{minutes}:{seconds:02d}"
+                canvas.text(PAD, 116, 42, 20, stamp(song.elapsed()), 12, text, 500, True)
+                canvas.text(WIDTH - PAD - 42, 116, 42, 20, stamp(song.duration), 12, text, 500, True)
+                canvas.plate(start, 125, width, 4, *self._plate_args((*ink[:3], .24), 2))
+                played = width * song.elapsed() / song.duration
+                if played >= 1:
+                    canvas.plate(start, 125, played, 4, *self._plate_args(accent, 2))
+
         for index, (key, label, glyph) in enumerate(TOGGLES):
             left = PAD + index * CELL
             self._paint_toggle(host, canvas, left, key, label, glyph, ink, accent, text)
         for name, label, glyph, center in SLIDERS:
-            self._paint_slider(canvas, name, label, glyph, center, ink, accent, text)
+            self._paint_slider(canvas, name, label, glyph, center + offset, ink, accent, text)
 
         links = self.links()
         for index, (label, panel_id) in enumerate(links):
             width = (WIDTH - 2 * PAD) / len(links)
-            host.desktop.button(canvas, PAD + index * width, HEIGHT - 4, width, 30, label,
+            host.desktop.button(canvas, PAD + index * width, HEIGHT + offset - 4, width, 30, label,
                                 partial(host.show, panel_id), host.surface, key=panel_id)
 
     def _paint_toggle(self, host, canvas, left, key, label, glyph, ink, accent, text):
@@ -247,16 +281,22 @@ class TogglesPanel(Panel):
         hover = motion.hover(motion_key)
         size = TILE * (1 + (MOTION["press_scale"] - 1) * motion.press(motion_key))
         x = left + (CELL - size) / 2
-        y = TILE_Y + (TILE - size) / 2 + MOTION["hover_lift"] * hover
+        offset = self._offset()
+        y = TILE_Y + offset + (TILE - size) / 2 + MOTION["hover_lift"] * hover
         active = state is not None and state.enabled is True
         fill = theme.color("control_fill_hover" if hover else "control_fill")
         if host.desktop.contrast:
             fill = (*ink[:3], fill[3])
+        glyph_ink = ink
+        if active and not host.desktop.contrast:
+            fill = (*accent[:3], 1.0)
+            brightness = sum(c * w for c, w in zip(accent, (.299, .587, .114)))
+            glyph_ink = (13, 23, 38, 1.0) if brightness >= 145 else (255, 255, 255, 1.0)
         canvas.plate(x, y, size, size, *self._plate_args(fill, size / 2))
-        if active:
+        if active and host.desktop.contrast:
             canvas.box(x + 1, y + 1, size - 2, size - 2, None, (size - 2) / 2, token_color(accent)[0])
-        canvas.icon(glyph, x + (size - 20) / 2, y + (size - 20) / 2, 20, ink)
-        canvas.text(left - 8, 100, CELL + 16, 20, label, 13, text, 600, True)
+        canvas.icon(glyph, x + (size - 20) / 2, y + (size - 20) / 2, 20, glyph_ink)
+        canvas.text(left - 8, 100 + offset, CELL + 16, 20, label, 12, text, 600, True)
         if key in self.pending:
             status = "Updating…"
         elif state is None:
@@ -265,8 +305,8 @@ class TogglesPanel(Panel):
             status = "Opens Settings"
         else:
             status = "Mixed" if state.enabled is None else "On" if active else "Off"
-        canvas.text(left, 120, CELL, 18, status, 11, text, 400, True)
-        canvas.hit(left, TILE_Y, CELL, 86, partial(self._activate, key), key=motion_key)
+        canvas.text(left, 120 + offset, CELL, 18, status, 11, text, 400, True)
+        canvas.hit(left, TILE_Y + offset, CELL, 86, partial(self._activate, key), key=motion_key)
 
     @staticmethod
     def _plate_args(rgba, radius):

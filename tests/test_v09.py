@@ -70,6 +70,7 @@ class TaskbarTests(unittest.TestCase):
                 writer.n = Mock(Monitor=native.Monitor)
                 desired = (*screen[:3], screen[3] - 80)
                 current = screen
+                explorer_override = False
                 def monitor_info(_handle, pointer):
                     info = C.cast(pointer, C.POINTER(native.Monitor)).contents
                     info.monitor = W.RECT(*screen)
@@ -84,8 +85,8 @@ class TaskbarTests(unittest.TestCase):
                         rect.left, rect.top, rect.right, rect.bottom = current
                         self.assertEqual(flags, 0)
                     else:
-                        self.assertEqual((action, flags), (0x2F, 2))
-                        current = taskbar.rect_tuple(rect)
+                        self.assertEqual(action, 0x2F)
+                        current = screen if explorer_override and flags == 2 else taskbar.rect_tuple(rect)
                     return True
                 writer.n.get_monitor.side_effect = monitor_info
                 writer.n.user.SystemParametersInfoW.side_effect = spi
@@ -93,7 +94,14 @@ class TaskbarTests(unittest.TestCase):
                     writer.set_work_area(area)
                 writes = [call for call in writer.n.user.SystemParametersInfoW.call_args_list
                           if call.args[0] == 0x2F]
-                self.assertEqual(len(writes), 1)
+                self.assertEqual([c.args[3] for c in writes], [2])
+                self.assertEqual(current, desired)
+                explorer_override, current = True, screen
+                writer.n.user.SystemParametersInfoW.reset_mock()
+                writer.set_work_area(desired)
+                writes = [c for c in writer.n.user.SystemParametersInfoW.call_args_list
+                          if c.args[0] == 0x2F]
+                self.assertEqual([c.args[3] for c in writes], [2, 0])
                 self.assertEqual(current, desired)
 
     def test_monitor_work_areas_follow_dock_then_restore_after_parent_exit(self):
@@ -102,6 +110,7 @@ class TaskbarTests(unittest.TestCase):
         areas = {"A": (primary, (8, 0, 1912, 1000)), "B": (second, (-1590, -300, 0, 550))}
         original = areas.copy()
         shell = ShellFixture()
+        shell.flags = 3
         shell.monitor_areas = lambda: areas.copy()
         shell.requested_area = Mock(return_value=None)
         def set_area(area):
@@ -112,6 +121,14 @@ class TaskbarTests(unittest.TestCase):
             path = Path(folder) / "journal.json"
             lease = Lease(shell, path)
             snapshot = lease.enter(ONLY, (310, 42))
+            self.assertEqual(shell.flags, 2)
+            # Explorer restarted and restored edge activation while a dock owns the work area.
+            shell.displays["primary"] = True
+            shell.flags = 3
+            lease.explorer_pid = 1234
+            lease.update(snapshot)
+            self.assertEqual(shell.flags, 2)
+            self.assertFalse(any(shell.displays.values()))
             for desired in ((0, 0, 1920, 999), (-1600, -300, 0, 515), second):
                 shell.requested_area.return_value = desired
                 lease.update(snapshot)
@@ -119,6 +136,7 @@ class TaskbarTests(unittest.TestCase):
                     self.assertEqual(work, desired if screen[0] == desired[0] else screen)
             Lease(shell, path).restore()
             self.assertEqual(areas, original)
+            self.assertEqual(shell.flags, 3)
 
     def test_watchdog_recovers_dock_reservation_and_explorer_state(self):
         with TemporaryDirectory() as folder:

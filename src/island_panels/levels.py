@@ -5,6 +5,7 @@ from math import ceil
 from time import monotonic
 
 from island_host import Panel
+import native_flyout
 import system_levels
 import theme
 from v08_dock import FRAME_MS, content_ink, ease, token_color
@@ -41,6 +42,7 @@ class LevelsPanel(Panel):
         self._volume_predictions = []
         self._prediction_timer = None
         self._input_timer = None
+        self._flyout_timer = None
         self._brightness = None
         self._last_activity = None
         self._start = 0.0
@@ -52,14 +54,15 @@ class LevelsPanel(Panel):
             self.level_changed, on_volume_key=self.volume_pressed,
             on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
             pending_volume_keys=pending_keys, volume_enabled=lambda: (
-                host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+                host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("island_levels", True)))
 
     @property
     def hide_after_ms(self):
+        timeout = self.host.desktop.cfg.get("level_timeout_ms", self.inactivity_ms)
         if self._last_activity is None:
-            return self.inactivity_ms
+            return timeout
         elapsed_ms = (monotonic() - self._last_activity) * 1000
-        return max(0, ceil(self.inactivity_ms - elapsed_ms))
+        return max(0, ceil(timeout - elapsed_ms))
 
     def size(self, scale):
         return 288, 2 * PAD + ICON
@@ -131,7 +134,8 @@ class LevelsPanel(Panel):
         if self._unsubscribe is None:
             return
         if kind == "volume":
-            self.volume_pressed(None, started)
+            if self.host.desktop.cfg.get("volume_key_popup", True):
+                self.volume_pressed(None, started)
         else:
             self._brightness = level
             if not self.host.desktop.cfg.get("brightness_slider_popup", False):
@@ -165,11 +169,31 @@ class LevelsPanel(Panel):
                 self._last_activity = None
                 self._update_level(kind, level, muted, activity=True)
         elif level != self._brightness:
-            # WMI reports the new level after Windows has already shown its flyout.
-            # Only a committed GlassDesk slider gesture may open our brightness panel.
+            # Local slider commits set _brightness before the WMI echo arrives.
+            # A distinct reading is hardware or an external display control.
             self._brightness = level
-            if self.host.current() == self.id and self.kind == kind:
+            if self.host.desktop.cfg.get("brightness_key_popup", True):
+                self._record_activity(monotonic())
+                self._update_level(kind, level, muted, activity=True)
+                if (self.host.current() == self.id and getattr(self.host.surface, "hwnd", None)
+                        and self.host.surface.visible and not getattr(self.host.desktop, "safe", False)):
+                    self._dismiss_native()
+            elif self.host.current() == self.id and self.kind == kind:
                 self._update_level(kind, level, muted, activity=False)
+
+    def _dismiss_native(self, retry=True):
+        # WMI may arrive just before or after Explorer shows its own indicator.
+        if self._flyout_timer is not None:
+            if retry:
+                self.host.root.after_cancel(self._flyout_timer)
+            self._flyout_timer = None
+        if self.kind != "brightness" or not self.host.surface.visible:
+            return
+        try:
+            if not native_flyout.dismiss_level_bar() and retry:
+                self._flyout_timer = self.host.root.after(90, self._dismiss_native, False)
+        except (OSError, AttributeError):
+            pass
 
     def _update_level(self, kind, level, muted, *, activity):
         host = self.host
@@ -220,6 +244,9 @@ class LevelsPanel(Panel):
 
     def on_hide(self, host):
         self._clear_prediction()
+        if self._flyout_timer is not None:
+            host.root.after_cancel(self._flyout_timer)
+            self._flyout_timer = None
         if self._input_timer is not None:
             host.root.after_cancel(self._input_timer)
             self._input_timer = None
@@ -249,7 +276,12 @@ class LevelsPanel(Panel):
         canvas.icon(self._glyph(), PAD, center - ICON / 2, ICON, ink)
 
         x = PAD + ICON + GAP
-        width = canvas.width - x - PAD
+        right = canvas.width - PAD
+        if self.level is not None and right - x >= 140 and host.desktop.cfg.get("show_level_percent", True):
+            label = f"{round(self.level * 100)}%"
+            canvas.text(right - 42, center - 11, 42, 22, label, 14, token_color(ink)[0], 600, True)
+            right -= 42 + GAP
+        width = right - x
         if width <= 0:
             return
         y = center - BAR_HEIGHT / 2

@@ -33,6 +33,8 @@ class SettingsStore:
         def apply(current):
             if key not in current or key == "version":
                 raise ValueError(f"Unknown settings key: {key}")
+            if key == "weather_city" and (not isinstance(value, str) or value.strip() != current[key]):
+                current["weather_city_id"] = ""
             current[key] = value
             if key == "opacity":
                 current["role_tint"] = False

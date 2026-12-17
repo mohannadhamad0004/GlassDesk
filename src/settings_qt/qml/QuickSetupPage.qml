@@ -10,6 +10,18 @@ PageLayout {
     contentInset: Theme.padding + 2 * Theme.unit
     signal advancedRequested()
 
+    headerAction: SettingsButton {
+        objectName: "advancedSettings"
+        text: "Advanced settings"
+        glyph: "\ue713"
+        onClicked: page.advancedRequested()
+    }
+
+    DesktopSample {
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.max(116, Math.min(194, page.height * 0.26))
+    }
+
     component SectionLabel: Text {
         color: Theme.ink
         font.family: Theme.fontFamily
@@ -21,7 +33,7 @@ PageLayout {
 
     GridLayout {
         Layout.fillWidth: true
-        columns: width >= 732 ? 5 : 3
+        columns: width >= 650 ? 5 : 3
         uniformCellWidths: true
         uniformCellHeights: true
         columnSpacing: Theme.gap
@@ -49,7 +61,7 @@ PageLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumWidth: 0
-                padding: Theme.padding
+                padding: 10
                 hoverEnabled: true
                 Accessible.name: text
                 Accessible.description: description
@@ -68,16 +80,18 @@ PageLayout {
                 }
                 background: ControlFrame {
                     highlighted: card.visualFocus || card.selected
-                    color: card.hovered || card.selected ? Theme.hover : Theme.panel
+                    color: card.selected ? Qt.alpha(Theme.accent, 0.12) : card.hovered ? Theme.hover : Theme.panel
+                    border.color: card.visualFocus ? Theme.focus : card.selected ? Theme.accent : Theme.border
                 }
                 contentItem: ColumnLayout {
-                    spacing: Theme.unit * 2
+                    spacing: Theme.unit + 2
                     GlassPreview {
                         id: preview
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Theme.controlHeight * 3
+                        Layout.preferredHeight: 88
                         recipe: ({
                             glass: design.glass,
+                            landscape: card.modelData.key,
                             base: card.darkSample ? Theme.accentInk : "#f3f6fa",
                             accent: card.look.match_wallpaper ? "#82bfad" : Theme.accent,
                             violet: card.look.match_wallpaper ? "#eab782" : design.color.chart.gpu,
@@ -92,27 +106,26 @@ PageLayout {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: -Theme.unit * 2
                             text: "09:41"
                             color: card.sampleInk
                             font.family: Theme.fontFamily
-                            font.pixelSize: design.type.clock.size * 0.7
+                            font.pixelSize: design.type.clock.size * 0.5
                             font.weight: design.type.clock.weight
                         }
-                        Row {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: Theme.padding + Theme.unit
-                            spacing: Theme.unit
-                            Repeater {
-                                model: 3
-                                Rectangle {
-                                    required property int index
-                                    width: Theme.iconSize
-                                    height: width
-                                    radius: card.look.radius / 7
-                                    color: Qt.alpha(card.sampleInk, index === 1 ? 0.55 : 0.26)
-                                }
+                        Rectangle {
+                            visible: card.selected
+                            width: 21
+                            height: width
+                            radius: width / 2
+                            color: Theme.accent
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 3
+                            FluentIcon {
+                                anchors.centerIn: parent
+                                text: "\ue73e"
+                                font.pixelSize: 12
+                                color: Theme.accentInk
                             }
                         }
                     }
@@ -121,7 +134,7 @@ PageLayout {
                         text: card.text
                         color: card.enabled ? Theme.ink : Theme.muted
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.titleSize
+                        font.pixelSize: 14
                         font.weight: Theme.titleWeight
                         wrapMode: Text.WordWrap
                     }
@@ -142,6 +155,7 @@ PageLayout {
     SettingsGroup {
         title: "Fine-tune your look"
         Layout.topMargin: Theme.gap
+        Layout.bottomMargin: Theme.padding
 
         Repeater {
             model: preferences.quickSliders
@@ -163,6 +177,7 @@ PageLayout {
                 }
                 SettingsSlider {
                     id: slider
+                    Layout.preferredWidth: Math.min(250, page.width * 0.32)
                     objectName: "quick_" + row.modelData.key
                     Accessible.name: row.label
                     Accessible.description: row.description
@@ -180,30 +195,6 @@ PageLayout {
                     }
                 }
             }
-        }
-    }
-
-    Button {
-        id: advanced
-        objectName: "advancedSettings"
-        text: "Advanced settings"
-        Layout.alignment: Qt.AlignHCenter
-        Layout.bottomMargin: Theme.padding
-        padding: Theme.unit * 2
-        hoverEnabled: true
-        Accessible.role: Accessible.Link
-        onClicked: page.advancedRequested()
-        background: ControlFrame {
-            color: advanced.hovered ? Theme.hover : "transparent"
-            border.width: advanced.visualFocus ? Theme.line * 2 : 0
-            highlighted: advanced.visualFocus
-        }
-        contentItem: Text {
-            text: advanced.text
-            color: Theme.ink
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.bodySize
-            font.underline: true
         }
     }
 }

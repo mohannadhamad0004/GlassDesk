@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 from island_host import Panel
+from settings_qt.location import city_center
 from v08_dock import content_ink, token_color
 from v08_shell import Worker
 
@@ -15,10 +16,17 @@ def temperature(city):
         with urlopen(f"https://{host}/{path}?" + urlencode(params), timeout=4) as response:
             return json.loads(response.read(65536))
 
-    places = fetch("geocoding-api.open-meteo.com", "v1/search", name=city, count=1)
-    if not places.get("results"):
-        return "City not found"
-    place = places["results"][0]
+    if isinstance(city, tuple):
+        name, code = city
+        center = city_center(code)
+        if not center:
+            return "Detect city again"
+        place = dict(name=name, latitude=center[2], longitude=center[3])
+    else:
+        places = fetch("geocoding-api.open-meteo.com", "v1/search", name=city, count=1)
+        if not places.get("results"):
+            return "City not found"
+        place = places["results"][0]
     weather = fetch("api.open-meteo.com", "v1/forecast", latitude=place["latitude"],
                     longitude=place["longitude"], current="temperature_2m", temperature_unit="celsius")
     return f'{place["name"]}  {weather["current"]["temperature_2m"]:.0f} °C'
@@ -41,6 +49,9 @@ class WeatherPanel(Panel):
 
     def refresh(self):
         city = self.host.desktop.cfg.get("weather_city", "")
+        code = self.host.desktop.cfg.get("weather_city_id")
+        if city and code:
+            city = (city, code)
         if city == self.city and monotonic() < self.due:
             return
         self.city = city

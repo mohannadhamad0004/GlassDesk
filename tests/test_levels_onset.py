@@ -89,6 +89,47 @@ class LevelsOnsetTests(unittest.TestCase):
         callback, args = self.host._actions.get(timeout=2)
         callback(*args)
 
+    def test_hidden_desktop_accepts_keys_and_restores_hidden_state(self):
+        from desktop_core import Desktop
+        from v09_settings import normalize
+        desktop = Desktop.__new__(Desktop)
+        desktop.cfg = normalize({"on_demand": True, "notch": False, "dock": False,
+                                 "island_trigger": "Alerts only", "topmost": False})
+        desktop.summoned = False
+        desktop.island_controller, desktop.island = self.host, self.host.surface
+        desktop.area, desktop.scale = (0, 0, 1920, 1080), 1.25
+        desktop.dock = Mock(visible=False)
+        self.host.desktop = desktop
+        self.host.fullscreen = True
+        self.host.edge_reveal = SimpleNamespace(visible=False)
+        surface = self.host.surface
+        surface.visible, surface.prepared = False, True
+        surface.place = Mock(side_effect=lambda *_: setattr(surface, "visible", True))
+        surface.hide = Mock(side_effect=lambda: setattr(surface, "visible", False))
+        self.allow_snapshot.set()
+        self.assertTrue(self.primed.wait(2))
+        self.key()
+        self.root.drain()
+        self.assertTrue(surface.visible)
+        self.assertFalse(surface.prepared)
+        self.assertTrue(surface.place.call_args.args[-1])
+        self.assertEqual(surface.place.call_args.args[2:4], self.panel.size(1))
+        self.root.advance(1000)
+        self.panel.level_changed("brightness", .39, None)
+        self.assertEqual((self.panel.kind, self.panel.level), ("brightness", .39))
+        self.root.advance(1300)
+        self.panel.level_changed("brightness", .49, None)
+        self.root.advance(1499)
+        self.assertTrue(surface.visible)
+        self.root.advance(1)
+        self.assertFalse(surface.visible)
+        self.assertFalse(desktop.summoned)
+        desktop.dock.place.assert_not_called()
+        desktop.cfg["island_levels"] = False
+        self.assertFalse(self.keys.enabled())
+        self.panel.level_changed("brightness", .59, None)
+        self.assertEqual(self.host.current(), "media")
+
     def test_key_starts_morph_while_initial_read_is_blocked(self):
         self.media.size.return_value = (360, 80)
         self.host.request_redraw()
@@ -343,6 +384,7 @@ class LevelsOnsetTests(unittest.TestCase):
         self.root.advance(1330)
         self.assertEqual(self.host.current(), "media")
 
+        self.host.desktop.cfg["brightness_key_popup"] = False
         system_levels._listener.emit("brightness", .70, None)
         self.root.drain()
         self.assertEqual(self.host.current(), "media")

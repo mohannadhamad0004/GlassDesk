@@ -52,6 +52,21 @@ class IslandTests(unittest.TestCase):
         self.island.paint(self.surface, canvas)
         self.surface.hits = canvas.hits
 
+    def test_compact_looks_preserve_controls_and_expanded_layout(self):
+        for look, (width, height) in self.module.COMPACT_SIZES.items():
+            self.desktop.cfg["island_look"] = look
+            self.assertEqual(self.island.media_panel.size(1), (width, height))
+            for scale in (1, 1.5, 2):
+                frame = self.native.ContentCanvas(None, scale, round(width * scale), round(height * scale))
+                self.addCleanup(frame.close)
+                self.paint(frame)
+                self.assertEqual([hit[-1] for hit in frame.hits], ["expand", "hide", None])
+                self.assertTrue(all(0 <= x < r <= width and 0 <= y < b <= height
+                                    for x, y, r, b, *_ in frame.hits))
+            self.island.expanded = True
+            self.assertEqual(self.island.media_panel.size(1), self.module.EXPANDED)
+            self.island.expanded = False
+
     def test_compact_foreground_is_inset_from_the_card_at_three_scales(self):
         m = self.module
         playback = self.media.playback

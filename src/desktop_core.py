@@ -173,6 +173,9 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
     def wallpaper_changed(self):
         if self.running:
             native.invalidate_wallpaper()
+            for pane in (getattr(self,"dock",None),getattr(self,"island",None)):
+                if getattr(pane,"optical_layer",None):
+                    pane.optics_generation = getattr(pane, "optics_generation", 0) + 1
             self.layout()
 
     def defer(self, action, *args):
@@ -264,6 +267,13 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
             callback(*args)
 
     def update_clock(self):
+        try:
+            self.refresh_optics()
+            if not getattr(self,'safe',False):
+                from studio_bridge import tick
+                tick(self)
+        except (OSError, ValueError, TypeError, OverflowError, AttributeError):
+            logging.getLogger(__name__).warning("Studio update unavailable", exc_info=True)
         minute = datetime.now().replace(second=0, microsecond=0)
         if not self.summoned:
             for name in ("Clock", "Calendar", "Date"):

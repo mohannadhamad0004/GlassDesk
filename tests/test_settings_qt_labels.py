@@ -139,7 +139,7 @@ class SettingsLabelsTests(unittest.TestCase):
         try:
             page_groups = (
                 ("appearancePage", ()),
-                ("dockPage", ("dock", "island")),
+                ("dockPage", ("surfaceLooks", "dock", "island")),
                 ("widgetPage", ()),
                 ("clockPage", ("clock",)),
                 ("startupPage", ("shortcuts", "display")),

@@ -164,7 +164,9 @@ def _shell_strings(paths, format_id, property_id):
     class Variant(C.Structure):
         _fields_ = [("kind", W.USHORT), ("reserved", W.USHORT * 3), ("value", C.c_void_p * 2)]
 
-    ole = C.windll.ole32
+    # Each worker defines its own Variant type. Avoid changing the shared
+    # PropVariantClear signature under another worker or the audio panel.
+    ole = C.WinDLL('ole32')
     init = native.bind(ole, "CoInitializeEx", C.c_long, C.c_void_p, W.DWORD)
     uninit = native.bind(ole, "CoUninitialize", None)
     clear = native.bind(ole, "PropVariantClear", C.c_long, C.POINTER(Variant))

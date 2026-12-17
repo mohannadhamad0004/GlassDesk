@@ -222,6 +222,11 @@ def _paint_icon(canvas, member, x, y, size, ink, handle=None):
         canvas.icon(glyph, x, y, size, ink)
 
 
+def stack_cell(size, scale):
+    """Physical pixel width of one icon in a two-column stack."""
+    return max(1, round(size * (1 - .08) / 2 * scale))
+
+
 def paint_stack(canvas, item, bounds, state):
     from v08_dock import ICON
     import theme
@@ -236,7 +241,7 @@ def paint_stack(canvas, item, bounds, state):
         _paint_icon(canvas, None, left_px / canvas.scale, top_px / canvas.scale, size, ink)
         return
 
-    cell_px = canvas.px(size * (1 - .08) / 2)
+    cell_px = stack_cell(size, canvas.scale)
     # Put any rounding remainder in the gap so both cells reach the box edges.
     stride_px = canvas.px(size) - cell_px
     cell = cell_px / canvas.scale

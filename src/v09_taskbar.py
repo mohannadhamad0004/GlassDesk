@@ -111,7 +111,7 @@ class Lease:
                                  in self.shell.monitor_areas().items()}
         self.write(snapshot)
         # Explorer reveals auto-hidden trays on edge hover, even after SW_HIDE.
-        target_state = (state & ~1) if mode == ONLY and not dock else (state | 1)
+        target_state = (state & ~1) if mode == ONLY else (state | 1)
         if target_state != state:
             self.shell.set_state(target_state)
         self.update(snapshot)
@@ -140,7 +140,7 @@ class Lease:
         if bars[0].pid != self.explorer_pid or any(bar.visible for bar in bars):
             # A fresh Explorer may load its saved auto-hide preference.
             state = self.shell.state()
-            target = state | 1 if snapshot.get("dock") else state & ~1
+            target = state & ~1
             if state != target:
                 self.shell.set_state(target)
             self.explorer_pid = bars[0].pid
@@ -276,6 +276,19 @@ class WindowsTaskbar:
         rect = W.RECT(*area)
         if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(rect), 2):
             raise C.WinError()
+        # Explorer may synchronously reapply its hidden tray height in response
+        # to the broadcast. Correct it once, without another settings broadcast.
+        if not self.n.get_monitor(monitor, C.byref(info)) or not Lease.contains(rect_tuple(info.monitor), area):
+            return
+        actual = info.work
+        if info.flags & 1:
+            actual = W.RECT()
+            if not self.n.user.SystemParametersInfoW(0x0030, 0, C.byref(actual), 0):
+                return
+        if rect_tuple(actual) != area:
+            quiet = W.RECT(*area)
+            if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(quiet), 0):
+                raise C.WinError()
 
     def owner(self, hwnd):
         pid = self.n.D()

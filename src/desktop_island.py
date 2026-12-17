@@ -1,5 +1,8 @@
 """Desktop island methods."""
 
+from desktop_common import edge_position
+
+
 class IslandMixin:
     def _island_geometry(self, dock_visible):
         host = self.island_controller
@@ -20,6 +23,13 @@ class IslandMixin:
         # An expand/collapse can finish after its HWND has started closing.
         self.prepared_layout = None
         w, h, edge, inset = self._island_geometry(self.dock.visible)
+        # A level change is a short-lived system indicator. It owns only this
+        # surface, even in on-demand mode or when normal island UI is disabled.
+        if getattr(self.island_controller, "level_popup", False):
+            scale = self.scale * self.cfg.get("island_size", 100) / 100
+            x, y = edge_position(self.area, scale, w, h, edge, self.cfg["island_align"], inset)
+            self.island.place(x, y, w, h, scale, True)
+            return
         reveal = getattr(self.island_controller, "edge_reveal", None)
         visible = self.cfg["notch"] and not self.island_controller.fullscreen and (not reveal or reveal.visible)
         self.place(self.island, visible,

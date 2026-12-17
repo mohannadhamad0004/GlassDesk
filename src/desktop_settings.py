@@ -60,6 +60,8 @@ class SettingsMixin:
             self.refresh_display()
         if changed.intersection(("monitor", "suppress_fullscreen")):
             self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
+        if "island_look" in changed:
+            self.island_controller.request_redraw()
         self.layout()
         self.write_settings_runtime()
 
@@ -88,7 +90,17 @@ class SettingsMixin:
             surface.prepared = False
             radius, opacity = settings.surface_style(surface.role, self.cfg)
             surface.ink = self.colors["text"]
-            surface.style(style[1], opacity, getattr(surface, "fixed_radius", radius),
+            tint = style[1]
+            if surface is getattr(self, "dock", None):
+                surface.studio = self.cfg.get("dock_look") == "Studio"
+                if surface.studio:
+                    opacity = min(65, 100 - self.cfg.get("dock_transparency", 46))
+                    if not self.cfg.get("tint"):
+                        # Keep a hint of the wallpaper without a heavy blue cast.
+                        neutral = (230, 236, 245) if self.light else (21, 32, 46)
+                        rgb = bytes.fromhex(tint[1:])
+                        tint = "#" + bytes(round((3 * a + b) / 4) for a, b in zip(neutral, rgb)).hex()
+            surface.style(tint, opacity, getattr(surface, "fixed_radius", radius),
                           self.colors["solid"], self.fallback_reason,
                           self.colors["rim"] if self.contrast else None)
             if preset and surface.visible and surface.appearance == previous:
@@ -98,6 +110,32 @@ class SettingsMixin:
             surface.animation_speed = min(200, speed + 40) if startup and speed else speed
             if startup and not self.cfg["startup_animation"]:
                 surface.animation_speed = 0
+
+        self.refresh_optics(force=True)
+
+    def refresh_optics(self, force=False):
+        if not hasattr(self, "island_controller"):
+            return
+        import liquid_layer
+        enabled = any(self.cfg.get(k, "Original") != "Original" for k in ("dock_glass", "island_glass"))
+        if not enabled and not getattr(self, "_optical_quality", None):
+            return
+        fullscreen = self.island_controller.fullscreen
+        policy = self.cfg.get("graphics_policy", "Adaptive")
+        level = liquid_layer.quality(policy, False, *liquid_layer.power()) if enabled else 0
+        # A manually visible dock should keep its glass even over a full-screen
+        # window. Pause pointer animation and leave automatic suppression intact.
+        visible = (self.summoned and self.cfg.get("dock") and not self.cfg.get("dock_autohide")
+                   and self.cfg.get("dock_glass") in ("Liquid", "Silk"))
+        dock = level
+        if fullscreen:
+            dock = min(level, 1) if visible else 0
+        island = level if not fullscreen and self.cfg.get("island_style") != "notch" else 0
+        quality = (dock, island) if enabled else None
+        if force or quality != getattr(self, "_optical_quality", None):
+            self._optical_quality = quality
+            liquid_layer.configure(self.dock, self.cfg, dock)
+            liquid_layer.configure(self.island, self.cfg, island)
 
     def settings_receiver(self):
         register = native.bind(native.user, "RegisterWindowMessageW", native.U, native.W.LPCWSTR)

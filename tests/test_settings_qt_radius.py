@@ -75,6 +75,14 @@ def check_grabs(scale):
         card = next(item for item in items(window.contentItem())
                     if item.property("title") == "Dock dimensions")
         frame = next(item for item in card.childItems() if item.property("radius") is not None)
+        # The live preview and personalization controls can put the card below
+        # the fold in this deliberately short window. Scroll it into view.
+        scroll = card.parentItem()
+        while scroll is not None and scroll.property("contentY") is None:
+            scroll = scroll.parentItem()
+        check.assertIsNotNone(scroll)
+        offset = card.mapToItem(scroll, QPointF()).y() - 8
+        check.assertTrue(scroll.setProperty("contentY", max(0, offset)))
         # Use a solid fill so the antialiased edge has one color transition.
         check.assertTrue(QQmlProperty.write(frame, "color", "white"))
         check.assertTrue(QQmlProperty.write(frame, "border.width", 0))

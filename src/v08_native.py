@@ -856,8 +856,8 @@ def _current_wallpaper():
     return None
 
 
-@lru_cache(maxsize=1)
-def _wallpaper_source(screen=None):
+@lru_cache(maxsize=4)
+def _wallpaper_source(screen=None, limit=192):
     def desktop_value(name, default, subkey=r"Control Panel\Desktop"):
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as key:
@@ -881,7 +881,7 @@ def _wallpaper_source(screen=None):
     for path in (Path(monitor_path) if monitor_path else None, *candidates, Path(original) if original else None):
         if path is not None:
             try:
-                sample = _wallpaper_bitmap(path, path.stat().st_mtime_ns)
+                sample = _wallpaper_bitmap(path, path.stat().st_mtime_ns, limit)
             except OSError:
                 continue
             if sample is not None:
@@ -890,7 +890,7 @@ def _wallpaper_source(screen=None):
 
 
 @lru_cache(maxsize=2)
-def _wallpaper_bitmap(path, mtime):
+def _wallpaper_bitmap(path, mtime, limit=192):
     """Decode and downsample each wallpaper file once per modification."""
     if not gdiplus_ready():
         return None
@@ -902,7 +902,7 @@ def _wallpaper_bitmap(path, mtime):
         for axis, value in (("Width", w), ("Height", h)):
             if bind(gdiplus, f"GdipGetImage{axis}", I, P, C.POINTER(U))(image, C.byref(value)) or not value.value:
                 return None
-        factor = min(1, 192 / max(w.value, h.value))
+        factor = min(1, limit / max(w.value, h.value))
         width, height = max(1, round(w.value * factor)), max(1, round(h.value * factor))
         canvas = ContentCanvas(None, 1, width, height)
         try:
@@ -1422,6 +1422,8 @@ class Surface(_Window):
     _hide_ids = count(1)
     _hide_complete = 0x8052
     card_shape = None
+    optics = optical_layer = None
+    pointer_light = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1509,6 +1511,9 @@ class Surface(_Window):
         return gradient
 
     def use_layered(self, error):
+        if self.optical_layer:
+            from liquid_layer import remove
+            remove(self)
         if self.target:
             try:
                 self.target.root = None
@@ -1642,6 +1647,9 @@ class Surface(_Window):
         bounds = x - self.margin, y - self.margin, size[0] + 2 * self.margin, size[1] + 2 * self.margin, scale, topmost
         moved = self.bounds != bounds
         self.position = position
+        if self.optics:
+            from liquid_layer import sync
+            sync(self)
         if not self.visible:
             self.cancel_hide()
             # Queue the fade with the first shown frame, before the overlay commit.
@@ -1747,9 +1755,16 @@ class Surface(_Window):
             x = C.c_short(lp & 65535).value - self.margin
             y = C.c_short((lp >> 16) & 65535).value - self.margin
             lp = (x & 65535) | ((y & 65535) << 16)
+            if msg == 0x200 and self.optical_layer and self.pointer_light and self.visible:
+                from liquid_layer import sync
+                sync(self, (x, y))
             if msg == 0x200 and self.role == "widget":
                 self.set_hover(True)
         if msg == 0x2A3:
+            if self.optical_layer and self.pointer_light:
+                from liquid_layer import sync
+                self.optical_layer.last = None
+                sync(self)
             self.set_hover(False)
         if self.role == "widget" and msg in (0x201, 0x202, 0x215):
             self.set_press(msg == 0x201)
@@ -1904,6 +1919,9 @@ class Surface(_Window):
             super().hide()
 
     def close(self):
+        if self.optical_layer:
+            from liquid_layer import remove
+            remove(self)
         self.cancel_hide()
         if self._motion:
             self._motion.reset()

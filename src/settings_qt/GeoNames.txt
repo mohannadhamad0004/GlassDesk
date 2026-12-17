@@ -1,0 +1,5 @@
+City names and city centers from GeoNames (https://www.geonames.org/), CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Derived from https://download.geonames.org/export/dump/cities5000.zip
+Filtered out abandoned, historical and subdivision entries. Reduced to GeoNames ID,
+city name, country code, city-center coordinates and population, then gzip compressed.

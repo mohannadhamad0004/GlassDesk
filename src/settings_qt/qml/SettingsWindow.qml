@@ -218,8 +218,8 @@ ApplicationWindow {
             Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.leftMargin: window.quickSetup ? Theme.padding * 4 : 0
-                Layout.rightMargin: window.quickSetup ? Theme.padding * 4 : 0
+                Layout.leftMargin: window.quickSetup ? Math.min(40, (window.width - 720) / 4) : 0
+                Layout.rightMargin: window.quickSetup ? Math.min(40, (window.width - 720) / 4) : 0
                 color: Theme.panel
                 radius: Theme.radius
                 border.color: Theme.border

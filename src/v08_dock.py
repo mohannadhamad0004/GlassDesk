@@ -123,7 +123,7 @@ font_from_dc = (native.bind(native.gdiplus, "GdipCreateFontFromDC", native.I, na
 
 
 def paint_text(canvas, bounds, value, role, color, center=False, icon=False, size=None, family=None,
-               weight=None):
+               weight=None, compact=False):
     style = TYPE[role]
     size = style["size"] if size is None else size
     weight = style["weight"] if weight is None else weight
@@ -135,9 +135,15 @@ def paint_text(canvas, bounds, value, role, color, center=False, icon=False, siz
     old = native.select(canvas.dc, native.font(pixel_size, weight, family))
     font, brush, fmt = native.P(), native.P(), native.P()
     try:
-        if canvas.graphics and not (font_from_dc(canvas.dc, C.byref(font))
-                                    or native.gdip_create_brush(native.argb(ink, opacity), C.byref(brush))
-                                    or native.gdip_create_format(0, 0, C.byref(fmt))):
+        if canvas.graphics:
+            if compact:
+                # Avoid DrawString's extra side bearings on the two short clock lines.
+                native.bind(native.gdiplus, "GdipStringFormatGetGenericTypographic",
+                            native.I, C.POINTER(native.P))(C.byref(fmt))
+            if not fmt:
+                native.gdip_create_format(0, 0, C.byref(fmt))
+        if fmt and not (font_from_dc(canvas.dc, C.byref(font))
+                        or native.gdip_create_brush(native.argb(ink, opacity), C.byref(brush))):
             native.gdip_set_format_flags(fmt, 0x1000)  # NoWrap
             native.gdip_set_format_align(fmt, int(center))
             native.gdip_set_format_line_align(fmt, 1)
@@ -283,6 +289,13 @@ class DockSurface(native.Surface):
     class_name = "GlassDesk.v08.Dock"
     instance = None  # Register this window class even if another Surface already exists.
     backdrop_luma = None
+    studio = False
+
+    def gradient(self, tokens):
+        if self.studio and tokens in (theme.border("dark"), theme.border("light")):
+            # A narrow highlight on the outer rim, away from text and glyphs.
+            tokens = {**tokens, "top": (255, 255, 255, .33)}
+        return super().gradient(tokens)
 
     def update_tint(self, position):
         self.backdrop_luma = None
@@ -293,7 +306,13 @@ class DockSurface(native.Surface):
             self.backdrop_luma = native._wallpaper_luma(position)
             if self.backdrop_luma is None:
                 self.backdrop_luma = 0 if mode == "light" else 1
-        rgb, alpha = theme.glass_brush("dock", self.backdrop_luma, mode, tint=tint, base=opacity / 100)
+        if self.studio and self.backdrop_luma is not None:
+            # Allow a clear pane on dark backgrounds, keeping the usual ink
+            # contrast floor when a brighter desktop requires more tint.
+            rgb, alpha = theme._dock_glass(tuple(bytes.fromhex(tint[1:])), round(opacity / 100 * 255),
+                                           mode, (self.backdrop_luma,))
+        else:
+            rgb, alpha = theme.glass_brush("dock", self.backdrop_luma, mode, tint=tint, base=opacity / 100)
         color = (alpha, *rgb)
         if color != self.tint_color:
             try:
@@ -343,9 +362,12 @@ class Dock:
 
     def geometry(self, items):
         cross = max(self.icon_size + 2 * PADDING, self.metric("dock_thickness", THICKNESS))
+        # Studio's configured height includes its padding even when flush
+        # with the screen. The work-area reservation uses this same size.
+        flush = getattr(self.desktop, "dock_flush", False)
+        margin = DOCK_EDGE_MARGIN if flush and self.desktop.cfg.get("dock_look") != "Studio" else 0
         return geometry(items, self.vertical, cross,
-                        self.icon_size, self.metric("dock_spacing", GAP),
-                          edge_margin=DOCK_EDGE_MARGIN if getattr(self.desktop, "dock_flush", False) else 0,
+                        self.icon_size, self.metric("dock_spacing", GAP), edge_margin=margin,
                         clock_format=self.desktop.cfg.get("clock_format", "24"),
                         scale=getattr(self.desktop, "scale", 1))
 
@@ -366,11 +388,15 @@ class Dock:
             self.icon_keys.update((action, None) for action in APP_GLYPHS)
         prefetch = self.icon_keys.copy()
         visible_stacks = {target[1] for _, target, _ in items if target[0] == "stack"}
+        miniatures = set()
         if visible_stacks:
             for item in dock_items._cached_apps(self.desktop):
                 if item.kind == "stack" and item.action[1] in visible_stacks:
                     self.icon_keys.update(("custom", child.icon_path) for child in item.children)
-        context = scale, self.icon_size
+                    if self.desktop.cfg.get("dock_look") == "Studio":
+                        miniatures.update(("custom", child.icon_path) for child in item.children[:4])
+        replacements = self.desktop.cfg.get("studio_icons", {})
+        context = (scale, self.icon_size, tuple(sorted(replacements.items()))) if replacements else (scale, self.icon_size)
         for key in list(self.icons):
             if key[0] not in self.icon_keys or key[1] != context:
                 handle = self.icons.pop(key)
@@ -384,6 +410,13 @@ class Dock:
             if SIZE_AWARE_ICONS:
                 self.request_icon(target, round(self.icon_size * HOVER[0] * scale))
 
+        if miniatures:
+            # Use exactly the physical pixel size that paint_stack requests.
+            from dock_stacks import stack_cell
+            pixels = stack_cell(min(self.icon_size, ICON), scale)
+            for target in sorted(miniatures):
+                self.request_icon(target, pixels)
+
     def request_icon(self, target, pixels):
         if target not in self.icon_keys:
             return None
@@ -394,9 +427,11 @@ class Dock:
             self.icon_jobs.add(key)
             kind, path = target
 
+            replacement = self.desktop.cfg.get("studio_icons", {}).get(path if kind=="custom" else kind)
+
             def load():
                 source = path if kind == "custom" else shell.builtin_path(kind)
-                return source, get_icon(source, pixels)
+                return source, (get_icon(replacement, pixels) if replacement else None) or get_icon(source, pixels)
 
             def ready(result):
                 self.icon_jobs.discard(key)
@@ -499,6 +534,20 @@ class Dock:
                     if hit[0] <= x < hit[2] and hit[1] <= y < hit[3]), None)
         key = hit[6] if hit else None
         item = getattr(self, "painted_items", {}).get(key)
+        if self.desktop.cfg.get("stack_previews") and event in ("move", "leave", "down"):
+            selected = key if event=="move" and item and item.kind=="stack" and not self.drag else None
+            if selected != getattr(self, "_hover_stack", None):
+                self._hover_stack = selected
+                if selected:
+                    def peek():
+                        if (self._hover_stack != selected or not self.surface.visible or self.drag
+                                or not self.desktop.running or not self.desktop.cfg.get("stack_previews")):
+                            return
+                        windows = {w.hwnd:w for child in item.children
+                                   for w in self.desktop.app_windows(child.icon_path)}
+                        if windows:
+                            self.show_previews(list(windows.values()))
+                    self.root.after(480, peek)
         if event == "down":
             self.set_motion(key, key)
             if item and (item.kind in ("pin", "stack") or dock_items._kind(item)):
@@ -621,6 +670,10 @@ class Dock:
                       else (hover_level, hover_level, hover_level, theme.DOCK_HOVER_ALPHA))
         hover_ink, hover_alpha = token_color(hover_fill)
         accent, accent_alpha = token_color(primary if d.contrast else theme.color("accent"))
+        look = d.cfg.get("dock_look", "Classic")
+        mark = d.cfg.get("running_mark", "Auto")
+        if mark == "Auto":
+            mark = "Line" if look == "Studio" else "Dot"
         line_width = BORDER_WIDTH
         if divider is not None:
             extent = (canvas.width if self.vertical else canvas.height) / 2
@@ -643,8 +696,13 @@ class Dock:
             hovered = key == self.hovered
             dragging = bool(self.dragging and self.drag and self.drag[0].id == item.id)
             if hovered or dragging:
-                canvas.plate(center_x - w * scale / 2, center_y - h * scale / 2,
-                             w * scale, h * scale, hover_ink, CONTROL_RADIUS, hover_alpha)
+                # Keep tall hit targets, but draw just one snug hover highlight.
+                hw, hh = w, h
+                if look == "Studio":
+                    side = min(w, h) + min(4, self.metric("dock_spacing", GAP) / 2)
+                    hw, hh = (w, min(h, side)) if action == "setup" else (side, side)
+                canvas.plate(center_x - hw * scale / 2, center_y - hh * scale / 2,
+                             hw * scale, hh * scale, hover_ink, CONTROL_RADIUS, hover_alpha)
             handlers = dock_items._kind(item)
             if handlers and handlers.paint:
                 handlers.paint(canvas, item, bounds, {
@@ -656,14 +714,24 @@ class Dock:
                 hour = clock_model.time_text(current, d.cfg["clock_format"], False)
                 caption = TYPE["caption"]["size"]
                 body = TYPE["body"]["size"]
+                clock_options = {}
+                if look == "Studio":
+                    # Render at final device scale with a semibold 14/12 DIP pair.
+                    body, caption = body + 1, caption + 1
+                    clock_options["compact"] = True
+                if d.cfg.get("studio_font"):
+                    clock_options["family"] = d.cfg["studio_font"]
                 line, subline = body + GRID, caption + GRID
                 top = center_y - (line + subline) / 2
                 ink = (*primary[:3], 1.0)
                 paint_text(canvas, (x, top, w, line), hour, "body", ink,
-                           center=True, size=body, weight=DOCK_CLOCK_WEIGHT)
+                           center=True, size=body, weight=DOCK_CLOCK_WEIGHT, **clock_options)
                 paint_text(canvas, (x, top + line, w, subline), current.strftime("%d %b").upper(),
-                           "caption", ink, center=True, size=caption, weight=DOCK_CLOCK_WEIGHT)
+                           "caption", ink, center=True, size=caption, weight=DOCK_CLOCK_WEIGHT, **clock_options)
             else:
+                # Leave Focus free of tile plates, with a little more air between apps.
+                if look == "Focus" and action != "search":
+                    scale *= .90
                 size = self.icon_size * scale
                 icon_key = ("custom", item.icon_path) if item.icon_path else target
                 if handle := self.request_icon(icon_key, canvas.px(size)):
@@ -679,9 +747,25 @@ class Dock:
                     glyph_size *= scale
                     left, top = center_x - glyph_size / 2, center_y - glyph_size / 2
                     canvas.icon(glyph, left, top, glyph_size, glyph_ink)
-            if item.running:
-                radius = GRID / 2
-                canvas.plate(center_x - radius, y + h, GRID, GRID, accent, radius, accent_alpha)
+            stack_running = (item.kind=="stack" and d.cfg.get("stack_previews")
+                             and any(child.running for child in item.children))
+            if (item.running or stack_running) and mark != "Off":
+                length = min(16, self.icon_size * .55) if mark == "Line" else GRID
+                depth = 3 if mark == "Line" else GRID
+                if self.vertical:
+                    # On a vertical dock use the side gutter, away from the next app.
+                    dot_x = x - GRID - depth / 2 if d.cfg["dock_position"] == "right" else x + w + GRID - depth / 2
+                    dot_y = y + (h - length) / 2
+                    mw, mh = depth, length
+                else:
+                    dot_x, dot_y = center_x - length / 2, y + h
+                    if look == "Studio":
+                        dot_y += 1
+                    mw, mh = length, depth
+                if not d.contrast and look == "Classic":
+                    canvas.plate(dot_x - 2, dot_y - 2, mw + 4, mh + 4,
+                                 accent, depth / 2 + 2, round(accent_alpha * .16))
+                canvas.plate(dot_x, dot_y, mw, mh, accent, depth / 2, accent_alpha)
             if d.cfg.get("dock_badges", True) and item.badge and item.badge > 0:
                 paint_badge(canvas, bounds, item.badge)
             canvas.hit(x, y, w, h,

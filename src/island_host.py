@@ -185,6 +185,11 @@ class IslandHost:
             if self._current == selected:
                 self._resize()
 
+    @property
+    def level_popup(self):
+        # Only the temporary system panel may bypass ordinary overlay visibility.
+        return self._current == "levels" and self._panels["levels"].transient
+
     def current(self) -> str:
         return self._current
 
@@ -267,6 +272,10 @@ class IslandHost:
         if self._morph_timer is not None:
             start = self._morph_size(now)
             self.root.after_cancel(self._morph_timer)
+        # Do not briefly show a prepared media frame or animate from hidden bounds.
+        if self.level_popup and not self.surface.visible:
+            self.surface.prepared = False
+            start = target
         speed = self.desktop.cfg["animation_speed"]
         duration = MORPH_MS / 1000 * 100 / speed if speed and start != target else 0
         self._morph = _Morph(now, duration, start, target)

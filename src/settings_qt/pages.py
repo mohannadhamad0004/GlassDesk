@@ -20,11 +20,21 @@ WIDGET_SIZES = {
 WIDGET_LIMITS = {"width": (156, 480), "height": (100, 420)}
 APPEARANCE_KEYS = (
     "appearance", "material", "intensity", "opacity", "radius", "theme", "tint",
+    "dock_look", "island_look", "running_mark",
+    "dock_glass", "island_glass", "lens_bend", "lens_frost", "lens_width", "lens_light", "graphics_policy",
     "dock_thickness", "dock_icon", "dock_spacing", "dock_transparency", "role_tint",
     "match_wallpaper", "match_wallpaper_overrides",
 )
 
 DESCRIPTIONS = {
+    "dock_glass": "Liquid refracts the wallpaper. Silk adds a colored reflection over the live backdrop. Tune in tray > GlassDesk Studio > Glass.",
+    "island_glass": "Applies to the pill. Solid and high contrast take priority.",
+    "graphics_policy": "Adaptive saves battery. Economy uses the original material.",
+    "dock_look": "Studio uses full-size icons on one glass surface. Hover to highlight an app.",
+    "island_look": "Choose the original, an artwork player or a single line.",
+    "running_mark": "Auto uses a line in Studio and a dot in other styles.",
+    "show_level_percent": "Display the exact volume or brightness beside the bar.",
+    "level_timeout_ms": "How long the indicator stays after your last adjustment.",
     "clear": "Let the desktop show through.",
     "frosted": "Soften the backdrop with a cool tint.",
     "minimal": "Use a clean finish with motion off.",
@@ -48,6 +58,7 @@ DESCRIPTIONS = {
     "dock_thickness": "Set the depth of the dock from its screen edge.",
     "dock_icon": "Set the size of icons in the dock.",
     "dock_spacing": "Set the gap between dock icons.",
+    "dock_transparency": "Let more of the desktop through. The tint adapts to keep text legible.",
     "dock": "Show the dock with your apps and shortcuts.",
     "dock_position": "Choose the screen edge where the dock appears.",
     "windows_behind_dock": "Use the entire monitor for maximized windows in GlassDesk Only mode.",
@@ -56,11 +67,12 @@ DESCRIPTIONS = {
     "dock_power": "Lock, sleep, sign out, restart or shut down Windows.",
     "builtins": "Include built-in shortcuts alongside your pins.",
     "notch": "Show the Dynamic Island on your desktop.",
-    "volume_key_popup": "Let the island handle volume keys and show the new volume level.",
+    "volume_key_popup": "Show volume and mute even when the desktop overlay is hidden.",
+    "brightness_key_popup": "Show display brightness changes even when the desktop overlay is hidden.",
     "brightness_slider_popup": "Show the brightness level in the island when you adjust the GlassDesk slider.",
     "island_trigger": "Reveal the control centre at the screen edge or when an alert arrives.",
     "island_hide_ms": "Time the island stays open after the pointer leaves.",
-    "weather_city": "Choose a city for weather supplied by Open-Meteo.",
+    "weather_city": "Save a city for Open-Meteo. Detect once uses Windows location to find a nearby city offline.",
     "island_style": "Float away from the edge or attach to the top.",
     "island_edge": "Choose the screen edge where the island appears.",
     "island_align": "Place the island at the start, middle, or end of its edge.",
@@ -106,6 +118,8 @@ DESCRIPTIONS = {
 }
 
 OPTION_LABELS = {
+    **{v:v for v in ("Original","Lighting","Wallpaper","Liquid","Silk","Adaptive","Quality","Economy")},
+    **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS)},
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
     "arc": "Arc", "v": "V", "grid": "Grid",
@@ -154,10 +168,19 @@ def size(key, label, minimum, maximum):
 
 
 DESCRIPTIONS.update({key: f"Show {label.lower()} in the {key.split('_')[0]}." for key, label in v09_settings.ELEMENTS.items()})
+DESCRIPTIONS["island_levels"] = "Allow temporary level indicators independently of dock and island visibility."
 DESCRIPTIONS.update(dock_align="Position along the selected edge.", island_size="Scale the island and its controls.")
 
 
 GROUPS = {
+    "surfaceLooks": (
+        choice("dock_look", "Dock design", v08_settings.SURFACE_LOOKS, segmented=True),
+        choice("island_look", "Island design", v08_settings.SURFACE_LOOKS, segmented=True),
+        choice("running_mark", "Running apps", v08_settings.RUNNING_MARKS),
+        choice("dock_glass", "Dock glass", ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")),
+        choice("island_glass", "Island glass", ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")),
+        choice("graphics_policy", "GPU policy", ("Adaptive", "Quality", "Economy")),
+    ),
     "dockDimensions": (
         size("dock_thickness", "Dock thickness", 44, 86),
         size("dock_icon", "Icon size", 20, 48),
@@ -178,6 +201,9 @@ GROUPS = {
     "island": (
         toggle("notch", "Show Dynamic Island"),
         toggle("volume_key_popup", "Use GlassDesk for volume keys"),
+        toggle("brightness_key_popup", "Use GlassDesk for brightness keys"),
+        toggle("show_level_percent", "Show percentages"),
+        {**size("level_timeout_ms", "Indicator duration", 700, 4000), "unit": "ms"},
         toggle("brightness_slider_popup", "Show popup for the GlassDesk brightness slider"),
         choice("island_trigger", "Show island on", ("Edge and alerts", "Alerts only", "Always visible")),
         {**size("island_hide_ms", "Hide delay", 150, 3000), "unit": "ms"},
