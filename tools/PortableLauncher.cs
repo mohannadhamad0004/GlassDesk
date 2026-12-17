@@ -20,7 +20,7 @@ internal static class PortableLauncher
             }
         }
         string python = Path.Combine(root, "runtime", "pythonw.exe");
-#if GLASSDESK11 || GLASSDESK30 || GLASSDESK32 || GLASSDESK321 || GLASSDESK322 || GLASSDESK330
+#if GLASSDESK11 || GLASSDESK30 || GLASSDESK32 || GLASSDESK321 || GLASSDESK322 || GLASSDESK330 || GLASSDESK340
         string script = Path.Combine(root, "src", "v11.py");
 #elif GLASSDESK10
         string script = Path.Combine(root, "src", "v10.py");
@@ -47,7 +47,9 @@ internal static class PortableLauncher
         try
         {
             var start = new ProcessStartInfo(python, arguments.ToString());
-#if GLASSDESK330
+#if GLASSDESK340
+            start.EnvironmentVariables["GLASSDESK_VERSION"] = "3.4.0";
+#elif GLASSDESK330
             start.EnvironmentVariables["GLASSDESK_VERSION"] = "3.3.0";
 #elif GLASSDESK322
             start.EnvironmentVariables["GLASSDESK_VERSION"] = "3.2.2";

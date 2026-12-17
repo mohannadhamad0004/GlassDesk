@@ -60,6 +60,8 @@ class SettingsMixin:
             self.refresh_display()
         if changed.intersection(("monitor", "suppress_fullscreen")):
             self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
+        if "island_look" in changed:
+            self.island_controller.request_redraw()
         self.layout()
         self.write_settings_runtime()
 

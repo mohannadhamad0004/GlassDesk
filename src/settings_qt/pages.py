@@ -20,11 +20,17 @@ WIDGET_SIZES = {
 WIDGET_LIMITS = {"width": (156, 480), "height": (100, 420)}
 APPEARANCE_KEYS = (
     "appearance", "material", "intensity", "opacity", "radius", "theme", "tint",
+    "dock_look", "island_look", "running_mark",
     "dock_thickness", "dock_icon", "dock_spacing", "dock_transparency", "role_tint",
     "match_wallpaper", "match_wallpaper_overrides",
 )
 
 DESCRIPTIONS = {
+    "dock_look": "Keep the original glass, frame each app or use a quiet capsule.",
+    "island_look": "Choose the original, an artwork player or a single line.",
+    "running_mark": "Auto uses a line in Studio and a dot in other styles.",
+    "show_level_percent": "Display the exact volume or brightness beside the bar.",
+    "level_timeout_ms": "How long the indicator stays after your last adjustment.",
     "clear": "Let the desktop show through.",
     "frosted": "Soften the backdrop with a cool tint.",
     "minimal": "Use a clean finish with motion off.",
@@ -107,6 +113,7 @@ DESCRIPTIONS = {
 }
 
 OPTION_LABELS = {
+    **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS)},
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
     "arc": "Arc", "v": "V", "grid": "Grid",
@@ -160,6 +167,11 @@ DESCRIPTIONS.update(dock_align="Position along the selected edge.", island_size=
 
 
 GROUPS = {
+    "surfaceLooks": (
+        choice("dock_look", "Dock design", v08_settings.SURFACE_LOOKS, segmented=True),
+        choice("island_look", "Island design", v08_settings.SURFACE_LOOKS, segmented=True),
+        choice("running_mark", "Running apps", v08_settings.RUNNING_MARKS),
+    ),
     "dockDimensions": (
         size("dock_thickness", "Dock thickness", 44, 86),
         size("dock_icon", "Icon size", 20, 48),
@@ -181,6 +193,8 @@ GROUPS = {
         toggle("notch", "Show Dynamic Island"),
         toggle("volume_key_popup", "Use GlassDesk for volume keys"),
         toggle("brightness_key_popup", "Use GlassDesk for brightness keys"),
+        toggle("show_level_percent", "Show percentages"),
+        {**size("level_timeout_ms", "Indicator duration", 700, 4000), "unit": "ms"},
         toggle("brightness_slider_popup", "Show popup for the GlassDesk brightness slider"),
         choice("island_trigger", "Show island on", ("Edge and alerts", "Alerts only", "Always visible")),
         {**size("island_hide_ms", "Hide delay", 150, 3000), "unit": "ms"},

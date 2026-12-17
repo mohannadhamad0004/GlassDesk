@@ -13,6 +13,12 @@ PageLayout {
             manager.manage()
     }
 
+    DesktopSample {
+        controlsOnly: true
+        Layout.fillWidth: true
+        Layout.preferredHeight: 155
+    }
+    SettingsGroup { title: "Personalize"; rows: preferences.groups.surfaceLooks }
     SettingsGroup { title: "Dock dimensions"; rows: preferences.groups.dockDimensions }
     SettingsGroup { title: "Dock"; rows: preferences.groups.dock }
     SettingsGroup {

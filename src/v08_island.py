@@ -41,6 +41,7 @@ FOOTER_HEIGHT = ICON + 2 * BORDER["width"]
 # The compact title and artist each occupy an ICON-high row inside the padding.
 COMPACT = (2 * PAD + COMPACT_ART + GAP + 2 * CONTROL + 3 * GRID + 2 * SPACE["dock_icon"],
            2 * PAD + 2 * ICON)
+COMPACT_SIZES = {"Classic": COMPACT, "Studio": (332, 76), "Focus": (256, 46)}
 EXPANDED = (len(METRICS) * (SPACE["dock_icon"] + 3 * ICON + 2 * GRID) + 2 * PAD,
             FOOTER_Y + FOOTER_HEIGHT + PAD)
 AUDIO_POINTS = (EXPANDED[0] - 2 * PAD) // (2 * GRID + 2 * BORDER["width"])
@@ -91,7 +92,10 @@ class MediaPanel(Panel):
         self.root.after(140, self.host.refresh_audio)
 
     def size(self, scale):
-        return EXPANDED if self.expanded else COMPACT
+        return EXPANDED if self.expanded else self.compact_size()
+
+    def compact_size(self):
+        return COMPACT_SIZES.get(self.desktop.cfg.get("island_look"), COMPACT)
 
     def redraw(self):
         if self.surface.visible and self.host.current() == self.id:
@@ -115,6 +119,10 @@ class MediaPanel(Panel):
         telemetry_visible = widgets is not None and widgets.telemetry_visible()
         if d.cfg["media_enabled"] and (self.surface.visible or music_visible):
             self.media.refresh()
+            if (d.cfg.get("island_look") == "Studio" and self.surface.visible and not self.expanded
+                    and self.host.current() == self.id and self.media.playback.playing
+                    and self.media.playback.duration > 0):
+                self.surface.redraw()
         media_expanded = self.surface.visible and self.expanded and self.host.current() == self.id
         if (media_expanded or telemetry_visible) and not self.sample_pending:
             self.sample_pending = True
@@ -244,7 +252,8 @@ class MediaPanel(Panel):
         title = (data.title or "Untitled track") if data.session else "No media playing"
         artist = data.artist if data.session else ("Windows media" if data.available else "Media session unavailable")
 
-        compact_center = COMPACT[1] / 2
+        look = d.cfg.get("island_look", "Classic")
+        compact_center = (COMPACT[1] if look == "Classic" else canvas.height) / 2
         controls_y = PAD if expanded_body else compact_center - CONTROL / 2
         # Keep the compact hover plate's antialiased edge inside the content inset.
         controls_right = right if expanded_body else right - BORDER["width"]
@@ -265,8 +274,28 @@ class MediaPanel(Panel):
         else:
             if not data.session:
                 title, artist = "GlassDesk", self.clock()
-            host.metadata(canvas, left, header_end, compact_center, COMPACT_ART,
-                          data, title, artist, "body")
+            if look == "Focus":
+                # Retain the original expand and close targets in the one-line view.
+                icon = GLYPHS["art"] if data.session else GLYPHS["home"]
+                canvas.icon(icon, left, compact_center - 8, 16, self.ink("icon"))
+                value = title if data.session else artist
+                host.text(canvas, (left + 26, compact_center - 10, header_end - left - 26, 20),
+                          value, "body", "text_primary")
+            elif look == "Studio":
+                art_size = min(44, canvas.height - 2 * GRID)
+                host.metadata(canvas, left, header_end, compact_center - 3, art_size,
+                              data, title, artist, "title")
+                if data.session and data.duration > 0 and canvas.height >= 68:
+                    start = left + art_size + GAP
+                    width = max(0, header_end - start)
+                    y = compact_center + 20
+                    self.plate(canvas, (start, y, width, 3), theme.border()["top"], 1.5)
+                    fill = width * data.elapsed() / data.duration
+                    if fill >= 1:
+                        self.plate(canvas, (start, y, fill, 3), self.ink("accent"), 1.5)
+            else:
+                host.metadata(canvas, left, header_end, compact_center, COMPACT_ART,
+                              data, title, artist, "body")
 
         self.control(canvas, (controls_x, controls_y, CONTROL, CONTROL), "expand",
                      "collapse" if self.expanded else "expand", host.toggle, now)

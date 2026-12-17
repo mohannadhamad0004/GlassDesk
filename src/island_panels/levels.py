@@ -58,10 +58,11 @@ class LevelsPanel(Panel):
 
     @property
     def hide_after_ms(self):
+        timeout = self.host.desktop.cfg.get("level_timeout_ms", self.inactivity_ms)
         if self._last_activity is None:
-            return self.inactivity_ms
+            return timeout
         elapsed_ms = (monotonic() - self._last_activity) * 1000
-        return max(0, ceil(self.inactivity_ms - elapsed_ms))
+        return max(0, ceil(timeout - elapsed_ms))
 
     def size(self, scale):
         return 288, 2 * PAD + ICON
@@ -276,7 +277,7 @@ class LevelsPanel(Panel):
 
         x = PAD + ICON + GAP
         right = canvas.width - PAD
-        if self.level is not None and right - x >= 140:
+        if self.level is not None and right - x >= 140 and host.desktop.cfg.get("show_level_percent", True):
             label = f"{round(self.level * 100)}%"
             canvas.text(right - 42, center - 11, 42, 22, label, 14, token_color(ink)[0], 600, True)
             right -= 42 + GAP

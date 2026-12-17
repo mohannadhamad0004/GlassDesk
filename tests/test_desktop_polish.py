@@ -29,6 +29,22 @@ class DesktopPolishTests(unittest.TestCase):
             store.change("weather_city", "Cairo")
             self.assertEqual(SettingsStore(path).values["weather_city_id"], "")
 
+    def test_style_preferences_round_trip_and_ignore_malformed_values(self):
+        import v09_settings
+        invalid = v09_settings.normalize({"dock_look": [], "island_look": "bad", "running_mark": True,
+                                         "level_timeout_ms": -300, "show_level_percent": "yes"})
+        self.assertEqual((invalid["dock_look"], invalid["island_look"], invalid["running_mark"]),
+                         ("Classic", "Classic", "Auto"))
+        self.assertTrue(invalid["show_level_percent"])
+        self.assertEqual(invalid["level_timeout_ms"], 700)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.json"
+            settings = dict(dock_look="Studio", island_look="Focus", running_mark="Line",
+                            level_timeout_ms=2450, show_level_percent=False, island_style="notch")
+            v09_settings.save(settings, path)
+            restored = v09_settings.load(path)
+            self.assertEqual(settings, {key: restored[key] for key in settings})
+
     def test_system_bar_geometry_excludes_task_switcher_and_ordinary_popups(self):
         from native_flyout import level_bar
         screen = (0, 0, 1920, 1080)

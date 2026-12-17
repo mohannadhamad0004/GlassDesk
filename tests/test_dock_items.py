@@ -89,6 +89,19 @@ class DockItemTests(unittest.TestCase):
         for name, value in (("_decorators", []), ("_drop_hooks", []), ("_kinds", {}), ("_dock", None)):
             self.enterContext(patch.object(model, name, value))
 
+    def test_dock_looks_preserve_hit_geometry_and_show_distinct_pixels(self):
+        for edge in ("bottom", "left", "top", "right"):
+            desktop, dock = fixture(position=edge)
+            frames = []
+            for look in ("Classic", "Studio", "Focus"):
+                desktop.cfg["dock_look"] = look
+                frames.append(render(dock, 1.5, 32).tobytes())
+                bounds = [hit[:4] for hit in dock.surface.hits]
+                if look == "Classic":
+                    original = bounds
+                self.assertEqual(bounds, original)
+            self.assertEqual(len(set(frames)), 3)
+
     def test_builtins_pins_controls_and_page_wrap(self):
         pins = [dict(name=f"Pin {i}", path=rf"C:\Apps\Pin{i}.exe") for i in range(5)]
         desktop, _ = fixture(shortcuts=pins[:2])

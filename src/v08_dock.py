@@ -621,6 +621,10 @@ class Dock:
                       else (hover_level, hover_level, hover_level, theme.DOCK_HOVER_ALPHA))
         hover_ink, hover_alpha = token_color(hover_fill)
         accent, accent_alpha = token_color(primary if d.contrast else theme.color("accent"))
+        look = d.cfg.get("dock_look", "Classic")
+        mark = d.cfg.get("running_mark", "Auto")
+        if mark == "Auto":
+            mark = "Line" if look == "Studio" else "Dot"
         line_width = BORDER_WIDTH
         if divider is not None:
             extent = (canvas.width if self.vertical else canvas.height) / 2
@@ -642,6 +646,17 @@ class Dock:
             center_x, center_y = x + w / 2, y + h / 2 + lift
             hovered = key == self.hovered
             dragging = bool(self.dragging and self.drag and self.drag[0].id == item.id)
+            if look == "Studio" and not d.contrast:
+                # Keep the tiles inside the original hit boxes. The selected edge
+                # and taskbar reservation never change when styling the dock.
+                tile_color, _ = token_color(primary)
+                emphasized = item.running and mark != "Off"
+                if emphasized:
+                    tile_color = accent
+                canvas.plate(x, y, w, h, tile_color, min(12, w / 3, h / 3),
+                             49 if emphasized else 23)
+                if item.kind != "stack" and action not in SYSTEM_ACTIONS:
+                    scale *= .82
             if hovered or dragging:
                 canvas.plate(center_x - w * scale / 2, center_y - h * scale / 2,
                              w * scale, h * scale, hover_ink, CONTROL_RADIUS, hover_alpha)
@@ -664,6 +679,9 @@ class Dock:
                 paint_text(canvas, (x, top + line, w, subline), current.strftime("%d %b").upper(),
                            "caption", ink, center=True, size=caption, weight=DOCK_CLOCK_WEIGHT)
             else:
+                # Leave Focus free of tile plates, with a little more air between apps.
+                if look == "Focus" and action != "search":
+                    scale *= .90
                 size = self.icon_size * scale
                 icon_key = ("custom", item.icon_path) if item.icon_path else target
                 if handle := self.request_icon(icon_key, canvas.px(size)):
@@ -679,12 +697,21 @@ class Dock:
                     glyph_size *= scale
                     left, top = center_x - glyph_size / 2, center_y - glyph_size / 2
                     canvas.icon(glyph, left, top, glyph_size, glyph_ink)
-            if item.running:
-                radius = GRID / 2
-                if not d.contrast:
-                    canvas.plate(center_x - GRID, y + h - radius, GRID * 2, GRID * 2,
-                                 accent, GRID, round(accent_alpha * .16))
-                canvas.plate(center_x - radius, y + h, GRID, GRID, accent, radius, accent_alpha)
+            if item.running and mark != "Off":
+                length = min(16, self.icon_size * .55) if mark == "Line" else GRID
+                depth = 3 if mark == "Line" else GRID
+                if self.vertical:
+                    # On a vertical dock use the side gutter, away from the next app.
+                    dot_x = x - GRID - depth / 2 if d.cfg["dock_position"] == "right" else x + w + GRID - depth / 2
+                    dot_y = y + (h - length) / 2
+                    mw, mh = depth, length
+                else:
+                    dot_x, dot_y = center_x - length / 2, y + h
+                    mw, mh = length, depth
+                if not d.contrast and look != "Focus":
+                    canvas.plate(dot_x - 2, dot_y - 2, mw + 4, mh + 4,
+                                 accent, depth / 2 + 2, round(accent_alpha * .16))
+                canvas.plate(dot_x, dot_y, mw, mh, accent, depth / 2, accent_alpha)
             if d.cfg.get("dock_badges", True) and item.badge and item.badge > 0:
                 paint_badge(canvas, bounds, item.badge)
             canvas.hit(x, y, w, h,

@@ -4,6 +4,12 @@ import GlassDesk.Settings
 GlassPreview {
     id: sample
     objectName: "desktopSample"
+    property bool controlsOnly: false
+    readonly property bool studio: values.island_look === "Studio"
+    readonly property bool focusMode: values.island_look === "Focus"
+    readonly property bool tileDock: values.dock_look === "Studio"
+    readonly property string indicator: values.running_mark === "Auto"
+        ? (tileDock ? "Line" : "Dot") : values.running_mark
     readonly property var values: preferences.values
     readonly property color ink: preferences.dark ? "#ffffff" : "#142035"
     readonly property color glass: Qt.alpha(preferences.tint, values.material === "Solid" ? 1 : values.opacity / 100)
@@ -28,21 +34,68 @@ GlassPreview {
     }
     Panel {
         anchors.top: parent.top
-        anchors.topMargin: sample.values.island_style === "notch" ? 0 : 8
+        anchors.topMargin: sample.values.island_style === "notch" ? 0 : sample.controlsOnly ? 18 : 8
         visible: sample.height >= 140
-        width: 138
-        height: 25
-        radius: 13
+        width: !sample.controlsOnly ? 138 : sample.studio ? 264 : sample.focusMode ? 204 : 188
+        height: !sample.controlsOnly ? 25 : sample.studio ? 60 : sample.focusMode ? 38 : 50
+        radius: sample.controlsOnly && sample.focusMode ? height / 2 : 13
         topLeftRadius: sample.values.island_style === "notch" ? 0 : radius
         topRightRadius: topLeftRadius
         Row {
+            visible: !sample.controlsOnly
             anchors.centerIn: parent
             spacing: 9
             FluentIcon { text: "\ue8d6"; color: sample.ink; font.pixelSize: 14; anchors.verticalCenter: parent.verticalCenter }
             Label { text: "Now playing" }
         }
+        Item {
+            visible: sample.controlsOnly
+            anchors.fill: parent
+            anchors.leftMargin: 13
+            anchors.rightMargin: 13
+            Rectangle {
+                id: cover
+                anchors.verticalCenter: parent.verticalCenter
+                width: sample.studio ? 35 : 18
+                height: width
+                radius: 5
+                gradient: Gradient {
+                    GradientStop { position: 0; color: "#feaa94" }
+                    GradientStop { position: 0.5; color: "#9251bf" }
+                    GradientStop { position: 1; color: "#352965" }
+                }
+                opacity: sample.focusMode ? 0 : 1
+            }
+            FluentIcon {
+                anchors.centerIn: cover
+                text: "\ue8d6"
+                color: sample.focusMode ? sample.ink : "white"
+                font.pixelSize: 13
+            }
+            Column {
+                anchors.left: cover.right
+                anchors.leftMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 1
+                Label { text: "Afterglow"; font.weight: Font.DemiBold }
+                Label { visible: !sample.focusMode; text: "Luna Vale"; font.pixelSize: 10 }
+                Rectangle {
+                    visible: sample.studio
+                    width: 133; height: 3; radius: 2; color: Qt.alpha(sample.ink, 0.26)
+                    Rectangle { width: 49; height: 3; radius: 2; color: sample.ink }
+                }
+            }
+            Row {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                spacing: 9
+                FluentIcon { text: "\ue70d"; color: sample.ink; font.pixelSize: 12 }
+                FluentIcon { text: "\ue8bb"; color: sample.ink; font.pixelSize: 12 }
+            }
+        }
     }
     Panel {
+        visible: !sample.controlsOnly
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: sample.height >= 140 ? -5 : -18
         width: 188
@@ -57,28 +110,48 @@ GlassPreview {
     }
     Panel {
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 7
-        height: Math.min((sample.height - 64) / 2 + 9, sample.values.dock_thickness * 0.60)
+        anchors.bottomMargin: sample.controlsOnly ? 14 : 7
+        radius: sample.values.dock_look === "Focus" ? height / 2 : Math.min(height / 2, sample.rounding)
+        height: sample.controlsOnly ? Math.max(46, Math.min(59, sample.values.dock_thickness * .88)) : Math.min((sample.height - 64) / 2 + 9, sample.values.dock_thickness * 0.60)
         width: icons.width + 26
         Row {
             id: icons
             anchors.centerIn: parent
-            spacing: 10
+            spacing: sample.controlsOnly ? Math.min(20, 5 + sample.values.dock_spacing * .6) : 10
             Repeater {
                 model: ["\ue8b7", "\ue774", "\ue8d6", "\ue8bd", "\ue713"]
                 Rectangle {
                     required property int index
                     required property string modelData
-                    width: 21
-                    height: 21
-                    radius: 5
-                    color: ["#af6407", "#1863bf", "#b63261", "#117763", "#525f78"][index]
-                    FluentIcon { anchors.centerIn: parent; color: "white"; text: modelData; font.pixelSize: 13 }
+                    id: appTile
+                    readonly property bool running: index === 1 || index === 3
+                    width: sample.controlsOnly ? Math.min(38, Math.max(24, sample.values.dock_icon)) : 21
+                    height: width
+                    radius: 8
+                    color: sample.tileDock ? Qt.alpha(sample.ink, .15) : "transparent"
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width * (sample.tileDock ? .78 : sample.values.dock_look === "Focus" ? .9 : 1)
+                        height: width
+                        radius: width * .23
+                        color: ["#af6407", "#1863bf", "#b63261", "#117763", "#525f78"][appTile.index]
+                        FluentIcon { anchors.centerIn: parent; color: "white"; text: appTile.modelData; font.pixelSize: parent.width * .59 }
+                    }
+                    Rectangle {
+                        visible: sample.controlsOnly && appTile.running && sample.indicator !== "Off"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: parent.height + 1
+                        height: 3
+                        width: sample.indicator === "Line" ? 13 : height
+                        radius: 1.5
+                        color: Theme.focus
+                    }
                 }
             }
         }
     }
     Rectangle {
+        visible: !sample.controlsOnly || sample.width >= 540
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.margins: 12

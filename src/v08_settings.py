@@ -25,9 +25,17 @@ def surface_style(role, profile):
     radius = profile.get("radius", default_radius)
     if radius == default_radius:
         radius = TOKENS["radius"][radius_key]
+        if role in ("dock", "island"):
+            look = profile.get(f"{role}_look", "Classic")
+            if look == "Studio":
+                radius = 16 if role == "dock" else 22
+            elif look == "Focus":
+                radius = 32
     return radius, opacity
 
 EDGES = ("top", "bottom", "left", "right")
+SURFACE_LOOKS = ("Classic", "Studio", "Focus")
+RUNNING_MARKS = ("Auto", "Dot", "Line", "Off")
 WIDGETS = ("Clock", "Date", "Calendar", "Battery", "Performance", "Network", "Music")
 HOTKEYS = {"Ctrl+Alt+G": (3, 0x47), "Ctrl+Alt+Space": (3, 0x20), "Ctrl+Shift+F12": (6, 0x7B)}
 DEFAULTS = {
@@ -41,6 +49,11 @@ DEFAULTS = {
     "radius": TOKENS["radius"]["widget"],
     "tint": "",
     "dock_autohide": False,
+    "dock_look": "Classic",
+    "island_look": "Classic",
+    "running_mark": "Auto",
+    "show_level_percent": True,
+    "level_timeout_ms": 1500,
     "volume_key_popup": True,
     "brightness_key_popup": True,
     "brightness_slider_popup": False,
@@ -114,6 +127,9 @@ def normalize(raw, legacy=False):
         for key, options in {
             "appearance": ("System", "Dark", "Light"),
             "material": ("Acrylic", "Blur", "Solid"),
+            "dock_look": SURFACE_LOOKS,
+            "island_look": SURFACE_LOOKS,
+            "running_mark": RUNNING_MARKS,
             "clock_face": ("digital", "analog"),
             "dock_position": EDGES,
             "island_edge": EDGES,
@@ -123,14 +139,14 @@ def normalize(raw, legacy=False):
             if raw.get(key) in options:
                 result[key] = raw[key]
         for key in ("dock_autohide", "media_enabled", "widget_snap", "startup_animation", "suppress_fullscreen",
-                    "volume_key_popup", "brightness_key_popup", "brightness_slider_popup"):
+                    "volume_key_popup", "brightness_key_popup", "brightness_slider_popup", "show_level_percent"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
         # The existing Settings toggle can still round-trip its preference.
         # The widget gesture handler uses the per-widget lock exclusively.
         if raw.get("widget_lock_migrated") is True and isinstance(raw.get("widgets_locked"), bool):
             result["widgets_locked"] = raw["widgets_locked"]
-        for key, low, high in (("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200),
+        for key, low, high in (("level_timeout_ms", 700, 4000), ("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200),
                                ("dock_thickness", 44, 86), ("dock_icon", 20, 48),
                                ("dock_spacing", 4, 26), ("dock_transparency", 0, 90), ("opacity", 10, 100)):
             if type(raw.get(key)) is int:
