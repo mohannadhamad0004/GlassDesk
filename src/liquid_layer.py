@@ -7,7 +7,7 @@ from time import monotonic
 import v08_native as n
 from liquid_gpu import Pass
 
-MODES = ("Original", "Lighting", "Wallpaper")
+MODES = ("Original", "Lighting", "Wallpaper", "Liquid")
 
 
 def quality(policy, fullscreen, ac, battery):
@@ -75,19 +75,25 @@ class Layer:
         s = self.parent
         size, scale = s.card_pixels
         options = s.optics
-        key = size,scale,s.radius,options,s.position,getattr(s,"optics_generation",0)
+        bright = bool(s.appearance and s.appearance[-1] == "light")
+        key = size,scale,s.radius,options,s.position,getattr(s,"optics_generation",0),bright
         if self.last == key:
             if point is None or monotonic()-self.stamp < .016:
                 return
         else:
-            self.image,self.mapping,self.tile = source(s.position if options[0]=="Wallpaper" else None)
+            self.image,self.mapping,self.tile = source(s.position if options[0] in ("Wallpaper", "Liquid") else None)
             self.last = key
         self.stamp = monotonic()
         radius = min(s.radius*scale,min(size)/2)
-        self.gpu.draw(size,scale,radius,point or (-999,-999),options[1:],
-                      self.image,self.mapping,self.tile)
+        self.gpu.draw(size,scale,radius,point or (-999,-999),options[1:4],
+                      self.image,self.mapping,self.tile,liquid=options[0]=="Liquid",
+                      frost=options[4],tint=options[5],bright=bright,pill=s.role=="island")
         self.gpu.publish(self.texture)
         self.visual.size = size
+        state = options[0], self.image is not None
+        if state != getattr(self, "reported", None):
+            logging.getLogger(n.__name__).info("%s Direct3D 11 material=%s wallpaper=%s", s.role, *state)
+            self.reported = state
 
     def close(self):
         if self.visual:
@@ -121,7 +127,7 @@ def sync(surface, point=None):
     except Exception:
         remove(surface)
         surface.failed_optics = surface.optics
-        logging.getLogger(__name__).exception("Using original material after liquid rendering failed")
+        logging.getLogger(n.__name__).exception("Using original material after liquid rendering failed")
 
 
 def configure(surface, cfg, level):
@@ -129,7 +135,11 @@ def configure(surface, cfg, level):
     if level == 1 and mode == "Wallpaper":
         mode = "Lighting"
     enabled = level and mode in MODES[1:]
-    opts = (mode, cfg.get("lens_bend",16), cfg.get("lens_width",13), cfg.get("lens_light",84)) if enabled else None
+    # Match the lab's tint while respecting independent dock transparency.
+    opacity = 100 - cfg.get("dock_transparency",61) if surface.role=="dock" else cfg.get("opacity",62)
+    tint = min(.82, opacity * cfg.get("intensity",76) / 11000)
+    opts = (mode, cfg.get("lens_bend",16), cfg.get("lens_width",13), cfg.get("lens_light",84),
+            cfg.get("lens_frost",32)/10, tint) if enabled else None
     if getattr(surface,"optics",None) != opts:
         surface.failed_optics = None
         surface.optics = opts

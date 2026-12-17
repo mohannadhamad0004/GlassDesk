@@ -3,10 +3,17 @@ from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import (QImage, QPainter, QPainterPath, QColor, QLinearGradient,
                            QPen, QPixmap)
 from PySide6.QtWidgets import QWidget
+from pathlib import Path
 import studio_art as art
 
 
 def scene(w,h):
+    # Generated once from the supplied Glass Lab silk.frag, with no foreground.
+    silk=QImage(str(Path(__file__).with_name("studio-silk.jpg")))
+    if not silk.isNull():
+        silk=silk.scaled(w,h,Qt.KeepAspectRatioByExpanding,Qt.SmoothTransformation)
+        return silk.copy((silk.width()-w)//2,(silk.height()-h)//2,w,h).convertToFormat(
+            QImage.Format_ARGB32_Premultiplied)
     im=QImage(w,h,QImage.Format_ARGB32_Premultiplied)
     im.fill(QColor("#1d2542"))
     p=QPainter(im)
@@ -126,8 +133,12 @@ class Preview(QWidget):
                         self.gpu=liquid_gpu.Pass(self.device)
                     light=((self.point[0]-x)*ratio,(self.point[1]-y)*ratio)
                     opts=tuple(self.cfg[k] for k in ("lens_bend","lens_width","lens_light"))
-                    self.gpu.draw(size,s*ratio,rad*ratio,light,opts,self.image if mode=="Wallpaper" else None,
-                                  (x/w,y/h,1/W,1/H))
+                    opacity=self.cfg.get("opacity",62) if island else 100-self.cfg.get("dock_transparency",61)
+                    self.gpu.draw(size,s*ratio,rad*ratio,light,opts,
+                                  self.image if mode in ("Wallpaper","Liquid") else None,
+                                  (x/w,y/h,1/W,1/H),liquid=mode=="Liquid",pill=island,
+                                  frost=self.cfg.get("lens_frost",32)/10,preview=True,
+                                  tint=min(.82,opacity*self.cfg.get("intensity",76)/11000))
                     pixels=self.gpu.preview_pixels()
                     p.drawImage(bounds,QImage(pixels,*size,size[0]*4,QImage.Format_ARGB32_Premultiplied))
                 except Exception as exc:
@@ -139,9 +150,13 @@ class Preview(QWidget):
                     self.ink.clear()
                 self.ink[key]=art.layer(size,s*ratio,island,"9:41 PM",False,-1)
             p.drawImage(bounds,self.ink[key])
-        p.setPen(Qt.white)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(6,16,31,180))
         p.setFont(art.font(11,600))
-        p.drawText(QRectF(16,h-27,w-32,20),Qt.AlignLeft,
-                   ("GPU unavailable  /  original material" if self.failed else
-                    "GENERATED SCENE     /     "+("DIRECT3D 11" if self.gpu else "ORIGINAL")))
+        caption = ("GPU unavailable  /  original material" if self.failed else
+                    "GENERATED SCENE     /     "+("DIRECT3D 11" if self.gpu else "ORIGINAL"))
+        label=QRectF(10,h-33,p.fontMetrics().horizontalAdvance(caption)+20,23)
+        p.drawRoundedRect(label,11,11)
+        p.setPen(Qt.white)
+        p.drawText(label,Qt.AlignCenter,caption)
         p.end()

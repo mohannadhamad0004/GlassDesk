@@ -240,16 +240,16 @@ class Studio(QWidget,Tools):
 
     def page_glass(self,l):
         l.addWidget(self.sample)
-        modes=["Original","Lighting","Wallpaper"]
+        modes=["Original","Lighting","Wallpaper","Liquid"]
         for key,title,options in (("dock_glass","Dock",modes),("island_glass","Island pill",modes),
                                   ("graphics_policy","Performance",["Adaptive","Quality","Economy"])):
             self.preferences[key]=picker(options,self.cfg[key])
             self.preferences[key].currentTextChanged.connect(self.paint_sample)
         row(l,label("Dock"),self.preferences["dock_glass"],label("Pill"),self.preferences["island_glass"],
             label("GPU"),self.preferences["graphics_policy"])
-        l.addWidget(label("Lighting adds a moving rim. Wallpaper bends the wallpaper only. Adaptive reduces effects on battery. Economy restores the original surface."))
+        l.addWidget(label("Liquid uses a frosted wallpaper lens over the Windows backdrop. Drag the sample to compare edges. Economy turns effects off."))
         for key,title,lo,hi in [("lens_bend","Refraction",0,34),("lens_width","Edge width",3,24),
-                    ("lens_light","Highlight",0,160),("dock_transparency","Transparency",35,90)]:
+                    ("lens_frost","Frost",0,90),("lens_light","Highlight",0,160),("dock_transparency","Transparency",35,90)]:
             text=label(title)
             text.setFixedWidth(126)
             s=QSlider(Qt.Horizontal)
@@ -257,12 +257,16 @@ class Studio(QWidget,Tools):
             self.preferences[key]=s
             s.setRange(lo,hi)
             s.setValue(self.cfg[key])
-            num=label(str(s.value()),"mint")
-            num.setFixedWidth(40)
-            s.valueChanged.connect(lambda v,n=num:n.setText(str(v)))
+            def display(v,k=key):
+                if k=="lens_frost":
+                    return f"{v/10:.1f} px"
+                return str(v)+(" px" if k in ("lens_bend","lens_width") else "%")
+            num=label(display(s.value()),"mint")
+            num.setFixedWidth(64)
+            s.valueChanged.connect(lambda v,n=num,fmt=display:n.setText(fmt(v)))
             s.valueChanged.connect(self.paint_sample)
             row(l,text,s,num)
-        row(l,self.button("Reset preview",self.reset_glass),self.button("Load theme",self.load_theme),
+        row(l,self.button("Liquid preset",self.reset_glass),self.button("Load theme",self.load_theme),
             self.button("Export theme",self.export_theme),None,self.button("Apply glass",lambda:self.save(self.design()),"primary"))
         self.font=QFontComboBox()
         self.font.setCurrentFont(QFont(self.cfg.get("studio_font") or "Segoe UI"))
@@ -325,7 +329,7 @@ class Studio(QWidget,Tools):
         self.sample.update_cfg({**self.cfg,**self.design()})
 
     def reset_glass(self):
-        self.fill_design(dict(dock_glass="Wallpaper",island_glass="Lighting",graphics_policy="Adaptive",
+        self.fill_design(dict(dock_glass="Liquid",island_glass="Liquid",graphics_policy="Adaptive",lens_frost=32,
                          lens_bend=16,lens_width=13,lens_light=84,dock_transparency=61))
 
     def fill_design(self,cfg):
@@ -351,6 +355,7 @@ class Studio(QWidget,Tools):
         path=QFileDialog.getOpenFileName(self,"Load material","","Theme (*.json)")[0]
         if path:
             data=m.read(Path(path),{})
+            data.setdefault("lens_frost",32)
             if not set(self.preferences).issubset(data):
                 raise ValueError("Choose an exported Studio material.")
             self.fill_design(settings.normalize({k:data[k] for k in self.preferences}))
@@ -471,8 +476,8 @@ def main():
     else:
         profile=Path(__file__).resolve().parents[1]/"ReviewProfile"/"preview.json"
         if not profile.exists():
-            settings.save(dict(dock_look="Studio",island_look="Focus",dock_glass="Wallpaper",
-                island_glass="Lighting",dock_icon=39,dock_spacing=8,dock_thickness=59,
+            settings.save(dict(dock_look="Studio",island_look="Focus",dock_glass="Liquid",
+                island_glass="Liquid",dock_icon=39,dock_spacing=8,dock_thickness=59,
                 dock_transparency=61,studio_history=True),profile)
     w=Studio(profile,args.owner,args.page)
     w.show()

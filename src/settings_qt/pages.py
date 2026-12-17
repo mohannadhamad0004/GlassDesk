@@ -21,13 +21,13 @@ WIDGET_LIMITS = {"width": (156, 480), "height": (100, 420)}
 APPEARANCE_KEYS = (
     "appearance", "material", "intensity", "opacity", "radius", "theme", "tint",
     "dock_look", "island_look", "running_mark",
-    "dock_glass", "island_glass", "lens_bend", "lens_width", "lens_light", "graphics_policy",
+    "dock_glass", "island_glass", "lens_bend", "lens_frost", "lens_width", "lens_light", "graphics_policy",
     "dock_thickness", "dock_icon", "dock_spacing", "dock_transparency", "role_tint",
     "match_wallpaper", "match_wallpaper_overrides",
 )
 
 DESCRIPTIONS = {
-    "dock_glass": "Lighting adds a GPU rim. Wallpaper bends only the wallpaper at the edges.",
+    "dock_glass": "Liquid refracts the wallpaper over the live Windows backdrop. Tune in tray > GlassDesk Studio > Glass.",
     "island_glass": "Applies to the pill. Solid and high contrast take priority.",
     "graphics_policy": "Adaptive saves battery. Economy uses the original material.",
     "dock_look": "Studio uses full-size icons on one glass surface. Hover to highlight an app.",
@@ -118,7 +118,7 @@ DESCRIPTIONS = {
 }
 
 OPTION_LABELS = {
-    **{v:v for v in ("Original","Lighting","Wallpaper","Adaptive","Quality","Economy")},
+    **{v:v for v in ("Original","Lighting","Wallpaper","Liquid","Adaptive","Quality","Economy")},
     **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS)},
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
@@ -177,8 +177,8 @@ GROUPS = {
         choice("dock_look", "Dock design", v08_settings.SURFACE_LOOKS, segmented=True),
         choice("island_look", "Island design", v08_settings.SURFACE_LOOKS, segmented=True),
         choice("running_mark", "Running apps", v08_settings.RUNNING_MARKS),
-        choice("dock_glass", "Dock glass", ("Original", "Lighting", "Wallpaper")),
-        choice("island_glass", "Island glass", ("Original", "Lighting", "Wallpaper")),
+        choice("dock_glass", "Dock glass", ("Original", "Lighting", "Wallpaper", "Liquid")),
+        choice("island_glass", "Island glass", ("Original", "Lighting", "Wallpaper", "Liquid")),
         choice("graphics_policy", "GPU policy", ("Adaptive", "Quality", "Economy")),
     ),
     "dockDimensions": (

@@ -46,7 +46,7 @@ class Pass:
                                                 ("ps", 15, b"pixel", b"ps_4_0")):
                 code = compile_shader(entry, profile)
                 self.make(key, slot, (P, C.c_size_t, P), code, len(code), None)
-            self.make("constants", 3, (P, P), (U*6)(64, 0, 4, 0, 0, 0), None)
+            self.make("constants", 3, (P, P), (U*6)(96, 0, 4, 0, 0, 0), None)
             # Linear filtering, clamp at the edges. BGRA8 input has one mip.
             self.make("sampler", 23, (P,), (U*13)(21, 3, 3, 3, 0, 1, 1, 0, 0, 0, 0, 0, 0))
         except Exception:
@@ -59,7 +59,8 @@ class Pass:
         _release_com(self.refs.get(name))
         self.refs[name] = obj
 
-    def draw(self, size, scale, radius, pointer, options, image=None, mapping=(0,0,0,0), tile=False):
+    def draw(self, size, scale, radius, pointer, options, image=None, mapping=(0,0,0,0), tile=False,
+             *, liquid=False, frost=3.2, tint=.27, bright=False, pill=False, preview=False):
         w,h = size
         ctx, r = self.ctx, self.refs
         if self.size != size:
@@ -79,8 +80,9 @@ class Pass:
                     _release_com(r.pop(name,None))
             self.image = image
         bend, edge, gloss = options
-        params = (F*16)(w,h,scale,radius,*pointer,bend,edge,*mapping,
-                        float(bool(image)),gloss/100,1,int(tile))
+        params = (F*24)(w,h,scale,radius,*pointer,bend,edge,*mapping,
+                        float(bool(image)),gloss/100,1,int(tile),int(liquid),frost,tint,
+                        int(bright),int(pill),int(preview),0,0)
         call(ctx,48,(P,U,P,P,U,U),r["constants"],0,None,params,0,0)
         call(ctx,44,(U,P),1,(F*6)(0,0,w,h,0,1))
         call(ctx,24,(U,),4)

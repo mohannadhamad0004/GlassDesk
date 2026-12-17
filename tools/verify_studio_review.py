@@ -20,7 +20,7 @@ def run(root):
     app.setStyle("Fusion")
     p=root/"profile.json"
     v09_settings.save(dict(dock_look="Studio",island_look="Focus",dock_icon=39,dock_spacing=8,
-        dock_thickness=59,dock_transparency=61,dock_glass="Wallpaper",island_glass="Lighting",
+        dock_thickness=59,dock_transparency=61,dock_glass="Liquid",island_glass="Liquid",
         studio_history=True),p)
     w=hub.Studio(p)
     w.confirm=lambda _text: True
@@ -98,7 +98,7 @@ def run(root):
         try:
             s.style("#15202e",39,18,"#15202e",None,None,"dark")
             s.prepare(649,59,1)
-            configure(s,{"dock_glass":"Lighting"},2)
+            configure(s,{"dock_glass":"Liquid"},2)
             layer=s.optical_layer
             assert layer and layer.texture.size==(649,59)
             gpu=layer.gpu
@@ -106,11 +106,11 @@ def run(root):
             times=[]
             for i in range(140):
                 t=perf_counter()
-                gpu.draw((649,59),1.,18,(i*4,20),(16,13,84),photo,(0,0,1/photo[0],1/photo[1]))
+                gpu.draw((649,59),1.,18,(i*4,20),(16,13,84),photo,(0,0,1/photo[0],1/photo[1]),liquid=True)
                 gpu.publish(layer.texture)
                 pixels=gpu.preview_pixels()
                 times.append(1000*(perf_counter()-t))
-            assert pixels[(649*28+120)*4+3]==0
+            assert 0 < pixels[(649*28+120)*4+3] < 255
             t=sorted(times[20:])
             print("D3D draw + publish + test readback, 120 frames after 20 warmups. Median and p95 ms",round(median(t),3),round(t[113],3))
         finally:

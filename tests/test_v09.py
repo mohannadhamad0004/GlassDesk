@@ -102,6 +102,7 @@ class TaskbarTests(unittest.TestCase):
         areas = {"A": (primary, (8, 0, 1912, 1000)), "B": (second, (-1590, -300, 0, 550))}
         original = areas.copy()
         shell = ShellFixture()
+        shell.flags = 3
         shell.monitor_areas = lambda: areas.copy()
         shell.requested_area = Mock(return_value=None)
         def set_area(area):
@@ -112,6 +113,14 @@ class TaskbarTests(unittest.TestCase):
             path = Path(folder) / "journal.json"
             lease = Lease(shell, path)
             snapshot = lease.enter(ONLY, (310, 42))
+            self.assertEqual(shell.flags, 2)
+            # Explorer restarted and restored edge activation while a dock owns the work area.
+            shell.displays["primary"] = True
+            shell.flags = 3
+            lease.explorer_pid = 1234
+            lease.update(snapshot)
+            self.assertEqual(shell.flags, 2)
+            self.assertFalse(any(shell.displays.values()))
             for desired in ((0, 0, 1920, 999), (-1600, -300, 0, 515), second):
                 shell.requested_area.return_value = desired
                 lease.update(snapshot)
@@ -119,6 +128,7 @@ class TaskbarTests(unittest.TestCase):
                     self.assertEqual(work, desired if screen[0] == desired[0] else screen)
             Lease(shell, path).restore()
             self.assertEqual(areas, original)
+            self.assertEqual(shell.flags, 3)
 
     def test_watchdog_recovers_dock_reservation_and_explorer_state(self):
         with TemporaryDirectory() as folder:
