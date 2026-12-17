@@ -128,6 +128,8 @@ class HotkeyMixin:
         if self.summoned:
             self.select_display()
             self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
+        if self.cfg.get("dock_glass") in ("Liquid", "Silk"):
+            self.refresh_optics()
         batch = None
         if self.summoned and hotkey_time is not None and native.Surface._device:
             from winrt.windows.ui.composition import CompositionBatchTypes

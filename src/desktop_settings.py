@@ -118,14 +118,24 @@ class SettingsMixin:
             return
         import liquid_layer
         enabled = any(self.cfg.get(k, "Original") != "Original" for k in ("dock_glass", "island_glass"))
-        if not enabled and not getattr(self, "_optical_quality", 0):
+        if not enabled and not getattr(self, "_optical_quality", None):
             return
-        level = liquid_layer.quality(self.cfg.get("graphics_policy", "Adaptive"),
-                                     self.island_controller.fullscreen, *liquid_layer.power()) if enabled else 0
-        if force or level != getattr(self, "_optical_quality", None):
-            self._optical_quality = level
-            liquid_layer.configure(self.dock, self.cfg, level)
-            liquid_layer.configure(self.island, self.cfg, level if self.cfg.get("island_style") != "notch" else 0)
+        fullscreen = self.island_controller.fullscreen
+        policy = self.cfg.get("graphics_policy", "Adaptive")
+        level = liquid_layer.quality(policy, False, *liquid_layer.power()) if enabled else 0
+        # A manually visible dock should keep its glass even over a full-screen
+        # window. Pause pointer animation and leave automatic suppression intact.
+        visible = (self.summoned and self.cfg.get("dock") and not self.cfg.get("dock_autohide")
+                   and self.cfg.get("dock_glass") in ("Liquid", "Silk"))
+        dock = level
+        if fullscreen:
+            dock = min(level, 1) if visible else 0
+        island = level if not fullscreen and self.cfg.get("island_style") != "notch" else 0
+        quality = (dock, island) if enabled else None
+        if force or quality != getattr(self, "_optical_quality", None):
+            self._optical_quality = quality
+            liquid_layer.configure(self.dock, self.cfg, dock)
+            liquid_layer.configure(self.island, self.cfg, island)
 
     def settings_receiver(self):
         register = native.bind(native.user, "RegisterWindowMessageW", native.U, native.W.LPCWSTR)

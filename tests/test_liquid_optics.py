@@ -21,6 +21,29 @@ class LiquidOptics(unittest.TestCase):
             self.assertIn(ac, (0, 1, 255))
             self.assertTrue(0 <= percent <= 100 or percent == 255)
 
+    def test_fullscreen_manual_dock_preserves_static_glass(self):
+        from desktop_settings import SettingsMixin
+        from types import SimpleNamespace
+        cfg = dict(dock=True, dock_glass="Silk", island_glass="Liquid")
+        d = SimpleNamespace(cfg=cfg, summoned=True, island_controller=SimpleNamespace(fullscreen=True),
+                            dock=SimpleNamespace(role="dock"), island=SimpleNamespace(role="island"))
+        with patch.object(layer, "power", return_value=(1, 80)):
+            SettingsMixin.refresh_optics(d)
+            self.assertEqual(d.dock.optics[0], "Silk")
+            self.assertFalse(d.dock.pointer_light)
+            self.assertIsNone(getattr(d.island, "optics", None))
+            cfg["dock_autohide"] = True
+            SettingsMixin.refresh_optics(d)
+            self.assertIsNone(d.dock.optics)
+            cfg.update(dock_autohide=False, graphics_policy="Economy")
+            SettingsMixin.refresh_optics(d)
+            self.assertIsNone(d.dock.optics)
+            cfg.update(graphics_policy="Adaptive")
+            d.island_controller.fullscreen = False
+            SettingsMixin.refresh_optics(d)
+            self.assertTrue(d.dock.pointer_light)
+            self.assertEqual(d.island.optics[0], "Liquid")
+
     def test_frost_and_modes_roundtrip(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "settings.json"
