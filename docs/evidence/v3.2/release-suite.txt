@@ -1,0 +1,1398 @@
+﻿python : test_popup_follows_observed_state_including_external_disconnect 
+(test_bluetooth_panel.BluetoothTests.test_popup_follows_observed_state_including_external_disconnect) ... ok
+At line:21 char:1
++ python -m unittest discover -s tests -v *> .qa-temp/release-suite.log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_popup_foll...connect) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_unsupported_driver_opens_bluetooth_settings 
+(test_bluetooth_panel.BluetoothTests.test_unsupported_driver_opens_bluetooth_settings) ... ok
+test_open_queues_both_keyframes_before_showing_prepared_frame 
+(test_clock_open_motion.ClockOpenMotionTests.test_open_queues_both_keyframes_before_showing_prepared_frame) ... ok
+test_speed_and_shared_motion (test_clock_open_motion.ClockOpenMotionTests.test_speed_and_shared_motion) ... ok
+test_handle_draws_a_centered_grip_inside_the_content_canvas 
+(test_dock.DockTests.test_handle_draws_a_centered_grip_inside_the_content_canvas) ... ok
+test_hover_and_press_easing_endpoints (test_dock.DockTests.test_hover_and_press_easing_endpoints) ... ok
+test_layout_at_three_scales (test_dock.DockTests.test_layout_at_three_scales) ... ok
+test_only_places_card_flush_against_the_reserved_band 
+(test_dock.DockTests.test_only_places_card_flush_against_the_reserved_band) ... ok
+test_saved_non_default_metrics (test_dock.DockTests.test_saved_non_default_metrics) ... ok
+test_size_aware_cache_requests_and_evicts_by_destination 
+(test_dock.DockTests.test_size_aware_cache_requests_and_evicts_by_destination) ... ok
+test_thumbnail_rects_translate_from_content_dips_to_client_pixels 
+(test_dock.DockTests.test_thumbnail_rects_translate_from_content_dips_to_client_pixels) ... ok
+test_visible_card_inset_tracks_taskbar_reservation 
+(test_dock.DockTests.test_visible_card_inset_tracks_taskbar_reservation) ... ok
+test_zero_speed_updates_pointer_states_without_scheduling_frames 
+(test_dock.DockTests.test_zero_speed_updates_pointer_states_without_scheduling_frames) ... ok
+test_app_resolver_uses_shell_target_package_manifest_or_shortcut_identity 
+(test_dock_badges.DockBadgeTests.test_app_resolver_uses_shell_target_package_manifest_or_shortcut_identity) ... ok
+test_completed_snapshot_from_worker_waits_for_ui_queue 
+(test_dock_badges.DockBadgeTests.test_completed_snapshot_from_worker_waits_for_ui_queue) ... ok
+test_counts_are_per_app_and_dismissing_the_last_toast_hides_the_badge 
+(test_dock_badges.DockBadgeTests.test_counts_are_per_app_and_dismissing_the_last_toast_hides_the_badge) ... ok
+test_denied_access_is_logged_once_and_leaves_running_detection_enabled 
+(test_dock_badges.DockBadgeTests.test_denied_access_is_logged_once_and_leaves_running_detection_enabled) ... ok
+test_dock_show_hook_requests_a_refresh_after_access_is_granted 
+(test_dock_badges.DockBadgeTests.test_dock_show_hook_requests_a_refresh_after_access_is_granted) ... ok
+test_extension_load_continues_after_a_failed_registration 
+(test_dock_badges.DockBadgeTests.test_extension_load_continues_after_a_failed_registration) ... ok
+test_hover_queues_a_refresh_once_per_changed_button 
+(test_dock_badges.DockBadgeTests.test_hover_queues_a_refresh_once_per_changed_button) ... ok
+test_interactions_skip_an_inflight_snapshot_and_throttle_rapid_hover 
+(test_dock_badges.DockBadgeTests.test_interactions_skip_an_inflight_snapshot_and_throttle_rapid_hover) ... ok
+test_package_family_pin_counts_its_apps_without_changing_exact_app_counts 
+(test_dock_badges.DockBadgeTests.test_package_family_pin_counts_its_apps_without_changing_exact_app_counts) ... ok
+test_registration_uses_the_dock_model_and_is_idempotent 
+(test_dock_badges.DockBadgeTests.test_registration_uses_the_dock_model_and_is_idempotent) ... ok
+test_revoked_access_clears_badges_on_the_next_poll 
+(test_dock_badges.DockBadgeTests.test_revoked_access_clears_badges_on_the_next_poll) ... ok
+test_running_and_badges_map_to_app_id_process_and_stack_members 
+(test_dock_badges.DockBadgeTests.test_running_and_badges_map_to_app_id_process_and_stack_members) ... ok
+test_start_app_falls_back_to_cached_executable_path_and_keeps_packaged_aumid_match 
+(test_dock_badges.DockBadgeTests.test_start_app_falls_back_to_cached_executable_path_and_keeps_packaged_aumid_match) 
+... ok
+test_unchanged_counts_do_not_invalidate_the_dock 
+(test_dock_badges.DockBadgeTests.test_unchanged_counts_do_not_invalidate_the_dock) ... ok
+test_builtins_pins_controls_and_page_wrap (test_dock_items.DockItemTests.test_builtins_pins_controls_and_page_wrap) 
+... ok
+test_decorator_badges_and_running_dots_are_painted 
+(test_dock_items.DockItemTests.test_decorator_badges_and_running_dots_are_painted) ... ok
+test_drop_zones_short_circuit_and_default_reorder 
+(test_dock_items.DockItemTests.test_drop_zones_short_circuit_and_default_reorder) ... ok
+test_items_changed_enqueues_from_worker_and_ignores_closed_dock 
+(test_dock_items.DockItemTests.test_items_changed_enqueues_from_worker_and_ignores_closed_dock) ... ok
+test_kind_paint_click_and_context_use_the_registered_callbacks 
+(test_dock_items.DockItemTests.test_kind_paint_click_and_context_use_the_registered_callbacks) ... ok
+test_stack_model_uses_position_member_order_and_pin_labels 
+(test_dock_items.DockItemTests.test_stack_model_uses_position_member_order_and_pin_labels) ... ok
+test_bar_paints_text_and_glyphs_without_plates 
+(test_dock_on_glass.DockOnGlassTests.test_bar_paints_text_and_glyphs_without_plates) ... ok
+test_clock_draw_selects_the_named_light_face 
+(test_dock_on_glass.DockOnGlassTests.test_clock_draw_selects_the_named_light_face) ... ok
+test_dock_clock_font_is_created_at_device_pixel_size 
+(test_dock_on_glass.DockOnGlassTests.test_dock_clock_font_is_created_at_device_pixel_size) ... ok
+test_ink_palette_and_modeled_floor_against_glass 
+(test_dock_on_glass.DockOnGlassTests.test_ink_palette_and_modeled_floor_against_glass) ... ok
+test_match_tint_uses_dock_sample_and_primary_date_ink 
+(test_dock_on_glass.DockOnGlassTests.test_match_tint_uses_dock_sample_and_primary_date_ink) ... ok
+test_sampled_dock_tint_caps_manual_opacity_across_backdrops 
+(test_dock_on_glass.DockOnGlassTests.test_sampled_dock_tint_caps_manual_opacity_across_backdrops) ... ok
+test_standard_gap_and_one_divider_at_the_group_boundary 
+(test_dock_on_glass.DockOnGlassTests.test_standard_gap_and_one_divider_at_the_group_boundary) ... ok
+test_cold_settings_review_and_warm_pin_manager_offscreen 
+(test_dock_pins_qt.DockPinsTests.test_cold_settings_review_and_warm_pin_manager_offscreen) ... ok
+test_pin_menu_actions_pass_launch_flags_and_reuse_settings_process 
+(test_dock_pins_qt.DockPinsTests.test_pin_menu_actions_pass_launch_flags_and_reuse_settings_process) ... ok
+test_store_change_reaches_dock_model_and_surface_layout 
+(test_dock_pins_qt.DockPinsTests.test_store_change_reaches_dock_model_and_surface_layout) ... ok
+test_cancel_never_dispatches_a_power_action (test_dock_power.PowerTests.test_cancel_never_dispatches_a_power_action) 
+... ok
+test_optional_control_occupies_a_reserved_slot_on_every_page 
+(test_dock_power.PowerTests.test_optional_control_occupies_a_reserved_slot_on_every_page) ... ok
+test_shutdown_and_restart_allow_unsaved_work_prompts 
+(test_dock_power.PowerTests.test_shutdown_and_restart_allow_unsaved_work_prompts) ... ok
+test_dock_menu_restores_hidden_widget_at_saved_position 
+(test_dock_show_widget.DockShowWidgetTests.test_dock_menu_restores_hidden_widget_at_saved_position) ... ok
+test_arc_has_equal_angles_and_grows_with_member_count 
+(test_dock_stacks.DockStackTests.test_arc_has_equal_angles_and_grows_with_member_count) ... ok
+test_arc_keeps_seven_separate_hits_inside_every_dock_edge_at_two_x 
+(test_dock_stacks.DockStackTests.test_arc_keeps_seven_separate_hits_inside_every_dock_edge_at_two_x) ... ok
+test_arc_v_and_grid_have_distinct_symmetric_geometry 
+(test_dock_stacks.DockStackTests.test_arc_v_and_grid_have_distinct_symmetric_geometry) ... ok
+test_fan_launch_dispatches_member_and_closes 
+(test_dock_stacks.DockStackTests.test_fan_launch_dispatches_member_and_closes) ... ok
+test_fan_shows_in_start_turn_and_reaches_both_endpoints_offscreen 
+(test_dock_stacks.DockStackTests.test_fan_shows_in_start_turn_and_reaches_both_endpoints_offscreen) ... ok
+test_motion_endpoints_at_default_speed_and_speed_scaling 
+(test_dock_stacks.DockStackTests.test_motion_endpoints_at_default_speed_and_speed_scaling) ... ok
+test_mutations_retain_other_stack_positions_and_standalone_order 
+(test_dock_stacks.DockStackTests.test_mutations_retain_other_stack_positions_and_standalone_order) ... ok
+test_outside_button_and_escape_close_the_fan 
+(test_dock_stacks.DockStackTests.test_outside_button_and_escape_close_the_fan) ... ok
+test_registered_drop_creates_stack_at_target_and_persists 
+(test_dock_stacks.DockStackTests.test_registered_drop_creates_stack_at_target_and_persists) ... ok
+test_settings_manager_edits_and_restores_members 
+(test_dock_stacks.DockStackTests.test_settings_manager_edits_and_restores_members) ... ok
+test_empty_stack_draws_one_full_size_folder_glyph_without_a_plate 
+(test_dock_stacks_icon.StackIconTests.test_empty_stack_draws_one_full_size_folder_glyph_without_a_plate) ... ok
+test_grid_fills_box_with_exact_size_icons_in_member_order 
+(test_dock_stacks_icon.StackIconTests.test_grid_fills_box_with_exact_size_icons_in_member_order) ... ok
+test_pending_member_draws_a_cell_glyph_without_a_plate 
+(test_dock_stacks_icon.StackIconTests.test_pending_member_draws_a_cell_glyph_without_a_plate) ... ok
+test_single_member_draws_only_the_first_cell 
+(test_dock_stacks_icon.StackIconTests.test_single_member_draws_only_the_first_cell) ... ok
+test_shell_releases_each_temporary_icon_when_decode_falls_back 
+(test_gdi_lifetime.GdiLifetimeTests.test_shell_releases_each_temporary_icon_when_decode_falls_back) ... ok
+test_default_radius_and_effective_tint_by_role 
+(test_glass_core.MaterialProfileTests.test_default_radius_and_effective_tint_by_role) ... ok
+test_explicit_values_survive_load_save_and_render_without_transfer 
+(test_glass_core.MaterialProfileTests.test_explicit_values_survive_load_save_and_render_without_transfer) ... ok
+test_new_profile_input_is_limited_to_token_range 
+(test_glass_core.MaterialProfileTests.test_new_profile_input_is_limited_to_token_range) ... ok
+test_old_pair_migrates_once_and_keeps_unrelated_data 
+(test_glass_core.MaterialProfileTests.test_old_pair_migrates_once_and_keeps_unrelated_data) ... ok
+test_composition_loss_keeps_the_hwnd_and_paints_aa_solid 
+(test_glass_core.NativeMaterialTests.test_composition_loss_keeps_the_hwnd_and_paints_aa_solid) ... ok
+test_fallback_selection (test_glass_core.NativeMaterialTests.test_fallback_selection) ... ok
+test_forced_scale_sets_layout_and_surface_pixels 
+(test_glass_core.NativeMaterialTests.test_forced_scale_sets_layout_and_surface_pixels) ... ok
+test_loss_during_texture_upload_recovers_in_the_same_frame 
+(test_glass_core.NativeMaterialTests.test_loss_during_texture_upload_recovers_in_the_same_frame) ... ok
+test_move_reuses_texture_and_resize_repaints_once 
+(test_glass_core.NativeMaterialTests.test_move_reuses_texture_and_resize_repaints_once) ... ok
+test_native_search_edit_is_positioned_relative_to_card 
+(test_glass_core.NativeMaterialTests.test_native_search_edit_is_positioned_relative_to_card) ... ok
+test_discovery_and_search (test_glassdesk.CatalogTest.test_discovery_and_search) ... ok
+test_pin_reorder_and_duplicate (test_glassdesk.CatalogTest.test_pin_reorder_and_duplicate) ... ok
+test_png (test_glassdesk.CatalogTest.test_png) ... ok
+test_agents (test_glassdesk.ConfigTest.test_agents) ... ERROR: The user name or password is incorrect.
+
+ok
+test_defaults_and_bad_values (test_glassdesk.ConfigTest.test_defaults_and_bad_values) ... ok
+test_invalid_launch (test_glassdesk.ConfigTest.test_invalid_launch) ... ok
+test_metrics (test_glassdesk.ConfigTest.test_metrics) ... ok
+test_position (test_glassdesk.ConfigTest.test_position) ... ok
+test_save_and_load (test_glassdesk.ConfigTest.test_save_and_load) ... ok
+test_shortcuts_limit (test_glassdesk.ConfigTest.test_shortcuts_limit) ... ok
+test_overlay_interactions (test_glassdesk.UITest.test_overlay_interactions) ... ERROR: The user name or password is 
+incorrect.
+
+ok
+test_and_mask_and_zero_alpha_color (test_icon_alpha.IconAlphaTests.test_and_mask_and_zero_alpha_color) ... ok
+test_composition_upload_rest_and_hover (test_icon_alpha.IconAlphaTests.test_composition_upload_rest_and_hover) ... ok
+test_rectangular_source_preserves_axes_and_padding 
+(test_icon_alpha.IconAlphaTests.test_rectangular_source_preserves_axes_and_padding) ... ok
+test_white_and_black_edges_at_device_size (test_icon_alpha.IconAlphaTests.test_white_and_black_edges_at_device_size) 
+... ok
+test_exact_native_sizes_and_default (test_icons.IconTests.test_exact_native_sizes_and_default) ... ok
+test_extra_large_fallback_preserves_native_size_and_translucent_color 
+(test_icons.IconTests.test_extra_large_fallback_preserves_native_size_and_translucent_color) ... ok
+test_fallback_font_draws_all_names (test_icons.IconTests.test_fallback_font_draws_all_names) ... ok
+test_forced_scale_shell_and_glyph_at_device_size 
+(test_icons.IconTests.test_forced_scale_shell_and_glyph_at_device_size) ... ok
+test_legacy_png_export_and_missing_paths (test_icons.IconTests.test_legacy_png_export_and_missing_paths) ... ok
+test_lru_path_size_recency_and_native_ownership (test_icons.IconTests.test_lru_path_size_recency_and_native_ownership) 
+... ok
+test_shell_edge_rise_against_bilinear_upscale (test_icons.IconTests.test_shell_edge_rise_against_bilinear_upscale) ... 
+ok
+test_art_crops_to_exact_device_pixels_and_antialiases_edges 
+(test_island.IslandTests.test_art_crops_to_exact_device_pixels_and_antialiases_edges) ... Could not load island panel 
+island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_compact_content_leaves_most_of_the_pill_clear_at_100_percent 
+(test_island.IslandTests.test_compact_content_leaves_most_of_the_pill_clear_at_100_percent) ... Could not load island 
+panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_compact_foreground_is_inset_from_the_card_at_three_scales 
+(test_island.IslandTests.test_compact_foreground_is_inset_from_the_card_at_three_scales) ... Could not load island 
+panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_control_motion_is_speed_scaled_and_hit_rect_is_stable 
+(test_island.IslandTests.test_control_motion_is_speed_scaled_and_hit_rect_is_stable) ... Could not load island panel 
+island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_fluent_icon_map_and_playback_capabilities 
+(test_island.IslandTests.test_fluent_icon_map_and_playback_capabilities) ... Could not load island panel 
+island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_long_metadata_rasterizes_with_ellipsis_and_token_opacity 
+(test_island.IslandTests.test_long_metadata_rasterizes_with_ellipsis_and_token_opacity) ... Could not load island 
+panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_padded_layout_at_three_scales (test_island.IslandTests.test_padded_layout_at_three_scales) ... Could not load 
+island panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_surface_events_and_expand_toggle_still_reach_the_desktop 
+(test_island.IslandTests.test_surface_events_and_expand_toggle_still_reach_the_desktop) ... Could not load island 
+panel island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_edge_trigger_on_secondary_screen_at_fractional_dpi 
+(test_island_edge.IslandEdgeTests.test_edge_trigger_on_secondary_screen_at_fractional_dpi) ... ok
+test_hover_opens_controls_and_reading_preempts_alert 
+(test_island_edge.IslandEdgeTests.test_hover_opens_controls_and_reading_preempts_alert) ... ok
+test_weather_cache_expires_thirty_minutes_after_success 
+(test_island_edge.IslandEdgeTests.test_weather_cache_expires_thirty_minutes_after_success) ... ok
+test_weather_uses_only_selected_city_and_geocoded_coordinates 
+(test_island_edge.IslandEdgeTests.test_weather_uses_only_selected_city_and_geocoded_coordinates) ... ok
+test_cross_thread_show_poke_and_hide_wait_for_ui_queue 
+(test_island_host.IslandHostTests.test_cross_thread_show_poke_and_hide_wait_for_ui_queue) ... ok
+test_file_drag_wins_over_levels_for_fast_and_slow_drops 
+(test_island_host.IslandHostTests.test_file_drag_wins_over_levels_for_fast_and_slow_drops) ... ok
+test_morph_does_not_upload_an_extra_frame_within_two_pixels_of_target 
+(test_island_host.IslandHostTests.test_morph_does_not_upload_an_extra_frame_within_two_pixels_of_target) ... ok
+test_morph_frames_keep_their_deadline_after_a_late_callback 
+(test_island_host.IslandHostTests.test_morph_frames_keep_their_deadline_after_a_late_callback) ... ok
+test_morph_services_queued_input_before_the_next_placement 
+(test_island_host.IslandHostTests.test_morph_services_queued_input_before_the_next_placement) ... ok
+test_morph_uses_token_easing_and_speed_and_interrupts_from_displayed_size 
+(test_island_host.IslandHostTests.test_morph_uses_token_easing_and_speed_and_interrupts_from_displayed_size) ... ok
+test_native_file_drop_queues_shelf_activation_and_delivery 
+(test_island_host.IslandHostTests.test_native_file_drop_queues_shelf_activation_and_delivery) ... ok
+test_priority_lifecycle_and_last_requested_tie 
+(test_island_host.IslandHostTests.test_priority_lifecycle_and_last_requested_tie) ... ok
+test_register_and_revoke_ole_target_on_hidden_hwnd 
+(test_island_host.IslandHostTests.test_register_and_revoke_ole_target_on_hidden_hwnd) ... ok
+test_style_hook_is_used_by_placement_and_settings_reload 
+(test_island_host.IslandHostTests.test_style_hook_is_used_by_placement_and_settings_reload) ... ok
+test_transient_timeout_poke_and_optional_reset 
+(test_island_host.IslandHostTests.test_transient_timeout_poke_and_optional_reset) ... ok
+test_v09_normalizes_and_round_trips_both_settings 
+(test_island_host.IslandHostTests.test_v09_normalizes_and_round_trips_both_settings) ... ok
+test_composition_geometry_restores_pill_on_the_same_hidden_surface 
+(test_island_style.IslandStyleTests.test_composition_geometry_restores_pill_on_the_same_hidden_surface) ... ok
+test_geometry_and_hit_testing_at_each_scale 
+(test_island_style.IslandStyleTests.test_geometry_and_hit_testing_at_each_scale) ... ok
+test_live_switch_repaints_active_panel_and_keeps_warm_position 
+(test_island_style.IslandStyleTests.test_live_switch_repaints_active_panel_and_keeps_warm_position) ... ok
+test_settings_round_trip_updates_host_through_normal_layout 
+(test_island_style.IslandStyleTests.test_settings_round_trip_updates_host_through_normal_layout) ... ok
+test_software_pixels_cover_top_and_antialias_bottom_over_a_below_only_shadow 
+(test_island_style.IslandStyleTests.test_software_pixels_cover_top_and_antialias_bottom_over_a_below_only_shadow) ... 
+ok
+test_round_trip_every_element_and_reject_invalid_profile 
+(test_layout_transfer.LayoutTransferTests.test_round_trip_every_element_and_reject_invalid_profile) ... ok
+test_fixed_icon_releases_handle_and_retains_only_premultiplied_output 
+(test_leak_v3.FixedIconTests.test_fixed_icon_releases_handle_and_retains_only_premultiplied_output) ... ok
+test_search_discards_old_pixels_at_cache_limit 
+(test_leak_v3.FixedIconTests.test_search_discards_old_pixels_at_cache_limit) ... ok
+test_shared_shell_sizes_retain_one_original (test_leak_v3.FixedIconTests.test_shared_shell_sizes_retain_one_original) 
+... ok
+test_identical_upload_publishes_deferred_frame_without_copying_again 
+(test_leak_v3.ResizeUploadTests.test_identical_upload_publishes_deferred_frame_without_copying_again) ... ok
+test_morph_reuses_staging_storage_across_surfaces 
+(test_leak_v3.ResizeUploadTests.test_morph_reuses_staging_storage_across_surfaces) ... ok
+test_discovery_skips_bad_and_unavailable_modules 
+(test_levels.LevelsTests.test_discovery_skips_bad_and_unavailable_modules) ... ok
+test_repeated_volume_retargets_current_bar_and_close_releases_timers 
+(test_levels.LevelsTests.test_repeated_volume_retargets_current_bar_and_close_releases_timers) ... ok
+test_valid_update_resets_timeout_but_unsupported_brightness_does_not 
+(test_levels.LevelsTests.test_valid_update_resets_timeout_but_unsupported_brightness_does_not) ... ok
+test_volume_shows_within_budget_eases_to_endpoint_and_expires 
+(test_levels.LevelsTests.test_volume_shows_within_budget_eases_to_endpoint_and_expires) ... ok
+test_brightness_slider_readback_does_not_move_its_deadline 
+(test_levels_onset.LevelsOnsetTests.test_brightness_slider_readback_does_not_move_its_deadline) ... ok
+test_first_morph_frame_paints_glyph_and_bar_in_the_key_tick 
+(test_levels_onset.LevelsOnsetTests.test_first_morph_frame_paints_glyph_and_bar_in_the_key_tick) ... ok
+test_full_size_repeat_paints_prediction_and_corrects_without_restarting_hide 
+(test_levels_onset.LevelsOnsetTests.test_full_size_repeat_paints_prediction_and_corrects_without_restarting_hide) ... 
+ok
+test_hook_consumes_only_owned_key_pairs_and_queues_one_mute 
+(test_levels_onset.LevelsOnsetTests.test_hook_consumes_only_owned_key_pairs_and_queues_one_mute) ... ok
+test_installed_native_callback_returns_one_and_forwards_other_keys 
+(test_levels_onset.LevelsOnsetTests.test_installed_native_callback_returns_one_and_forwards_other_keys) ... ok
+test_key_starts_morph_while_initial_read_is_blocked 
+(test_levels_onset.LevelsOnsetTests.test_key_starts_morph_while_initial_read_is_blocked) ... ok
+test_key_uses_warmed_value_without_an_endpoint_change 
+(test_levels_onset.LevelsOnsetTests.test_key_uses_warmed_value_without_an_endpoint_change) ... ok
+test_late_morph_key_redraws_without_restarting_geometry 
+(test_levels_onset.LevelsOnsetTests.test_late_morph_key_redraws_without_restarting_geometry) ... ok
+test_older_readback_keeps_newer_prediction_until_its_callback 
+(test_levels_onset.LevelsOnsetTests.test_older_readback_keeps_newer_prediction_until_its_callback) ... ok
+test_only_new_input_moves_the_volume_hide_deadline 
+(test_levels_onset.LevelsOnsetTests.test_only_new_input_moves_the_volume_hide_deadline) ... ok
+test_queued_key_retargets_from_interpolated_geometry_on_same_tick 
+(test_levels_onset.LevelsOnsetTests.test_queued_key_retargets_from_interpolated_geometry_on_same_tick) ... ok
+test_volume_slider_write_counts_as_input_and_its_readback_does_not 
+(test_levels_onset.LevelsOnsetTests.test_volume_slider_write_counts_as_input_and_its_readback_does_not) ... ok
+test_invalidation_resamples_rewritten_bitmap_with_same_mtime 
+(test_levels_onset.WallpaperCacheTests.test_invalidation_resamples_rewritten_bitmap_with_same_mtime) ... ok
+test_private_dock_transmission_and_contrast 
+(test_live_contrast.CompositedTests.test_private_dock_transmission_and_contrast) ... FAIL
+test_private_material_and_stationary_radius 
+(test_live_contrast.CompositedTests.test_private_material_and_stationary_radius) ... FAIL
+test_manual_tint_retains_hue_until_the_opacity_ceiling 
+(test_live_contrast.WallpaperTests.test_manual_tint_retains_hue_until_the_opacity_ceiling) ... ok
+test_spotlight_uses_current_transcode_with_fit_and_fill 
+(test_live_contrast.WallpaperTests.test_spotlight_uses_current_transcode_with_fit_and_fill) ... ok
+test_oversize_thumbnail_is_closed_without_reading 
+(test_media.ArtworkTests.test_oversize_thumbnail_is_closed_without_reading) ... ok
+test_events_deliver_on_ui_queue_and_detach_on_session_switch 
+(test_media.MediaTests.test_events_deliver_on_ui_queue_and_detach_on_session_switch) ... ok
+test_metadata_controls_seek_and_cached_refresh (test_media.MediaTests.test_metadata_controls_seek_and_cached_refresh) 
+... ok
+test_missing_manager_event_polls_from_no_session 
+(test_media.MediaTests.test_missing_manager_event_polls_from_no_session) ... ok
+test_keyed_easing_speed_reversal_and_idle_timer 
+(test_motion.MotionTests.test_keyed_easing_speed_reversal_and_idle_timer) ... ok
+test_pointer_callbacks_and_clicks_run_in_queue_order 
+(test_motion.MotionTests.test_pointer_callbacks_and_clicks_run_in_queue_order) ... ok
+test_prepared_texture_survives_show_move_and_interrupted_hide 
+(test_motion.MotionTests.test_prepared_texture_survives_show_move_and_interrupted_hide) ... ok
+test_prepared_widget_reopens_on_saved_display_and_respects_lock 
+(test_motion.MotionTests.test_prepared_widget_reopens_on_saved_display_and_respects_lock) ... ok
+test_open_postpones_due_periodic_work_and_rechecks_after_another_open 
+(test_open_warm.WarmOpenTests.test_open_postpones_due_periodic_work_and_rechecks_after_another_open) ... ok
+test_poll_postpones_telemetry_reply_but_delivers_input 
+(test_open_warm.WarmOpenTests.test_poll_postpones_telemetry_reply_but_delivers_input) ... ok
+test_show_and_expose_reuse_retained_content_until_redraw 
+(test_open_warm.WarmOpenTests.test_show_and_expose_reuse_retained_content_until_redraw) ... ok
+test_battery_gauge_and_network_pill (test_padding_gate.PaddingGateTests.test_battery_gauge_and_network_pill) ... ok
+test_expanded_island (test_padding_gate.PaddingGateTests.test_expanded_island) ... Could not load island panel 
+island_panels.levels
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_host.py", line 117, in discover_panels
+    panel = import_module(module.name).create(self)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 25, in create
+    return LevelsPanel(host)
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\island_panels\levels.py", line 51, in __init__
+    self._unsubscribe = system_levels.subscribe(
+                        ~~~~~~~~~~~~~~~~~~~~~~~^
+        self.level_changed, on_volume_key=self.volume_pressed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pending_volume_keys=pending_keys, volume_enabled=lambda: (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\src\system_levels.py", line 730, in subscribe
+    raise RuntimeError("System levels require GlassDesk's Tk action queue")
+RuntimeError: System levels require GlassDesk's Tk action queue
+ok
+test_search_input_outline (test_padding_gate.PaddingGateTests.test_search_input_outline) ... ok
+test_search_with_selected_result (test_padding_gate.PaddingGateTests.test_search_with_selected_result) ... ok
+test_shims_desktop_mixins_and_launcher_remain_compatible 
+(test_phase0_split.PhaseZeroSplitTests.test_shims_desktop_mixins_and_launcher_remain_compatible) ... ok
+test_context_selection_queues_action_and_ignores_a_stale_click 
+(test_popup_reentry.PopupReentryTests.test_context_selection_queues_action_and_ignores_a_stale_click) ... ok
+test_display_notification_defers_surface_event 
+(test_popup_reentry.PopupReentryTests.test_display_notification_defers_surface_event) ... ok
+test_mainloop_hover_during_search_query (test_popup_reentry.PopupReentryTests.test_mainloop_hover_during_search_query) 
+... FAIL
+test_native_hover_defers_surface_event (test_popup_reentry.PopupReentryTests.test_native_hover_defers_surface_event) 
+... ok
+test_search_hotkey_and_modal_hover (test_popup_reentry.PopupReentryTests.test_search_hotkey_and_modal_hover) ... FAIL
+test_reports_missing_deferred_imports_and_symbols 
+(test_portable_build.ImportScanTests.test_reports_missing_deferred_imports_and_symbols) ... ok
+test_v32_default_zip_path (test_portable_build.ImportScanTests.test_v32_default_zip_path) ... ok
+test_v3_default_zip_path (test_portable_build.ImportScanTests.test_v3_default_zip_path) ... ok
+test_every_tracked_source_and_contract_is_bundled 
+(test_portable_build.PortableBuildTests.test_every_tracked_source_and_contract_is_bundled) ... ok
+test_launcher_and_pythonw_use_the_windows_gui_subsystem 
+(test_portable_build.PortableBuildTests.test_launcher_and_pythonw_use_the_windows_gui_subsystem) ... ok
+test_phase_zero_modules_are_bundled_without_legacy_media_script 
+(test_portable_build.PortableBuildTests.test_phase_zero_modules_are_bundled_without_legacy_media_script) ... ok
+test_settings_loads_qml_with_bundled_qt 
+(test_portable_build.PortableBuildTests.test_settings_loads_qml_with_bundled_qt) ... ok
+test_tokens_and_composition_wheels_are_bundled 
+(test_portable_build.PortableBuildTests.test_tokens_and_composition_wheels_are_bundled) ... ok
+test_v11_launches_headlessly (test_portable_build.PortableBuildTests.test_v11_launches_headlessly) ... ok
+test_custom_base_uses_the_merge_base (test_premerge_scope.PremergeScopeTests.test_custom_base_uses_the_merge_base) ... 
+ok
+test_in_scope_paths_pass (test_premerge_scope.PremergeScopeTests.test_in_scope_paths_pass) ... ok
+test_lists_every_out_of_scope_path (test_premerge_scope.PremergeScopeTests.test_lists_every_out_of_scope_path) ... ok
+test_mixed_case_task_id_allows_its_evidence_directory 
+(test_premerge_scope.PremergeScopeTests.test_mixed_case_task_id_allows_its_evidence_directory) ... ok
+test_rename_checks_the_original_path (test_premerge_scope.PremergeScopeTests.test_rename_checks_the_original_path) ... 
+ok
+test_c1_excludes_shell_icons_and_uses_chart_threshold 
+(test_qa_tools.ContrastTests.test_c1_excludes_shell_icons_and_uses_chart_threshold) ... ok
+test_c1_rejects_a_frame_if_a_different_window_covers_the_surface 
+(test_qa_tools.ContrastTests.test_c1_rejects_a_frame_if_a_different_window_covers_the_surface) ... ok
+test_c1_report_requires_all_seven_settings_pages 
+(test_qa_tools.ContrastTests.test_c1_report_requires_all_seven_settings_pages) ... ok
+test_dock_text_format_records_the_clock_weight_override 
+(test_qa_tools.ContrastTests.test_dock_text_format_records_the_clock_weight_override) ... ok
+test_identical_and_misaligned_images_do_not_pass 
+(test_qa_tools.ContrastTests.test_identical_and_misaligned_images_do_not_pass) ... ok
+test_level_bar_fraction_uses_content_width_inside_shadow_gutters 
+(test_qa_tools.ContrastTests.test_level_bar_fraction_uses_content_width_inside_shadow_gutters) ... ok
+test_mica_requires_in_place_foreground_type_two_samples_at_the_verified_scale 
+(test_qa_tools.ContrastTests.test_mica_requires_in_place_foreground_type_two_samples_at_the_verified_scale) ... ok
+test_nearly_opaque_antialiasing_does_not_lower_stroke_ratio 
+(test_qa_tools.ContrastTests.test_nearly_opaque_antialiasing_does_not_lower_stroke_ratio) ... ok
+test_restyle_timing_ignores_a_transient_match 
+(test_qa_tools.ContrastTests.test_restyle_timing_ignores_a_transient_match) ... ok
+test_settings_page_names_include_quick_setup_and_legacy_pages 
+(test_qa_tools.ContrastTests.test_settings_page_names_include_quick_setup_and_legacy_pages) ... ok
+test_uses_local_composited_background_in_both_polarities 
+(test_qa_tools.ContrastTests.test_uses_local_composited_background_in_both_polarities) ... ok
+test_v16_composites_theme_alpha_over_the_ring_and_keeps_ink_peak 
+(test_qa_tools.ContrastTests.test_v16_composites_theme_alpha_over_the_ring_and_keeps_ink_peak) ... ok
+test_v16_requires_unpainted_ring_pixels (test_qa_tools.ContrastTests.test_v16_requires_unpainted_ring_pixels) ... ok
+test_wcag_uses_linearized_srgb_and_unrounded_threshold 
+(test_qa_tools.ContrastTests.test_wcag_uses_linearized_srgb_and_unrounded_threshold) ... ok
+test_clip_radius_checks_the_rounded_geometry_and_render_request 
+(test_qa_tools.HarnessTests.test_clip_radius_checks_the_rounded_geometry_and_render_request) ... ok
+test_dock_menu_checks_for_occlusion_after_the_pointer_move 
+(test_qa_tools.HarnessTests.test_dock_menu_checks_for_occlusion_after_the_pointer_move) ... ok
+test_external_settings_can_take_its_own_flags 
+(test_qa_tools.HarnessTests.test_external_settings_can_take_its_own_flags) ... ok
+test_final_level_latency_requires_complete_matrix_and_unrounded_size_aware_onset 
+(test_qa_tools.HarnessTests.test_final_level_latency_requires_complete_matrix_and_unrounded_size_aware_onset) ... ok
+test_flat_fixture_can_lock_widget_resize_grips 
+(test_qa_tools.HarnessTests.test_flat_fixture_can_lock_widget_resize_grips) ... ok
+test_manual_evidence_must_match_the_target_commit 
+(test_qa_tools.HarnessTests.test_manual_evidence_must_match_the_target_commit) ... ok
+test_menu_probe_ignores_other_popup_and_uses_native_indices 
+(test_qa_tools.HarnessTests.test_menu_probe_ignores_other_popup_and_uses_native_indices) ... ok
+test_mica_requires_a_live_type_and_colour_shift_at_both_fixture_tones 
+(test_qa_tools.HarnessTests.test_mica_requires_a_live_type_and_colour_shift_at_both_fixture_tones) ... ok
+test_native_drag_cancels_before_release_if_target_becomes_occluded 
+(test_qa_tools.HarnessTests.test_native_drag_cancels_before_release_if_target_becomes_occluded) ... ok
+test_partial_run_does_not_pass_acceptance_gate 
+(test_qa_tools.HarnessTests.test_partial_run_does_not_pass_acceptance_gate) ... ok
+test_restoration_attempts_both_changes_after_failed_capture 
+(test_qa_tools.HarnessTests.test_restoration_attempts_both_changes_after_failed_capture) ... ok
+test_restoration_attempts_wallpaper_after_scale_error 
+(test_qa_tools.HarnessTests.test_restoration_attempts_wallpaper_after_scale_error) ... ok
+test_restoration_verifies_wallpaper_mode (test_qa_tools.HarnessTests.test_restoration_verifies_wallpaper_mode) ... ok
+test_scene_projects_press_and_hover_before_the_root_transform 
+(test_qa_tools.HarnessTests.test_scene_projects_press_and_hover_before_the_root_transform) ... ok
+test_search_prompt_pair_does_not_treat_the_moving_caret_as_ink 
+(test_qa_tools.HarnessTests.test_search_prompt_pair_does_not_treat_the_moving_caret_as_ink) ... ok
+test_sendinput_chord_batches_key_down_and_reverse_release 
+(test_qa_tools.HarnessTests.test_sendinput_chord_batches_key_down_and_reverse_release) ... ok
+test_settings_uses_physical_dpi_for_native_corner_at_forced_qt_scale 
+(test_qa_tools.HarnessTests.test_settings_uses_physical_dpi_for_native_corner_at_forced_qt_scale) ... ok
+test_settings_waits_for_an_owned_click_target_and_foreground 
+(test_qa_tools.HarnessTests.test_settings_waits_for_an_owned_click_target_and_foreground) ... ok
+test_soak_hit_target_converts_dips_relative_to_the_painted_body 
+(test_qa_tools.HarnessTests.test_soak_hit_target_converts_dips_relative_to_the_painted_body) ... ok
+test_soak_retries_a_locked_workload_request (test_qa_tools.HarnessTests.test_soak_retries_a_locked_workload_request) 
+... ok
+test_soak_retries_when_windows_temporarily_locks_the_observer_state 
+(test_qa_tools.HarnessTests.test_soak_retries_when_windows_temporarily_locks_the_observer_state) ... ok
+test_soak_runs_workload_between_samples_without_touching_the_final_sample 
+(test_qa_tools.HarnessTests.test_soak_runs_workload_between_samples_without_touching_the_final_sample) ... ok
+test_soak_shelf_checks_the_reference_and_clears_the_store 
+(test_qa_tools.HarnessTests.test_soak_shelf_checks_the_reference_and_clears_the_store) ... ok
+test_trend_reports_the_two_slope_readings_used_by_the_gate 
+(test_qa_tools.HarnessTests.test_trend_reports_the_two_slope_readings_used_by_the_gate) ... ok
+test_trend_requires_sustained_growth (test_qa_tools.HarnessTests.test_trend_requires_sustained_growth) ... ok
+test_warm_open_posts_close_then_open_for_each_trial_on_the_same_window 
+(test_qa_tools.HarnessTests.test_warm_open_posts_close_then_open_for_each_trial_on_the_same_window) ... ok
+test_compact_island_preserves_one_full_stripe_tile_after_filtering 
+(test_qa_tools.PixelTests.test_compact_island_preserves_one_full_stripe_tile_after_filtering) ... ok
+test_corner_rejects_colour_and_bright_rings (test_qa_tools.PixelTests.test_corner_rejects_colour_and_bright_rings) ... 
+ok
+test_corner_rejects_one_bit_and_accepts_coverage 
+(test_qa_tools.PixelTests.test_corner_rejects_one_bit_and_accepts_coverage) ... ok
+test_glass_rejects_opaque_and_clear (test_qa_tools.PixelTests.test_glass_rejects_opaque_and_clear) ... ok
+test_glyph_fringe_accepts_thin_strokes_separated_by_one_pixel 
+(test_qa_tools.PixelTests.test_glyph_fringe_accepts_thin_strokes_separated_by_one_pixel) ... ok
+test_icon_fringe_accepts_correct_premultiplication_and_flags_both_polarities 
+(test_qa_tools.PixelTests.test_icon_fringe_accepts_correct_premultiplication_and_flags_both_polarities) ... ok
+test_icon_fringe_does_not_treat_interior_artwork_as_an_outer_edge 
+(test_qa_tools.PixelTests.test_icon_fringe_does_not_treat_interior_artwork_as_an_outer_edge) ... ok
+test_missing_surface_matches_the_fixture (test_qa_tools.PixelTests.test_missing_surface_matches_the_fixture) ... ok
+test_settings_exterior_can_ignore_two_shadowed_corners 
+(test_qa_tools.PixelTests.test_settings_exterior_can_ignore_two_shadowed_corners) ... ok
+test_sharpness_rejects_blurred_edges (test_qa_tools.PixelTests.test_sharpness_rejects_blurred_edges) ... ok
+test_shell_fringe_checks_alpha_and_clear_exterior_separately 
+(test_qa_tools.PixelTests.test_shell_fringe_checks_alpha_and_clear_exterior_separately) ... ok
+test_shell_fringe_handles_artwork_with_no_clear_exterior_inside_its_rect 
+(test_qa_tools.PixelTests.test_shell_fringe_handles_artwork_with_no_clear_exterior_inside_its_rect) ... ok
+test_shell_reference_uses_fractional_texel_areas_and_source_aspect 
+(test_qa_tools.PixelTests.test_shell_reference_uses_fractional_texel_areas_and_source_aspect) ... ok
+test_shell_sharpness_calibrates_against_the_same_source_artwork 
+(test_qa_tools.PixelTests.test_shell_sharpness_calibrates_against_the_same_source_artwork) ... ok
+test_small_surface_does_not_crash_the_matrix (test_qa_tools.PixelTests.test_small_surface_does_not_crash_the_matrix) 
+... ok
+test_visible_body_offset_tracks_composited_edges 
+(test_qa_tools.PixelTests.test_visible_body_offset_tracks_composited_edges) ... ok
+test_zoom_retains_exact_pixels (test_qa_tools.PixelTests.test_zoom_retains_exact_pixels) ... ok
+test_alignment_needs_movement_and_rejects_one_bad_or_missing_frame 
+(test_qa_tools.ReviewDetectorTests.test_alignment_needs_movement_and_rejects_one_bad_or_missing_frame) ... ok
+test_alignment_raster_outline_excludes_neutral_shadows 
+(test_qa_tools.ReviewDetectorTests.test_alignment_raster_outline_excludes_neutral_shadows) ... ok
+test_clock_type_matches_weight_tabular_and_caption_roles 
+(test_qa_tools.ReviewDetectorTests.test_clock_type_matches_weight_tabular_and_caption_roles) ... ok
+test_flat_depth_distinguishes_missing_layers_and_bad_padding 
+(test_qa_tools.ReviewDetectorTests.test_flat_depth_distinguishes_missing_layers_and_bad_padding) ... ok
+test_icon_policy_rejects_letters_and_unicode_stand_ins 
+(test_qa_tools.ReviewDetectorTests.test_icon_policy_rejects_letters_and_unicode_stand_ins) ... ok
+test_motion_applies_refresh_tolerance_after_estimating_full_duration 
+(test_qa_tools.ReviewDetectorTests.test_motion_applies_refresh_tolerance_after_estimating_full_duration) ... ok
+test_motion_calibrates_trimmed_progress_against_design_easing 
+(test_qa_tools.ReviewDetectorTests.test_motion_calibrates_trimmed_progress_against_design_easing) ... ok
+test_motion_distinguishes_missing_captures_from_unchanged_frames 
+(test_qa_tools.ReviewDetectorTests.test_motion_distinguishes_missing_captures_from_unchanged_frames) ... ok
+test_motion_does_not_count_uncaptured_parts_of_threshold_frames 
+(test_qa_tools.ReviewDetectorTests.test_motion_does_not_count_uncaptured_parts_of_threshold_frames) ... ok
+test_motion_rejects_stutter_abrupt_changes_and_out_of_range_duration 
+(test_qa_tools.ReviewDetectorTests.test_motion_rejects_stutter_abrupt_changes_and_out_of_range_duration) ... ok
+test_radius_is_fitted_from_pixels_at_both_scales 
+(test_qa_tools.ReviewDetectorTests.test_radius_is_fitted_from_pixels_at_both_scales) ... ok
+test_recovery_requires_completed_actions_defaults_and_unrelated_preference 
+(test_qa_tools.ReviewDetectorTests.test_recovery_requires_completed_actions_defaults_and_unrelated_preference) ... ok
+test_taskbar_probe_replays_journal_when_launch_fails 
+(test_qa_tools.ReviewDetectorTests.test_taskbar_probe_replays_journal_when_launch_fails) ... ok
+test_typography_checks_the_active_mode_label_token_with_v2_fallback 
+(test_qa_tools.ReviewDetectorTests.test_typography_checks_the_active_mode_label_token_with_v2_fallback) ... ok
+test_offscreen_navigation_presets_and_live_sliders 
+(test_quick_setup.QuickSetupTests.test_offscreen_navigation_presets_and_live_sliders) ... ok
+test_wallpaper_preferences_default_and_normalize 
+(test_quick_setup.QuickSetupTests.test_wallpaper_preferences_default_and_normalize) ... ok
+test_overlay_repaints_once_while_persistence_is_blocked 
+(test_quick_setup_latency.QuickSetupLatencyTests.test_overlay_repaints_once_while_persistence_is_blocked) ... ok
+test_preset_tone_refresh_restores_mica_without_reinstalling_the_caption (test_quick_setup_latency.QuickSetupLatencyTest
+s.test_preset_tone_refresh_restores_mica_without_reinstalling_the_caption) ... ok
+test_private_desktop_gesture_stays_within_one_pixel 
+(test_resize_alignment.ResizeAlignmentTests.test_private_desktop_gesture_stays_within_one_pixel) ... FAIL
+test_visible_resize_submits_complete_scene_and_host_once 
+(test_resize_alignment.ResizeAlignmentTests.test_visible_resize_submits_complete_scene_and_host_once) ... ok
+test_search_cue_survives_composition_and_tracks_native_input 
+(test_search.CompositedSearchTests.test_search_cue_survives_composition_and_tracks_native_input) ... FAIL
+test_fallbacks_use_fluent_glyphs_and_rows_keep_their_context_actions 
+(test_search.SearchTests.test_fallbacks_use_fluent_glyphs_and_rows_keep_their_context_actions) ... ok
+test_focused_empty_edit_paints_the_theme_prompt_and_typing_hides_it 
+(test_search.SearchTests.test_focused_empty_edit_paints_the_theme_prompt_and_typing_hides_it) ... ok
+test_hover_and_press_move_the_visual_without_moving_the_hit_box 
+(test_search.SearchTests.test_hover_and_press_move_the_visual_without_moving_the_hit_box) ... ok
+test_icon_requests_include_device_size_and_keep_separate_cache_entries 
+(test_search.SearchTests.test_icon_requests_include_device_size_and_keep_separate_cache_entries) ... ok
+test_keyboard_pages_and_activates_the_selected_result 
+(test_search.SearchTests.test_keyboard_pages_and_activates_the_selected_result) ... ok
+test_layout_uses_token_padding_and_row_bounds_at_three_scales 
+(test_search.SearchTests.test_layout_uses_token_padding_and_row_bounds_at_three_scales) ... ok
+test_native_edit_prints_prompt_and_typed_text_in_the_matching_field 
+(test_search.SearchTests.test_native_edit_prints_prompt_and_typed_text_in_the_matching_field) ... ok
+test_rebuild_keeps_recent_results_web_search_and_selection 
+(test_search.SearchTests.test_rebuild_keeps_recent_results_web_search_and_selection) ... ok
+test_indexer_exits_when_idle_and_launches_without_a_console_window 
+(test_search_memory.SearchMemoryTests.test_indexer_exits_when_idle_and_launches_without_a_console_window) ... FAIL
+test_failed_latest_preset_restores_the_last_saved_preset 
+(test_settings_contrast.SettingsContrastTests.test_failed_latest_preset_restores_the_last_saved_preset) ... ok
+test_qt_updates_standard_v08_profile_without_upgrading_it 
+(test_settings_hookup.LegacySettingsHookupTests.test_qt_updates_standard_v08_profile_without_upgrading_it) ... ok
+test_recovery_actions_defer_toggle_and_exit 
+(test_settings_hookup.SettingsHookupTests.test_recovery_actions_defer_toggle_and_exit) ... ok
+test_restore_shortcut_defers_taskbar_recovery 
+(test_settings_hookup.SettingsHookupTests.test_restore_shortcut_defers_taskbar_recovery) ... ok
+test_settings_process_exits_when_recovery_window_closes 
+(test_settings_hookup.SettingsHookupTests.test_settings_process_exits_when_recovery_window_closes) ... ok
+test_single_instance_focuses_running_child_and_relaunches_after_exit 
+(test_settings_hookup.SettingsHookupTests.test_single_instance_focuses_running_child_and_relaunches_after_exit) ... ok
+test_store_edit_is_deferred_and_applies_live 
+(test_settings_hookup.SettingsHookupTests.test_store_edit_is_deferred_and_applies_live) ... ok
+test_labels_and_description (test_settings_island_style.SettingsIslandStyleTests.test_labels_and_description) ... ok
+test_selector_persists_and_notifies_in_both_directions 
+(test_settings_island_style.SettingsIslandStyleTests.test_selector_persists_and_notifies_in_both_directions) ... ok
+test_controls_persist_appearance_values_and_render 
+(test_settings_qt.AppearanceTests.test_controls_persist_appearance_values_and_render) ... ok
+test_atomic_save_failure_and_retry (test_settings_qt.SettingsStoreTests.test_atomic_save_failure_and_retry) ... ok
+test_broadcast_uses_registered_message_and_broadcast_handle 
+(test_settings_qt.SettingsStoreTests.test_broadcast_uses_registered_message_and_broadcast_handle) ... ok
+test_load_normalize_round_trip_and_merge 
+(test_settings_qt.SettingsStoreTests.test_load_normalize_round_trip_and_merge) ... ok
+test_pin_manager_at_both_device_pixel_ratios 
+(test_settings_qt_icons.SettingsQtIconTests.test_pin_manager_at_both_device_pixel_ratios) ... ok
+test_provider_reuses_premultiplied_pixels_at_each_size 
+(test_settings_qt_icons.SettingsQtIconTests.test_provider_reuses_premultiplied_pixels_at_each_size) ... ok
+test_every_choice_caption_and_profile_value 
+(test_settings_qt_labels.SettingsLabelsTests.test_every_choice_caption_and_profile_value) ... ok
+test_extends_the_non_layered_frame_before_enabling_mica 
+(test_settings_qt_mica.NativeMicaTests.test_extends_the_non_layered_frame_before_enabling_mica) ... ok
+test_forwards_activation_to_dwm_without_repainting_the_caption 
+(test_settings_qt_mica.NativeMicaTests.test_forwards_activation_to_dwm_without_repainting_the_caption) ... ok
+test_rendering_and_page_routes (test_settings_qt_mica.OffscreenSettingsTests.test_rendering_and_page_routes) ... ok
+test_delivery_and_pending_requests_for_all_pages 
+(test_settings_qt_mica.SettingsNavigationTests.test_delivery_and_pending_requests_for_all_pages) ... ok
+test_offscreen_controls_dialogs_and_round_trip 
+(test_settings_qt_pages.SettingsPagesTests.test_offscreen_controls_dialogs_and_round_trip) ... ok
+test_dock_card_radius_in_offscreen_grabs 
+(test_settings_qt_radius.SettingsRadiusTests.test_dock_card_radius_in_offscreen_grabs) ... ok
+test_fractional_button_edge_tracks_the_pixel_center 
+(test_settings_titlebar.CaptionGeometryTests.test_fractional_button_edge_tracks_the_pixel_center) ... ok
+test_signed_screen_coordinates (test_settings_titlebar.CaptionGeometryTests.test_signed_screen_coordinates) ... ok
+test_glyphs_and_hit_rects_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_glyphs_and_hit_rects_at_each_scale) ... ok
+test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) ... 
+  test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1) ... 
+FAIL
+  test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1.5) ... 
+FAIL
+  test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1.75) 
+... FAIL
+  test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=2) ... 
+FAIL
+test_native_caption_ignores_inherited_screen_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_ignores_inherited_screen_scale) ... FAIL
+test_additional_pages_keep_every_dropped_reference_accessible 
+(test_shelf.ShelfPanelTests.test_additional_pages_keep_every_dropped_reference_accessible) ... ok
+test_clear_button_and_context_action_clear_the_same_store 
+(test_shelf.ShelfPanelTests.test_clear_button_and_context_action_clear_the_same_store) ... ok
+test_deleted_file_uses_dimmed_missing_state_and_keeps_its_reference 
+(test_shelf.ShelfPanelTests.test_deleted_file_uses_dimmed_missing_state_and_keeps_its_reference) ... ok
+test_discovered_queued_drop_stores_only_reference_and_survives_restart 
+(test_shelf.ShelfPanelTests.test_discovered_queued_drop_stores_only_reference_and_survives_restart) ... ok
+test_dedupes_windows_path_casing (test_shelf.ShelfStoreTests.test_dedupes_windows_path_casing) ... ok
+test_failed_replace_keeps_previous_json_and_removes_temporary_file 
+(test_shelf.ShelfStoreTests.test_failed_replace_keeps_previous_json_and_removes_temporary_file) ... ok
+test_round_trip_dedupes_and_preserves_order_and_missing_paths 
+(test_shelf.ShelfStoreTests.test_round_trip_dedupes_and_preserves_order_and_missing_paths) ... ok
+test_missing_tile_and_released_capture_do_not_start_drag 
+(test_shelf_drag.ShelfDragTests.test_missing_tile_and_released_capture_do_not_start_drag) ... ok
+test_real_data_object_publishes_exact_paths_and_shell_ids 
+(test_shelf_drag.ShelfDragTests.test_real_data_object_publishes_exact_paths_and_shell_ids) ... ok
+test_tile_drag_reaches_do_drag_drop_and_escape_cancels 
+(test_shelf_drag.ShelfDragTests.test_tile_drag_reaches_do_drag_drop_and_escape_cancels) ... ok
+test_registration_uses_portable_launcher (test_signin.SignInTests.test_registration_uses_portable_launcher) ... ok
+test_default_device_rebinds_and_ignores_old_endpoint_notifications 
+(test_system_levels.AudioTests.test_default_device_rebinds_and_ignores_old_endpoint_notifications) ... ok
+test_native_default_callback_filters_capture_and_other_roles 
+(test_system_levels.AudioTests.test_native_default_callback_filters_capture_and_other_roles) ... ok
+test_registered_media_keys_adjust_endpoint_and_unmute_without_shell 
+(test_system_levels.AudioTests.test_registered_media_keys_adjust_endpoint_and_unmute_without_shell) ... ok
+test_volume_and_mute_round_trip (test_system_levels.AudioTests.test_volume_and_mute_round_trip) ... ok
+test_brightness_fallback_waits_one_second_between_reads 
+(test_system_levels.BrightnessTests.test_brightness_fallback_waits_one_second_between_reads) ... ok
+test_brightness_watcher_waits_for_events_and_filters_other_monitors 
+(test_system_levels.BrightnessTests.test_brightness_watcher_waits_for_events_and_filters_other_monitors) ... ok
+test_external_only_is_unsupported (test_system_levels.BrightnessTests.test_external_only_is_unsupported) ... ok
+test_primary_internal_brightness_round_trip 
+(test_system_levels.BrightnessTests.test_primary_internal_brightness_round_trip) ... ok
+test_set_brightness_handles_wmi_method_status_and_optional_output 
+(test_system_levels.BrightnessTests.test_set_brightness_handles_wmi_method_status_and_optional_output) ... ok
+test_worker_posts_to_tk_queue_and_unsubscribe_cancels_pending_delivery 
+(test_system_levels.SubscriptionTests.test_worker_posts_to_tk_queue_and_unsubscribe_cancels_pending_delivery) ... ok
+test_existing_surface_updates_tint_border_and_sheen 
+(test_theme.OverlayThemeTests.test_existing_surface_updates_tint_border_and_sheen) ... ok
+test_system_message_updates_theme_and_relayouts_through_ui_queue 
+(test_theme.OverlayThemeTests.test_system_message_updates_theme_and_relayouts_through_ui_queue) ... ok
+test_wallpaper_regions_use_image_samples_and_cache_until_notification 
+(test_theme.OverlayThemeTests.test_wallpaper_regions_use_image_samples_and_cache_until_notification) ... ok
+test_appearance_and_registry_resolution (test_theme.ThemeContractTests.test_appearance_and_registry_resolution) ... ok
+test_contrast_at_sampled_luminances (test_theme.ThemeContractTests.test_contrast_at_sampled_luminances) ... ok
+test_dock_keeps_its_tint_across_backdrops_and_caps_custom_opacity 
+(test_theme.ThemeContractTests.test_dock_keeps_its_tint_across_backdrops_and_caps_custom_opacity) ... ok
+test_manual_appearance_overrides_wallpaper_and_changes_queue_once 
+(test_theme.ThemeContractTests.test_manual_appearance_overrides_wallpaper_and_changes_queue_once) ... ok
+test_token_values_and_default_roles (test_theme.ThemeContractTests.test_token_values_and_default_roles) ... ok
+test_open_menu_restyles_through_the_theme_ui_queue 
+(test_theme_surfaces.ThemeSurfacesTests.test_open_menu_restyles_through_the_theme_ui_queue) ... ok
+test_overlay_rasters_meet_contrast_in_both_modes_on_black_and_white 
+(test_theme_surfaces.ThemeSurfacesTests.test_overlay_rasters_meet_contrast_in_both_modes_on_black_and_white) ... ok
+test_context_menu_and_size_submenu_use_the_current_theme 
+(test_theme_widgets.WidgetThemeTests.test_context_menu_and_size_submenu_use_the_current_theme) ... ok
+test_render_every_widget_in_both_modes_and_measure_native_ink 
+(test_theme_widgets.WidgetThemeTests.test_render_every_widget_in_both_modes_and_measure_native_ink) ... ok
+test_callback_failure_allows_next_ui_action_to_run 
+(test_threading.ThreadingTests.test_callback_failure_allows_next_ui_action_to_run) ... ok
+test_posted_dock_hover_returns_safely_to_tk 
+(test_threading.ThreadingTests.test_posted_dock_hover_returns_safely_to_tk) ... FAIL
+test_dark_mode_read_write_broadcast_and_rollback 
+(test_toggles.SystemControlTests.test_dark_mode_read_write_broadcast_and_rollback) ... ok
+test_radio_denial_missing_device_and_hardware_disabled 
+(test_toggles.SystemControlTests.test_radio_denial_missing_device_and_hardware_disabled) ... ok
+test_radio_reads_and_writes_both_kinds_after_consent 
+(test_toggles.SystemControlTests.test_radio_reads_and_writes_both_kinds_after_consent) ... ok
+test_windows_settings_destinations (test_toggles.SystemControlTests.test_windows_settings_destinations) ... ok
+test_confirmed_change_updates_tile_while_next_poll_is_pending 
+(test_toggles.TogglePanelTests.test_confirmed_change_updates_tile_while_next_poll_is_pending) ... ok
+test_external_radio_change_is_polled_in_less_than_two_seconds 
+(test_toggles.TogglePanelTests.test_external_radio_change_is_polled_in_less_than_two_seconds) ... ok
+test_right_click_preserves_notification_hit_and_opens_from_expand_control 
+(test_toggles.TogglePanelTests.test_right_click_preserves_notification_hit_and_opens_from_expand_control) ... ok
+test_settings_label_and_action_and_denied_direct_write 
+(test_toggles.TogglePanelTests.test_settings_label_and_action_and_denied_direct_write) ... ok
+test_sliders_commit_on_release_cancel_and_unsupported_brightness 
+(test_toggles.TogglePanelTests.test_sliders_commit_on_release_cancel_and_unsupported_brightness) ... ok
+test_animation_indicators_and_window_dispatch (test_v04.DockTests.test_animation_indicators_and_window_dispatch) ... 
+ERROR: The user name or password is incorrect.
+
+ok
+test_config_migration (test_v04.TrackingTests.test_config_migration) ... ok
+test_exact_path_and_multiple_windows (test_v04.TrackingTests.test_exact_path_and_multiple_windows) ... ok
+test_non_windows_glass_fallback (test_v04.TrackingTests.test_non_windows_glass_fallback) ... ok
+test_resolve_direct_executable (test_v04.TrackingTests.test_resolve_direct_executable) ... ok
+test_calendar (test_v05.ClockTests.test_calendar) ... ok
+test_format (test_v05.ClockTests.test_format) ... ok
+test_migration (test_v05.ClockTests.test_migration) ... ok
+test_ui (test_v05.ClockTests.test_ui) ... ERROR: The user name or password is incorrect.
+
+ok
+test_catalog (test_v06.NewFeatures.test_catalog) ... ok
+test_links (test_v06.NewFeatures.test_links) ... ok
+test_on_demand_layout (test_v06.NewFeatures.test_on_demand_layout) ... ERROR: The user name or password is incorrect.
+
+ok
+test_win_chord_modifiers (test_v06.NewFeatures.test_win_chord_modifiers) ... ok
+test_win_tap (test_v06.NewFeatures.test_win_tap) ... ok
+test_windows_launch_directories (test_v06.NewFeatures.test_windows_launch_directories) ... ok
+test_on_demand_overlay_dismisses_after_foreground_changes 
+(test_v07.IndependentPanelTests.test_on_demand_overlay_dismisses_after_foreground_changes) ... ok
+test_panel_hide_and_restore (test_v07.IndependentPanelTests.test_panel_hide_and_restore) ... ERROR: The user name or 
+password is incorrect.
+
+ERROR: The user name or password is incorrect.
+
+ok
+test_panel_only_reopen (test_v07.IndependentPanelTests.test_panel_only_reopen) ... ERROR: The user name or password is 
+incorrect.
+
+ok
+test_version_migration (test_v07.IndependentPanelTests.test_version_migration) ... ok
+test_dock_controls_stay_inside_compact_hit_rectangles 
+(test_v08_runtime.V08ParityTests.test_dock_controls_stay_inside_compact_hit_rectangles) ... ok
+test_dock_drag_moves_pin_without_swapping_other_pins 
+(test_v08_runtime.V08ParityTests.test_dock_drag_moves_pin_without_swapping_other_pins) ... ok
+test_dock_pages_keep_builtins_and_all_pins_reachable 
+(test_v08_runtime.V08ParityTests.test_dock_pages_keep_builtins_and_all_pins_reachable) ... ok
+test_import_preserves_legacy_settings_and_seven_pins 
+(test_v08_runtime.V08ParityTests.test_import_preserves_legacy_settings_and_seven_pins) ... ok
+test_island_geometry_and_media_progress (test_v08_runtime.V08ParityTests.test_island_geometry_and_media_progress) ... 
+ok
+test_overlay_geometry_uses_scaled_secondary_work_area 
+(test_v08_runtime.V08ParityTests.test_overlay_geometry_uses_scaled_secondary_work_area) ... ok
+test_packaged_app_windows_match_application_user_model_id 
+(test_v08_runtime.V08ParityTests.test_packaged_app_windows_match_application_user_model_id) ... ok
+test_display_selection_accepts_windows_device_and_named_modes 
+(test_v08_settings.SettingsTests.test_display_selection_accepts_windows_device_and_named_modes) ... ok
+test_invalid_settings_are_safe (test_v08_settings.SettingsTests.test_invalid_settings_are_safe) ... ok
+test_read_only_import_and_ordered_roundtrip 
+(test_v08_settings.SettingsTests.test_read_only_import_and_ordered_roundtrip) ... ok
+test_surface_style_keeps_role_defaults_and_uses_saved_radius 
+(test_v08_settings.SettingsTests.test_surface_style_keeps_role_defaults_and_uses_saved_radius) ... ok
+test_widget_appearance_and_animation_preferences_round_trip 
+(test_v08_settings.SettingsTests.test_widget_appearance_and_animation_preferences_round_trip) ... ok
+test_pins_win_duplicates_and_local_search_never_adds_web_without_opt_in 
+(test_v09.SearchTests.test_pins_win_duplicates_and_local_search_never_adds_web_without_opt_in) ... ok
+test_v08_profile_migrates_read_only_without_enabling_taskbar_management 
+(test_v09.SearchTests.test_v08_profile_migrates_read_only_without_enabling_taskbar_management) ... ok
+test_auto_hide_and_failure_leave_recoverable_original_state 
+(test_v09.TaskbarTests.test_auto_hide_and_failure_leave_recoverable_original_state) ... ok
+test_destroyed_window_during_hide_is_retryable (test_v09.TaskbarTests.test_destroyed_window_during_hide_is_retryable) 
+... ok
+test_dock_appbar_reserves_exact_band_and_releases_it 
+(test_v09.TaskbarTests.test_dock_appbar_reserves_exact_band_and_releases_it) ... ok
+test_manager_logs_abrupt_exit_code_and_last_diagnostic 
+(test_v09.TaskbarTests.test_manager_logs_abrupt_exit_code_and_last_diagnostic) ... ok
+test_only_disables_edge_reveal_and_recovers_original_flags 
+(test_v09.TaskbarTests.test_only_disables_edge_reveal_and_recovers_original_flags) ... ok
+test_parent_pipe_failure_still_restores_the_taskbar 
+(test_v09.TaskbarTests.test_parent_pipe_failure_still_restores_the_taskbar) ... ok
+test_recovery_after_app_exit_and_monitor_changes 
+(test_v09.TaskbarTests.test_recovery_after_app_exit_and_monitor_changes) ... ok
+test_saved_mode_can_use_tray_recovery_when_hotkey_unavailable 
+(test_v09.TaskbarTests.test_saved_mode_can_use_tray_recovery_when_hotkey_unavailable) ... ok
+test_second_instance_keeps_shared_preference_and_explains_owner 
+(test_v09.TaskbarTests.test_second_instance_keeps_shared_preference_and_explains_owner) ... ok
+test_signin_retries_when_explorer_starts_later (test_v09.TaskbarTests.test_signin_retries_when_explorer_starts_later) 
+... ok
+test_terminal_event_shows_cause_after_recovery (test_v09.TaskbarTests.test_terminal_event_shows_cause_after_recovery) 
+... ok
+test_watchdog_recovers_dock_reservation_and_explorer_state 
+(test_v09.TaskbarTests.test_watchdog_recovers_dock_reservation_and_explorer_state) ... ok
+test_watchdog_waits_for_replacement_tray_and_restores_original_journal 
+(test_v09.TaskbarTests.test_watchdog_waits_for_replacement_tray_and_restores_original_journal) ... ok
+test_dock_controls_round_trip_independently (test_v11.ProfileTests.test_dock_controls_round_trip_independently) ... ok
+test_large_icons_keep_controls_in_bounds_on_every_edge 
+(test_v11.WidgetTests.test_large_icons_keep_controls_in_bounds_on_every_edge) ... ok
+test_media_seek_respects_capability_and_duration 
+(test_v11.WidgetTests.test_media_seek_respects_capability_and_duration) ... ok
+test_visible_widgets_pack_without_using_hidden_slots 
+(test_v11.WidgetTests.test_visible_widgets_pack_without_using_hidden_slots) ... ok
+test_automatic_mode_keeps_light_glass_when_it_can_meet_the_floor 
+(test_wallpaper_theme.WallpaperThemeTests.test_automatic_mode_keeps_light_glass_when_it_can_meet_the_floor) ... ok
+test_automatic_tints_meet_the_modeled_contrast_floor 
+(test_wallpaper_theme.WallpaperThemeTests.test_automatic_tints_meet_the_modeled_contrast_floor) ... ok
+test_calibrated_text_contrast_on_qa_and_wallpaper_fixtures 
+(test_wallpaper_theme.WallpaperThemeTests.test_calibrated_text_contrast_on_qa_and_wallpaper_fixtures) ... ok
+test_dark_fixture_keeps_its_default_palette 
+(test_wallpaper_theme.WallpaperThemeTests.test_dark_fixture_keeps_its_default_palette) ... ok
+test_derivation_on_three_fixtures (test_wallpaper_theme.WallpaperThemeTests.test_derivation_on_three_fixtures) ... ok
+test_manual_setting_persists_only_its_own_override 
+(test_wallpaper_theme.WallpaperThemeTests.test_manual_setting_persists_only_its_own_override) ... ok
+test_match_wallpaper_light_fixture_compact_island_clock 
+(test_wallpaper_theme.WallpaperThemeTests.test_match_wallpaper_light_fixture_compact_island_clock) ... ok
+test_mixed_wallpaper_keeps_dark_mode_accent_readable 
+(test_wallpaper_theme.WallpaperThemeTests.test_mixed_wallpaper_keeps_dark_mode_accent_readable) ... ok
+test_native_setting_change_uses_the_existing_ui_queue 
+(test_wallpaper_theme.WallpaperThemeTests.test_native_setting_change_uses_the_existing_ui_queue) ... ok
+test_selected_monitor_precedes_global_theme_cache 
+(test_wallpaper_theme.WallpaperThemeTests.test_selected_monitor_precedes_global_theme_cache) ... ok
+test_slideshow_notification_updates_overlay_inside_two_seconds 
+(test_wallpaper_theme.WallpaperThemeTests.test_slideshow_notification_updates_overlay_inside_two_seconds) ... ok
+test_theme_accent_adjusts_for_both_modes_and_the_current_tint 
+(test_wallpaper_theme.WallpaperThemeTests.test_theme_accent_adjusts_for_both_modes_and_the_current_tint) ... ok
+test_theme_color_setters_queue_changes_and_none_restores_tokens 
+(test_wallpaper_theme.WallpaperThemeTests.test_theme_color_setters_queue_changes_and_none_restores_tokens) ... ok
+test_unreadable_slideshow_cache_falls_back_and_can_be_retried 
+(test_wallpaper_theme.WallpaperThemeTests.test_unreadable_slideshow_cache_falls_back_and_can_be_retried) ... ok
+test_updated_spi_source_wins_until_the_transcoded_cache_catches_up 
+(test_wallpaper_theme.WallpaperThemeTests.test_updated_spi_source_wins_until_the_transcoded_cache_catches_up) ... ok
+test_fluent_glyph_for_each_level_and_state 
+(test_widget_battery.BatteryWidgetTests.test_fluent_glyph_for_each_level_and_state) ... ok
+test_native_bar_is_translucent_and_antialiased_at_each_scale 
+(test_widget_battery.BatteryWidgetTests.test_native_bar_is_translucent_and_antialiased_at_each_scale) ... ok
+test_no_battery_shows_shared_header_message_and_settings 
+(test_widget_battery.BatteryWidgetTests.test_no_battery_shows_shared_header_message_and_settings) ... ok
+test_padding_typography_and_inclusive_warning_threshold 
+(test_widget_battery.BatteryWidgetTests.test_padding_typography_and_inclusive_warning_threshold) ... ok
+test_power_states_and_remaining_time (test_widget_battery.BatteryWidgetTests.test_power_states_and_remaining_time) ... 
+ok
+test_redraw_only_when_displayed_power_changes 
+(test_widget_battery.BatteryWidgetTests.test_redraw_only_when_displayed_power_changes) ... ok
+test_both_week_starts_fill_six_weeks_across_year_boundaries 
+(test_widget_calendar.CalendarWidgetTests.test_both_week_starts_fill_six_weeks_across_year_boundaries) ... ok
+test_chevrons_use_fluent_icons_and_keep_the_hit_box_during_motion 
+(test_widget_calendar.CalendarWidgetTests.test_chevrons_use_fluent_icons_and_keep_the_hit_box_during_motion) ... ok
+test_month_easing_endpoints_and_speed_scaling 
+(test_widget_calendar.CalendarWidgetTests.test_month_easing_endpoints_and_speed_scaling) ... ok
+test_month_shift_slides_both_grids_and_stops_at_the_target 
+(test_widget_calendar.CalendarWidgetTests.test_month_shift_slides_both_grids_and_stops_at_the_target) ... ok
+test_no_timer_with_animations_disabled 
+(test_widget_calendar.CalendarWidgetTests.test_no_timer_with_animations_disabled) ... ok
+test_only_today_gets_the_accent_circle_in_the_displayed_month 
+(test_widget_calendar.CalendarWidgetTests.test_only_today_gets_the_accent_circle_in_the_displayed_month) ... ok
+test_title_caption_body_and_adjacent_dates_use_tokens 
+(test_widget_calendar.CalendarWidgetTests.test_title_caption_body_and_adjacent_dates_use_tokens) ... ok
+test_analog_hands_and_caption_follow_settings 
+(test_widget_clock.ClockWidgetTests.test_analog_hands_and_caption_follow_settings) ... ok
+test_compact_omits_the_caption (test_widget_clock.ClockWidgetTests.test_compact_omits_the_caption) ... ok
+test_digital_formats_and_caption (test_widget_clock.ClockWidgetTests.test_digital_formats_and_caption) ... ok
+test_native_text_rasterizes_into_the_offscreen_canvas 
+(test_widget_clock.ClockWidgetTests.test_native_text_rasterizes_into_the_offscreen_canvas) ... ok
+test_padding_is_sixteen_dips_at_every_scale 
+(test_widget_clock.ClockWidgetTests.test_padding_is_sixteen_dips_at_every_scale) ... ok
+test_tabular_digits_keep_separator_and_total_width_stable 
+(test_widget_clock.ClockWidgetTests.test_tabular_digits_keep_separator_and_total_width_stable) ... ok
+test_tick_redraws_only_visible_widgets_at_their_cadence 
+(test_widget_clock.ClockWidgetTests.test_tick_redraws_only_visible_widgets_at_their_cadence) ... ok
+test_context_menu_and_tray_restore_preserve_saved_geometry 
+(test_widget_controls.WidgetControlsTests.test_context_menu_and_tray_restore_preserve_saved_geometry) ... ok
+test_hidden_widget_callbacks_select_the_named_widget 
+(test_widget_controls.WidgetControlsTests.test_hidden_widget_callbacks_select_the_named_widget) ... ok
+test_hover_reverses_from_current_opacity_and_respects_animation_speed 
+(test_widget_controls.WidgetControlsTests.test_hover_reverses_from_current_opacity_and_respects_animation_speed) ... ok
+test_native_hits_toggle_lock_and_hide_without_starting_drag 
+(test_widget_controls.WidgetControlsTests.test_native_hits_toggle_lock_and_hide_without_starting_drag) ... ok
+test_settings_uses_page_args_and_delivers_to_the_running_process 
+(test_widget_controls.WidgetControlsTests.test_settings_uses_page_args_and_delivers_to_the_running_process) ... ok
+test_content_bounds_keep_sixteen_dips_of_padding 
+(test_widget_date.DateWidgetTests.test_content_bounds_keep_sixteen_dips_of_padding) ... ok
+test_formats_use_the_shared_calendar_glyph_and_token_typography 
+(test_widget_date.DateWidgetTests.test_formats_use_the_shared_calendar_glyph_and_token_typography) ... ok
+test_visible_date_redraws_on_minute_changes_even_with_clock_seconds_enabled 
+(test_widget_date.DateWidgetTests.test_visible_date_redraws_on_minute_changes_even_with_clock_seconds_enabled) ... ok
+test_week_start_reorders_calendar_and_preserves_date_weekday 
+(test_widget_date.DateWidgetTests.test_week_start_reorders_calendar_and_preserves_date_weekday) ... ok
+test_alt_and_profile_switch_bypass_snapping 
+(test_widget_drag.WidgetDragTests.test_alt_and_profile_switch_bypass_snapping) ... ok
+test_body_drag_threshold_coalesces_and_saves_on_drop_only 
+(test_widget_drag.WidgetDragTests.test_body_drag_threshold_coalesces_and_saves_on_drop_only) ... ok
+test_cancel_restores_position_and_removes_guides 
+(test_widget_drag.WidgetDragTests.test_cancel_restores_position_and_removes_guides) ... ok
+test_legacy_relative_position_uses_selected_monitor 
+(test_widget_drag.WidgetDragTests.test_legacy_relative_position_uses_selected_monitor) ... ok
+test_per_widget_lock_blocks_move_and_resize_but_leaves_control_clicks 
+(test_widget_drag.WidgetDragTests.test_per_widget_lock_blocks_move_and_resize_but_leaves_control_clicks) ... ok
+test_resize_saves_dimensions_without_repositioning 
+(test_widget_drag.WidgetDragTests.test_resize_saves_dimensions_without_repositioning) ... ok
+test_round_trip_crosses_dpi_boundary_and_clamps_after_monitor_removal 
+(test_widget_drag.WidgetDragTests.test_round_trip_crosses_dpi_boundary_and_clamps_after_monitor_removal) ... ok
+test_snap_guides_render_both_edges_on_a_native_canvas 
+(test_widget_drag.WidgetDragTests.test_snap_guides_render_both_edges_on_a_native_canvas) ... ok
+test_snap_math_uses_screen_work_and_nearby_widget_edges 
+(test_widget_drag.WidgetDragTests.test_snap_math_uses_screen_work_and_nearby_widget_edges) ... ok
+test_old_global_lock_migrates_once_and_preserves_per_widget_lock 
+(test_widget_drag.WidgetProfileTests.test_old_global_lock_migrates_once_and_preserves_per_widget_lock) ... ok
+test_partial_screen_position_and_invalid_flags_are_ignored 
+(test_widget_drag.WidgetProfileTests.test_partial_screen_position_and_invalid_flags_are_ignored) ... ok
+test_art_renders_to_the_target_pixels_with_antialiased_corners 
+(test_widget_music.MusicWidgetTests.test_art_renders_to_the_target_pixels_with_antialiased_corners) ... ok
+test_fluent_icons_and_current_media_capabilities 
+(test_widget_music.MusicWidgetTests.test_fluent_icons_and_current_media_capabilities) ... ok
+test_layout_rasterizes_an_ellipsis_for_long_metadata_at_each_scale 
+(test_widget_music.MusicWidgetTests.test_layout_rasterizes_an_ellipsis_for_long_metadata_at_each_scale) ... ok
+test_padded_layout_and_hit_rects_at_three_scales 
+(test_widget_music.MusicWidgetTests.test_padded_layout_and_hit_rects_at_three_scales) ... ok
+test_seek_uses_track_hit_and_clamps_release_outside_it 
+(test_widget_music.MusicWidgetTests.test_seek_uses_track_hit_and_clamps_release_outside_it) ... ok
+test_transport_motion_preserves_the_click_target 
+(test_widget_music.MusicWidgetTests.test_transport_motion_preserves_the_click_target) ... ok
+test_native_action_hit_rect_is_stable_through_hover_and_press 
+(test_widget_network.NetworkWidgetTests.test_native_action_hit_rect_is_stable_through_hover_and_press) ... ok
+test_native_content_has_only_translucent_ink_and_antialiased_button 
+(test_widget_network.NetworkWidgetTests.test_native_content_has_only_translucent_ink_and_antialiased_button) ... ok
+test_network_action_animates_with_motion_tokens 
+(test_widget_network.NetworkWidgetTests.test_network_action_animates_with_motion_tokens) ... ok
+test_refresh_queues_one_read_and_only_redraws_for_display_changes 
+(test_widget_network.NetworkWidgetTests.test_refresh_queues_one_read_and_only_redraws_for_display_changes) ... ok
+test_state_glyphs_and_rates_use_shared_fluent_text_path 
+(test_widget_network.NetworkWidgetTests.test_state_glyphs_and_rates_use_shared_fluent_text_path) ... ok
+test_throughput_uses_elapsed_time_and_handles_missing_or_reset_counters 
+(test_widget_network.NetworkWidgetTests.test_throughput_uses_elapsed_time_and_handles_missing_or_reset_counters) ... ok
+test_each_row_uses_shared_ink_tabular_values_and_token_chart 
+(test_widget_performance.PerformanceWidgetTests.test_each_row_uses_shared_ink_tabular_values_and_token_chart) ... ok
+test_native_paths_have_antialiased_strokes_translucent_gradient_and_gaps (test_widget_performance.PerformanceWidgetTest
+s.test_native_paths_have_antialiased_strokes_translucent_gradient_and_gaps) ... ok
+test_redraw_once_per_new_sample_and_never_while_hidden 
+(test_widget_performance.PerformanceWidgetTests.test_redraw_once_per_new_sample_and_never_while_hidden) ... ok
+test_sparkline_scales_in_device_pixels_and_preserves_gaps 
+(test_widget_performance.PerformanceWidgetTests.test_sparkline_scales_in_device_pixels_and_preserves_gaps) ... ok
+test_native_inventory_copies_profile_ssid_and_adapter_before_freeing_lists 
+(test_wifi.WifiTests.test_native_inventory_copies_profile_ssid_and_adapter_before_freeing_lists) ... ok
+test_netsh_fallback_merges_access_points_and_preserves_windows_profile 
+(test_wifi.WifiTests.test_netsh_fallback_merges_access_points_and_preserves_windows_profile) ... ok
+test_quick_link_scan_select_and_password_handoff 
+(test_wifi.WifiTests.test_quick_link_scan_select_and_password_handoff) ... ok
+test_saved_profile_request_waits_for_selected_ssid_on_selected_adapter 
+(test_wifi.WifiTests.test_saved_profile_request_waits_for_selected_ssid_on_selected_adapter) ... ok
+test_saved_profiles_still_available_when_both_scanners_fail 
+(test_wifi.WifiTests.test_saved_profiles_still_available_when_both_scanners_fail) ... ok
+test_unavailable_scan_and_failed_association_are_visible 
+(test_wifi.WifiTests.test_unavailable_scan_and_failed_association_are_visible) ... ok
+test_winrt_scans_before_reading_signal (test_wifi.WifiTests.test_winrt_scans_before_reading_signal) ... ok
+
+======================================================================
+FAIL: test_private_dock_transmission_and_contrast 
+(test_live_contrast.CompositedTests.test_private_dock_transmission_and_contrast)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 99, in 
+test_private_dock_transmission_and_contrast
+    self.check_private("dock")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 105, in check_private
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 285, in <module>
+    check_private(sys.argv[2])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 110, in check_private
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_private_material_and_stationary_radius 
+(test_live_contrast.CompositedTests.test_private_material_and_stationary_radius)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 96, in 
+test_private_material_and_stationary_radius
+    self.check_private("widget")
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 105, in check_private
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 285, in <module>
+    check_private(sys.argv[2])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_live_contrast.py", line 110, in check_private
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_mainloop_hover_during_search_query 
+(test_popup_reentry.PopupReentryTests.test_mainloop_hover_during_search_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 269, in 
+test_mainloop_hover_during_search_query
+    self.check_child("--query")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 275, in check_child
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 282, in <module>
+    exercise(int(sys.argv[2]), sys.argv[1] == "--soak")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 19, in exercise
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_search_hotkey_and_modal_hover (test_popup_reentry.PopupReentryTests.test_search_hotkey_and_modal_hover)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 266, in 
+test_search_hotkey_and_modal_hover
+    self.check_child("--soak", 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 275, in check_child
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 282, in <module>
+    exercise(int(sys.argv[2]), sys.argv[1] == "--soak")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_popup_reentry.py", line 19, in exercise
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_private_desktop_gesture_stays_within_one_pixel 
+(test_resize_alignment.ResizeAlignmentTests.test_private_desktop_gesture_stays_within_one_pixel)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_resize_alignment.py", line 71, in 
+test_private_desktop_gesture_stays_within_one_pixel
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_resize_alignment.py", line 205, in <module>
+    capture_gesture()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_resize_alignment.py", line 77, in capture_gesture
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_search_cue_survives_composition_and_tracks_native_input 
+(test_search.CompositedSearchTests.test_search_cue_survives_composition_and_tracks_native_input)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_search.py", line 254, in 
+test_search_cue_survives_composition_and_tracks_native_input
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_search.py", line 346, in <module>
+    check_composited_search(Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_search.py", line 259, in check_composited_search
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_indexer_exits_when_idle_and_launches_without_a_console_window 
+(test_search_memory.SearchMemoryTests.test_indexer_exits_when_idle_and_launches_without_a_console_window)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_search_memory.py", line 29, in 
+test_indexer_exits_when_idle_and_launches_without_a_console_window
+    self.assertEqual(index.query("!!"), (True, []))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (False, []) != (True, [])
+
+First differing element 0:
+False
+True
+
+- (False, [])
++ (True, [])
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 63, in 
+test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1.5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 63, in 
+test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=1.75)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 63, in 
+test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_hit_rects_and_actions_at_each_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_hit_rects_and_actions_at_each_scale) (scale=2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 63, in 
+test_native_caption_hit_rects_and_actions_at_each_scale
+    self.run_check("windows", "--private-desktop", scale)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_native_caption_ignores_inherited_screen_scale 
+(test_settings_titlebar.SettingsTitlebarTests.test_native_caption_ignores_inherited_screen_scale)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 68, in 
+test_native_caption_ignores_inherited_screen_scale
+    self.run_check("windows", "--private-desktop", 1.75)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 52, in run_check
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 290, in <module>
+    check_windows(float(sys.argv[2]) if len(sys.argv) > 2 else 1)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_settings_titlebar.py", line 150, in check_windows
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+======================================================================
+FAIL: test_posted_dock_hover_returns_safely_to_tk 
+(test_threading.ThreadingTests.test_posted_dock_hover_returns_safely_to_tk)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 177, in 
+test_posted_dock_hover_returns_safely_to_tk
+    self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 206, in <module>
+    exercise(0)
+    ~~~~~~~~^^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 33, in exercise
+    private_desktop()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\mohan\Downloads\GlassDesk-v0.7\v3.2\tests\test_threading.py", line 29, in private_desktop
+    raise C.WinError(C.get_last_error())
+PermissionError: [WinError 5] Access is denied.
+
+
+----------------------------------------------------------------------
+Ran 471 tests in 123.526s
+
+FAILED (failures=13)

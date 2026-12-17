@@ -5,6 +5,7 @@ import ctypes as C
 from ctypes import wintypes as W
 from functools import partial
 import os
+from pathlib import Path
 from time import monotonic
 import tkinter as tk
 
@@ -468,11 +469,11 @@ class SearchPanel:
         self.hide()
         try:
             if item.category == "Windows settings":
-                os.startfile(item.target)
+                os.startfile(item.target, cwd=str(Path.home()))
             elif app_catalog.is_app_id(item.target) or app_catalog.is_web_link(item.target):
                 self.desktop.launch("custom", item.target)
             else:
-                os.startfile(item.target)
+                os.startfile(item.target, cwd=str(Path.home()))
         except OSError as error:
             self.desktop.status = f"Could not open {item.name}: {error}"
 
@@ -494,7 +495,7 @@ class SearchPanel:
     def location(self, item):
         self.hide()
         try:
-            os.startfile(item.location)
+            os.startfile(item.location, cwd=str(Path.home()))
         except OSError as error:
             self.desktop.status = str(error)
 

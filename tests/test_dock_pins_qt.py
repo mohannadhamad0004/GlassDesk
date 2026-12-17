@@ -84,7 +84,8 @@ class DockPinsTests(unittest.TestCase):
         desktop.summoned = True
         desktop.island_controller = SimpleNamespace(fullscreen=False)
         desktop.search_panel = None
-        desktop.area, desktop.scale = (0, 0, 1200, 800), 1
+        desktop.area = desktop.dock_area = (0, 0, 1200, 800)
+        desktop.scale = 1
         desktop.dock_controller = dock
         desktop.surfaces = []
         desktop.palette = Mock(return_value=(False, "", 1, 22, False))

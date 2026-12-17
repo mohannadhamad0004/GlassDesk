@@ -59,10 +59,10 @@ class DockOnGlassTests(unittest.TestCase):
         self.assertEqual(canvas.plate.call_args.args[:4], (divider - .5, height / 4, 1, height / 2))
         time, date = text.call_args_list
         self.assertEqual(time.args[2:4], ("1:05 PM", "body"))
-        self.assertEqual(time.kwargs, dict(center=True, size=13, weight=300))
+        self.assertEqual(time.kwargs, dict(center=True, size=13, weight=600))
         self.assertEqual(date.args[2:4], ("05 DEC", "caption"))
-        self.assertEqual(date.kwargs, dict(center=True, size=11))
-        self.assertEqual(date.args[4], theme.color("text_primary", "dark"))
+        self.assertEqual(date.kwargs, dict(center=True, size=11, weight=600))
+        self.assertEqual(date.args[4], (*theme.color("text_primary", "dark")[:3], 1.0))
 
     def test_match_tint_uses_dock_sample_and_primary_date_ink(self):
         controller = controller_for("bottom")
@@ -89,8 +89,22 @@ class DockOnGlassTests(unittest.TestCase):
         rgb, alpha = theme.glass_brush("dock", luma, "dark", tint=tint)
         self.assertGreater(alpha, theme.glass_brush("dock", mode="dark", tint=tint)[1])
         surface.compositor.create_color_brush.assert_called_once_with((alpha, *rgb))
-        self.assertEqual(text.call_args.args[3:5], ("caption", theme.color("text_primary", "light")))
+        self.assertEqual(text.call_args.args[3:5], ("caption", (*theme.color("text_primary", "light")[:3], 1.0)))
         self.assertGreaterEqual(min(theme._dock_ink_ratios(rgb, alpha, luma, "dark", "light")), 5.2)
+
+    def test_dock_clock_font_is_created_at_device_pixel_size(self):
+        native = dock.native
+        dc = native.make_dc(None)
+        self.addCleanup(native.delete_dc, dc)
+        for scale in (1, 1.5, 1.75, 2):
+            canvas = native.ContentCanvas(dc, scale, 200, 80)
+            try:
+                with patch.object(native, "font", wraps=native.font) as font:
+                    dock.paint_text(canvas, (0, 0, 80, 20), "23:59", "body", (255, 255, 255, 1),
+                                    center=True, weight=dock.DOCK_CLOCK_WEIGHT)
+                    font.assert_called_once_with(round(13 * scale), 600, dock.font_family(False))
+            finally:
+                canvas.close()
 
     def test_clock_draw_selects_the_named_light_face(self):
         native = dock.native
@@ -336,6 +350,10 @@ def private_readbacks(output, busy_wallpaper, *, verify=True):
                     reading = contrast.measure_ring(frame_pixels, changed, box, ink)
                     assert reading.get("ratio"), (name, role, reading)
                     readings[role] = reading["ratio"]
+                    if layout == "default" and mode == fixture and role in ("time", "date"):
+                        crop = painted.crop(box)
+                        crop.resize((4 * crop.width, 4 * crop.height), Image.Resampling.NEAREST).save(
+                            output / f"{name}-{role}-400pct.png")
                 color = surface.tint.brush.as_(CompositionColorBrush).color
                 alpha, rgb = color.a, (color.r, color.g, color.b)
                 assert surface.tint_color == (alpha, *rgb)

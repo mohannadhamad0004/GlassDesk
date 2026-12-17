@@ -1,7 +1,7 @@
 """Dock stack edits and the native fan-out extension."""
 
 from dataclasses import dataclass
-from math import ceil, sqrt
+from math import ceil, cos, hypot, pi, sin, sqrt
 from time import monotonic
 from types import SimpleNamespace
 from uuid import uuid4
@@ -248,66 +248,90 @@ def paint_stack(canvas, item, bounds, state):
         _paint_icon(canvas, member, left, top, cell, ink, handle)
 
 
-TILE_WIDTH, TILE_HEIGHT, TILE_GAP = 184, 48, 6
-ICON_SIZE, TILE_INSET = 24, 16
+TILE_WIDTH, TILE_HEIGHT, TILE_GAP = 102, 76, 6
+ICON_SIZE, TILE_INSET = 40, 6
 MAX_TILES = 7
 FAN_DURATION_MS = 150
 FRAME_MS = 16
 
 
-def fan_geometry(area, anchor, dock_rect, edge, scale, count):
-    """Lay out screen-pixel endpoints on a quarter ellipse inside the work area."""
+def fan_geometry(area, anchor, dock_rect, edge, scale, count, layout="arc", icon_size=ICON_SIZE):
+    """Pack tiles along the dock, then project their depth into the monitor."""
     left, top, right, bottom = area
-    ax, ay = (anchor[0] + anchor[2]) / 2, (anchor[1] + anchor[3]) / 2
     dx, dy, dw, dh = dock_rect
+    horizontal = edge in ("top", "bottom")
+    positive = edge in ("top", "left")
     gap = round(TILE_GAP * scale)
-    width = min(round(TILE_WIDTH * scale), right - left)
-    height = min(round(TILE_HEIGHT * scale), bottom - top)
-    stride = height + gap
-    base_y, limit_y, direction = dy - gap - height, top, -1
-    inset = min(gap, (right - left - width) // 2)
-    min_x, max_x = left + inset, right - width - inset
-    if edge == "top":
-        base_y, limit_y, direction = dy + dh + gap, bottom - height, 1
-    elif edge in ("left", "right"):
-        if edge == "left":
-            min_x = min(max_x, dx + dw + gap)
-        else:
-            max_x = max(min_x, dx - gap - width)
-        if ay - top >= bottom - ay:
-            base_y = ay - height / 2
-        else:
-            base_y, limit_y, direction = ay - height / 2, bottom - height, 1
-    available = max(1, min(MAX_TILES, 1 + int((limit_y - base_y) * direction // stride)))
-    visible = min(count, available)
-    origin_x = max(min_x, min(max_x, ax - width / 2))
-    sign = 1 if max_x - origin_x >= origin_x - min_x else -1
-    reach = min(max_x - origin_x if sign > 0 else origin_x - min_x, round(132 * scale))
+    axis_min, axis_max = (left, right) if horizontal else (top, bottom)
+    near = {"top": dy + dh + gap, "bottom": dy - gap,
+            "left": dx + dw + gap, "right": dx - gap}[edge]
+    far = {"top": bottom, "bottom": top, "left": right, "right": left}[edge]
+    depth = max(1, far - near if positive else near - far)
+    tile_width = icon_size + 26 if layout == "arc" else TILE_WIDTH
+    tile_height = icon_size + 24 if layout == "arc" else TILE_HEIGHT
+    width = min(round(tile_width * scale), right - left, right - left if horizontal else depth)
+    height = min(round(tile_height * scale), bottom - top, depth if horizontal else bottom - top)
+    along, across = (width, height) if horizontal else (height, width)
+    columns = max(1, (axis_max - axis_min + gap) // (along + gap))
+    rows = max(1, (depth + gap) // (across + gap))
+    visible = min(max(1, count), MAX_TILES)
+    cx, cy = (anchor[0] + anchor[2]) / 2, (anchor[1] + anchor[3]) / 2
+    origin = round(cx - width / 2), round(cy - height / 2)
+    if layout == "arc":
+        # A chord longer than the tile diagonal keeps adjacent hit targets disjoint.
+        max_radius = min((axis_max - axis_min - along) / 2, depth - across)
+        while visible > 1:
+            radius = (hypot(width, height) + gap) / (2 * sin(pi / (2 * (visible - 1))))
+            if radius <= max_radius:
+                break
+            visible -= 1
+        if visible == 1:
+            radius = min(across / 2, max(0, depth - across))
+        extent = radius if visible > 1 else 0
+        center = max(axis_min + along / 2 + extent,
+                     min(axis_max - along / 2 - extent, cx if horizontal else cy))
+        ends = []
+        for index in range(visible):
+            angle = pi / 2 if visible == 1 else pi * index / (visible - 1)
+            u = round(center - radius * cos(angle) - along / 2)
+            offset = radius * sin(angle)
+            v = round(near + offset if positive else near - across - offset)
+            ends.append((u, v) if horizontal else (v, u))
+        return origin, ends, (width / scale, height / scale)
+    if layout == "grid":
+        columns = min(columns, ceil(sqrt(visible)))
+        visible = min(visible, columns * rows)
+    else:
+        visible = min(visible, columns)
+        columns = visible
+    span = columns * along + (columns - 1) * gap
+    start = max(axis_min, min(axis_max - span, (cx if horizontal else cy) - span / 2))
+    radius = min(max(0, depth - across), (span - along) / 2)
     ends = []
-    for index in range(visible):
-        fraction = index / max(1, visible - 1)
-        arc_x = reach * sqrt(max(0, 1 - (1 - fraction) ** 2))
-        y = max(top, min(bottom - height, base_y + index * direction * stride))
-        ends.append((round(origin_x + sign * arc_x), round(y)))
-    return (origin_x, max(top, min(bottom - height, ay - height / 2))), ends, (width / scale, height / scale)
+    for i in range(visible):
+        row, col = divmod(i, columns)
+        t = 2 * col / max(1, columns - 1) - 1
+        offset = row * (across + gap) if layout == "grid" else radius * abs(t)
+        u = round(start + col * (along + gap))
+        v = round(near + offset if positive else near - across - offset)
+        ends.append((u, v) if horizontal else (v, u))
+    return (round(cx - width / 2), round(cy - height / 2)), ends, (width / scale, height / scale)
 
 
-def paint_tile(desktop, canvas, member, label, icon=None, glyph="\ue76c", *, surface=None):
-    from v08_dock import GRID, content_ink, paint_control_plate, paint_text
+def paint_tile(desktop, canvas, member, label, icon=None, glyph="\ue76c", *, surface=None, icon_size=ICON_SIZE):
+    from v08_dock import content_ink, paint_text
 
     ink = content_ink(desktop, "icon")
-    y = (canvas.height - ICON_SIZE) / 2
+    size = min(icon_size, canvas.width, max(1, canvas.height - 24))
+    x = round((canvas.width - size) * canvas.scale / 2) / canvas.scale
+    y = TILE_INSET
     if member is None:
-        paint_control_plate(surface, canvas, (TILE_INSET, y, ICON_SIZE, ICON_SIZE))
-        canvas.icon(glyph, TILE_INSET, y, ICON_SIZE, ink)
+        canvas.icon(glyph, x, y, size, ink)
     else:
-        if not icon:
-            paint_control_plate(surface, canvas, (TILE_INSET, y, ICON_SIZE, ICON_SIZE))
-        _paint_icon(canvas, member, TILE_INSET, y, ICON_SIZE, ink, icon)
-    text_x = TILE_INSET + ICON_SIZE + TILE_GAP
-    text_width = max(1, canvas.width - text_x - TILE_INSET)
-    paint_control_plate(surface, canvas, (text_x - GRID, y, text_width + 2 * GRID, ICON_SIZE))
-    paint_text(canvas, (text_x, 0, text_width, canvas.height), label, "body", content_ink(desktop, "text_primary"))
+        _paint_icon(canvas, member, x, y, size, ink, icon)
+    label_y = y + size + 2
+    bounds = (3, label_y, max(1, canvas.width - 6), max(1, canvas.height - label_y - 3))
+    paint_text(canvas, bounds, label, "caption", content_ink(desktop, "text_primary"), center=True)
 
 
 @dataclass(frozen=True)
@@ -341,6 +365,7 @@ class StackFan:
         self.edge, self.area, self.scale = d.cfg["dock_position"], d.area, dock.surface.scale
         self.dock_rect = dock.surface.position
         self.settings = d.cfg
+        self.icon_size = getattr(dock, "icon_size", ICON_SIZE)
         self.timer = None
         self.motion = None
         self.progress = 0
@@ -356,7 +381,7 @@ class StackFan:
         self._clear_tiles()
         count = len(self.item.children)
         origin, ends, size = fan_geometry(self.area, self.anchor, self.dock_rect, self.edge, self.scale,
-                                          max(1, count))
+                                          max(1, count), self.settings.get("stack_layout", "arc"), self.icon_size)
         capacity = len(ends)
         # On a very small work area, allow a member plus the navigation tile.
         if count > capacity and capacity == 1:
@@ -373,7 +398,7 @@ class StackFan:
             entries.append((None, "Empty stack", None, "\ue8b7"))
         if len(entries) != len(ends):
             origin, ends, size = fan_geometry(self.area, self.anchor, self.dock_rect, self.edge, self.scale,
-                                              len(entries))
+                                              len(entries), self.settings.get("stack_layout", "arc"), self.icon_size)
         self.origin, self.ends, self.size = origin, ends, size
         try:
             for (member, label, action, glyph), end in zip(entries, self.ends):
@@ -397,7 +422,7 @@ class StackFan:
         d = self.desktop
 
         def render(surface, canvas):
-            paint_tile(d, canvas, member, label, surface.member_icon, glyph, surface=surface)
+            paint_tile(d, canvas, member, label, surface.member_icon, glyph, surface=surface, icon_size=self.icon_size)
             if action is not None and (self.motion is None or self.motion.end):
                 canvas.hit(0, 0, canvas.width, canvas.height, action, key=label)
 
@@ -426,7 +451,7 @@ class StackFan:
         tint, opacity, _, solid, reason, rim, mode = self.dock.surface.appearance
         surface.style(tint, opacity, CONTROL_RADIUS, solid, reason, rim, mode)
         surface.member_icon = (
-            _request_icon(self.dock, member.icon_path, round(ICON_SIZE * self.scale))
+            _request_icon(self.dock, member.icon_path, round(self.icon_size * self.scale))
             if member is not None else None
         )
         # Render while hidden so the first placement can reveal the prepared frame.
@@ -480,7 +505,7 @@ class StackFan:
             return
         for (surface, member), end in zip(self.tiles, self.ends):
             if member is not None:
-                icon = _request_icon(self.dock, member.icon_path, round(ICON_SIZE * self.scale))
+                icon = _request_icon(self.dock, member.icon_path, round(self.icon_size * self.scale))
                 if icon is not surface.member_icon:
                     surface.member_icon = icon
                     surface.redraw()

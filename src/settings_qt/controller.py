@@ -7,7 +7,7 @@ import sys
 from time import monotonic_ns
 from urllib.parse import urlsplit
 
-from PySide6.QtCore import QObject, Property, Qt, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, Property, Qt, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 
 import app_catalog
@@ -353,6 +353,11 @@ class SettingsController(QObject):
             self.changed.emit()
         if values["search_hotkey"] != old_hotkey:
             self.checkSearchHotkey()
+
+    @Slot(QUrl, bool)
+    def transferSettings(self, url, exporting):
+        if url.isLocalFile():
+            self._save(lambda: self.store.transfer(Path(url.toLocalFile()), exporting))
 
     @Slot()
     def loadStartup(self):

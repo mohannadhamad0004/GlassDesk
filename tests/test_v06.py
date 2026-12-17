@@ -39,13 +39,24 @@ class NewFeatures(unittest.TestCase):
         with patch('app_catalog.start_apps',return_value=apps):
             self.assertTrue(any(x['name']=='Spotify' for x in app_catalog.discover()))
         with patch('platform_api.WINDOWS',True),patch('platform_api.subprocess.Popen') as launch:
-            platform_api.launch('custom',apps[0]['path']); launch.assert_called_once_with(['explorer.exe',apps[0]['path']])
+            platform_api.launch('custom',apps[0]['path']); launch.assert_called_once_with(['explorer.exe',apps[0]['path']], cwd=str(Path.home()))
+    def test_windows_launch_directories(self):
+        home = str(Path.home())
+        with patch('platform_api.subprocess.Popen') as spawn:
+            for action in ('terminal', 'files'):
+                platform_api.launch(action)
+                self.assertEqual(spawn.call_args.kwargs['cwd'], home)
+        with patch('platform_api.os.startfile') as launch:
+            for action, target in [('browser', None), ('custom', sys.executable)]:
+                platform_api.launch(action, target)
+                self.assertEqual(launch.call_args.kwargs['cwd'], home)
+
     def test_links(self):
         for url in ('https://open.spotify.com','https://apps.microsoft.com/detail/9abc','ms-windows-store://pdp/?productid=9abc'):
             self.assertTrue(app_catalog.is_web_link(url))
         for url in ('javascript:alert(1)','file:///c:/foo','https://','https://example.com/a b'):
             self.assertFalse(app_catalog.is_web_link(url))
-        with patch('platform_api.webbrowser.open') as launch:
+        with patch('platform_api.WINDOWS', False), patch('platform_api.webbrowser.open') as launch:
             platform_api.launch('custom','https://open.spotify.com'); launch.assert_called_once_with('https://open.spotify.com')
         saved=config.normalize({'version':5,'opacity':90,'shortcuts':[{'name':'Spotify','path':'https://open.spotify.com'}]}); self.assertEqual(saved['opacity'],90); self.assertTrue(saved['on_demand']); self.assertEqual(saved['shortcuts'][0]['path'],'https://open.spotify.com')
     @patch('hotkeys.Hotkeys.start')

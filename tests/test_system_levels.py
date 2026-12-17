@@ -19,6 +19,18 @@ class AudioTests(unittest.TestCase):
         self.enterContext(patch.multiple(
             levels, _com=nullcontext, _audio_devices=lambda: nullcontext("devices")))
 
+    def test_registered_media_keys_adjust_endpoint_and_unmute_without_shell(self):
+        from contextlib import nullcontext
+        with patch.multiple(levels, _com=nullcontext, _audio_devices=lambda: nullcontext("device"),
+                            _endpoint=lambda _: nullcontext("endpoint")), \
+                patch.object(levels, "_read_volume", return_value=(.99, True)), \
+                patch.object(levels, "_invoke") as write:
+            levels._adjust_volume_key(0xAF)
+            self.assertEqual([(c.args[1], c.args[3]) for c in write.call_args_list], [(14, False), (7, 1)])
+            write.reset_mock()
+            levels._adjust_volume_key(0xAD)
+            self.assertEqual([(c.args[1], c.args[3]) for c in write.call_args_list], [(14, False)])
+
     def test_volume_and_mute_round_trip(self):
         endpoint = {"volume": 0.5, "muted": False}
 

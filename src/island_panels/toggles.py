@@ -3,6 +3,7 @@
 from functools import partial
 import logging
 
+
 from island_host import Panel
 from system_controls import ControlState, SystemControls, open_settings
 import system_levels
@@ -43,7 +44,7 @@ class TogglesPanel(Panel):
         self.states = {key: ControlState() for key in ("dnd", "night")}
         self.levels = dict.fromkeys(("volume", "brightness"))
         self.revisions = dict.fromkeys(self.levels, 0)
-        self.worker = self.unsubscribe = self.poll = None
+        self.worker = self.level_worker = self.unsubscribe = self.poll = None
         self.visible = self.refreshing = False
         self.drag = None
         self.pending = set()
@@ -53,8 +54,12 @@ class TogglesPanel(Panel):
         self.previous_event = getattr(host.surface, "event", None)
         host.surface.event = self._surface_event
 
+    def links(self):
+        return sorted((panel.quick_link, key) for key, panel in self.host._panels.items()
+                      if getattr(panel, "quick_link", None))
+
     def size(self, scale):
-        return WIDTH, HEIGHT
+        return WIDTH, HEIGHT + (40 if self.links() else 0)
 
     def _surface_event(self, event, surface, x, y):
         if event == "context" and self.host.current() == "media":
@@ -67,13 +72,15 @@ class TogglesPanel(Panel):
 
     def on_show(self, host):
         self.visible = True
+        self.denied.clear()
         if self.worker is None:
             self.controls.access_request = self.controls.request_radio_access()
             self.worker = Worker(host.root)
+            self.level_worker = Worker(host.root)
             self.unsubscribe = system_levels.subscribe(self._level_changed)
         for name in self.levels:
-            self.worker.submit(partial(self._read_level, name),
-                               partial(self._level_received, name, self.revisions[name]))
+            self.level_worker.submit(partial(self._read_level, name),
+                                   partial(self._level_received, name, self.revisions[name]))
         self._refresh()
 
     def on_hide(self, host):
@@ -90,6 +97,9 @@ class TogglesPanel(Panel):
         if self.unsubscribe is not None:
             self.unsubscribe()
             self.unsubscribe = None
+        if self.level_worker is not None:
+            self.level_worker.close()
+            self.level_worker = None
         if self.worker is not None:
             self.worker.close()
             self.worker = None
@@ -97,6 +107,9 @@ class TogglesPanel(Panel):
     def _refresh(self):
         self.poll = None
         if self.visible and not self.refreshing:
+            weather = self.host._panels.get("weather")
+            if weather:
+                weather.refresh()
             self.refreshing = True
             self.worker.submit(self.controls.read, self._states_received)
 
@@ -108,31 +121,42 @@ class TogglesPanel(Panel):
         self.states = states
         if self.visible:
             self.host.request_redraw()
-            self.poll = self.host.root.after(2000, self._refresh)
+            self.poll = self.host.root.after(500, self._refresh)
 
     def _activate(self, key):
         state = self.states.get(key)
         if not self.visible or state is None or key in self.pending:
             return
         if state.opens_settings or key in self.denied:
-            try:
-                open_settings(key)
-            except OSError as error:
-                _log.warning("Could not open Windows settings for %s: %s", key, error)
-            else:
-                self.host.hide(self.id)
+            self._open_windows_control(key)
             return
         self.pending.add(key)
         self.host.request_redraw()
-        self.worker.submit(partial(self.controls.set_enabled, key, not state.enabled),
-                           partial(self._toggle_received, key))
+        enabled = not state.enabled
+        self.worker.submit(partial(self.controls.set_enabled, key, enabled),
+                           partial(self._toggle_received, key, enabled))
 
-    def _toggle_received(self, key, result):
+    def _open_windows_control(self, key):
+        label = next(label for name, label, _ in TOGGLES if name == key)
+        self.host.desktop.status = f"Windows manages {label} on this device. Change it in Settings."
+        try:
+            open_settings(key)
+        except OSError as error:
+            self.host.desktop.status = f"Could not open Windows Settings for {label}: {error}"
+            _log.warning("%s", self.host.desktop.status)
+        else:
+            self.host.hide(self.id)
+
+    def _toggle_received(self, key, enabled, result):
         self.pending.discard(key)
         if result is not True:
             self.denied.add(key)
-        elif key == "dark":
-            theme._refresh_system_mode()
+            if self.visible:
+                self._open_windows_control(key)
+        else:
+            self.states[key] = ControlState(enabled, False)
+            if key == "dark":
+                theme._refresh_system_mode()
         if self.poll is not None:
             self.host.root.after_cancel(self.poll)
             self.poll = None
@@ -186,7 +210,7 @@ class TogglesPanel(Panel):
             # forward. Commit once the current pointer gesture is complete.
             self.drag = None
             self._level_changed(name, value, None)
-            self.worker.submit(partial(self._write_level, name, value),
+            self.level_worker.submit(partial(self._write_level, name, value),
                                partial(self._level_received, name, self.revisions[name]))
         else:
             host.request_redraw()
@@ -197,6 +221,9 @@ class TogglesPanel(Panel):
         text = token_color(content_ink(host.desktop, "text_primary"))[0]
         accent = ink if host.desktop.contrast else theme.color("accent")
         canvas.text(PAD, PAD, WIDTH - 2 * PAD - 28, 24, "Quick toggles", 15, text, 600)
+        weather = host._panels.get("weather")
+        if weather:
+            canvas.text(152, PAD, WIDTH - 216, 24, weather.summary, 13, text, 500, True)
         close_x = WIDTH - PAD - 24
         canvas.icon(0xE8BB, close_x + 5, PAD + 5, 14, ink)
         canvas.hit(close_x, PAD, 24, 24, partial(host.hide, self.id), key="toggles-close")
@@ -206,6 +233,12 @@ class TogglesPanel(Panel):
             self._paint_toggle(host, canvas, left, key, label, glyph, ink, accent, text)
         for name, label, glyph, center in SLIDERS:
             self._paint_slider(canvas, name, label, glyph, center, ink, accent, text)
+
+        links = self.links()
+        for index, (label, panel_id) in enumerate(links):
+            width = (WIDTH - 2 * PAD) / len(links)
+            host.desktop.button(canvas, PAD + index * width, HEIGHT - 4, width, 30, label,
+                                partial(host.show, panel_id), host.surface, key=panel_id)
 
     def _paint_toggle(self, host, canvas, left, key, label, glyph, ink, accent, text):
         state = self.states.get(key)

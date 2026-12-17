@@ -30,6 +30,71 @@ class DockTests(unittest.TestCase):
                     self.assertEqual(size_px[1 - axis], icon + 2 * padding)
                     self.assertIsNone(divider)
 
+    def test_visible_card_inset_tracks_taskbar_reservation(self):
+        from desktop_core import Desktop
+        for scale in (1, 1.5, 1.75):
+            for reserved, hidden in ((0, False), (round(48 * scale), False),
+                                     (round(48 * scale), True), (2, True)):
+                desktop = Desktop.__new__(Desktop)
+                desktop.cfg = dict(dock=True, topmost=True, dock_autohide=False, monitor="Cursor")
+                desktop.summoned = True
+                work = (-1920, 0, 0, 1080 - reserved)
+                screen = (-1920, 0, 0, 1080)
+                with patch("desktop_core.native.desktop_bounds", return_value=(work, screen, scale)), \
+                        patch("desktop_core.v09_taskbar.unreserved_edge", return_value=hidden):
+                    desktop.select_display()
+                desktop.island_controller = SimpleNamespace(fullscreen=False)
+                desktop.dock_items = Mock(return_value=[])
+                dock = Dock.__new__(Dock)
+                dock.desktop, dock.surface, dock.reveal = desktop, Mock(), Mock()
+                dock.update_icons = Mock()
+                for edge in ("top", "bottom"):
+                    desktop.cfg["dock_position"] = edge
+                    dock.place(300, 56)
+                    _, y, _, h, _, _ = dock.surface.place.call_args.args
+                    bottom = screen[3] if hidden else work[3]
+                    gap = y if edge == "top" else bottom - y - round(h * scale)
+                    self.assertEqual(gap, round(12 * scale))
+                    desktop.cfg["dock_autohide"] = True
+                    dock.hidden = True
+                    dock.reset_motion = Mock()
+                    dock.place(300, 56)
+                    _, strip_y, _, strip_h, _, _ = dock.reveal.place.call_args.args
+                    self.assertEqual(strip_y if edge == "top" else bottom - strip_y - round(strip_h * scale), 0)
+                    desktop.cfg["dock_autohide"] = False
+
+    def test_only_places_card_flush_against_the_reserved_band(self):
+        from desktop_core import Desktop
+        import v09_taskbar as taskbar
+
+        for scale in (1, 1.5, 1.75):
+            desktop = Desktop.__new__(Desktop)
+            desktop.cfg = dict(dock=True, topmost=True, dock_autohide=False, dock_position="bottom",
+                               taskbar_mode=taskbar.ONLY)
+            desktop.dock_screen = (0, 0, 1920, 1080)
+            desktop.dock_area = (0, 0, 1920, 1032)
+            desktop.scale, desktop.summoned = scale, True
+            desktop.taskbar = SimpleNamespace(active=True, dock_hwnd=200, appbar=taskbar.DockAppBar())
+            desktop.island_controller = SimpleNamespace(fullscreen=False)
+            desktop.dock_items = Mock(return_value=APPS)
+            dock = desktop.dock_controller = Dock.__new__(Dock)
+            dock.desktop, dock.surface, dock.reveal = desktop, Mock(hwnd=100), Mock()
+            desktop.dock = dock.surface
+            dock.update_icons = Mock()
+            with patch.object(taskbar, "appbar_message", return_value=1), patch.object(desktop.taskbar.appbar, "place_window") as place:
+                desktop.place_dock()
+                _, y, _, height, _, _ = dock.surface.place.call_args.args
+                place.assert_called_once()
+                self.assertEqual(desktop.taskbar.appbar.hwnd, 200)
+                self.assertEqual(height, 68)
+                self.assertEqual(y, desktop.dock_band[1])
+                self.assertEqual(y + round(height * scale), 1080)
+                desktop.cfg["taskbar_mode"] = taskbar.DEFAULT
+                desktop.place_dock()
+                _, y, _, height, _, _ = dock.surface.place.call_args.args
+                self.assertIsNone(desktop.taskbar.appbar.hwnd)
+                self.assertEqual(y + round(height * scale), 1032 - round(12 * scale))
+
     def test_saved_non_default_metrics(self):
         dock = Dock.__new__(Dock)
         dock.desktop = SimpleNamespace(cfg={"dock_position": "left", "dock_thickness": 75,

@@ -205,7 +205,7 @@ class TogglePanelTests(unittest.TestCase):
         self.host.close()
         self.assertEqual(surface.event, original_event)
         self.unsubscribe.assert_called_once_with()
-        self.worker.close.assert_called_once_with()
+        self.assertEqual(self.worker.close.call_count, 2)
 
     def test_settings_label_and_action_and_denied_direct_write(self):
         self.show()
@@ -213,16 +213,29 @@ class TogglePanelTests(unittest.TestCase):
         self.assertEqual(labels.count("Opens Settings"), 2)
         self.assertEqual(labels.count("On"), 2)
         self.backend.set_enabled.return_value = False
-        self.panel._activate("wifi")
-        self.backend.set_enabled.assert_called_once_with("wifi", False)
-        labels = [invocation.args[4] for invocation in self.canvas().text.call_args_list]
-        self.assertEqual(labels.count("Opens Settings"), 3)
         with patch.object(toggles, "open_settings") as launch:
             for key in ("wifi", "dnd", "night"):
                 self.panel._activate(key)
                 self.assertEqual(self.host.current(), "media")
+                self.assertIn("Change it in Settings", self.host.desktop.status)
                 self.show()
             self.assertEqual(launch.call_args_list, [call("wifi"), call("dnd"), call("night")])
+        self.backend.set_enabled.assert_called_once_with("wifi", False)
+
+    def test_external_radio_change_is_polled_in_less_than_two_seconds(self):
+        self.show()
+        self.backend.read.return_value["wifi"] = controls.ControlState(False, False)
+        self.root.advance(501)
+        self.assertGreaterEqual(self.backend.read.call_count, 2)
+        self.assertFalse(self.panel.states["wifi"].enabled)
+
+    def test_confirmed_change_updates_tile_while_next_poll_is_pending(self):
+        self.show()
+        self.backend.set_enabled.return_value = True
+        self.worker.submit.side_effect = lambda work, done: done(work()) if work != self.backend.read else None
+        self.panel._activate("wifi")
+        self.assertEqual(self.panel.states["wifi"], controls.ControlState(False, False))
+        self.assertNotIn("wifi", self.panel.pending)
 
     def test_sliders_commit_on_release_cancel_and_unsupported_brightness(self):
         volume = self.enterContext(patch.object(toggles.system_levels, "set_volume"))

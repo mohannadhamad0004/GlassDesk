@@ -36,6 +36,49 @@ class ShellFixture:
 
 
 class TaskbarTests(unittest.TestCase):
+    def test_dock_appbar_reserves_exact_band_and_releases_it(self):
+        screen = (-1920, -300, 0, 780)
+        for side, edge in enumerate(taskbar.EDGES):
+            calls = []
+            def send(message, data):
+                calls.append(message)
+                self.assertEqual(data.hwnd, 310)
+                if message == 2:
+                    field = ("left", "top", "right", "bottom")[side]
+                    setattr(data.rect, field, screen[side] + (2 if side < 2 else -2))
+                return 1
+            bar = taskbar.DockAppBar()
+            with self.subTest(edge=edge), patch.object(taskbar, "appbar_message", side_effect=send):
+                for scale in (1, 1.5, 1.75):
+                    thickness = round(68 * scale)
+                    band = bar.reserve(310, screen, edge, thickness, scale)
+                    self.assertEqual(band[side], screen[side])
+                    self.assertEqual(abs(band[side] - band[(side + 2) % 4]), thickness)
+                    self.assertEqual(bar.reserve(310, screen, edge, thickness, scale), band)
+                bar.request = None  # ABN_POSCHANGED resulting from our own SETPOS
+                bar.reserve(310, screen, edge, thickness, scale)
+                bar.remove()
+                bar.remove()
+                self.assertEqual(calls, [0, 2, 3, 2, 3, 2, 3, 2, 1])
+
+    def test_watchdog_recovers_dock_reservation_and_explorer_state(self):
+        with TemporaryDirectory() as folder:
+            shell = ShellFixture()
+            shell.owner = Mock(return_value=0)  # The dock exited before cleanup.
+            file = Path(folder) / "journal.json"
+            original = shell.displays.copy()
+            lease = Lease(shell, file)
+            lease.enter(ONLY, (310, 42))
+            self.assertEqual(shell.state(), 1)
+            self.assertFalse(any(shell.displays.values()))
+            with patch.object(taskbar, "appbar_message") as send:
+                Lease(shell, file).restore()
+                self.assertEqual(send.call_args.args[0], 1)
+                self.assertEqual(send.call_args.args[1].hwnd, 310)
+            self.assertEqual(shell.displays, original)
+            self.assertEqual(shell.state(), 0)
+            self.assertFalse(file.exists())
+
     def test_watchdog_waits_for_replacement_tray_and_restores_original_journal(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "journal.json"
@@ -71,6 +114,21 @@ class TaskbarTests(unittest.TestCase):
             self.assertEqual([e["event"].split(":")[0] for e in entries],
                              ["active", "waiting", "resumed", "stopping", "restored", "emergency"])
 
+    def test_signin_retries_when_explorer_starts_later(self):
+        shell = ShellFixture()
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "lease.json"
+            lease = Lease(shell, path)
+            bars = shell.bars
+            with patch.object(shell, "bars", return_value=[]):
+                with self.assertRaises(taskbar.ExplorerUnavailable):
+                    lease.enter(ONLY)
+            self.assertFalse(path.exists())
+            lease.enter(ONLY)
+            self.assertFalse(any(bar.visible for bar in bars()))
+            lease.restore()
+            self.assertTrue(shell.displays["primary"])
+
     def test_destroyed_window_during_hide_is_retryable(self):
         windows = object.__new__(taskbar.WindowsTaskbar)
         old = Bar("Shell_TrayWnd", 123, 12, True)
@@ -84,6 +142,13 @@ class TaskbarTests(unittest.TestCase):
         windows.bars.return_value = [old]
         with self.assertRaisesRegex(OSError, "refused"):
             windows.show(old, False)
+
+    def test_saved_mode_can_use_tray_recovery_when_hotkey_unavailable(self):
+        app = Mock(cfg={"taskbar_mode": ONLY}, taskbar_allowed=True, emergency_registered=False,
+                   tray_available=True)
+        with patch.object(taskbar, "watchdog_running", return_value=False), patch.object(taskbar, "log_event"):
+            self.assertTrue(TaskbarMixin.apply_taskbar(app))
+        app.taskbar.start.assert_called_once_with(ONLY)
 
     def test_second_instance_keeps_shared_preference_and_explains_owner(self):
         app = Mock(cfg={"taskbar_mode": ONLY}, taskbar_allowed=True, emergency_registered=False)

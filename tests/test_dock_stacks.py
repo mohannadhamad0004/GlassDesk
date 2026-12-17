@@ -181,7 +181,35 @@ class DockStackTests(unittest.TestCase):
                     self.assertLessEqual(area[1], top)
                     self.assertLessEqual(top + height, area[3])
                 self.assertGreater(len({left for left, _ in ends}), 2)
-                self.assertTrue(all(abs(a[1] - b[1]) >= height for a, b in zip(ends, ends[1:])))
+                for i, (x, y) in enumerate(ends):
+                    for xx, yy in ends[i + 1:]:
+                        self.assertTrue(abs(x - xx) >= width or abs(y - yy) >= height)
+
+    def test_arc_v_and_grid_have_distinct_symmetric_geometry(self):
+        args = ((0, 0, 1600, 900), (780, 830, 820, 870), (400, 822, 800, 56), "bottom", 1, 7)
+        arc, vee, grid = [stacks.fan_geometry(*args, layout=k)[1] for k in ("arc", "v", "grid")]
+        self.assertLess(arc[3][1], arc[0][1])
+        self.assertGreater(vee[3][1], vee[0][1])
+        self.assertEqual(arc[0][1], arc[-1][1])
+        self.assertEqual(len(set(y for x, y in grid)), 3)
+        self.assertEqual(len({x for x, y in grid}), 3)
+
+    def test_arc_has_equal_angles_and_grows_with_member_count(self):
+        from math import atan2, hypot, pi
+
+        args = ((0, 0, 1600, 900), (780, 830, 820, 870), (400, 822, 800, 56), "bottom", 1)
+        previous = 0
+        for count in (3, 5, 7):
+            _, ends, (width, height) = stacks.fan_geometry(*args, count, icon_size=48)
+            baseline = ends[0][1]
+            offsets = [(x + width / 2 - 800, baseline - y) for x, y in ends]
+            radius = hypot(*offsets[0])
+            self.assertGreater(radius, previous)
+            previous = radius
+            for index, (x, y) in enumerate(offsets):
+                self.assertAlmostEqual(hypot(x, y), radius, delta=1)
+                self.assertAlmostEqual(atan2(y, -x), pi * index / (count - 1), delta=.015)
+            self.assertLess(width, 80)
 
     def test_fan_launch_dispatches_member_and_closes(self):
         target = stacks.layout(self.cfg)[0]

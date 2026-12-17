@@ -20,5 +20,7 @@ class IslandMixin:
         # An expand/collapse can finish after its HWND has started closing.
         self.prepared_layout = None
         w, h, edge, inset = self._island_geometry(self.dock.visible)
-        self.place(self.island, self.cfg["notch"] and not self.island_controller.fullscreen,
+        reveal = getattr(self.island_controller, "edge_reveal", None)
+        visible = self.cfg["notch"] and not self.island_controller.fullscreen and (not reveal or reveal.visible)
+        self.place(self.island, visible,
                    w, h, edge, self.cfg["island_align"], inset)

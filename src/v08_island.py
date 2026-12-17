@@ -6,6 +6,7 @@ from functools import cached_property
 from time import monotonic
 
 import clock_model
+from island_edge import EdgeReveal
 from island_host import IslandHost, Panel
 import platform_api
 import theme
@@ -162,6 +163,8 @@ class MediaPanel(Panel):
 
     def notify(self, message):
         if message != self.last_notice:
+            if getattr(self.host, "edge_reveal", None):
+                self.host.edge_reveal.notify()
             self.notices.appendleft(message)
             self.last_notice = message
             self.redraw()
@@ -428,6 +431,12 @@ class Island(IslandHost):
         self.media_panel.start()
         self.register(self.media_panel)
         self.discover_panels()
+        self.edge_reveal = EdgeReveal(self) if "island_trigger" in desktop.cfg else None
+
+    def close(self):
+        if getattr(self, "edge_reveal", None):
+            self.edge_reveal.close()
+        super().close()
 
     @cached_property
     def media_panel(self):

@@ -205,7 +205,15 @@ def _themes_dir():
     return Path(appdata, "Microsoft", "Windows", "Themes") if appdata else None
 
 
-def _sources():
+def _sources(screen=None):
+    current = native.monitor_wallpaper(screen)
+    if current:
+        path = Path(current)
+        try:
+            stat = path.stat()
+            return ((path, stat.st_mtime_ns, stat.st_size),)
+        except OSError:
+            pass
     system_parameters = native.bind(native.user, "SystemParametersInfoW", W.BOOL, W.UINT, W.UINT, native.P, W.UINT)
     buffer = C.create_unicode_buffer(260)
     original = buffer.value if system_parameters(0x73, len(buffer), buffer, 0) else ""
@@ -317,8 +325,11 @@ class WallpaperWatch:
 
                 wait = native.bind(KERNEL, "WaitForMultipleObjects", W.DWORD, W.DWORD,
                                    C.POINTER(W.HANDLE), W.BOOL, W.DWORD)
-                while len(handles) > 1:
-                    index = wait(len(handles), (W.HANDLE * len(handles))(*handles), False, 0xFFFFFFFF)
+                while handles:
+                    index = wait(len(handles), (W.HANDLE * len(handles))(*handles), False, 750)
+                    if index == 258:  # WAIT_TIMEOUT: slideshows may skip notifications.
+                        self.notify()
+                        continue
                     if not 0 < index < len(handles):
                         break
                     if not rearm[index - 1]():
@@ -355,7 +366,7 @@ class WallpaperMatch:
 
     def _refresh(self):
         self.pending = False
-        if not self.closed and self.desktop.running and (self.retry_source or _sources() != self.sources):
+        if not self.closed and self.desktop.running and (self.retry_source or _sources(getattr(self.desktop, "dock_screen", None)) != self.sources):
             self.desktop.wallpaper_changed()
 
     def close(self):
@@ -380,7 +391,7 @@ class WallpaperMatch:
                 tint = TINTS[values["theme"]][mode == "light"]
         opacity = min(surface_style(role, values)[1] for role in ("dock", "island", "widget")) / 100
 
-        sources = _sources()
+        sources = _sources(getattr(self.desktop, "dock_screen", None))
         # The transcoded file comes first at launch. A changed SPI source wins
         # when Windows has reported a new path and has yet to replace the cache.
         prioritized = sorted(sources, key=lambda item: (item in self.sources, item != self.preferred_source))

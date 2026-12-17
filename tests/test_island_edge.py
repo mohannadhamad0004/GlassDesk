@@ -1,0 +1,64 @@
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+
+@unittest.skipUnless(sys.platform == "win32", "Windows island")
+class IslandEdgeTests(unittest.TestCase):
+    def test_edge_trigger_on_secondary_screen_at_fractional_dpi(self):
+        from island_edge import edge_hit
+        area = (-1920, 50, 0, 1130)
+        self.assertTrue(edge_hit(area, 1.75, "bottom", "center", (-960, 1129)))
+        self.assertFalse(edge_hit(area, 1.75, "bottom", "center", (-960, 1110)))
+        self.assertFalse(edge_hit(area, 1.75, "bottom", "center", (-10, 1129)))
+
+    def test_hover_opens_controls_and_reading_preempts_alert(self):
+        from island_edge import EdgeReveal
+        cfg = dict(notch=True, island_edge="top", island_align="center", island_trigger="Edge and alerts")
+        desktop = SimpleNamespace(cfg=cfg, area=(0, 0, 1920, 1080), scale=1,
+                                  window_list=[], running=True, summoned=True, place_island=Mock())
+        host = SimpleNamespace(desktop=desktop, root=Mock(), surface=Mock(visible=False),
+                               current=Mock(return_value="media"), style=lambda: "pill",
+                               set_drop_edge=Mock(), _panels={"toggles": object()}, show=Mock(), hide=Mock())
+        reveal = EdgeReveal(host)
+        with patch("island_edge.protected_foreground", side_effect=[False, True]), \
+                patch("island_edge.native.cursor", return_value=(960, 0)), \
+                patch("island_edge.native.get_monitor", return_value=False):
+            reveal.tick()
+            self.assertTrue(reveal.visible)
+            host.show.assert_called_once_with("toggles")
+            reveal.notify()
+            reveal.tick()
+            self.assertFalse(reveal.visible)
+            host.hide.assert_called_once_with("toggles")
+
+    def test_weather_cache_expires_thirty_minutes_after_success(self):
+        from island_panels.weather import WeatherPanel
+        host = Mock()
+        host.desktop.cfg = {"weather_city": "Amman"}
+        weather = WeatherPanel(host)
+        weather.worker = Mock()
+        with patch("island_panels.weather.monotonic", return_value=10):
+            weather.refresh()
+            weather.received("Amman", "Amman  16 °C")
+        with patch("island_panels.weather.monotonic", return_value=1809):
+            weather.refresh()
+        weather.worker.submit.assert_called_once()
+        with patch("island_panels.weather.monotonic", return_value=1810):
+            weather.refresh()
+        self.assertEqual(weather.worker.submit.call_count, 2)
+
+    def test_weather_uses_only_selected_city_and_geocoded_coordinates(self):
+        from island_panels.weather import temperature
+        values = [{"results": [{"name": "São Paulo", "latitude": -23.55, "longitude": -46.63}]},
+                  {"current": {"temperature_2m": 21.8}}]
+        with patch("island_panels.weather.urlopen", side_effect=[BytesIO(json.dumps(v).encode()) for v in values]) as fetch:
+            self.assertEqual(temperature("São Paulo"), "São Paulo  22 °C")
+        self.assertIn("name=S%C3%A3o+Paulo", fetch.call_args_list[0].args[0])
+        self.assertIn("temperature_unit=celsius", fetch.call_args_list[1].args[0])

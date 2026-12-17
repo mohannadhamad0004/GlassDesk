@@ -42,6 +42,7 @@ DESCRIPTIONS = {
     "theme": "Choose a preset tint and accent.",
     "tint": "Use your own tint color in place of the palette tint.",
     "animation_speed": "Adjust how quickly animations play.",
+    "stack_layout": "Choose how apps appear when you open a dock stack.",
     "stackOrder": "Move the stack along the dock or edit its members.",
     "stackMemberOrder": "Move within the fan or return this pin to the dock.",
     "dock_thickness": "Set the depth of the dock from its screen edge.",
@@ -51,8 +52,14 @@ DESCRIPTIONS = {
     "dock_position": "Choose the screen edge where the dock appears.",
     "dock_autohide": "Hide the dock until you point at its screen edge.",
     "magnification": "Enlarge the dock icon under the pointer.",
+    "dock_power": "Lock, sleep, sign out, restart or shut down Windows.",
     "builtins": "Include built-in shortcuts alongside your pins.",
     "notch": "Show the Dynamic Island on your desktop.",
+    "volume_key_popup": "Let the island handle volume keys and show the new volume level.",
+    "brightness_slider_popup": "Show the brightness level in the island when you adjust the GlassDesk slider.",
+    "island_trigger": "Reveal the control centre at the screen edge or when an alert arrives.",
+    "island_hide_ms": "Time the island stays open after the pointer leaves.",
+    "weather_city": "Choose a city for weather supplied by Open-Meteo.",
     "island_style": "Float away from the edge or attach to the top.",
     "island_edge": "Choose the screen edge where the island appears.",
     "island_align": "Place the island at the start, middle, or end of its edge.",
@@ -74,6 +81,8 @@ DESCRIPTIONS = {
     "clock_side": "Choose which side of the desktop holds the clock.",
     "clock_topmost": "Keep the clock above other windows.",
     "week_sunday": "Start the calendar week on Sunday.",
+    "exportSettings": "Save a JSON copy of your preferences and dock pins.",
+    "importSettings": "Replace your current preferences with a saved profile.",
     "startupShortcut": "Launch GlassDesk automatically at Windows sign-in.",
     "on_demand": "Keep overlays hidden until you summon them.",
     "startup_animation": "Animate overlays when GlassDesk opens.",
@@ -98,6 +107,7 @@ DESCRIPTIONS = {
 OPTION_LABELS = {
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
+    "arc": "Arc", "v": "V", "grid": "Grid",
     "pill": "Floating pill", "notch": "Notch",
     "digital": "Digital", "analog": "Analog",
     "12": "12-hour", "24": "24-hour",
@@ -110,6 +120,8 @@ OPTION_LABELS = {
     "Ctrl+Alt+K": "Ctrl + Alt + K",
     "Ctrl+Shift+Space": "Ctrl + Shift + Space",
     "Disabled": "Disabled",
+    "Edge and alerts": "Edge hover and alerts", "Alerts only": "Alerts only",
+    "Always visible": "Always visible",
     "Cursor": "Follow cursor", "Primary": "Primary display",
     v09_taskbar.DEFAULT: "Windows default",
     v09_taskbar.AUTOHIDE: "Auto-hide taskbar",
@@ -140,6 +152,10 @@ def size(key, label, minimum, maximum):
     return {"key": key, "label": label, "kind": "size", "minimum": minimum, "maximum": maximum}
 
 
+DESCRIPTIONS.update({key: f"Show {label.lower()} in the {key.split('_')[0]}." for key, label in v09_settings.ELEMENTS.items()})
+DESCRIPTIONS.update(dock_align="Position along the selected edge.", island_size="Scale the island and its controls.")
+
+
 GROUPS = {
     "dockDimensions": (
         size("dock_thickness", "Dock thickness", 44, 86),
@@ -150,15 +166,25 @@ GROUPS = {
         toggle("dock", "Show dock"),
         choice("dock_position", "Dock edge", v08_settings.EDGES),
         toggle("dock_autohide", "Auto-hide dock"),
+        choice("stack_layout", "Stack layout", ("arc", "v", "grid"), segmented=True),
         toggle("magnification", "Magnify icons on hover"),
+        choice("dock_align", "Dock alignment", ("start", "center", "end")),
+        *(toggle(key, label) for key, label in v09_settings.ELEMENTS.items() if key.startswith("dock_")),
+        toggle("dock_power", "Show power button"),
         toggle("builtins", "Show Browser, Files, and Terminal"),
     ),
     "island": (
         toggle("notch", "Show Dynamic Island"),
+        toggle("volume_key_popup", "Use GlassDesk for volume keys"),
+        toggle("brightness_slider_popup", "Show popup for the GlassDesk brightness slider"),
+        choice("island_trigger", "Show island on", ("Edge and alerts", "Alerts only", "Always visible")),
+        {**size("island_hide_ms", "Hide delay", 150, 3000), "unit": "ms"},
         choice("island_style", "Island style", ("pill", "notch"), segmented=True),
         choice("island_edge", "Island edge", v08_settings.EDGES),
         choice("island_align", "Island alignment", ("start", "center", "end")),
         toggle("topmost", "Keep dock and island above other windows"),
+        {**size("island_size", "Island size", 65, 150), "unit": "%"},
+        *(toggle(key, label) for key, label in v09_settings.ELEMENTS.items() if key.startswith("island_")),
         toggle("media_enabled", "Show Windows media in the island and widgets"),
     ),
     "workspace": (

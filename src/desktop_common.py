@@ -44,7 +44,10 @@ def high_contrast():
     return bool(query(0x42, value.size, C.byref(value), 0) and value.flags & 1)
 
 
-def edge_position(area, scale, w, h, edge, align="center", inset=12):
+DOCK_EDGE_MARGIN = 12
+
+
+def edge_position(area, scale, w, h, edge, align="center", inset=DOCK_EDGE_MARGIN):
     l, t, r, b = area
     width, height, margin = round(w * scale), round(h * scale), round(inset * scale)
     x = {"start": l + margin, "center": (l + r - width) // 2, "end": r - width - margin}[align]

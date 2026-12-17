@@ -37,7 +37,7 @@ _decorators = []
 _kinds = {}
 _drop_hooks = []
 _dock = None
-EXTENSIONS = ("dock_stacks", "dock_badges")
+EXTENSIONS = ("dock_stacks", "dock_badges", "dock_power")
 
 
 @cache
@@ -109,7 +109,7 @@ def _apps(desktop):
     pins_by_id = {pin.id: pin for pin in pins}
     stacks = []
     member_ids = set()
-    for stack in cfg.get("dock_stacks", ()):
+    for stack in (cfg.get("dock_stacks", ()) if cfg.get("dock_show_stacks", True) else ()):
         children = []
         for path in stack["members"]:
             member_id = f"pin:{app_catalog.path_key(path)}"
@@ -134,7 +134,7 @@ def _apps(desktop):
         next_position = index + 1
     if cfg["builtins"]:
         items[:0] = [DockItem(f"builtin:{action}", "builtin", name, (action, None), glyph)
-                     for name, action, glyph in BUILTINS]
+                     for name, action, glyph in BUILTINS if cfg.get(f"dock_{action}", True)]
     return items
 
 
@@ -144,8 +144,9 @@ def _layout_items(desktop):
     cfg = desktop.cfg
     horizontal = cfg["dock_position"] in ("top", "bottom")
     span = (right - left if horizontal else bottom - top) / desktop.scale
-    search = bool(getattr(desktop, "search_panel", None))
-    controls = 2 if search else 1
+    search = bool(getattr(desktop, "search_panel", None)) and cfg.get("dock_search", True)
+    power = cfg.get("dock_power", False)
+    controls = int(cfg.get("dock_clock", True)) + int(search) + int(power)
     pitch = max(50, cfg.get("dock_icon", 30) + cfg.get("dock_spacing", 12))
     slots = max(controls + 2, min(13, int((span - 40) // pitch)))
     if len(items) + controls > slots:
@@ -155,9 +156,12 @@ def _layout_items(desktop):
         items = items[page * capacity:(page + 1) * capacity]
         items.append(DockItem("page:next", "page", "Next page", ("dock_page", page + 1),
                               f"{page + 1}/{pages}"))
+    if power:
+        items.append(DockItem("control:power", "power", "Power", ("power", None), "\ue7e8"))
     if search:
         items.append(DockItem("control:search", "control", "Search", ("search", None), "\ue721"))
-    items.append(DockItem("control:settings", "control", "Settings", ("setup", None), "\ue713"))
+    if cfg.get("dock_clock", True):
+        items.append(DockItem("control:settings", "control", "Settings", ("setup", None), "\ue713"))
     return items
 
 

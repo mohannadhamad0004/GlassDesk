@@ -1,5 +1,6 @@
 ﻿import QtQuick
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 PageLayout {
     objectName: "startupPage"
@@ -66,6 +67,33 @@ PageLayout {
         }
     }
 
+    SettingsGroup {
+        title: "Settings file"
+        SettingRow {
+            Layout.fillWidth: true
+            descriptionKey: "exportSettings"
+            label: "Export all preferences"
+            SettingsButton { text: "Export JSON?"; onClicked: exportFile.open() }
+        }
+        SettingRow {
+            Layout.fillWidth: true
+            descriptionKey: "importSettings"
+            label: "Import preferences from a file"
+            SettingsButton { text: "Import JSON?"; onClicked: importFile.open() }
+        }
+    }
+    FileDialog {
+        id: exportFile
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "json"
+        nameFilters: ["GlassDesk settings (*.json)"]
+        onAccepted: preferences.transferSettings(selectedFile, true)
+    }
+    FileDialog {
+        id: importFile
+        nameFilters: ["GlassDesk settings (*.json)"]
+        onAccepted: preferences.transferSettings(selectedFile, false)
+    }
     ConfirmDialog {
         id: appearanceReset
         objectName: "resetAppearanceDialog"
@@ -79,7 +107,7 @@ PageLayout {
         objectName: "resetAllDialog"
         title: "Reset all settings?"
         message: "This removes your dock pins, resets the widget layout, and restores all preferences to their defaults."
-                 + (preferences.startupProfile ? " It also removes the GlassDesk startup shortcut." : "")
+                 + (preferences.startupProfile ? " It also removes the GlassDesk sign-in task." : "")
         action: "Reset all settings"
         onAccepted: preferences.resetAll()
     }

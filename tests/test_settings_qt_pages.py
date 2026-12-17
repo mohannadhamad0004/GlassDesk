@@ -114,7 +114,8 @@ class SettingsPagesTests(unittest.TestCase):
             expected = (
                 ("dock-island", "dockPage", (
                     "dock_thickness dock_icon dock_spacing dock dock_position dock_autohide "
-                    "magnification builtins notch island_edge island_align topmost media_enabled").split()),
+                    "magnification builtins notch volume_key_popup brightness_slider_popup "
+                    "island_trigger island_hide_ms island_edge island_align topmost media_enabled").split()),
                 ("widget-gallery", "widgetPage", ["widget", "widgets_locked"]),
                 ("clock", "clockPage", (
                     "clock_face clock_format clock_seconds date_format clock_mode clock_side "
@@ -157,7 +158,7 @@ class SettingsPagesTests(unittest.TestCase):
                             self.assertIs(saved(key), not before, key)
                         elif row["kind"] == "size":
                             limits = {"dock_thickness": (44, 86), "dock_icon": (20, 48),
-                                      "dock_spacing": (4, 26)}
+                                      "dock_spacing": (4, 26), "island_hide_ms": (150, 3000)}
                             self.assertEqual((control.property("from"), control.property("to")), limits[key])
                             control.forceActiveFocus(Qt.FocusReason.TabFocusReason)
                             QTest.keyClick(window, Qt.Key.Key_Right)

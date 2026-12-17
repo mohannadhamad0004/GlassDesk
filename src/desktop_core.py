@@ -79,16 +79,33 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         self.dock_controller = v08_dock.Dock(self)
         self.dock = self.dock_controller.surface
         self.search_panel = v09_search.SearchPanel(self) if edition is v09_settings else None
-        self.taskbar = v09_taskbar.Manager() if self.search_panel else None
+        # Explorer tracks the AppBar HWND's bounds. The painted dock HWND also
+        # includes transparent shadow margins and moves during animations.
+        self.reservation = (native.Surface("GlassDesk AppBar", None)
+                            if self.search_panel else None)
+        self.taskbar = v09_taskbar.Manager(self.reservation.hwnd) if self.reservation else None
+        if self.taskbar:
+            self.reservation.message_hook = self.dock_appbar_message
         self.taskbar_allowed = bool(self.taskbar and self.path.resolve() == edition.path().resolve() and not safe)
         self.emergency_registered = False
+        self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action,
+                                       role="recovery", message_hook=self.theme_settings_receiver())
+        self.tray_available = self.recovery.add_tray()
+        self.recovery.on_close = lambda: self.defer(self.close)
+        self.refresh_settings_hotkeys()
+        if self.taskbar and self.path.resolve() == edition.path().resolve():
+            if v09_taskbar.journal_path().exists():
+                try:
+                    v09_taskbar.restore_now(signal=safe)
+                except (OSError, ValueError) as error:
+                    self.status = f"Taskbar recovery: {error}"
+            if self.taskbar_allowed:
+                self.apply_taskbar()
         self.island_controller = _ScheduledIsland(self)
         media = self.island_controller.media
         self.periodic_replies = (self.island_controller.worker.deliver, media.worker.deliver, media.invalidate)
         self.island = self.island_controller.surface
         self.widgets = v08_widgets.Widgets(self)
-        self.recovery = native.Surface("GlassDesk Recovery", self.paint_recovery, self.surface_event, self.tray_action,
-                                       role="recovery", message_hook=self.theme_settings_receiver())
         dock_surfaces = [self.dock, self.dock_controller.reveal, self.dock_controller.preview]
         for surface in dock_surfaces:
             surface.role = "dock"
@@ -101,20 +118,11 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
             surface.ui_actions = self.native_actions
             surface.adapt_tint = True
             surface.chart_contrast = surface is self.widgets.surfaces["Performance"]
-        self.recovery.add_tray()
-        self.recovery.on_close = lambda: self.defer(self.close)
         self.hotkeys = hotkeys.Hotkeys()
         self.hotkeys.start(self.cfg["win_tap"] and not safe, fallback=False)
-        self.refresh_settings_hotkeys()
+        if self.taskbar and self.taskbar.process and self.cfg["taskbar_mode"] == v09_taskbar.ONLY:
+            self.taskbar.await_initial_state()
         self.layout(startup=True)
-        if self.taskbar and self.path.resolve() == edition.path().resolve():
-            if v09_taskbar.journal_path().exists():
-                try:
-                    v09_taskbar.restore_now(signal=safe)
-                except (OSError, ValueError) as error:
-                    self.status = f"Taskbar recovery: {error}"
-            if self.taskbar_allowed:
-                self.apply_taskbar()
         self.write_settings_runtime()
         self.root.after(1000, self.tick)
         self.root.after(25, self.poll_hotkeys)
@@ -159,15 +167,21 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
 
     def display_changed(self):
         self.layout_pending = False
+        self.refresh_display()
+        self.layout()
+
+    def refresh_display(self):
         left, top, right, bottom = self.area
         self.select_display(point=((left + right) // 2, (top + bottom) // 2))
-        self.layout()
 
     def select_display(self, primary=False, point=None):
         monitor = self.cfg["monitor"]
         pinned = monitor if monitor not in ("Cursor", "Primary") else None
-        self.area, self.scale = native.desktop(primary or monitor == "Primary", device=pinned,
-                                               point=point if monitor == "Cursor" else None)
+        self.area, screen, self.scale = native.desktop_bounds(
+            primary or monitor == "Primary", device=pinned, point=point if monitor == "Cursor" else None)
+        self.dock_screen = screen
+        self.dock_area = (screen if self.area == screen or v09_taskbar.unreserved_edge(screen)
+                          else self.area)
 
     def palette(self):
         _theme._set_appearance(self.cfg["appearance"])
@@ -212,12 +226,15 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
             for surface in self.surfaces:
                 surface.animation_speed = self.cfg["animation_speed"]
 
-    def place(self, surface, visible, w, h, edge, align="center", inset=12, topmost=None):
+    def place(self, surface, visible, w, h, edge, align="center", inset=12, topmost=None, *, area=None):
         if not visible or not self.summoned:
             surface.hide()
             return
-        x, y = edge_position(self.area, self.scale, w, h, edge, align, inset)
-        surface.place(x, y, w, h, self.scale, self.cfg["topmost"] if topmost is None else topmost)
+        scale = self.scale
+        if surface is getattr(self, "island", None):
+            scale *= self.cfg.get("island_size", 100) / 100
+        x, y = edge_position(area or self.area, scale, w, h, edge, align, inset)
+        surface.place(x, y, w, h, scale, self.cfg["topmost"] if topmost is None else topmost)
 
     def tick(self):
         self.run_periodic(self.update_clock)
@@ -262,6 +279,8 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
                 self.taskbar.stop()
             except (OSError, subprocess.SubprocessError):
                 pass  # EOF was sent. The separate recovery launcher can retry a retained journal.
+        if self.reservation:
+            self.reservation.close()
         if self.search_panel:
             self.search_panel.close()
         self.hotkeys.close()

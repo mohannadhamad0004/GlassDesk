@@ -31,6 +31,9 @@ class ImportScanTests(unittest.TestCase):
             self.assertIn("widget.py:3: ModuleNotFoundError", str(caught.exception))
             self.assertIn("widget.py:4: ImportError", str(caught.exception))
 
+    def test_v32_default_zip_path(self):
+        self.assertEqual(default_output("3.2"), ROOT / "dist" / "GlassDesk-v3.2-portable.zip")
+
     def test_v3_default_zip_path(self):
         self.assertEqual(default_output("3.0"), ROOT / "dist" / "GlassDesk-v3.0-portable.zip")
 

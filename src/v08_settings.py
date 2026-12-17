@@ -41,6 +41,8 @@ DEFAULTS = {
     "radius": TOKENS["radius"]["widget"],
     "tint": "",
     "dock_autohide": False,
+    "volume_key_popup": True,
+    "brightness_slider_popup": False,
     "island_edge": "top",
     "island_align": "center",
     "media_enabled": True,
@@ -119,7 +121,8 @@ def normalize(raw, legacy=False):
         }.items():
             if raw.get(key) in options:
                 result[key] = raw[key]
-        for key in ("dock_autohide", "media_enabled", "widget_snap", "startup_animation", "suppress_fullscreen"):
+        for key in ("dock_autohide", "media_enabled", "widget_snap", "startup_animation", "suppress_fullscreen",
+                    "volume_key_popup", "brightness_slider_popup"):
             if isinstance(raw.get(key), bool):
                 result[key] = raw[key]
         # The existing Settings toggle can still round-trip its preference.

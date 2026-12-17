@@ -58,12 +58,15 @@ def agent_processes():
         return []
 
 def launch(action, target=None):
-    if action == 'browser': return webbrowser.open('https://www.google.com')
+    home = str(Path.home())
+    if action == 'browser':
+        if WINDOWS: return os.startfile('https://www.google.com', cwd=home)
+        return webbrowser.open('https://www.google.com')
     if action == 'files':
-        if WINDOWS: return subprocess.Popen(['explorer.exe', str(Path.home())])
+        if WINDOWS: return subprocess.Popen(['explorer.exe', home], cwd=home)
         return subprocess.Popen(['xdg-open', str(Path.home())])
     if action == 'terminal':
-        if WINDOWS: return subprocess.Popen(['cmd.exe'], creationflags=subprocess.CREATE_NEW_CONSOLE)
+        if WINDOWS: return subprocess.Popen(['cmd.exe'], cwd=home, creationflags=subprocess.CREATE_NEW_CONSOLE)
         return subprocess.Popen(['x-terminal-emulator'])
     if action == 'system':
         if WINDOWS: return os.startfile('ms-settings:')
@@ -71,15 +74,16 @@ def launch(action, target=None):
     if action == 'custom':
         if not target: raise OSError('Shortcut is missing.')
         if app_catalog.is_app_id(target):
-            if WINDOWS: return subprocess.Popen(['explorer.exe',target])
+            if WINDOWS: return subprocess.Popen(['explorer.exe',target], cwd=home)
             raise OSError('Start menu apps require Windows.')
         if app_catalog.is_web_link(target):
             if target.startswith('ms-windows-store:'):
-                if WINDOWS: return os.startfile(target)
+                if WINDOWS: return os.startfile(target, cwd=home)
                 raise OSError('Microsoft Store requires Windows.')
+            if WINDOWS: return os.startfile(target, cwd=home)
             return webbrowser.open(target)
         if not Path(target).exists(): raise OSError('Shortcut target is missing.')
-        if WINDOWS: return os.startfile(target)
+        if WINDOWS: return os.startfile(target, cwd=home)
         return subprocess.Popen([target])
     raise ValueError('Unknown action')
 

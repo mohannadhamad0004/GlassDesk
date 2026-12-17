@@ -84,7 +84,7 @@ ColumnLayout {
                         RowLayout {
                             spacing: Theme.unit * 2
                             Text {
-                                text: range.value + " px"
+                                text: range.value + " " + (row.modelData.unit || "px")
                                 color: Theme.muted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.bodySize

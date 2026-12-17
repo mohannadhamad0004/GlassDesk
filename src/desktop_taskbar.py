@@ -12,6 +12,10 @@ class TaskbarMixin:
         self.root.after_idle(lambda: messagebox.showwarning("GlassDesk taskbar", reason, parent=self.root))
 
     def handle_taskbar_event(self, event):
+        if event in ("active", "resumed"):
+            self.display_changed()
+            if event == "active":
+                return
         if event.startswith("waiting:"):
             self.status = event.partition(":")[2]
             return
@@ -48,8 +52,12 @@ class TaskbarMixin:
                 v09_taskbar.log_event("busy", reason=reason)
                 self.taskbar_notice(reason)
                 return True  # The selected mode is managed by the first instance.
+            elif self.taskbar_allowed and self.tray_available:
+                self.status = "Recovery hotkey unavailable. Use Restore Windows taskbar in the tray or the recovery launcher."
+                v09_taskbar.log_event("tray-recovery", reason=self.status)
+                self.taskbar.start(mode)
             elif self.taskbar_allowed:
-                raise OSError("Ctrl+Alt+Shift+G is in use. Close the other GlassDesk instance or free the recovery shortcut.")
+                raise OSError("Windows could not register the recovery hotkey or tray icon.")
             else:
                 raise OSError("Taskbar modes require the standard v0.9 profile and an available recovery shortcut.")
         except (OSError, subprocess.SubprocessError, ValueError) as error:

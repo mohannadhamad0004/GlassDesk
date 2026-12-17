@@ -73,6 +73,7 @@ class _NotificationCounts:
         self.operation = None
         self.active = False
         self.last_started = float("-inf")
+        self.toast_ids = None
 
     def start(self):
         if not self.desktop.running:
@@ -131,6 +132,7 @@ class _NotificationCounts:
         if not self.desktop.running:
             return
         counts = Counter()
+        toast_ids = set()
         try:
             for notification in operation.get_results():
                 try:
@@ -140,9 +142,15 @@ class _NotificationCounts:
                     continue
                 if app_id:
                     counts[app_id.casefold()] += 1
+                    toast_ids.add((app_id, getattr(notification, "id", None)))
         except (OSError, RuntimeError) as error:
             LOG.warning("Windows notification snapshot unavailable: %s", error)
             return
+        if self.toast_ids is not None and toast_ids - self.toast_ids:
+            reveal = getattr(getattr(self.desktop, "island_controller", None), "edge_reveal", None)
+            if reveal:
+                reveal.notify()
+        self.toast_ids = toast_ids
         self.publish(counts)
 
 

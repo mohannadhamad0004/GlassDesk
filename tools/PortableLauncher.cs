@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Principal;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
@@ -10,8 +12,15 @@ internal static class PortableLauncher
     private static int Main(string[] args)
     {
         string root = AppDomain.CurrentDomain.BaseDirectory;
+        if (args.Length == 2 && args[0] == "--signin") {
+            try { return SignIn(args[1]); }
+            catch (Exception error) {
+                Console.Error.WriteLine(error.Message);
+                return 1;
+            }
+        }
         string python = Path.Combine(root, "runtime", "pythonw.exe");
-#if GLASSDESK11 || GLASSDESK30
+#if GLASSDESK11 || GLASSDESK30 || GLASSDESK32
         string script = Path.Combine(root, "src", "v11.py");
 #elif GLASSDESK10
         string script = Path.Combine(root, "src", "v10.py");
@@ -38,6 +47,10 @@ internal static class PortableLauncher
         try
         {
             var start = new ProcessStartInfo(python, arguments.ToString());
+#if GLASSDESK32
+            start.EnvironmentVariables["GLASSDESK_VERSION"] = "3.2";
+#endif
+            start.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
             start.EnvironmentVariables.Remove("PYTHONPATH");
@@ -46,6 +59,7 @@ internal static class PortableLauncher
             start.EnvironmentVariables.Remove("TCL_LIBRARY");
             start.EnvironmentVariables.Remove("TK_LIBRARY");
             start.EnvironmentVariables["PYTHONNOUSERSITE"] = "1";
+            start.EnvironmentVariables["GLASSDESK_PARENT_PID"] = Process.GetCurrentProcess().Id.ToString();
             using (var process = Process.Start(start))
             {
                 process.WaitForExit();
@@ -57,6 +71,57 @@ internal static class PortableLauncher
             MessageBox.Show(error.Message, "GlassDesk", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+    }
+
+    private static int SignIn(string mode)
+    {
+        if (mode != "read" && mode != "enable" && mode != "disable") return 1;
+        string sid = WindowsIdentity.GetCurrent().User.Value;
+        string name = "GlassDesk Sign-in " + sid;
+        string exe = Application.ExecutablePath;
+        dynamic scheduler = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service", true));
+        scheduler.Connect();
+        dynamic folder = scheduler.GetFolder(@"\");
+        dynamic existing = null;
+        try { existing = folder.GetTask(name); }
+        catch (COMException error) {
+            if (error.ErrorCode != unchecked((int)0x80070002)) throw;
+        }
+        if (mode == "enable") {
+            dynamic task = scheduler.NewTask(0);
+            task.Principal.UserId = sid;
+            task.Principal.LogonType = 3; // TASK_LOGON_INTERACTIVE_TOKEN
+            task.Principal.RunLevel = 0;
+            task.Triggers.Create(9).UserId = sid; // TASK_TRIGGER_LOGON
+            task.Settings.DisallowStartIfOnBatteries = false;
+            task.Settings.StopIfGoingOnBatteries = false;
+            task.Settings.ExecutionTimeLimit = "PT0S";
+            dynamic action = task.Actions.Create(0);
+            action.Path = exe;
+            action.WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            existing = folder.RegisterTaskDefinition(name, task, 6, sid, null, 3, null);
+        } else if (mode == "disable" && existing != null) {
+            folder.DeleteTask(name, 0);
+            existing = null;
+        }
+        if (mode != "read") {
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
+            string startup = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
+            if (Directory.Exists(startup)) {
+                foreach (string path in Directory.EnumerateFiles(startup, "*.lnk")) {
+                    dynamic link = shell.CreateShortcut(path);
+                    string target = Path.GetFileName((string)link.TargetPath);
+                    string marker = (string)link.Description;
+                    if (String.Equals(target, "GlassDesk.exe", StringComparison.OrdinalIgnoreCase) ||
+                        (String.Equals(target, "pythonw.exe", StringComparison.OrdinalIgnoreCase) &&
+                        (marker == "GlassDesk v0.8 startup launcher" || marker == "GlassDesk v0.9 startup launcher")))
+                        File.Delete(path);
+                }
+            }
+        }
+        return existing != null && existing.Enabled &&
+            String.Equals((string)existing.Definition.Actions.Item(1).Path, exe,
+                          StringComparison.OrdinalIgnoreCase) ? 10 : 0;
     }
 
     private static void AppendArgument(StringBuilder text, string argument)

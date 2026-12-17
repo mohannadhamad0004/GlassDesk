@@ -1,5 +1,6 @@
 """Read, update, and notify listeners of changes to the shared v0.9 profile."""
 
+import json
 from pathlib import Path
 
 import v08_settings
@@ -18,6 +19,15 @@ class SettingsStore:
         if self.legacy_profile:
             return v09_settings.normalize(v08_settings.load(self.path))
         return v09_settings.load(self.path)
+
+    def transfer(self, path, exporting):
+        if exporting:
+            v08_settings.save_normalized(self.read(), path)
+            return
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        if not isinstance(data, dict) or data.get("version") not in (8, 9):
+            raise ValueError("Choose a GlassDesk settings JSON file.")
+        self.update(lambda _: data)
 
     def change(self, key, value):
         def apply(current):

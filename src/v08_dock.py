@@ -12,6 +12,7 @@ import tkinter as tk
 import app_catalog
 import clock_model
 import dock_items
+from desktop_common import DOCK_EDGE_MARGIN
 import platform_api
 import theme
 import v08_native as native
@@ -35,11 +36,12 @@ PRESS = MOTION["press_scale"]
 HOVER = MOTION["dock_hover_scale"], MOTION["hover_lift"]
 IDLE = (1.0, 0.0)
 FRAME_MS = 16
+DOCK_CLOCK_WEIGHT = 600
 DRAG_THRESHOLD = 6
 DIVIDER_ALPHA = .30
 PREVIEW_CARD_MIN, PREVIEW_CARD_MAX, PREVIEW_LIMIT = 90, 184, 4
 APP_GLYPHS = {"browser": "\ue774", "files": "\ue8b7", "terminal": "\ue756"}
-SYSTEM_ACTIONS = frozenset(("search", "setup"))
+SYSTEM_ACTIONS = frozenset(("search", "setup", "power"))
 
 SIZE_AWARE_ICONS = len(signature(shell.get_icon).parameters) > 1
 
@@ -178,22 +180,24 @@ def clock_width(clock_format, scale):
             native.select(dc, old)
 
     try:
-        time = widest("body", TYPE["clock"]["weight"], font_family(False, light=True),
+        time = widest("body", DOCK_CLOCK_WEIGHT, font_family(False),
                       (clock_model.time_text(datetime(2000, 1, 1, hour, 59), clock_format)
                        for hour in range(24)))
-        date = widest("caption", TYPE["caption"]["weight"], font_family(False),
+        date = widest("caption", DOCK_CLOCK_WEIGHT, font_family(False),
                       (datetime(2000, month, 28).strftime("%d %b").upper() for month in range(1, 13)))
         return (max(time, date) + round(GAP * scale)) / scale
     finally:
         native.delete_dc(dc)
 
 
-def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP, *, clock_format="24", scale=1):
+def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP, *, clock_format="24", scale=1,
+             edge_margin=0):
     """Size and hit rectangles share one layout at every orientation."""
     actions = [(item.action if isinstance(item, dock_items.DockItem) else item[1])[0] for item in items]
     width = clock_width(clock_format, scale) if "setup" in actions else 0
     if vertical:
         thickness = max(thickness, width + 2 * PADDING)
+    thickness += edge_margin
     offset = PADDING
     rectangles = []
     divider = None
@@ -338,9 +342,10 @@ class Dock:
         return self.desktop.cfg["dock_position"] in ("left", "right")
 
     def geometry(self, items):
-        return geometry(items, self.vertical, max(self.icon_size + 2 * PADDING,
-                                                 self.metric("dock_thickness", THICKNESS)),
+        cross = max(self.icon_size + 2 * PADDING, self.metric("dock_thickness", THICKNESS))
+        return geometry(items, self.vertical, cross,
                         self.icon_size, self.metric("dock_spacing", GAP),
+                          edge_margin=DOCK_EDGE_MARGIN if getattr(self.desktop, "dock_flush", False) else 0,
                         clock_format=self.desktop.cfg.get("clock_format", "24"),
                         scale=getattr(self.desktop, "scale", 1))
 
@@ -420,9 +425,11 @@ class Dock:
         self.update_icons(d.dock_items(), d.scale)
         if not visible:
             self.reset_motion()
-        d.place(self.surface, visible, width, height, edge)
+        band = getattr(d, "dock_band", None)
+        d.place(self.surface, visible, width, height, edge, align=cfg.get("dock_align", "center"), area=band or d.dock_area,
+                inset=0 if band else DOCK_EDGE_MARGIN)
         w, h = (PADDING, THICKNESS) if self.vertical else (THICKNESS, PADDING)
-        d.place(self.reveal, show and self.hidden, w, h, edge, inset=GRID / 2)
+        d.place(self.reveal, show and self.hidden, w, h, edge, align=cfg.get("dock_align", "center"), inset=0, area=band or d.dock_area)
         if show and cfg["dock_autohide"] and not self.hidden:
             self.watch()
 
@@ -444,7 +451,7 @@ class Dock:
         slop = round(PADDING * self.desktop.scale)
         surfaces = [surface for surface in (self.surface, self.preview) if surface.visible]
         search = self.desktop.search_panel
-        near = (bool(search and search.surface.visible) or
+        near = (getattr(self, "power_menu", None) is not None or bool(search and search.surface.visible) or
                 (self.open_menu is not None and self.open_menu.winfo_ismapped()) or bool(self.drag) or any(
             l - slop <= x <= l + w + slop and t - slop <= y <= t + h + slop
             for l, t, w, h in (surface.position for surface in surfaces)))
@@ -643,15 +650,13 @@ class Dock:
                 hour = clock_model.time_text(current, d.cfg["clock_format"], False)
                 caption = TYPE["caption"]["size"]
                 body = TYPE["body"]["size"]
-                line = (body + GRID) * scale
-                subline = (caption + GRID) * scale
+                line, subline = body + GRID, caption + GRID
                 top = center_y - (line + subline) / 2
-                width = w * scale
-                left = center_x - width / 2
-                paint_text(canvas, (left, top, width, line), hour, "body", primary,
-                           center=True, size=body * scale, weight=TYPE["clock"]["weight"])
-                paint_text(canvas, (left, top + line, width, subline), current.strftime("%d %b").upper(),
-                           "caption", primary, center=True, size=caption * scale)
+                ink = (*primary[:3], 1.0)
+                paint_text(canvas, (x, top, w, line), hour, "body", ink,
+                           center=True, size=body, weight=DOCK_CLOCK_WEIGHT)
+                paint_text(canvas, (x, top + line, w, subline), current.strftime("%d %b").upper(),
+                           "caption", ink, center=True, size=caption, weight=DOCK_CLOCK_WEIGHT)
             else:
                 size = self.icon_size * scale
                 icon_key = ("custom", item.icon_path) if item.icon_path else target
@@ -671,7 +676,7 @@ class Dock:
             if item.running:
                 radius = GRID / 2
                 canvas.plate(center_x - radius, y + h, GRID, GRID, accent, radius, accent_alpha)
-            if item.badge and item.badge > 0:
+            if d.cfg.get("dock_badges", True) and item.badge and item.badge > 0:
                 paint_badge(canvas, bounds, item.badge)
             canvas.hit(x, y, w, h,
                        lambda item=item, bounds=bounds: d.defer(self.activate_item, item, bounds),
@@ -894,6 +899,8 @@ class Dock:
         self.preview.hide()
 
     def close(self):
+        if getattr(self, "power_menu", None) is not None:
+            self.power_menu.close()
         dock_items._detach(self)
         theme._remove_callback(self.refresh_menu_theme)
         self.dismiss_previews()

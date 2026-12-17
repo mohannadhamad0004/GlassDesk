@@ -44,19 +44,25 @@ class HotkeyMixin:
             return
         placements = []
 
-        def prepare(surface, x, y, w, h, topmost):
-            surface.prepare(w, h, self.scale)
-            placements.append((surface, (x, y, w, h, self.scale, topmost)))
+        def prepare(surface, x, y, w, h, topmost, scale=None):
+            scale = self.scale if scale is None else scale
+            surface.prepare(w, h, scale)
+            placements.append((surface, (x, y, w, h, scale, topmost)))
 
         if self.cfg["dock"]:
             (w, h), _, _ = self.dock_controller.geometry(self.dock_items())
-            x, y = edge_position(self.area, self.scale, w, h, self.cfg["dock_position"])
+            from desktop_common import DOCK_EDGE_MARGIN
+            band = getattr(self, "dock_band", None)
+            x, y = edge_position(band or self.dock_area, self.scale, w, h, self.cfg["dock_position"],
+                                 align=self.cfg.get("dock_align", "center"), inset=0 if band else DOCK_EDGE_MARGIN)
             prepare(self.dock, x, y, w, h, self.cfg["topmost"])
             self.hidden_dock_icons = len(self.dock_controller.icons)
-        if self.cfg["notch"]:
+        reveal = getattr(self.island_controller, "edge_reveal", None)
+        if self.cfg["notch"] and (not reveal or reveal.visible):
             w, h, edge, inset = self._island_geometry(self.cfg["dock"])
-            x, y = edge_position(self.area, self.scale, w, h, edge, self.cfg["island_align"], inset)
-            prepare(self.island, x, y, w, h, self.cfg["topmost"])
+            scale = self.scale * self.cfg.get("island_size", 100) / 100
+            x, y = edge_position(self.area, scale, w, h, edge, self.cfg["island_align"], inset)
+            prepare(self.island, x, y, w, h, self.cfg["topmost"], scale)
         if self.cfg["widget"]:
             for name, surface in self.widgets.surfaces.items():
                 if self.widgets.shown(name):

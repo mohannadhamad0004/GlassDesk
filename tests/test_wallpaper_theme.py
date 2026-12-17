@@ -155,6 +155,15 @@ class WallpaperThemeTests(unittest.TestCase):
         self.addCleanup(lambda: overlay._wallpaper_match and overlay._wallpaper_match.close())
         return overlay
 
+    def test_selected_monitor_precedes_global_theme_cache(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "monitor.jpg"
+            path.write_bytes(b"monitor")
+            screen = (-1920, 0, 0, 1080)
+            with patch.object(wallpaper.native, "monitor_wallpaper", return_value=str(path)) as get:
+                self.assertEqual(wallpaper._sources(screen)[0][0], path)
+                get.assert_called_once_with(screen)
+
     def test_theme_accent_adjusts_for_both_modes_and_the_current_tint(self):
         accent = (120, 120, 120)
         theme.set_accent_override("#787878")

@@ -70,6 +70,11 @@ def exercise_offscreen():
             row, = [item for item in items if item.property("descriptionKey") == "island_style"]
             check.assertEqual(row.property("label"), "Island style")
             check.assertEqual(row.property("description"), pages.DESCRIPTIONS["island_style"])
+            page = next(item for item in items if item.objectName() == "dockPage")
+            viewport = page.property("contentItem")
+            row_y = row.mapToItem(viewport, QPointF()).y() + viewport.property("contentY")
+            max_scroll = max(0, viewport.property("contentHeight") - viewport.height())
+            viewport.setProperty("contentY", min(max_scroll, max(0, row_y - viewport.height() / 2)))
             buttons = {key: next(item for item in items if item.objectName() == f"island_style_{key}")
                        for key in LABELS}
             check.assertEqual({key: button.property("text") for key, button in buttons.items()}, LABELS)

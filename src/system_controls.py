@@ -29,6 +29,61 @@ class ControlState:
     opens_settings: bool = True
 
 
+@dataclass(frozen=True)
+class PairedDevice:
+    id: str
+    name: str
+    container: object
+    connected: bool
+    battery: int | None
+
+
+def paired_devices():
+    from winrt.runtime import ApartmentType, init_apartment, uninit_apartment
+    from winrt.system import unbox_boolean, unbox_guid, unbox_uint8
+    from winrt.windows.devices.enumeration import DeviceInformation, DeviceInformationKind
+
+    def property_value(device, key, unbox):
+        value = device.properties.get(key)
+        try:
+            return unbox(value) if value is not None else None
+        except (TypeError, OSError):
+            return None
+
+    async def scan():
+        classic = "{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}"
+        le = "{bb7bb05e-5972-42b5-94fc-76eaa7084d49}"
+        protocol = "System.Devices.Aep.ProtocolId"
+        query = (f'({protocol}:="{classic}" OR {protocol}:="{le}") '
+                 'AND System.Devices.Aep.IsPaired:=System.StructuredQueryType.Boolean#True')
+        container, connected, battery = ("System.Devices.Aep.ContainerId",
+                                        "System.Devices.Aep.IsConnected", "System.Devices.BatteryLife")
+        found = await asyncio.wait_for(DeviceInformation.find_all_async(
+            query, [container, connected, battery], DeviceInformationKind.ASSOCIATION_ENDPOINT), 8)
+        devices = {}
+        for dev in found:
+            group = property_value(dev, container, unbox_guid)
+            key = str(group) if group and group.int else dev.id
+            old = devices.get(key)
+            level = property_value(dev, battery, unbox_uint8)
+            devices[key] = PairedDevice(key, dev.name or (old.name if old else "Bluetooth device"),
+                                        group if group and group.int else None,
+                                        bool(property_value(dev, connected, unbox_boolean) or old and old.connected),
+                                        level if level is not None and level <= 100 else old.battery if old else None)
+        return sorted(devices.values(), key=lambda device: (device.name.casefold(), device.id))
+
+    init_apartment(ApartmentType.MULTI_THREADED)
+    try:
+        return asyncio.run(scan())
+    finally:
+        uninit_apartment()
+
+
+def set_device_connected(device, connected):
+    from bluetooth_audio import request_connection
+    return request_connection(device.container, connected)
+
+
 def open_settings(control):
     os.startfile("ms-settings:" + _SETTINGS[control])
 
@@ -94,6 +149,7 @@ class SystemControls:
     def __init__(self):
         self.access_request = None
         self.allowed = False
+        self.last_radios = {}
 
     def request_radio_access(self):
         try:
@@ -118,7 +174,7 @@ class SystemControls:
         if control == "dark":
             return set_dark_mode(enabled)
         if control in _RADIO_KINDS:
-            return self._run_radios(lambda: self._set_radios(control, enabled), False)
+            return self._run_radios(lambda: asyncio.wait_for(self._set_radios(control, enabled), .85), False)
         # Focus sessions do not expose the Do Not Disturb switch. Night light's
         # implementation details also vary across Windows versions.
         return False
@@ -146,7 +202,7 @@ class SystemControls:
                 self.allowed = await asyncio.wait_for(request, 2) == RadioAccessStatus.ALLOWED
             except (OSError, TimeoutError):
                 pass
-        radios = await asyncio.wait_for(Radio.get_radios_async(), 2)
+        radios = await asyncio.wait_for(Radio.get_radios_async(), 0.8)
         return {key: [radio for radio in radios if radio.kind == getattr(RadioKind, kind)]
                 for key, kind in _RADIO_KINDS.items()}
 
@@ -161,19 +217,17 @@ class SystemControls:
         return ControlState(active, not (allowed and states <= {RadioState.ON, RadioState.OFF}))
 
     async def _read_radios(self):
-        return {key: self._radio_state(radios, self.allowed)
-                for key, radios in (await self._radios()).items()}
+        self.last_radios = {}
+        self.last_radios = await self._radios()
+        return {key: self._radio_state(radios, self.allowed) for key, radios in self.last_radios.items()}
 
     async def _set_radios(self, control, enabled):
         from winrt.windows.devices.radios import RadioAccessStatus, RadioState
 
-        radios = (await self._radios())[control]
+        radios = (self.last_radios or await self._radios())[control]
         if self._radio_state(radios, self.allowed).opens_settings:
             return False
         target = RadioState.ON if enabled else RadioState.OFF
-        for radio in radios:
-            if radio.state != target:
-                status = await asyncio.wait_for(radio.set_state_async(target), 2)
-                if status != RadioAccessStatus.ALLOWED:
-                    return False
-        return True
+        writes = [radio.set_state_async(target) for radio in radios if radio.state != target]
+        results = await asyncio.gather(*writes)
+        return all(status == RadioAccessStatus.ALLOWED for status in results)

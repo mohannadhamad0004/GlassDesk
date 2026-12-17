@@ -51,8 +51,13 @@ class SettingsMixin:
                 self.hotkeys.start(True, fallback=False)
             else:
                 self.hotkeys.enabled = enabled
+        for key in changed:
+            if key.startswith("island_") and values[key] is False:
+                self.island_controller.hide(key.removeprefix("island_"))
         if "monitor" in changed:
             self.select_display()
+        elif "taskbar_mode" in changed:
+            self.refresh_display()
         if changed.intersection(("monitor", "suppress_fullscreen")):
             self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
         self.layout()

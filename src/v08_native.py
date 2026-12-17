@@ -233,7 +233,7 @@ def surface_scale(monitor_scale):
     return 2.0 if os.environ.get("GLASSDESK_FORCE_SCALE") == "2" else monitor_scale
 
 
-def desktop(primary=False, device=None, point=None):
+def desktop_bounds(primary=False, device=None, point=None):
     monitor = display_handles().get(device) if device else None
     if not monitor:
         monitor = monitor_at(W.POINT(*(point or ((0, 0) if primary or device else cursor()))), 2)
@@ -243,7 +243,14 @@ def desktop(primary=False, device=None, point=None):
     dpi = U(96)
     get_dpi = bind(C.windll.shcore, "GetDpiForMonitor", C.c_long, P, I, C.POINTER(U), C.POINTER(U))
     get_dpi(monitor, 0, C.byref(dpi), C.byref(U()))
-    return (info.work.left, info.work.top, info.work.right, info.work.bottom), surface_scale(dpi.value / 96)
+    work, screen = info.work, info.monitor
+    return ((work.left, work.top, work.right, work.bottom),
+            (screen.left, screen.top, screen.right, screen.bottom), surface_scale(dpi.value / 96))
+
+
+def desktop(primary=False, device=None, point=None):
+    work, _, scale = desktop_bounds(primary, device, point)
+    return work, scale
 
 
 def enable_dpi():
@@ -804,6 +811,42 @@ def _gradient_argb(rgba):
     return argb("#" + bytes((r, g, b)).hex(), alpha)
 
 
+def monitor_wallpaper(screen):
+    """Resolve the current IDesktopWallpaper source by monitor coordinates."""
+    from uuid import UUID
+    if not screen:
+        return None
+    ole = C.windll.ole32
+    create_object = bind(ole, "CoCreateInstance", W.LONG, P, P, D, P, C.POINTER(P))
+    free = bind(ole, "CoTaskMemFree", None, P)
+    clsid = UUID("c2cf3110-460e-4fc1-b9d0-8a1c0c9cc4bd").bytes_le
+    iid = UUID("b92b56a9-8b55-4e14-9a89-0199bbb6f93b").bytes_le
+    obj = P()
+    if create_object(clsid, None, 23, iid, C.byref(obj)) < 0:
+        return None
+    try:
+        count = U()
+        if com_call(obj, 6, I, C.POINTER(U))(obj, C.byref(count)) < 0:
+            return None
+        for index in range(count.value):
+            device, path = P(), P()
+            try:
+                if com_call(obj, 5, I, U, C.POINTER(P))(obj, index, C.byref(device)) < 0:
+                    continue
+                rect = W.RECT()
+                if com_call(obj, 7, I, P, RECT)(obj, device, C.byref(rect)) < 0:
+                    continue
+                if (rect.left, rect.top, rect.right, rect.bottom) != screen:
+                    continue
+                if com_call(obj, 4, I, P, C.POINTER(P))(obj, device, C.byref(path)) == 0 and path:
+                    return C.wstring_at(path)
+            finally:
+                free(path)
+                free(device)
+    finally:
+        com_call(obj, 2, W.ULONG)(obj)
+
+
 def _current_wallpaper():
     path = C.create_unicode_buffer(32768)
     spi = bind(user, "SystemParametersInfoW", BOOL, U, U, P, U)
@@ -813,7 +856,7 @@ def _current_wallpaper():
 
 
 @lru_cache(maxsize=1)
-def _wallpaper_source():
+def _wallpaper_source(screen=None):
     def desktop_value(name, default, subkey=r"Control Panel\Desktop"):
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as key:
@@ -833,7 +876,8 @@ def _wallpaper_source():
     background = desktop_value("BackgroundType", None,
                                r"Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers")
     candidates = (transcoded, current) if background == 3 else (current, transcoded)
-    for path in (*candidates, Path(original) if original else None):
+    monitor_path = monitor_wallpaper(screen)
+    for path in (Path(monitor_path) if monitor_path else None, *candidates, Path(original) if original else None):
         if path is not None:
             try:
                 sample = _wallpaper_bitmap(path, path.stat().st_mtime_ns)
@@ -893,9 +937,6 @@ def _wallpaper_weights(start, end, size, count, tiled):
 
 @lru_cache(maxsize=128)
 def _wallpaper_luma(position, color_mode=None):
-    style, sample = _wallpaper_source()
-    if sample is None:
-        return None
     x, y, width, height = position
     if width <= 0 or height <= 0:
         return None
@@ -906,6 +947,9 @@ def _wallpaper_luma(position, color_mode=None):
     if not get_monitor(monitor, C.byref(info)):
         return None
     rect = info.monitor
+    style, sample = _wallpaper_source((rect.left, rect.top, rect.right, rect.bottom))
+    if sample is None:
+        return None
     left, top, w, h = rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
     if style == "22":  # Span the virtual desktop.
         metric = bind(user, "GetSystemMetrics", I, I)

@@ -92,6 +92,8 @@ class IslandHost:
         self._style = self._configured_style
         self.surface = native.Surface("GlassDesk Island", self.paint, self.event, role="island")
         self.surface.ui_actions = self._actions
+        self._edge_target = None
+        self._edge_bounds = None
         self._drop_target = None
         hwnd = getattr(self.surface, "hwnd", None)
         if hwnd:
@@ -128,7 +130,7 @@ class IslandHost:
             self._show(panel_id, transient_reset)
 
     def _show(self, panel_id, transient_reset):
-        if self._closed or panel_id not in self._panels:
+        if self._closed or panel_id not in self._panels or not self.desktop.cfg.get("island_" + panel_id, True):
             return
         self._shown.pop(panel_id, None)
         self._shown[panel_id] = None
@@ -314,20 +316,50 @@ class IslandHost:
         return panel.event(self, event, x, y) if panel is not None else False
 
     def _drop_panel(self):
-        panel = self._panels.get(self._current)
-        if panel is not None and panel.accepts_drop():
-            return panel
         shelf = self._panels.get("shelf")
-        if shelf is not None and shelf.accepts_drop():
-            return shelf
-        return None
+        return shelf if shelf and self.desktop.cfg.get("island_shelf", True) and shelf.accepts_drop() else None
+
+    def set_drop_edge(self, bounds):
+        if bounds == self._edge_bounds:
+            return
+        if bounds is None:
+            if self._edge_target:
+                native.show_window(self._edge_target.hwnd, 0)
+        else:
+            if self._edge_target is None:
+                # A nearly transparent, non-activating HWND gives Explorer an
+                # actual drop target even before the hover timer opens the island.
+                hwnd = native.create(0x08080080, "STATIC", "GlassDesk shelf edge", 0x80000000,
+                                     *bounds, None, None, native.get_module(None), None)
+                if not hwnd:
+                    return
+                try:
+                    native.bind(native.user, "SetLayeredWindowAttributes", W.BOOL, W.HWND,
+                                W.DWORD, W.BYTE, W.DWORD)(hwnd, 0, 1, 2)
+                    self._edge_target = _DropTarget(self, hwnd)
+                except OSError:
+                    native.destroy(hwnd)
+                    logging.getLogger(__name__).exception("Could not register shelf edge")
+                    self._edge_bounds = bounds
+                    return
+            native.set_pos(self._edge_target.hwnd, -1, *bounds, 0x50)
+        self._edge_bounds = bounds
+
+    def _show_drop(self, panel):
+        if self._closed:
+            return
+        # An explicit file drag takes precedence over a transient level popup.
+        for other in tuple(self._shown):
+            if self._panels[other].priority > panel.priority:
+                self._cancel_hide(other)
+                del self._shown[other]
+        self._show(panel.id, True)
 
     def _drag_enter(self):
         panel = self._drop_panel()
         if panel is None or self._closed:
             return False
-        if panel.id != self._current:
-            self._enqueue(self._show, panel.id, True)
+        self._enqueue(self._show_drop, panel)
         return True
 
     def _receive_drop(self, panel_id, paths):
@@ -335,6 +367,7 @@ class IslandHost:
             return
         panel = self._panels.get(panel_id)
         if panel is not None and panel.accepts_drop():
+            self._show_drop(panel)
             panel.drop(self, paths)
 
     def close(self):
@@ -346,6 +379,10 @@ class IslandHost:
         if self._morph_timer is not None:
             self.root.after_cancel(self._morph_timer)
             self._morph_timer = None
+        if self._edge_target is not None:
+            self._edge_target.close()
+            native.destroy(self._edge_target.hwnd)
+            self._edge_target = None
         if self._drop_target is not None:
             self._drop_target.close()
             self._drop_target = None

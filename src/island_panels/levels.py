@@ -51,7 +51,8 @@ class LevelsPanel(Panel):
         self._unsubscribe = system_levels.subscribe(
             self.level_changed, on_volume_key=self.volume_pressed,
             on_initial_volume=self.initial_volume, on_level_input=self.slider_committed,
-            pending_volume_keys=pending_keys)
+            pending_volume_keys=pending_keys, volume_enabled=lambda: (
+                host.desktop.cfg.get("volume_key_popup", True) and host.desktop.cfg.get("notch", True)))
 
     @property
     def hide_after_ms(self):
@@ -133,6 +134,8 @@ class LevelsPanel(Panel):
             self.volume_pressed(None, started)
         else:
             self._brightness = level
+            if not self.host.desktop.cfg.get("brightness_slider_popup", False):
+                return
             self._record_activity(started)
             self._update_level(kind, level, None, activity=True)
 
@@ -157,15 +160,16 @@ class LevelsPanel(Panel):
                     self._correct_volume(level, muted)
                 else:
                     self._update_level(kind, level, muted, activity=False)
-            elif not pending:
+            elif not pending and self._unsubscribe.volume_keys_active():
                 # An external control can change the endpoint without a key event.
                 self._last_activity = None
                 self._update_level(kind, level, muted, activity=True)
         elif level != self._brightness:
-            # Windows exposes firmware brightness keys through WMI level changes.
+            # WMI reports the new level after Windows has already shown its flyout.
+            # Only a committed GlassDesk slider gesture may open our brightness panel.
             self._brightness = level
-            self._record_activity(monotonic())
-            self._update_level(kind, level, muted, activity=True)
+            if self.host.current() == self.id and self.kind == kind:
+                self._update_level(kind, level, muted, activity=False)
 
     def _update_level(self, kind, level, muted, *, activity):
         host = self.host

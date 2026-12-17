@@ -1,0 +1,18 @@
+WIFI-1 verification
+
+Seven Wi-Fi regression tests passed on Windows with CPython 3.14.7. An
+additional host-level check opened the panel from Quick toggles and returned
+using Back. The six PNGs show the native content painter with sample networks
+on software glass at 100%, 150% and 200%, in light and dark appearances.
+
+Full unittest discovery ran 436 tests in 276 seconds. It reported 13 failures
+and one error. Twelve failures involved access to a private Windows desktop.
+The search indexer assertion also failed. Portable-build setup reported
+WinError 145 while cleaning up a temporary PySide6 directory.
+
+Hardware acceptance remains open. With the pinned Wi-Fi projection installed,
+WinRT denied scan access, the native WLAN API returned WinError 5, and netsh
+could not list wireless networks in this session. Switching between two saved
+networks and entering a new network's password in Windows still require a
+laptop with accessible Wi-Fi. The automated handoff check used a mocked URI
+launcher.

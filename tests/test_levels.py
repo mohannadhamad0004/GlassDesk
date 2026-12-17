@@ -80,6 +80,9 @@ class LevelsTests(unittest.TestCase):
         self.assertEqual(self.paint().icon.call_args.args[0], levels.MUTE)
         self.root.advance(1000)
         self.emit("brightness", .6, None)
+        self.assertEqual(self.paint().icon.call_args.args[0], levels.MUTE)
+        self.desktop.cfg["brightness_slider_popup"] = True
+        self.host._panels["levels"].slider_committed("brightness", .6, self.root.now / 1000)
         canvas = self.paint()
         self.assertEqual(canvas.icon.call_args.args[0], levels.SUN)
         track, fill = [call.args[2] for call in canvas.plate.call_args_list]

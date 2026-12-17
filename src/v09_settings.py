@@ -11,6 +11,15 @@ SEARCH_HOTKEYS = {"Ctrl+Alt+F": (3, 0x46), "Ctrl+Alt+K": (3, 0x4B),
                   "Ctrl+Shift+Space": (6, 0x20), "Disabled": None}
 
 
+ELEMENTS = {
+    "dock_browser": "Browser", "dock_files": "Files", "dock_terminal": "Terminal",
+    "dock_clock": "Clock", "dock_search": "Search", "dock_badges": "Notification badges",
+    "dock_show_stacks": "Stacks", "island_toggles": "Quick controls", "island_wifi": "Wi-Fi panel",
+    "island_bluetooth": "Bluetooth panel", "island_weather": "Weather panel",
+    "island_shelf": "File shelf", "island_levels": "System levels",
+}
+
+
 def path():
     return previous.path().with_name("settings-v09.json")
 
@@ -26,15 +35,31 @@ def normalize(raw, legacy=False):
         raw_value = raw.get(key)
         if isinstance(raw_value, str) and raw_value in choices:
             values[key] = raw_value
+    for key in ELEMENTS:
+        values[key] = raw.get(key) is not False
+    align = raw.get("dock_align")
+    values["dock_align"] = align if align in ("start", "center", "end") else "center"
+    scale = raw.get("island_size")
+    values["island_size"] = max(65, min(150, scale)) if type(scale) is int else 100
+    trigger = raw.get("island_trigger")
+    triggers = ("Edge and alerts", "Alerts only", "Always visible")
+    values["island_trigger"] = trigger if trigger in triggers else triggers[0]
+    delay = raw.get("island_hide_ms")
+    values["island_hide_ms"] = max(150, min(3000, delay)) if type(delay) is int else 700
+    city = raw.get("weather_city")
+    values["weather_city"] = city.strip()[:80] if isinstance(city, str) else ""
     for key in ("search_web", "search_recent"):
         if isinstance(raw.get(key), bool):
             values[key] = raw[key]
+    values["dock_power"] = raw.get("dock_power") is True
     values["match_wallpaper"] = raw.get("match_wallpaper") is True
     overrides = raw.get("match_wallpaper_overrides")
     overrides = overrides if isinstance(overrides, dict) else {}
     values["match_wallpaper_overrides"] = {
         key: overrides.get(key) is True for key in ("tint", "accent", "mode")
     }
+    layout = raw.get("stack_layout")
+    values["stack_layout"] = layout if layout in ("arc", "v", "grid") else "arc"
     stacks = raw.get("dock_stacks")
     if isinstance(stacks, list):
         for stack in stacks:

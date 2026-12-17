@@ -289,17 +289,20 @@ class DockBadgeTests(unittest.TestCase):
         self.assertEqual(len(self.listener.snapshots), 2)
 
     def test_extension_load_continues_after_a_failed_registration(self):
-        register = Mock()
+        badges = Mock()
+        power = Mock()
         loader = dock_items.load_extensions
         loader.cache_clear()
         self.addCleanup(loader.cache_clear)
         with (patch.object(dock_items, "import_module", side_effect=[
-                ImportError("missing test extension"), SimpleNamespace(register=register)]) as importer,
+                ImportError("missing test extension"), badges, power]) as importer,
               self.assertLogs(dock_items.__name__, level="ERROR")):
             loader()
             loader()
-        self.assertEqual([call.args for call in importer.call_args_list], [("dock_stacks",), ("dock_badges",)])
-        register.assert_called_once()
+        self.assertEqual([call.args for call in importer.call_args_list],
+                         [("dock_stacks",), ("dock_badges",), ("dock_power",)])
+        badges.register.assert_called_once_with()
+        power.register.assert_called_once_with()
 
     @unittest.skipUnless(sys.platform == "win32", "Desktop startup registers on Windows")
     def test_registration_uses_the_dock_model_and_is_idempotent(self):

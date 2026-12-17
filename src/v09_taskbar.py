@@ -1,6 +1,8 @@
 """Reversible taskbar management. The watchdog is the sole writer of shell state."""
 
 from dataclasses import dataclass
+import ctypes as C
+from ctypes import wintypes as W
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -10,7 +12,7 @@ from queue import Empty, SimpleQueue
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
-from threading import Thread
+from threading import Event, Thread
 from time import monotonic, sleep
 
 
@@ -18,6 +20,80 @@ DEFAULT = "Windows Default"
 AUTOHIDE = "Auto-hide Windows Taskbar"
 ONLY = "GlassDesk Only"
 MODES = (DEFAULT, AUTOHIDE, ONLY)
+
+APPBAR_CALLBACK = 0x8000 + 0x73
+EDGES = ("left", "top", "right", "bottom")
+
+
+class AppBarData(C.Structure):
+    _fields_ = [("size", W.DWORD), ("hwnd", W.HWND), ("callback", W.UINT),
+                ("edge", W.UINT), ("rect", W.RECT), ("param", C.c_ssize_t)]
+
+
+def appbar_message(message, data):
+    import v08_native as n
+    send = n.bind(n.shell, "SHAppBarMessage", C.c_size_t, W.DWORD, C.POINTER(AppBarData))
+    return send(message, C.byref(data))
+
+
+class DockAppBar:
+    def __init__(self):
+        self.hwnd = None
+        self.request = self.approved = self.band = None
+
+    def forget(self):
+        self.hwnd = self.request = self.approved = self.band = None
+
+    def remove(self):
+        if self.hwnd:
+            appbar_message(1, AppBarData(C.sizeof(AppBarData), self.hwnd))  # ABM_REMOVE
+        self.forget()
+
+    def place_window(self):
+        import v08_native as native
+
+        # Use the actual ABM_SETPOS result for the registered window. The
+        # painted band may extend two pixels further over the activation strip.
+        left, top, right, bottom = self.approved[1]
+        current = W.RECT()
+        if native.user.GetWindowRect(W.HWND(self.hwnd), C.byref(current)) and (
+            current.left, current.top, current.right, current.bottom
+        ) == (left, top, right, bottom):
+            return
+        if not native.set_pos(self.hwnd, None, left, top, right - left, bottom - top, 0x14):
+            raise C.WinError()
+
+    def reserve(self, hwnd, screen, edge, thickness, scale):
+        request = (hwnd, screen, edge, thickness, scale)
+        if request == self.request:
+            return self.band
+        side = EDGES.index(edge)
+        data = AppBarData(C.sizeof(AppBarData), hwnd, APPBAR_CALLBACK, side, W.RECT(*screen))
+        if hwnd != self.hwnd:
+            self.remove()
+            if not appbar_message(0, data):  # ABM_NEW
+                raise OSError("Explorer refused the dock AppBar")
+            self.hwnd = hwnd
+        proposal = list(screen)
+        proposal[(side + 2) % 4] = screen[side] + (thickness if side < 2 else -thickness)
+        data.rect = W.RECT(*proposal)
+        appbar_message(2, data)  # ABM_QUERYPOS
+        rect = list((data.rect.left, data.rect.top, data.rect.right, data.rect.bottom))
+        outer = rect[side]
+        # Include Explorer's thin auto-hide activation strip in the total reservation.
+        # Leave larger reservations owned by other appbars alone.
+        boundary = screen[side] if abs(outer - screen[side]) <= round(2 * scale) else outer
+        rect[(side + 2) % 4] = boundary + (thickness if side < 2 else -thickness)
+        if (side, rect) != self.approved:
+            data.rect = W.RECT(*rect)
+            appbar_message(3, data)  # ABM_SETPOS
+            rect = [data.rect.left, data.rect.top, data.rect.right, data.rect.bottom]
+            self.approved = side, rect.copy()
+        if rect[side] == outer:
+            rect[side] = boundary
+        self.band = tuple(rect)
+        self.request = request
+        return self.band
 
 
 @dataclass(frozen=True)
@@ -72,17 +148,19 @@ class Lease:
         finally:
             temp.unlink(missing_ok=True)
 
-    def enter(self, mode):
+    def enter(self, mode, dock=None):
         if self.path.exists():
             self.restore()
         bars = self.shell.bars()
         if not bars:
-            raise OSError("Windows taskbar is unavailable.")
+            raise ExplorerUnavailable("Waiting for Windows Explorer to create the taskbar.")
         state = self.shell.state()
         snapshot = {"state": state, "bars": {bar.key: bar.visible for bar in bars}, "hide": mode == ONLY}
+        if mode == ONLY and dock:
+            snapshot["dock"] = dock
         self.write(snapshot)
         # Explorer reveals auto-hidden trays on edge hover, even after SW_HIDE.
-        target_state = (state & ~1) if mode == ONLY else (state | 1)
+        target_state = (state & ~1) if mode == ONLY and not dock else (state | 1)
         if target_state != state:
             self.shell.set_state(target_state)
         self.update(snapshot)
@@ -109,8 +187,9 @@ class Lease:
         if bars[0].pid != self.explorer_pid or any(bar.visible for bar in bars):
             # A fresh Explorer may load its saved auto-hide preference.
             state = self.shell.state()
-            if state & 1:
-                self.shell.set_state(state & ~1)
+            target = state | 1 if snapshot.get("dock") else state & ~1
+            if state != target:
+                self.shell.set_state(target)
             self.explorer_pid = bars[0].pid
         for bar in bars:
             if bar.visible:
@@ -127,6 +206,14 @@ class Lease:
             raise ValueError("Invalid GlassDesk recovery journal.")
         if any(type(value) is not bool for value in bars.values()):
             raise ValueError("Invalid taskbar visibility in recovery journal.")
+        if "dock" in snapshot:
+            hwnd, pid = snapshot["dock"]
+            if type(hwnd) is not int or type(pid) is not int or min(hwnd, pid) <= 0:
+                raise ValueError("Invalid dock AppBar in recovery journal.")
+            # A dead HWND can still have an Explorer registration. Never remove a
+            # live window belonging to a process that subsequently reused its handle.
+            if self.shell.owner(hwnd) in (0, pid):
+                appbar_message(1, AppBarData(C.sizeof(AppBarData), hwnd))
         deadline = monotonic() + 2
         while True:
             try:
@@ -155,18 +242,14 @@ class WindowsTaskbar:
         from ctypes import wintypes as W
         import v08_native as n
 
-        class AppBar(C.Structure):
-            _fields_ = [("size", n.D), ("hwnd", n.P), ("callback", n.U),
-                        ("edge", n.U), ("rect", W.RECT), ("param", n.L)]
-
-        self.C, self.W, self.n, self.AppBar = C, W, n, AppBar
+        self.C, self.W, self.n, self.AppBar = C, W, n, AppBarData
         self.shell_window = n.bind(n.user, "GetShellWindow", n.P)
         self.class_name = n.bind(n.user, "GetClassNameW", n.I, n.P, W.LPWSTR, n.I)
         self.pid = n.bind(n.user, "GetWindowThreadProcessId", n.D, n.P, C.POINTER(n.D))
         self.is_visible = n.bind(n.user, "IsWindowVisible", n.BOOL, n.P)
         self.monitor_of = n.bind(n.user, "MonitorFromWindow", n.P, n.P, n.D)
         self.visibility = n.bind(n.user, "ShowWindowAsync", n.BOOL, n.P, n.I)
-        self.appbar = n.bind(n.shell, "SHAppBarMessage", C.c_size_t, n.D, C.POINTER(AppBar))
+        self.appbar = n.bind(n.shell, "SHAppBarMessage", C.c_size_t, n.D, C.POINTER(AppBarData))
 
     def owner(self, hwnd):
         pid = self.n.D()
@@ -301,7 +384,7 @@ def watchdog_running():
         handles.close()
 
 
-def watchdog(mode):
+def watchdog(mode, dock_hwnd=None):
     """EOF is delivered by Windows even if the app was forcibly terminated."""
     path = journal_path()
 
@@ -333,7 +416,20 @@ def watchdog(mode):
         lease = Lease(WindowsTaskbar(), path)
         emergency = False
         try:
-            snapshot = lease.enter(mode)
+            # Logon tasks can start before the primary Explorer tray exists.
+            while True:
+                try:
+                    snapshot = lease.enter(mode, (dock_hwnd, os.getppid()) if dock_hwnd else None)
+                    break
+                except ExplorerUnavailable:
+                    if handles.wait(handles.event, 0) == 0:
+                        emit("emergency")
+                        return 0
+                    try:
+                        stop.get(timeout=.05)
+                        return 0
+                    except Empty:
+                        pass
             emit("active")
             waiting = False
             while True:
@@ -377,16 +473,40 @@ def watchdog(mode):
     return 0
 
 
+def unreserved_edge(screen):
+    """Check actual Explorer state, including settings changed outside GlassDesk."""
+    shell = WindowsTaskbar()
+    left, top, right, bottom = screen
+    monitor = shell.n.monitor_at(shell.W.POINT((left + right) // 2, (top + bottom) // 2), 2)
+    bars = [bar for bar in shell.bars() if shell.monitor_of(bar.hwnd, 2) == monitor]
+    if not bars:
+        return False
+    if not any(bar.visible for bar in bars):
+        return True
+    try:
+        return bool(shell.state() & 1)
+    except ExplorerUnavailable:
+        return False
+
+
 class Manager:
-    def __init__(self):
+    def __init__(self, dock_hwnd=None):
+        self.dock_hwnd = dock_hwnd
+        self.appbar = DockAppBar()
+        self.active = False
         self.process = None
         self.events = SimpleQueue()
+        self.initial_state = Event()
 
     def start(self, mode):
         self.stop()
+        self.initial_state.clear()
         exe = Path(sys.executable).with_name("python.exe")
+        args = [str(exe), "-B", str(Path(__file__).resolve()), mode]
+        if mode == ONLY and self.dock_hwnd:
+            args.append(str(self.dock_hwnd))
         process = self.process = subprocess.Popen(
-            [str(exe), "-B", str(Path(__file__).resolve()), mode],
+            args,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -401,16 +521,27 @@ class Manager:
                     continue
                 terminal |= event == "emergency" or event.startswith(("error:", "busy:"))
                 self.events.put((process, event))
+                self.initial_state.set()
             code = process.wait()
             log_event("exit", watchdog_pid=process.pid, code=code, mode=mode)
             if not terminal:
                 reason = f"Taskbar watchdog exited with code {code}."
                 self.events.put((process, f"exit:{reason} {diagnostic}".rstrip()))
+            self.initial_state.set()
             process.stdout.close()
 
         Thread(target=listen, daemon=True).start()
 
+    def await_initial_state(self):
+        # Never strand the recovery UI if Explorer is slow or unavailable.
+        if self.initial_state.wait(2):
+            event = self.event()
+            if event and event != "active":
+                self.events.put((self.process, event))
+
     def stop(self):
+        self.active = False
+        self.appbar.remove()
         if self.process:
             process = self.process
             if not process.stdin.closed:
@@ -432,11 +563,14 @@ class Manager:
             except Empty:
                 return None
             if process is self.process:
+                self.active = event in ("active", "resumed")
+                if not self.active:
+                    self.appbar.remove()
                 return event
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in (AUTOHIDE, ONLY):
+    if len(sys.argv) not in (2, 3) or sys.argv[1] not in (AUTOHIDE, ONLY):
         sys.exit(2)
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(watchdog(sys.argv[1]))
+    sys.exit(watchdog(sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else None))

@@ -254,6 +254,22 @@ class IslandHostTests(unittest.TestCase):
             self.assertEqual(self.host.current(), "shelf")
             shelf.drop.assert_called_once_with(self.host, paths)
 
+    def test_file_drag_wins_over_levels_for_fast_and_slow_drops(self):
+        shelf = self.panel("shelf", 10, accepts_drop=True)
+        self.panel("levels", 20)
+        for count in (1, 5):
+            for pause in (False, True):
+                self.host.show("levels")
+                self.assertTrue(self.host._drag_enter())
+                if pause:
+                    self.root.drain()
+                    self.assertEqual(self.host.current(), "shelf")
+                paths = [f"file-{i}" for i in range(count)]
+                self.host._enqueue(self.host._receive_drop, shelf.id, paths)
+                self.root.drain()
+                self.assertEqual(self.host.current(), "shelf")
+                shelf.drop.assert_called_with(self.host, paths)
+
     def test_register_and_revoke_ole_target_on_hidden_hwnd(self):
         with patch.object(island_host.native, "_CompositionDevice", side_effect=OSError("test skips compositor")):
             host = island_host.IslandHost(self.desktop)

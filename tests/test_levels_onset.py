@@ -322,6 +322,7 @@ class LevelsOnsetTests(unittest.TestCase):
         self.assertEqual(self.host._hide_timers["levels"], timer)
 
     def test_brightness_slider_readback_does_not_move_its_deadline(self):
+        self.host.desktop.cfg["brightness_slider_popup"] = True
         self.root.advance(100)
         with patch.multiple(
             system_levels, _wmi=lambda: nullcontext("wmi"),
@@ -344,8 +345,51 @@ class LevelsOnsetTests(unittest.TestCase):
 
         system_levels._listener.emit("brightness", .70, None)
         self.root.drain()
-        self.assertEqual(self.host.current(), "levels")
-        self.assertEqual(self.panel.level, .70)
+        self.assertEqual(self.host.current(), "media")
+        self.assertEqual(self.panel._brightness, .70)
+        self.host.desktop.cfg["brightness_slider_popup"] = False
+        self.panel.slider_committed("brightness", .72, .1)
+        self.assertEqual(self.host.current(), "media")
+
+    def test_hook_consumes_only_owned_key_pairs_and_queues_one_mute(self):
+        self.allow_snapshot.set()
+        def key(vk, message=0x100, code=0):
+            data = system_levels._KeyData(vk=vk)
+            return self.keys.observe(code, message, C.addressof(data))
+        self.assertFalse(key(0x41))
+        self.assertFalse(key(0xAF, code=-1))
+        for vk in (0xAD, 0xAE, 0xAF):
+            self.assertTrue(key(vk))
+            if vk == 0xAD:
+                self.assertTrue(key(vk))
+            self.assertTrue(key(vk, 0x101))
+            self.assertEqual(self.keys.writes.get_nowait(), vk)
+            self.assertTrue(self.keys.writes.empty())
+        self.host.desktop.cfg["volume_key_popup"] = False
+        self.assertFalse(key(0xAF))
+        self.assertFalse(key(0xAF, 0x101))
+
+    def test_installed_native_callback_returns_one_and_forwards_other_keys(self):
+        self.allow_snapshot.set()
+        observed = []
+        def install(kind, callback, module, thread):
+            self.assertEqual((kind, thread), (13, 0))
+            for vk in (0xAF, 0x41):
+                data = system_levels._KeyData(vk=vk)
+                observed.append(callback(0, 0x100, C.addressof(data)))
+            return 123
+        forwarded = Mock(return_value=17)
+        removed = Mock()
+        functions = dict(SetThreadDesktop=lambda _: True, SetWindowsHookExW=install,
+                         CallNextHookEx=forwarded, UnhookWindowsHookEx=removed,
+                         GetMessageW=lambda *_: 0, PeekMessageW=lambda *_: 0)
+        self.keys.desktop = 1
+        with patch.object(system_levels, "_winapi", side_effect=lambda _, name, *args: functions[name]), \
+             patch.object(system_levels, "Thread"):
+            self.keys.run()
+        self.assertEqual(observed, [1, 17])
+        forwarded.assert_called_once()
+        removed.assert_called_once_with(123)
 
 
 @unittest.skipUnless(sys.platform == "win32", "native wallpaper sampling is Windows-only")

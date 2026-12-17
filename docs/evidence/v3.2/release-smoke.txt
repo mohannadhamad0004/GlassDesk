@@ -1,0 +1,21 @@
+﻿GlassDesk.exe PE subsystem 2
+pythonw.exe PE subsystem 2
+before bars [Bar(key='Shell_TrayWnd', hwnd=196626, pid=11476, visible=True)] work ((0, 0, 1920, 1080), (0, 0, 1920, 1080), 1.0)
+launcher None runtime file True console handles [] tray visibility samples {(True,)} first hidden seconds None work ((0, 0, 1920, 1080), (0, 0, 1920, 1080), 1.0)
+owned GlassDesk windows before and after termination 14 0
+after launcher termination bars [Bar(key='Shell_TrayWnd', hwnd=196626, pid=11476, visible=True)] work ((0, 0, 1920, 1080), (0, 0, 1920, 1080), 1.0)
+settings-v09.render.log Desk Dock Handle [dock] composition/host-backdrop
+2026-12-17 11:35:42,152 GlassDesk Dock Previews [dock] composition/host-backdrop
+2026-12-17 11:35:42,152 GlassDesk Island [island] composition/host-backdrop
+2026-12-17 11:35:42,152 GlassDesk Clock [widget] composition/host-backdrop
+2026-12-17 11:35:42,153 GlassDesk Date [widget] composition/host-backdrop
+2026-12-17 11:35:42,153 GlassDesk Calendar [widget] composition/host-backdrop
+2026-12-17 11:35:42,153 GlassDesk Battery [widget] composition/host-backdrop
+2026-12-17 11:35:42,154 GlassDesk Performance [widget] composition/host-backdrop
+2026-12-17 11:35:42,154 GlassDesk Network [widget] composition/host-backdrop
+2026-12-17 11:35:42,154 GlassDesk Music [widget] composition/host-backdrop
+2026-12-17 11:35:42,154 GlassDesk Recovery [recovery] composition/host-backdrop
+2026-12-17 11:35:42,154 GlassDesk Search [search] composition/host-backdrop
+
+taskbar-v09-watchdog.log {"time": "2026-12-17T09:35:41.822750+00:00", "pid": 15668, "event": "apply-error", "reason": "Windows could not register the recovery hotkey or tray icon."}
+

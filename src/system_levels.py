@@ -526,16 +526,33 @@ class _KeyData(C.Structure):
                 ("time", W.DWORD), ("extra", C.c_size_t)]
 
 
+def _adjust_volume_key(key):
+    """Apply one intercepted volume key directly to the default endpoint."""
+    with _com(), _audio_devices() as devices, _endpoint(devices) as endpoint:
+        if not endpoint:
+            raise OSError("Default audio endpoint is unavailable")
+        with _volume_write_lock:
+            level, muted = _read_volume(endpoint)
+            if key == 0xAD or muted:
+                _invoke(endpoint, 14, (W.BOOL, _ptr), not muted, None)
+            if key != 0xAD:
+                _invoke(endpoint, 7, (C.c_float, _ptr), _scalar(level + _VolumeKeys.steps[key]), None)
+
+
 class _VolumeKeys:
-    """Observe volume key-downs on a message thread without intercepting them."""
+    """Consume only the three volume keys and keep Core Audio off the hook thread."""
 
     # Windows media keys change the endpoint scalar by two percentage points.
     steps = {0xAD: 0.0, 0xAE: -.02, 0xAF: .02}
 
-    def __init__(self, actions, deliver, pending=None):
+    def __init__(self, actions, deliver, pending=None, enabled=lambda: True):
         self.actions, self.deliver = actions, deliver
         self.pending = deque() if pending is None else pending
         self.stopped = Event()
+        self.installed = Event()
+        self.enabled = enabled
+        self.pressed = set()
+        self.writes = SimpleQueue()
         self.thread_lock = Lock()
         self.thread_id = None
         self.user = C.WinDLL("user32", use_last_error=True)
@@ -549,11 +566,31 @@ class _VolumeKeys:
         Thread(target=self.run, daemon=True, name="GlassDesk volume keys").start()
 
     def observe(self, code, message, data):
-        if code == 0 and message in (0x100, 0x104):  # WM_KEYDOWN, WM_SYSKEYDOWN
-            key = C.cast(data, C.POINTER(_KeyData)).contents.vk
-            if key in self.steps and not self.stopped.is_set():
-                self.pending.append(None)
-                self.actions.put((self.deliver_queued, (monotonic(), self.steps[key])))
+        if code != 0 or message not in (0x100, 0x101, 0x104, 0x105):
+            return False
+        key = C.cast(data, C.POINTER(_KeyData)).contents.vk
+        if message in (0x101, 0x105):
+            if key not in self.pressed:
+                return False
+            self.pressed.remove(key)
+            return True
+        if key not in self.steps or self.stopped.is_set() or not self.enabled():
+            return False
+        if key != 0xAD or key not in self.pressed:
+            self.pending.append(None)
+            self.actions.put((self.deliver_queued, (monotonic(), self.steps[key])))
+            self.writes.put(key)
+        self.pressed.add(key)
+        return True
+
+    def apply_keys(self):
+        while (key := self.writes.get()) is not None and not self.stopped.is_set():
+            try:
+                _adjust_volume_key(key)
+            except Exception:
+                _log.warning("Volume key control failed; releasing the keyboard hook", exc_info=True)
+                self.close()
+                return
 
     def deliver_queued(self, pressed_at, step):
         self.pending.popleft()
@@ -578,7 +615,8 @@ class _VolumeKeys:
         @hook_proc
         def hook(code, message, data):
             try:
-                self.observe(code, message, data)
+                if self.observe(code, message, data):
+                    return 1
             except Exception:
                 # An observer failure must still let Windows process the key.
                 pass
@@ -596,11 +634,14 @@ class _VolumeKeys:
                 _log.debug("Volume key hook unavailable (%d)", C.get_last_error())
                 return
             try:
-                # GetMessage dispatches the sent hook callbacks. This thread owns no HWNDs.
+                Thread(target=self.apply_keys, daemon=True, name="GlassDesk volume writes").start()
+                self.installed.set()
                 while not self.stopped.is_set() and read(C.byref(msg), None, 0, 0) > 0:
-                    pass
+                    pass  # GetMessage dispatches low-level hook callbacks.
             finally:
+                self.installed.clear()
                 remove(handle)
+                self.writes.put(None)
         finally:
             with self.thread_lock:
                 self.thread_id = None
@@ -679,7 +720,7 @@ class _Listener:
 
 
 def subscribe(callback, *, on_volume_key=None, on_initial_volume=None, on_level_input=None,
-              pending_volume_keys=None) -> callable:
+              pending_volume_keys=None, volume_enabled=lambda: True) -> callable:
     """Queue level changes and optional key, startup and slider events on the Tk thread."""
     import theme
 
@@ -697,7 +738,8 @@ def subscribe(callback, *, on_volume_key=None, on_initial_volume=None, on_level_
         if on_initial_volume is not None:
             _listener.jobs.put(subscription.prime_volume)
         if on_volume_key is not None:
-            keys = _VolumeKeys(subscription.actions, subscription.deliver_volume_key, pending_volume_keys)
+            keys = _VolumeKeys(subscription.actions, subscription.deliver_volume_key,
+                               pending_volume_keys, volume_enabled)
 
     def unsubscribe():
         global _listener
@@ -713,4 +755,6 @@ def subscribe(callback, *, on_volume_key=None, on_initial_volume=None, on_level_
                 _listener.stop()
                 _listener = None
 
+    unsubscribe.volume_keys_active = lambda: bool(keys and keys.installed.is_set()
+                                                   and not keys.stopped.is_set() and volume_enabled())
     return unsubscribe
