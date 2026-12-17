@@ -276,6 +276,19 @@ class WindowsTaskbar:
         rect = W.RECT(*area)
         if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(rect), 2):
             raise C.WinError()
+        # Explorer may synchronously reapply its hidden tray height in response
+        # to the broadcast. Correct it once, without another settings broadcast.
+        if not self.n.get_monitor(monitor, C.byref(info)) or not Lease.contains(rect_tuple(info.monitor), area):
+            return
+        actual = info.work
+        if info.flags & 1:
+            actual = W.RECT()
+            if not self.n.user.SystemParametersInfoW(0x0030, 0, C.byref(actual), 0):
+                return
+        if rect_tuple(actual) != area:
+            quiet = W.RECT(*area)
+            if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(quiet), 0):
+                raise C.WinError()
 
     def owner(self, hwnd):
         pid = self.n.D()

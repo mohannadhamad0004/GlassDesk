@@ -27,7 +27,7 @@ APPEARANCE_KEYS = (
 )
 
 DESCRIPTIONS = {
-    "dock_glass": "Liquid refracts the wallpaper over the live Windows backdrop. Tune in tray > GlassDesk Studio > Glass.",
+    "dock_glass": "Liquid refracts the wallpaper. Silk adds a colored reflection over the live backdrop. Tune in tray > GlassDesk Studio > Glass.",
     "island_glass": "Applies to the pill. Solid and high contrast take priority.",
     "graphics_policy": "Adaptive saves battery. Economy uses the original material.",
     "dock_look": "Studio uses full-size icons on one glass surface. Hover to highlight an app.",
@@ -118,7 +118,7 @@ DESCRIPTIONS = {
 }
 
 OPTION_LABELS = {
-    **{v:v for v in ("Original","Lighting","Wallpaper","Liquid","Adaptive","Quality","Economy")},
+    **{v:v for v in ("Original","Lighting","Wallpaper","Liquid","Silk","Adaptive","Quality","Economy")},
     **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS)},
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
@@ -177,8 +177,8 @@ GROUPS = {
         choice("dock_look", "Dock design", v08_settings.SURFACE_LOOKS, segmented=True),
         choice("island_look", "Island design", v08_settings.SURFACE_LOOKS, segmented=True),
         choice("running_mark", "Running apps", v08_settings.RUNNING_MARKS),
-        choice("dock_glass", "Dock glass", ("Original", "Lighting", "Wallpaper", "Liquid")),
-        choice("island_glass", "Island glass", ("Original", "Lighting", "Wallpaper", "Liquid")),
+        choice("dock_glass", "Dock glass", ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")),
+        choice("island_glass", "Island glass", ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")),
         choice("graphics_policy", "GPU policy", ("Adaptive", "Quality", "Economy")),
     ),
     "dockDimensions": (

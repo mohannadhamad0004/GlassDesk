@@ -64,22 +64,24 @@ float4 liquidPane(float2 p, float2 n, float d) {
         float intensity=max(luma(c),.82*max(c.r,max(c.g,c.b)));
         if(bright>0) c=lerp(c,float3(.98,.98,.99),guard*.76*(1-smoothstep(.25,.79,intensity)));
         else c*=lerp(1,min(1,.36/max(.001,intensity)),guard);
-        float a=preview>0?1:lerp(pill>0?.22:.46,.91,edge);
+        float transmission=clamp(tintAmount/.27,.22,1.3);
+        float a=preview>0?1:lerp((pill>0?.25:.42)*transmission,.84,edge);
         glass=float4(c*a,a);
     }
     // Premultiplied shadow, broad angled softbox reflections, Fresnel rim
     // and an inner return highlight. Visible even on a flat black background.
     float2 st=p/size;
     float z=st.x+.095*st.y-(light.x>0?.035*(light.x/size.x-.5):0);
-    float wash=.095*band(z-.18,.077)+.059*band(z-.82,.10);
+    float wash=.122*band(z-.18,.077)+.082*band(z-.82,.10);
+    float caustic=.13*band(d-3.35,1.75)*saturate(-top+.33);
     float shade=band(d-2.15,1.15)*(.22-.13*top);
     glass=glass*(1-shade)+float4(.009,.017,.035,1)*shade;
     float key=.085+.66*pow(saturate(top),3)+.42*pow(saturate(-top),5)
         +spot*(.33+.65*facing)+.20*(1-detail);
-    float hair=band(d-.70,.63);
+    float hair=band(d-.64,.78);
     float bounce=band(d-width*.34,1.46);
     float glint=hair*key+.20*bounce*edge*(1-saturate(top));
-    float shine=gloss*(glint+.19*edge*key+(.11+.12*spot)*pow(1-st.y,3)
+    float shine=gloss*(glint+caustic+.23*edge*key+(.11+.12*spot)*pow(1-st.y,3)
         +wash*(.42+.58*edge)+.045*spot);
     float3 spec=lerp(float3(.74,.89,1),float3(1,.99,.97),saturate(top+spot));
     glass=lerp(glass,float4(spec,1),saturate(shine));

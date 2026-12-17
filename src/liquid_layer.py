@@ -3,11 +3,12 @@ import ctypes as C
 from ctypes import wintypes as W
 import logging
 from time import monotonic
+from pathlib import Path
 
 import v08_native as n
 from liquid_gpu import Pass
 
-MODES = ("Original", "Lighting", "Wallpaper", "Liquid")
+MODES = ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")
 
 
 def quality(policy, fullscreen, ac, battery):
@@ -53,6 +54,25 @@ def source(position):
     return (tw,th,data), ((x-left)/sw,(y-top)/sh,1/sw,1/sh), style=="tile"
 
 
+def silk_source(size, pill):
+    # Align the environment map with the portion visible in the reference scene.
+    # This does not change the user's desktop wallpaper.
+    path = Path(__file__).with_name("studio-silk.jpg")
+    try:
+        sample = n._wallpaper_bitmap(path, path.stat().st_mtime_ns, 1640)
+    except OSError:
+        sample = None
+    if not sample:
+        return None, (0,0,0,0), False
+    _, _, w, h, data = sample
+    sx, sy = size
+    span = .32 if pill else .79
+    step = span / max(sx,sy)
+    height = step * w / h
+    return ((w,h,data), (.5 - sx*step/2, (.35 if pill else .62) - sy*height/2,
+                         step, height), False)
+
+
 class Layer:
     def __init__(self, surface):
         self.parent = surface
@@ -81,18 +101,21 @@ class Layer:
             if point is None or monotonic()-self.stamp < .016:
                 return
         else:
-            self.image,self.mapping,self.tile = source(s.position if options[0] in ("Wallpaper", "Liquid") else None)
+            if options[0] == "Silk":
+                self.image,self.mapping,self.tile = silk_source(size, s.role == "island")
+            else:
+                self.image,self.mapping,self.tile = source(s.position if options[0] in ("Wallpaper", "Liquid") else None)
             self.last = key
         self.stamp = monotonic()
         radius = min(s.radius*scale,min(size)/2)
         self.gpu.draw(size,scale,radius,point or (-999,-999),options[1:4],
-                      self.image,self.mapping,self.tile,liquid=options[0]=="Liquid",
+                      self.image,self.mapping,self.tile,liquid=options[0] in ("Liquid","Silk"),
                       frost=options[4],tint=options[5],bright=bright,pill=s.role=="island")
         self.gpu.publish(self.texture)
         self.visual.size = size
         state = options[0], self.image is not None
         if state != getattr(self, "reported", None):
-            logging.getLogger(n.__name__).info("%s Direct3D 11 material=%s wallpaper=%s", s.role, *state)
+            logging.getLogger(n.__name__).info("%s Direct3D 11 material=%s texture=%s", s.role, *state)
             self.reported = state
 
     def close(self):

@@ -70,6 +70,7 @@ class TaskbarTests(unittest.TestCase):
                 writer.n = Mock(Monitor=native.Monitor)
                 desired = (*screen[:3], screen[3] - 80)
                 current = screen
+                explorer_override = False
                 def monitor_info(_handle, pointer):
                     info = C.cast(pointer, C.POINTER(native.Monitor)).contents
                     info.monitor = W.RECT(*screen)
@@ -84,8 +85,8 @@ class TaskbarTests(unittest.TestCase):
                         rect.left, rect.top, rect.right, rect.bottom = current
                         self.assertEqual(flags, 0)
                     else:
-                        self.assertEqual((action, flags), (0x2F, 2))
-                        current = taskbar.rect_tuple(rect)
+                        self.assertEqual(action, 0x2F)
+                        current = screen if explorer_override and flags == 2 else taskbar.rect_tuple(rect)
                     return True
                 writer.n.get_monitor.side_effect = monitor_info
                 writer.n.user.SystemParametersInfoW.side_effect = spi
@@ -93,7 +94,14 @@ class TaskbarTests(unittest.TestCase):
                     writer.set_work_area(area)
                 writes = [call for call in writer.n.user.SystemParametersInfoW.call_args_list
                           if call.args[0] == 0x2F]
-                self.assertEqual(len(writes), 1)
+                self.assertEqual([c.args[3] for c in writes], [2])
+                self.assertEqual(current, desired)
+                explorer_override, current = True, screen
+                writer.n.user.SystemParametersInfoW.reset_mock()
+                writer.set_work_area(desired)
+                writes = [c for c in writer.n.user.SystemParametersInfoW.call_args_list
+                          if c.args[0] == 0x2F]
+                self.assertEqual([c.args[3] for c in writes], [2, 0])
                 self.assertEqual(current, desired)
 
     def test_monitor_work_areas_follow_dock_then_restore_after_parent_exit(self):

@@ -20,6 +20,7 @@ class LiquidOptics(unittest.TestCase):
             settings.save(cfg, path)
             result = settings.load(path)
             self.assertEqual(cfg, {k: result[k] for k in cfg})
+            self.assertEqual(settings.normalize({"dock_glass": "Silk"})["dock_glass"], "Silk")
             self.assertEqual(settings.normalize({"lens_frost": 1000})["lens_frost"], 90)
 
     def test_refraction_frost_and_fallback(self):
@@ -47,5 +48,8 @@ class LiquidOptics(unittest.TestCase):
             layer.configure(s, cfg, 1)
             self.assertTrue(any(pixels()))
             self.assertFalse(s.pointer_light)
+        layer.configure(s, dict(cfg, dock_glass="Silk"), 2)
+        self.assertIsNotNone(s.optical_layer.image)
+        self.assertNotEqual(clear, pixels())
         layer.configure(s, cfg, 0)
         self.assertIsNone(s.optical_layer)

@@ -135,8 +135,8 @@ class Preview(QWidget):
                     opts=tuple(self.cfg[k] for k in ("lens_bend","lens_width","lens_light"))
                     opacity=self.cfg.get("opacity",62) if island else 100-self.cfg.get("dock_transparency",61)
                     self.gpu.draw(size,s*ratio,rad*ratio,light,opts,
-                                  self.image if mode in ("Wallpaper","Liquid") else None,
-                                  (x/w,y/h,1/W,1/H),liquid=mode=="Liquid",pill=island,
+                                  self.image if mode in ("Wallpaper","Liquid","Silk") else None,
+                                  (x/w,y/h,1/W,1/H),liquid=mode in ("Liquid","Silk"),pill=island,
                                   frost=self.cfg.get("lens_frost",32)/10,preview=True,
                                   tint=min(.82,opacity*self.cfg.get("intensity",76)/11000))
                     pixels=self.gpu.preview_pixels()

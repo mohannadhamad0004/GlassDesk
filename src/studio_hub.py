@@ -240,14 +240,14 @@ class Studio(QWidget,Tools):
 
     def page_glass(self,l):
         l.addWidget(self.sample)
-        modes=["Original","Lighting","Wallpaper","Liquid"]
+        modes=["Original","Lighting","Wallpaper","Liquid","Silk"]
         for key,title,options in (("dock_glass","Dock",modes),("island_glass","Island pill",modes),
                                   ("graphics_policy","Performance",["Adaptive","Quality","Economy"])):
             self.preferences[key]=picker(options,self.cfg[key])
             self.preferences[key].currentTextChanged.connect(self.paint_sample)
         row(l,label("Dock"),self.preferences["dock_glass"],label("Pill"),self.preferences["island_glass"],
             label("GPU"),self.preferences["graphics_policy"])
-        l.addWidget(label("Liquid uses a frosted wallpaper lens over the Windows backdrop. Drag the sample to compare edges. Economy turns effects off."))
+        l.addWidget(label("Liquid refracts your wallpaper. Silk reflects the sample colors over your desktop. Economy turns effects off."))
         for key,title,lo,hi in [("lens_bend","Refraction",0,34),("lens_width","Edge width",3,24),
                     ("lens_frost","Frost",0,90),("lens_light","Highlight",0,160),("dock_transparency","Transparency",35,90)]:
             text=label(title)
