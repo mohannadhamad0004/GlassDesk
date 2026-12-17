@@ -182,6 +182,11 @@ class MediaPanel(Panel):
     def notification_list(self):
         import tkinter as tk
         menu = tk.Menu(self.root, tearoff=False)
+        if getattr(self.desktop,"search_panel",None):
+            from studio_bridge import open_studio
+            for page in ("Activities","Clipboard","Files"):
+                menu.add_command(label=page,command=lambda page=page:open_studio(self.desktop,page))
+            menu.add_separator()
         for message in self.notices or ("No GlassDesk notifications",):
             menu.add_command(label=message, state="disabled")
         if self.notices:
@@ -274,7 +279,12 @@ class MediaPanel(Panel):
         else:
             if not data.session:
                 title, artist = "GlassDesk", self.clock()
-            if look == "Focus":
+            activity = getattr(d, "activity_label", "")
+            if isinstance(activity, str) and activity:
+                canvas.icon(0xE823, left, compact_center - 8, 16, self.ink("icon"))
+                host.text(canvas, (left+26,compact_center-10,header_end-left-26,20),
+                          activity,"body","text_primary")
+            elif look == "Focus":
                 # Retain the original expand and close targets in the one-line view.
                 icon = GLYPHS["art"] if data.session else GLYPHS["home"]
                 canvas.icon(icon, left, compact_center - 8, 16, self.ink("icon"))

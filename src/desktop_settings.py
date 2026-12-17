@@ -111,6 +111,22 @@ class SettingsMixin:
             if startup and not self.cfg["startup_animation"]:
                 surface.animation_speed = 0
 
+        self.refresh_optics(force=True)
+
+    def refresh_optics(self, force=False):
+        if not hasattr(self, "island_controller"):
+            return
+        import liquid_layer
+        enabled = any(self.cfg.get(k, "Original") != "Original" for k in ("dock_glass", "island_glass"))
+        if not enabled and not getattr(self, "_optical_quality", 0):
+            return
+        level = liquid_layer.quality(self.cfg.get("graphics_policy", "Adaptive"),
+                                     self.island_controller.fullscreen, *liquid_layer.power()) if enabled else 0
+        if force or level != getattr(self, "_optical_quality", None):
+            self._optical_quality = level
+            liquid_layer.configure(self.dock, self.cfg, level)
+            liquid_layer.configure(self.island, self.cfg, level if self.cfg.get("island_style") != "notch" else 0)
+
     def settings_receiver(self):
         register = native.bind(native.user, "RegisterWindowMessageW", native.U, native.W.LPCWSTR)
         changed = register(settings_windows.SETTINGS_CHANGED)

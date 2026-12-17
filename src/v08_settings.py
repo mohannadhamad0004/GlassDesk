@@ -50,6 +50,9 @@ DEFAULTS = {
     "tint": "",
     "dock_autohide": False,
     "dock_look": "Classic",
+    "dock_glass": "Original", "island_glass": "Original",
+    "lens_bend": 16, "lens_width": 13, "lens_light": 84,
+    "graphics_policy": "Adaptive",
     "island_look": "Classic",
     "running_mark": "Auto",
     "show_level_percent": True,
@@ -128,6 +131,9 @@ def normalize(raw, legacy=False):
             "appearance": ("System", "Dark", "Light"),
             "material": ("Acrylic", "Blur", "Solid"),
             "dock_look": SURFACE_LOOKS,
+            "dock_glass": ("Original", "Lighting", "Wallpaper"),
+            "island_glass": ("Original", "Lighting", "Wallpaper"),
+            "graphics_policy": ("Adaptive", "Quality", "Economy"),
             "island_look": SURFACE_LOOKS,
             "running_mark": RUNNING_MARKS,
             "clock_face": ("digital", "analog"),
@@ -146,7 +152,8 @@ def normalize(raw, legacy=False):
         # The widget gesture handler uses the per-widget lock exclusively.
         if raw.get("widget_lock_migrated") is True and isinstance(raw.get("widgets_locked"), bool):
             result["widgets_locked"] = raw["widgets_locked"]
-        for key, low, high in (("level_timeout_ms", 700, 4000), ("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200),
+        for key, low, high in (("lens_bend", 0, 34), ("lens_width", 3, 24), ("lens_light", 0, 160),
+                               ("level_timeout_ms", 700, 4000), ("radius", 4, 40), ("intensity", 40, 95), ("animation_speed", 0, 200),
                                ("dock_thickness", 44, 86), ("dock_icon", 20, 48),
                                ("dock_spacing", 4, 26), ("dock_transparency", 0, 90), ("opacity", 10, 100)):
             if type(raw.get(key)) is int:

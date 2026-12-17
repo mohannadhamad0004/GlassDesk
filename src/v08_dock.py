@@ -395,7 +395,8 @@ class Dock:
                     self.icon_keys.update(("custom", child.icon_path) for child in item.children)
                     if self.desktop.cfg.get("dock_look") == "Studio":
                         miniatures.update(("custom", child.icon_path) for child in item.children[:4])
-        context = scale, self.icon_size
+        replacements = self.desktop.cfg.get("studio_icons", {})
+        context = (scale, self.icon_size, tuple(sorted(replacements.items()))) if replacements else (scale, self.icon_size)
         for key in list(self.icons):
             if key[0] not in self.icon_keys or key[1] != context:
                 handle = self.icons.pop(key)
@@ -426,9 +427,11 @@ class Dock:
             self.icon_jobs.add(key)
             kind, path = target
 
+            replacement = self.desktop.cfg.get("studio_icons", {}).get(path if kind=="custom" else kind)
+
             def load():
                 source = path if kind == "custom" else shell.builtin_path(kind)
-                return source, get_icon(source, pixels)
+                return source, (get_icon(replacement, pixels) if replacement else None) or get_icon(source, pixels)
 
             def ready(result):
                 self.icon_jobs.discard(key)
@@ -531,6 +534,20 @@ class Dock:
                     if hit[0] <= x < hit[2] and hit[1] <= y < hit[3]), None)
         key = hit[6] if hit else None
         item = getattr(self, "painted_items", {}).get(key)
+        if self.desktop.cfg.get("stack_previews") and event in ("move", "leave", "down"):
+            selected = key if event=="move" and item and item.kind=="stack" and not self.drag else None
+            if selected != getattr(self, "_hover_stack", None):
+                self._hover_stack = selected
+                if selected:
+                    def peek():
+                        if (self._hover_stack != selected or not self.surface.visible or self.drag
+                                or not self.desktop.running or not self.desktop.cfg.get("stack_previews")):
+                            return
+                        windows = {w.hwnd:w for child in item.children
+                                   for w in self.desktop.app_windows(child.icon_path)}
+                        if windows:
+                            self.show_previews(list(windows.values()))
+                    self.root.after(480, peek)
         if event == "down":
             self.set_motion(key, key)
             if item and (item.kind in ("pin", "stack") or dock_items._kind(item)):
@@ -702,6 +719,8 @@ class Dock:
                     # Render at final device scale with a semibold 14/12 DIP pair.
                     body, caption = body + 1, caption + 1
                     clock_options["compact"] = True
+                if d.cfg.get("studio_font"):
+                    clock_options["family"] = d.cfg["studio_font"]
                 line, subline = body + GRID, caption + GRID
                 top = center_y - (line + subline) / 2
                 ink = (*primary[:3], 1.0)
@@ -728,7 +747,9 @@ class Dock:
                     glyph_size *= scale
                     left, top = center_x - glyph_size / 2, center_y - glyph_size / 2
                     canvas.icon(glyph, left, top, glyph_size, glyph_ink)
-            if item.running and mark != "Off":
+            stack_running = (item.kind=="stack" and d.cfg.get("stack_previews")
+                             and any(child.running for child in item.children))
+            if (item.running or stack_running) and mark != "Off":
                 length = min(16, self.icon_size * .55) if mark == "Line" else GRID
                 depth = 3 if mark == "Line" else GRID
                 if self.vertical:

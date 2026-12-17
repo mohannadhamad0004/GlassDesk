@@ -38,7 +38,7 @@ class Result:
 
     @property
     def pinnable(self):
-        return self.category != "Windows settings" and not self.description == "Web search"
+        return self.category not in ("Windows settings", "GlassDesk") and not self.description == "Web search"
 
     @property
     def location(self):

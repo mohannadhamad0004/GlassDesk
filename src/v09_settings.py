@@ -74,6 +74,16 @@ def normalize(raw, legacy=False):
                     and isinstance(members, list) and type(position) is int and position >= 0):
                 paths = [member for member in members if isinstance(member, str) and member.strip()]
                 values["dock_stacks"].append(dict(id=stack_id, name=name, members=paths, position=position))
+    values["studio_history"] = raw.get("studio_history") is True
+    values["studio_schedule"] = raw.get("studio_schedule") is True
+    values["power_notices"] = raw.get("power_notices") is True
+    values["stack_previews"] = raw.get("stack_previews") is True
+    face = raw.get("studio_font")
+    values["studio_font"] = face if isinstance(face,str) and len(face) <= 31 and face.isprintable() else ""
+    icons = raw.get("studio_icons")
+    values["studio_icons"] = {key:path for key,path in list(icons.items())[:256]
+        if isinstance(key,str) and isinstance(path,str) and path.lower().endswith(".ico")
+        and len(path) < 1024 and len(path)>3 and path[1:3] == ":\\" and "\0" not in path} if isinstance(icons,dict) else {}
     return values
 
 
@@ -93,4 +103,13 @@ def save(values, location):
     location = Path(location)
     if location.resolve() in (previous.path().resolve(), config.config_path().resolve()):
         raise ValueError("Choose a separate settings file for GlassDesk v0.9.")
-    previous.save_normalized(normalize(values), location)
+    normalized = normalize(values)
+    before = previous.read(location) if normalized.get("studio_history") else {}
+    previous.save_normalized(normalized, location)
+    if isinstance(before,dict) and before and before != normalized and before.get("studio_history"):
+        from studio_model import snapshot
+        try:
+            snapshot(location, before)
+        except OSError:
+            import logging
+            logging.getLogger(__name__).warning("Configuration history unavailable")
