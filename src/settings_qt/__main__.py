@@ -63,13 +63,13 @@ def create_window(app, location=None, *, safe=False, overlay_window=0):
 
         mica_tone = None
 
-        def sync_backdrop():
+        def sync_backdrop(*_, force=False):
             nonlocal mica_tone
             hwnd = int(window.winId())
             dark = controller.dark
+            if not force and mica_tone == (hwnd, dark):
+                return
             if controller.applying_quick_preset and mica_tone and mica_tone[0] == hwnd:
-                if mica_tone[1] == dark:
-                    return
                 mica = apply_mica(hwnd, tokens["glass"]["settings_backdrop"], dark, refresh_tone=True)
             else:
                 window.setProperty("nativeCaption", install_caption(window, hwnd))
@@ -78,7 +78,7 @@ def create_window(app, location=None, *, safe=False, overlay_window=0):
             mica_tone = (hwnd, dark) if mica else None
 
         sync_backdrop()
-        window.visibleChanged.connect(sync_backdrop)
+        window.visibleChanged.connect(lambda *_: sync_backdrop(force=True))
         controller.changed.connect(sync_backdrop)
     return engine, window
 

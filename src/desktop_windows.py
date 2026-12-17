@@ -55,7 +55,13 @@ class WindowsMixin:
                 self.status = f"Window tracking unavailable: {error}"
                 self.window_paths = None
             else:
+                # Keep fresh menu titles and z-order without repainting static
+                # icons and running dots on every tab change or clock tick.
                 changed = resolved != self.resolved or windows != self.window_list
+                def identities(items):
+                    return {(w.hwnd, w.pid, w.path, w.app_id) for w in items}
+                redraw = changed and (resolved != self.resolved or
+                                      identities(windows) != identities(self.window_list))
                 self.resolved, self.window_list = resolved, windows
                 if changed:
                     paths, apps = defaultdict(list), defaultdict(list)
@@ -64,7 +70,7 @@ class WindowsMixin:
                         if window.app_id:
                             apps[window.app_id.casefold()].append(window)
                     self.windows_by_path, self.windows_by_app = paths, apps
-                    if self.dock.visible or self.dock.prepared:
+                    if redraw and (self.dock.visible or self.dock.prepared):
                         self.dock.redraw()
         if self.dock.prepared and self.hidden_dock_icons != len(self.dock_controller.icons):
             self.hidden_dock_icons = len(self.dock_controller.icons)

@@ -104,7 +104,7 @@ class EdgeReveal:
         if blocked:
             self.deadline = 0
         wanted = not blocked and (mode == "Always visible" or now < self.deadline
-                                  or host.current() != "media")
+                                  or host.current() not in ("media", "levels"))
         if shelf:
             host.show_shelf_indicator(indicator if not wanted else None, count)
         elif getattr(host, "_indicator", None):

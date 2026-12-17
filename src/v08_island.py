@@ -96,6 +96,8 @@ class MediaPanel(Panel):
     def redraw(self):
         if self.surface.visible and self.host.current() == self.id:
             self.surface.redraw()
+        elif self.surface.visible and self.host.current() == "toggles":
+            self.host.request_redraw()
         widgets = getattr(self.desktop, "widgets", None)
         if widgets is not None:
             widgets.refresh_data()
@@ -333,7 +335,7 @@ class MediaPanel(Panel):
             fill = theme.color("control_fill")
             if action and not self.desktop.contrast and theme.mode() == "light":
                 fill = theme.border()["top"]
-            self.plate(canvas, visual, fill, RADIUS * scale)
+            self.plate(canvas, visual, fill, min(width, height) * scale / 2 if key == "toggle" else RADIUS * scale)
         role = "text_primary" if action else "text_secondary"
         size = ICON * scale
         icon_x = visual[0] + GRID if label else x + (width - size) / 2

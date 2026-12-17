@@ -48,6 +48,9 @@ def normalize(raw, legacy=False):
     values["island_hide_ms"] = max(150, min(3000, delay)) if type(delay) is int else 700
     city = raw.get("weather_city")
     values["weather_city"] = city.strip()[:80] if isinstance(city, str) else ""
+    city_id = raw.get("weather_city_id")
+    values["weather_city_id"] = (city_id if values["weather_city"] and isinstance(city_id, str)
+                                    and city_id.isdecimal() and len(city_id) <= 12 else "")
     for key in ("search_web", "search_recent"):
         if isinstance(raw.get(key), bool):
             values[key] = raw[key]

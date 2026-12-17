@@ -90,6 +90,9 @@ class PortableBuildTests(unittest.TestCase):
         self.assertIn("GlassDesk v1.1", help_text)
         self.run_extracted("GlassDesk.exe", "--help")
 
+    def test_fresh_launcher_can_read_signin_status_without_registering_a_task(self):
+        self.run_extracted("GlassDesk.exe", "--signin", "read")
+
     def test_launcher_and_pythonw_use_the_windows_gui_subsystem(self):
         for program in ("GlassDesk.exe", "runtime/pythonw.exe"):
             with self.subTest(program=program), (self.bundle / program).open("rb") as executable:

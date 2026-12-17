@@ -5,6 +5,7 @@ import QtQuick.Layouts
 ScrollView {
     id: page
     required property string title
+    property Component headerAction
     property int contentInset: Theme.padding * 2
     default property alias sections: body.data
     contentWidth: availableWidth
@@ -17,14 +18,22 @@ ScrollView {
         width: Math.max(0, page.availableWidth - 2 * page.contentInset)
         spacing: Theme.gap
 
-        Text {
-            text: page.title
-            color: Theme.ink
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.titleSize * 2
-            font.weight: Theme.titleWeight
+        RowLayout {
+            Layout.fillWidth: true
             Layout.topMargin: Theme.gap
             Layout.bottomMargin: Theme.unit
+            Text {
+                Layout.fillWidth: true
+                text: page.title
+                color: Theme.ink
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.titleSize * 2
+                font.weight: Theme.titleWeight
+            }
+            Loader {
+                visible: page.headerAction !== null
+                sourceComponent: page.headerAction
+            }
         }
     }
 }

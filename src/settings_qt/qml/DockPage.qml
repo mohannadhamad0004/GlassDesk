@@ -2,6 +2,7 @@
 import QtQuick.Layouts
 
 PageLayout {
+    id: page
     objectName: "dockPage"
     title: "Dock & Island"
 
@@ -21,13 +22,24 @@ PageLayout {
             Layout.fillWidth: true
             label: "Weather city"
             descriptionKey: "weather_city"
+            SettingsButton {
+                objectName: "detectCity"
+                visible: preferences.canLocate
+                enabled: !preferences.locating
+                text: preferences.locating ? "Locating\u2026" : "Detect once"
+                glyph: "\ue81d"
+                Accessible.name: "Detect weather city once using Windows location"
+                onClicked: preferences.useLocation()
+            }
             SettingsField {
+                Layout.preferredWidth: Math.max(120, Math.min(190, page.width * 0.25))
+                enabled: !preferences.locating
                 objectName: "weather_city"
                 Accessible.name: "Weather city"
                 text: preferences.values.weather_city
                 maximumLength: 80
                 placeholderText: "Enter city"
-                onEditingFinished: preferences.change("weather_city", text)
+                onEditingFinished: if (text !== preferences.values.weather_city) preferences.change("weather_city", text)
             }
         }
     }

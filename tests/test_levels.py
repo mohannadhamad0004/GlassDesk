@@ -79,6 +79,7 @@ class LevelsTests(unittest.TestCase):
         self.emit("volume", 1, True)
         self.assertEqual(self.paint().icon.call_args.args[0], levels.MUTE)
         self.root.advance(1000)
+        self.desktop.cfg["brightness_key_popup"] = False
         self.emit("brightness", .6, None)
         self.assertEqual(self.paint().icon.call_args.args[0], levels.MUTE)
         self.desktop.cfg["brightness_slider_popup"] = True

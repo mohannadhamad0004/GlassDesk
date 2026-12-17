@@ -86,6 +86,6 @@ SLIDERS = (
      "maximum": 100 - round(100 * TINT_LIMITS["min"])},
     {"key": "roundness", "title": "Roundness", "setting": "radius", "unit": " px",
      "minimum": 4, "maximum": 40},
-    {"key": "size", "title": "Size", "setting": "dock_thickness", "unit": " px",
+    {"key": "size", "title": "Dock size", "setting": "dock_thickness", "unit": " px",
      "minimum": 44, "maximum": 86},
 )

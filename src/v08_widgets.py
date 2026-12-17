@@ -368,7 +368,8 @@ def _sparkline(canvas, bounds, values, color):
     _, top, _, height = bounds
     bottom = (top + height) * canvas.scale
     alpha = _ink("text_primary")[1]
-    fill_alpha = _ink("control_fill_hover")[1]
+    # A translucent wash below the data line stays legible on tinted glass.
+    fill_alpha = min(72, 2 * _ink("control_fill_hover")[1])
     try:
         if (native.gdip_path(0, C.byref(stroke)) or native.gdip_path(0, C.byref(fill))
                 or native.gdip_create_brush(native.argb(color, alpha), C.byref(ink))

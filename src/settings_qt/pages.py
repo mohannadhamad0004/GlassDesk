@@ -56,11 +56,12 @@ DESCRIPTIONS = {
     "dock_power": "Lock, sleep, sign out, restart or shut down Windows.",
     "builtins": "Include built-in shortcuts alongside your pins.",
     "notch": "Show the Dynamic Island on your desktop.",
-    "volume_key_popup": "Let the island handle volume keys and show the new volume level.",
+    "volume_key_popup": "Show volume and mute even when the desktop overlay is hidden.",
+    "brightness_key_popup": "Show display brightness changes even when the desktop overlay is hidden.",
     "brightness_slider_popup": "Show the brightness level in the island when you adjust the GlassDesk slider.",
     "island_trigger": "Reveal the control centre at the screen edge or when an alert arrives.",
     "island_hide_ms": "Time the island stays open after the pointer leaves.",
-    "weather_city": "Choose a city for weather supplied by Open-Meteo.",
+    "weather_city": "Save a city for Open-Meteo. Detect once uses Windows location to find a nearby city offline.",
     "island_style": "Float away from the edge or attach to the top.",
     "island_edge": "Choose the screen edge where the island appears.",
     "island_align": "Place the island at the start, middle, or end of its edge.",
@@ -154,6 +155,7 @@ def size(key, label, minimum, maximum):
 
 
 DESCRIPTIONS.update({key: f"Show {label.lower()} in the {key.split('_')[0]}." for key, label in v09_settings.ELEMENTS.items()})
+DESCRIPTIONS["island_levels"] = "Allow temporary level indicators independently of dock and island visibility."
 DESCRIPTIONS.update(dock_align="Position along the selected edge.", island_size="Scale the island and its controls.")
 
 
@@ -178,6 +180,7 @@ GROUPS = {
     "island": (
         toggle("notch", "Show Dynamic Island"),
         toggle("volume_key_popup", "Use GlassDesk for volume keys"),
+        toggle("brightness_key_popup", "Use GlassDesk for brightness keys"),
         toggle("brightness_slider_popup", "Show popup for the GlassDesk brightness slider"),
         choice("island_trigger", "Show island on", ("Edge and alerts", "Alerts only", "Always visible")),
         {**size("island_hide_ms", "Hide delay", 150, 3000), "unit": "ms"},

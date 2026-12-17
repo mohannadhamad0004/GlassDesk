@@ -58,7 +58,8 @@ class HotkeyMixin:
             prepare(self.dock, x, y, w, h, self.cfg["topmost"])
             self.hidden_dock_icons = len(self.dock_controller.icons)
         reveal = getattr(self.island_controller, "edge_reveal", None)
-        if self.cfg["notch"] and (not reveal or reveal.visible):
+        if (self.cfg["notch"] and (not reveal or reveal.visible)
+                and not getattr(self.island_controller, "level_popup", False)):
             w, h, edge, inset = self._island_geometry(self.cfg["dock"])
             scale = self.scale * self.cfg.get("island_size", 100) / 100
             x, y = edge_position(self.area, scale, w, h, edge, self.cfg["island_align"], inset)

@@ -681,6 +681,9 @@ class Dock:
                     canvas.icon(glyph, left, top, glyph_size, glyph_ink)
             if item.running:
                 radius = GRID / 2
+                if not d.contrast:
+                    canvas.plate(center_x - GRID, y + h - radius, GRID * 2, GRID * 2,
+                                 accent, GRID, round(accent_alpha * .16))
                 canvas.plate(center_x - radius, y + h, GRID, GRID, accent, radius, accent_alpha)
             if d.cfg.get("dock_badges", True) and item.badge and item.badge > 0:
                 paint_badge(canvas, bounds, item.badge)
