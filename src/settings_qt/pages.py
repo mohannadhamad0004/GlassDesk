@@ -26,7 +26,7 @@ APPEARANCE_KEYS = (
 )
 
 DESCRIPTIONS = {
-    "dock_look": "Keep the original glass, frame each app or use a quiet capsule.",
+    "dock_look": "Studio uses full-size icons on one glass surface. Hover to highlight an app.",
     "island_look": "Choose the original, an artwork player or a single line.",
     "running_mark": "Auto uses a line in Studio and a dot in other styles.",
     "show_level_percent": "Display the exact volume or brightness beside the bar.",
@@ -54,6 +54,7 @@ DESCRIPTIONS = {
     "dock_thickness": "Set the depth of the dock from its screen edge.",
     "dock_icon": "Set the size of icons in the dock.",
     "dock_spacing": "Set the gap between dock icons.",
+    "dock_transparency": "Let more of the desktop through. The tint adapts to keep text legible.",
     "dock": "Show the dock with your apps and shortcuts.",
     "dock_position": "Choose the screen edge where the dock appears.",
     "windows_behind_dock": "Use the entire monitor for maximized windows in GlassDesk Only mode.",

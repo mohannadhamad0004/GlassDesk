@@ -90,7 +90,17 @@ class SettingsMixin:
             surface.prepared = False
             radius, opacity = settings.surface_style(surface.role, self.cfg)
             surface.ink = self.colors["text"]
-            surface.style(style[1], opacity, getattr(surface, "fixed_radius", radius),
+            tint = style[1]
+            if surface is getattr(self, "dock", None):
+                surface.studio = self.cfg.get("dock_look") == "Studio"
+                if surface.studio:
+                    opacity = min(65, 100 - self.cfg.get("dock_transparency", 46))
+                    if not self.cfg.get("tint"):
+                        # Keep a hint of the wallpaper without a heavy blue cast.
+                        neutral = (230, 236, 245) if self.light else (21, 32, 46)
+                        rgb = bytes.fromhex(tint[1:])
+                        tint = "#" + bytes(round((3 * a + b) / 4) for a, b in zip(neutral, rgb)).hex()
+            surface.style(tint, opacity, getattr(surface, "fixed_radius", radius),
                           self.colors["solid"], self.fallback_reason,
                           self.colors["rim"] if self.contrast else None)
             if preset and surface.visible and surface.appearance == previous:

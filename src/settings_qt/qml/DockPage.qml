@@ -18,7 +18,32 @@ PageLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 155
     }
-    SettingsGroup { title: "Personalize"; rows: preferences.groups.surfaceLooks }
+    SettingsGroup {
+        title: "Personalize"
+        rows: preferences.groups.surfaceLooks
+        SettingRow {
+            Layout.fillWidth: true
+            visible: preferences.values.dock_look === "Studio" && preferences.values.material !== "Solid"
+            label: "Studio transparency"
+            descriptionKey: "dock_transparency"
+            divider: false
+            Text {
+                text: glass.value + "%"
+                color: Theme.muted
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.bodySize
+            }
+            SettingsSlider {
+                id: glass
+                objectName: "dock_transparency"
+                Accessible.name: "Studio transparency"
+                from: 35
+                to: 90
+                value: preferences.values.dock_transparency
+                onCommitted: amount => preferences.change("dock_transparency", amount)
+            }
+        }
+    }
     SettingsGroup { title: "Dock dimensions"; rows: preferences.groups.dockDimensions }
     SettingsGroup { title: "Dock"; rows: preferences.groups.dock }
     SettingsGroup {

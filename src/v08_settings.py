@@ -28,7 +28,7 @@ def surface_style(role, profile):
         if role in ("dock", "island"):
             look = profile.get(f"{role}_look", "Classic")
             if look == "Studio":
-                radius = 16 if role == "dock" else 22
+                radius = 18 if role == "dock" else 22
             elif look == "Focus":
                 radius = 32
     return radius, opacity

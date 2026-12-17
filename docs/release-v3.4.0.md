@@ -5,10 +5,10 @@
 Go to **Settings > Dock & Island > Personalize**. Select each design independently and see the combination in the live preview. Existing profiles start with Classic on both surfaces.
 
 - **Classic** keeps the familiar layout.
-- **Studio** frames app icons and underlines running apps. The compact player shows larger artwork and playback progress when the track has a known duration.
+- **Studio** uses a single glass surface, full-size icons, a larger clock and short lines under running apps. Only the hovered app gets a highlight. Studio transparency controls the tint separately from the island. The dock uses the configured thickness in GlassDesk Only mode, subject to the space needed for icons and the clock. The compact player shows larger artwork and playback progress when the track has a known duration.
 - **Focus** leaves extra space around apps and shows the track title or clock on one line.
 
-Use **Running apps** to choose Auto, Dot, Line or Off. Design changes keep your pins, key bindings, dock edge and expanded player. Try a Studio dock with a Focus island to keep the track visible while working.
+Use **Running apps** to choose Auto, Dot, Line or Off. Design changes keep your pins, key bindings, dock edge and expanded player. For a compact layout, try a Studio dock with 39 px icons, 8 px spacing, 56 px thickness and 60% transparency. Pair it with a Focus island.
 
 ## Volume and brightness
 

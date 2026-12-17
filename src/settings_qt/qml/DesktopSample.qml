@@ -7,9 +7,9 @@ GlassPreview {
     property bool controlsOnly: false
     readonly property bool studio: values.island_look === "Studio"
     readonly property bool focusMode: values.island_look === "Focus"
-    readonly property bool tileDock: values.dock_look === "Studio"
+    readonly property bool studioDock: values.dock_look === "Studio"
     readonly property string indicator: values.running_mark === "Auto"
-        ? (tileDock ? "Line" : "Dot") : values.running_mark
+        ? (studioDock ? "Line" : "Dot") : values.running_mark
     readonly property var values: preferences.values
     readonly property color ink: preferences.dark ? "#ffffff" : "#142035"
     readonly property color glass: Qt.alpha(preferences.tint, values.material === "Solid" ? 1 : values.opacity / 100)
@@ -111,13 +111,16 @@ GlassPreview {
     Panel {
         anchors.bottom: parent.bottom
         anchors.bottomMargin: sample.controlsOnly ? 14 : 7
+        id: dockBar
+        color: sample.studioDock && sample.values.material !== "Solid"
+            ? Qt.alpha(preferences.tint, Math.min(.65, 1 - sample.values.dock_transparency / 100)) : sample.glass
         radius: sample.values.dock_look === "Focus" ? height / 2 : Math.min(height / 2, sample.rounding)
         height: sample.controlsOnly ? Math.max(46, Math.min(59, sample.values.dock_thickness * .88)) : Math.min((sample.height - 64) / 2 + 9, sample.values.dock_thickness * 0.60)
         width: icons.width + 26
         Row {
             id: icons
             anchors.centerIn: parent
-            spacing: sample.controlsOnly ? Math.min(20, 5 + sample.values.dock_spacing * .6) : 10
+            spacing: sample.controlsOnly ? Math.min(20, sample.values.dock_spacing * .88) : 10
             Repeater {
                 model: ["\ue8b7", "\ue774", "\ue8d6", "\ue8bd", "\ue713"]
                 Rectangle {
@@ -125,13 +128,13 @@ GlassPreview {
                     required property string modelData
                     id: appTile
                     readonly property bool running: index === 1 || index === 3
-                    width: sample.controlsOnly ? Math.min(38, Math.max(24, sample.values.dock_icon)) : 21
+                    width: sample.controlsOnly ? Math.min(38, Math.max(20, sample.values.dock_icon * .88), dockBar.height - 12) : 21
                     height: width
                     radius: 8
-                    color: sample.tileDock ? Qt.alpha(sample.ink, .15) : "transparent"
+                    color: "transparent"
                     Rectangle {
                         anchors.centerIn: parent
-                        width: parent.width * (sample.tileDock ? .78 : sample.values.dock_look === "Focus" ? .9 : 1)
+                        width: parent.width * (sample.values.dock_look === "Focus" ? .9 : 1)
                         height: width
                         radius: width * .23
                         color: ["#af6407", "#1863bf", "#b63261", "#117763", "#525f78"][appTile.index]
