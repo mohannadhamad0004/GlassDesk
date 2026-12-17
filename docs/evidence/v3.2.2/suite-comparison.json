@@ -1,0 +1,59 @@
+{
+  "run": "Ran 481 tests in 156.935s",
+  "failures": 13,
+  "matches_v3_2_1": true,
+  "failure_cases": [
+    [
+      "test_indexer_exits_when_idle_and_launches_without_a_console_window",
+      ""
+    ],
+    [
+      "test_mainloop_hover_during_search_query",
+      ""
+    ],
+    [
+      "test_native_caption_hit_rects_and_actions_at_each_scale",
+      "scale=1"
+    ],
+    [
+      "test_native_caption_hit_rects_and_actions_at_each_scale",
+      "scale=1.5"
+    ],
+    [
+      "test_native_caption_hit_rects_and_actions_at_each_scale",
+      "scale=1.75"
+    ],
+    [
+      "test_native_caption_hit_rects_and_actions_at_each_scale",
+      "scale=2"
+    ],
+    [
+      "test_native_caption_ignores_inherited_screen_scale",
+      ""
+    ],
+    [
+      "test_posted_dock_hover_returns_safely_to_tk",
+      ""
+    ],
+    [
+      "test_private_desktop_gesture_stays_within_one_pixel",
+      ""
+    ],
+    [
+      "test_private_dock_transmission_and_contrast",
+      ""
+    ],
+    [
+      "test_private_material_and_stationary_radius",
+      ""
+    ],
+    [
+      "test_search_cue_survives_composition_and_tracks_native_input",
+      ""
+    ],
+    [
+      "test_search_hotkey_and_modal_hover",
+      ""
+    ]
+  ]
+}

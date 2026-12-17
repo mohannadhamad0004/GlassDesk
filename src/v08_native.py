@@ -682,10 +682,11 @@ class _Window:
         if self.event and msg in (0x1A, 0x7E, 0x2E0, 0x31E, 0x320, 0x31A, 0x219):
             # A display notification can arrive inside Tk's modal menu loop.
             # Pass only the event, never the message's borrowed LPARAM.
+            event = "work_area" if msg == 0x1A and wp == 0x2F else "display"
             if self.ui_actions is not None:
-                self.ui_actions.put((self.event, ("display", self, 0, 0)))
+                self.ui_actions.put((self.event, (event, self, 0, 0)))
             else:
-                self.event("display", self, 0, 0)
+                self.event(event, self, 0, 0)
         return None
 
     def add_tray(self):

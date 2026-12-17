@@ -88,7 +88,8 @@ class SettingsMixin:
             surface.prepared = False
             radius, opacity = settings.surface_style(surface.role, self.cfg)
             surface.ink = self.colors["text"]
-            surface.style(style[1], opacity, radius, self.colors["solid"], self.fallback_reason,
+            surface.style(style[1], opacity, getattr(surface, "fixed_radius", radius),
+                          self.colors["solid"], self.fallback_reason,
                           self.colors["rim"] if self.contrast else None)
             if preset and surface.visible and surface.appearance == previous:
                 # Surface.style invalidates native content when the material

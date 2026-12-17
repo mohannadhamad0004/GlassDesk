@@ -355,7 +355,7 @@ class SearchPanel:
             self.icon_worker.submit(lambda key=key: shell.fixed_icon_bitmap(*key), ready)
 
     def event(self, event, surface, x, y):
-        if event == "display":
+        if event in ("display", "work_area"):
             return self.desktop.surface_event(event, surface, x, y)
         if event == "context":
             return

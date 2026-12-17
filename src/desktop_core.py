@@ -55,7 +55,7 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         self.search_hotkey_collision = False
         self.status = ""
         self.hotkey_registered = False
-        self.layout_pending = False
+        self.display_timer = None
         self.open_batch = None
         self.prepared_layout = None
         self.hidden_dock_icons = 0
@@ -128,9 +128,25 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
             self.open_settings()
 
     def surface_event(self, event, surface, x, y):
-        if event == "display" and not self.layout_pending:
-            self.layout_pending = True
-            self.defer(self.display_changed)
+        if event in ("display", "work_area") and self.running:
+            if self.display_timer is None:
+                self.work_area_only = event == "work_area"
+                # A second broadcast can arrive after the first UI queue drain.
+                # Bound the delay even if Explorer keeps broadcasting.
+                self.display_timer = self.root.after(400, self.flush_display_events)
+            elif event == "display":
+                self.work_area_only = False
+
+    def flush_display_events(self):
+        self.display_timer = None
+        if not self.work_area_only:
+            self.display_changed()
+            return
+        previous = self.area, self.dock_area, self.dock_screen, self.scale
+        self.refresh_display()
+        if (previous != (self.area, self.dock_area, self.dock_screen, self.scale)
+                or self.widgets.displays != v08_widgets._displays()):
+            self.layout()
 
     def theme_settings_receiver(self):
         receive = self.settings_receiver()
@@ -163,7 +179,9 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
         self.native_actions.put((action, args))
 
     def display_changed(self):
-        self.layout_pending = False
+        if self.display_timer is not None:
+            self.root.after_cancel(self.display_timer)
+            self.display_timer = None
         self.refresh_display()
         self.layout()
 

@@ -364,6 +364,12 @@ class Dock:
         if self.desktop.cfg.get("builtins"):
             # Prefetch icons for built-ins on the other dock pages.
             self.icon_keys.update((action, None) for action in APP_GLYPHS)
+        prefetch = self.icon_keys.copy()
+        visible_stacks = {target[1] for _, target, _ in items if target[0] == "stack"}
+        if visible_stacks:
+            for item in dock_items._cached_apps(self.desktop):
+                if item.kind == "stack" and item.action[1] in visible_stacks:
+                    self.icon_keys.update(("custom", child.icon_path) for child in item.children)
         context = scale, self.icon_size
         for key in list(self.icons):
             if key[0] not in self.icon_keys or key[1] != context:
@@ -373,7 +379,7 @@ class Dock:
         self.icon_scale = context
 
         # Prefetch both stable endpoints so the first hover has a sharp image.
-        for target in sorted(self.icon_keys):
+        for target in sorted(prefetch):
             self.request_icon(target, round(self.icon_size * scale))
             if SIZE_AWARE_ICONS:
                 self.request_icon(target, round(self.icon_size * HOVER[0] * scale))
@@ -415,7 +421,7 @@ class Dock:
         d = self.desktop
         cfg = d.cfg
         edge = cfg["dock_position"]
-        show = cfg["dock"] and d.summoned and not d.island_controller.fullscreen
+        show = cfg["dock"] and d.summoned and not (cfg["dock_autohide"] and d.island_controller.fullscreen)
         if not show:
             self.dismiss_previews()
             self.hidden = False

@@ -1,0 +1,61 @@
+{
+  "passed": false,
+  "sha256": "787c93d15776332f8b16513dbc5c5dd901243d7bb2fec3aa0cbe0834393f3ce3",
+  "existing_overlay_pids": [],
+  "before": {
+    "areas": {
+      "\\\\.\\DISPLAY1": [
+        [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      ]
+    },
+    "taskbar_state": 0,
+    "taskbars": {
+      "Shell_TrayWnd": true
+    }
+  },
+  "single_overlay_at_start": true,
+  "seconds": 120.023,
+  "work_area_notifications": 0,
+  "watchdog_active": false,
+  "watchdog_events": [
+    "apply-error"
+  ],
+  "single_overlay_at_end": true,
+  "exit_code": 0,
+  "after": {
+    "areas": {
+      "\\\\.\\DISPLAY1": [
+        [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        [
+          0,
+          0,
+          1920,
+          1080
+        ]
+      ]
+    },
+    "taskbar_state": 0,
+    "taskbars": {
+      "Shell_TrayWnd": true
+    }
+  },
+  "remaining_overlay_pids": [],
+  "recovery_journal_remaining": false,
+  "error": "The GlassDesk Only watchdog could not acquire the taskbar."
+}

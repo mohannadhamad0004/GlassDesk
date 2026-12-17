@@ -77,6 +77,7 @@ class Lease:
         self.shell = shell
         self.path = path
         self.explorer_pid = None
+        self.sent_areas = {}
 
     def write(self, snapshot):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,6 +97,7 @@ class Lease:
             temp.unlink(missing_ok=True)
 
     def enter(self, mode, dock=None):
+        self.sent_areas.clear()
         if self.path.exists():
             self.restore()
         bars = self.shell.bars()
@@ -133,6 +135,8 @@ class Lease:
             updated = {**snapshot, "bars": {**snapshot["bars"], **new}}
             self.write(updated)
             snapshot.update(updated)
+        if bars[0].pid != self.explorer_pid:
+            self.sent_areas.clear()
         if bars[0].pid != self.explorer_pid or any(bar.visible for bar in bars):
             # A fresh Explorer may load its saved auto-hide preference.
             state = self.shell.state()
@@ -153,10 +157,19 @@ class Lease:
                 self.write(snapshot)
             target = self.shell.requested_area(*snapshot["dock"])
             if target:
-                for screen, work in areas.values():
+                for key in self.sent_areas.keys() - areas.keys():
+                    del self.sent_areas[key]
+                for key, (screen, work) in areas.items():
                     desired = target if self.contains(screen, target) else screen
+                    request = screen, desired
+                    if self.sent_areas.get(key) == request:
+                        continue
+                    self.sent_areas.pop(key, None)
                     if desired != work:
                         self.shell.set_work_area(desired)
+                        # Explorer may retain a different effective area even after
+                        # a successful SET. Do not rebroadcast on every watchdog tick.
+                        self.sent_areas[key] = request
 
     @staticmethod
     def contains(screen, area):
@@ -244,6 +257,22 @@ class WindowsTaskbar:
             return rect_tuple(rect)
 
     def set_work_area(self, area):
+        # Re-read the target monitor at the write boundary, including on restore.
+        # SPI_GETWORKAREA returns only the primary monitor's rectangle.
+        left, top, right, bottom = area
+        monitor = self.n.monitor_at(W.POINT((left + right) // 2, (top + bottom) // 2), 0)
+        info = self.n.Monitor(C.sizeof(self.n.Monitor))
+        if not monitor or not self.n.get_monitor(monitor, C.byref(info)):
+            raise ExplorerUnavailable("The work-area monitor is no longer available.")
+        if not Lease.contains(rect_tuple(info.monitor), area):
+            raise ExplorerUnavailable("The work-area monitor changed during placement.")
+        current = info.work
+        if info.flags & 1:
+            current = W.RECT()
+            if not self.n.user.SystemParametersInfoW(0x0030, 0, C.byref(current), 0):
+                raise C.WinError()
+        if rect_tuple(current) == area:
+            return
         rect = W.RECT(*area)
         if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(rect), 2):
             raise C.WinError()

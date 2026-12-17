@@ -448,6 +448,7 @@ class StackFan:
         self.tiles.append((surface, member))
         surface.ui_actions = d.native_actions
         surface.adapt_tint = True
+        surface.fixed_radius = CONTROL_RADIUS
         tint, opacity, _, solid, reason, rim, mode = self.dock.surface.appearance
         surface.style(tint, opacity, CONTROL_RADIUS, solid, reason, rim, mode)
         surface.member_icon = (
@@ -487,11 +488,21 @@ class StackFan:
 
         self.timer = None
         d = self.desktop
-        if (not d.running or not d.summoned or not d.cfg["dock"] or d.island_controller.fullscreen
-                or self.area != d.area or self.settings is not d.cfg or self.scale != self.dock.surface.scale
+        if (not d.running or not d.summoned or not d.cfg["dock"]
+                or (d.cfg.get("dock_autohide") and d.island_controller.fullscreen)
+                or self.area != d.area or self.scale != self.dock.surface.scale
                 or self.dock.surface.position != self.dock_rect):
             self.dispose(recycle=d.running)
             return
+        if self.settings is not d.cfg:
+            previous, self.settings = self.settings, d.cfg
+            item = next((item for item in dock_items._layout_items(d) if item.id == self.item.id), None)
+            if (previous.get("stack_layout") != d.cfg.get("stack_layout")
+                    or self.icon_size != self.dock.icon_size or self.edge != d.cfg["dock_position"]
+                    or item is None or [(c.icon_path, c.label) for c in item.children]
+                    != [(c.icon_path, c.label) for c in self.item.children]):
+                self.dispose(recycle=True)
+                return
         progress, finished = self.motion.sample(monotonic() if now is None else now)
         if finished and not self.motion.end:
             self.dispose(recycle=True)

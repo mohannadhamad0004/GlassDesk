@@ -138,8 +138,23 @@ def _apps(desktop):
     return items
 
 
+def _cached_apps(desktop):
+    cfg = desktop.cfg
+    # Clock, window and badge repaints share pins and stack children. Snapshot
+    # values because settings editors can also change lists in place.
+    key = (tuple((pin["name"], pin["path"]) for pin in cfg["shortcuts"]),
+           tuple((stack["id"], stack["name"], stack["position"], tuple(stack["members"]))
+                 for stack in cfg.get("dock_stacks", ()) if cfg.get("dock_show_stacks", True)),
+           tuple(action for _, action, _ in BUILTINS
+                 if cfg["builtins"] and cfg.get(f"dock_{action}", True)))
+    if key != getattr(desktop, "_dock_apps_key", None):
+        desktop._dock_apps = _apps(desktop)
+        desktop._dock_apps_key = key
+    return desktop._dock_apps
+
+
 def _layout_items(desktop):
-    items = _apps(desktop)
+    items = _cached_apps(desktop).copy()
     left, top, right, bottom = desktop.area
     cfg = desktop.cfg
     horizontal = cfg["dock_position"] in ("top", "bottom")
@@ -173,11 +188,11 @@ def build_items(desktop) -> list[DockItem]:
     items = _layout_items(desktop)
     builtins = getattr(getattr(desktop, "dock_controller", None), "builtins", {})
     app_windows = getattr(desktop, "app_windows", None)
-    if app_windows is not None:
-        for item in items:
-            for entry in [item, *item.children]:
-                source = _source(entry, builtins)
-                entry.running = bool(source and app_windows(source))
+    for item in items:
+        for entry in (item, *item.children):
+            source = _source(entry, builtins)
+            entry.running = bool(source and app_windows and app_windows(source))
+            entry.badge = None
     for decorate in tuple(_decorators):
         decorate(items, desktop)
     return items

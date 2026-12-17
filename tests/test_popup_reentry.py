@@ -212,6 +212,10 @@ class PopupReentryTests(unittest.TestCase):
         action, args = surface.ui_actions.get_nowait()
         action(*args)
         surface.event.assert_called_once_with("display", surface, 0, 0)
+        surface.message(0x1A, 0x2F, 0)  # SPI_SETWORKAREA
+        action, args = surface.ui_actions.get_nowait()
+        action(*args)
+        surface.event.assert_called_with("work_area", surface, 0, 0)
 
     def test_native_hover_defers_surface_event(self):
         from queue import SimpleQueue

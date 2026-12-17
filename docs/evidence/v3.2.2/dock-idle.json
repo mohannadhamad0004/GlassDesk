@@ -1,0 +1,123 @@
+{
+  "elapsed_seconds": 600.12,
+  "counters": {
+    "dock_fades": 0,
+    "app_list_rebuilds": 0,
+    "hidden_samples": 0,
+    "changed_tile_samples": 0,
+    "lost_icon_samples": 0,
+    "samples": 45168,
+    "work_area_notifications": 2386,
+    "desktop_layouts": 0
+  },
+  "probes": [
+    {
+      "title": "GlassDesk Dock",
+      "rect": [
+        0,
+        195,
+        721,
+        69
+      ]
+    },
+    {
+      "title": "GlassDesk Stack \u00b7 Orchestrator.inc",
+      "rect": [
+        28,
+        126,
+        65,
+        63
+      ]
+    },
+    {
+      "title": "GlassDesk Stack \u00b7 WebStorm 2026.2.3",
+      "rect": [
+        65,
+        37,
+        65,
+        63
+      ]
+    },
+    {
+      "title": "GlassDesk Stack \u00b7 IntelliJ IDEA 2026.2.2",
+      "rect": [
+        154,
+        0,
+        65,
+        63
+      ]
+    },
+    {
+      "title": "GlassDesk Stack \u00b7 Visual Studio Code",
+      "rect": [
+        243,
+        37,
+        65,
+        63
+      ]
+    },
+    {
+      "title": "GlassDesk Stack \u00b7 Android Studio",
+      "rect": [
+        280,
+        126,
+        65,
+        63
+      ]
+    },
+    {
+      "title": "Miniature dev",
+      "rect": [
+        167,
+        203,
+        39,
+        53
+      ]
+    },
+    {
+      "title": "Miniature moon",
+      "rect": [
+        220,
+        203,
+        39,
+        53
+      ]
+    },
+    {
+      "title": "Miniature Settings",
+      "rect": [
+        644,
+        203,
+        69,
+        53
+      ]
+    }
+  ],
+  "stack_icons_loaded": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "capture_origin": [
+    599,
+    804
+  ],
+  "capture_size": [
+    721,
+    264
+  ],
+  "composition_glass": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "auto_hide": false,
+  "fullscreen_suppression": true,
+  "on_demand": true,
+  "taskbar_manager_active": false
+}

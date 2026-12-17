@@ -1,0 +1,11 @@
+{
+  "broadcasts": 2,
+  "spacing_ms": 300,
+  "layouts": 0,
+  "app_list_builds": 0,
+  "tile_style_records_from_startup": 5,
+  "additional_tile_style_logs": 0,
+  "fullscreen_hid_summoned_dock": false,
+  "same_member_hwnds": true,
+  "same_loaded_handles": true
+}

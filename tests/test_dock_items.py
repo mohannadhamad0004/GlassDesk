@@ -1,5 +1,6 @@
 """Dock contract checks using the native painter without showing a window."""
 
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from queue import SimpleQueue
@@ -125,6 +126,44 @@ class DockItemTests(unittest.TestCase):
         self.assertEqual((stack.kind, stack.id, stack.action), ("stack", "stack:abc", ("stack", "abc")))
         self.assertEqual([item.label for item in stack.children], ["Standalone", "Named pin"])
         self.assertEqual(stack.children[1].icon_path, r"C:\Apps\Second.exe")
+
+    def test_unchanged_items_keep_stack_children_and_icon_handles(self):
+        import dock_stacks
+
+        path = r"C:\Apps\Code.exe"
+        desktop, controller = fixture(shortcuts=[dict(name="Code", path=path)])
+        desktop.cfg["dock_stacks"] = [dict(id="dev", name="Dev", position=0, members=[path.lower()])]
+        controller.icons, controller.icon_jobs = {}, set()
+        controller.request_icon = dock.Dock.request_icon.__get__(controller)
+        controller.worker = Mock()
+        with (patch.object(model, "_apps", wraps=model._apps) as rebuild,
+              patch.object(dock.shell, "destroy_icon") as destroy):
+            def refresh():
+                controller.update_icons(desktop.dock_items(), desktop.scale)
+                return next(item for item in desktop.build_dock_items() if item.kind == "stack")
+
+            initial = refresh()
+            child = initial.children[0]
+            pixels = 18
+            key = (("custom", child.icon_path), controller.icon_scale, pixels if dock.SIZE_AWARE_ICONS else None)
+            controller.icons[key] = 208
+            desktop.cfg = deepcopy(desktop.cfg)
+            desktop.area = (0, 0, 1600, 860)
+            desktop.app_windows = lambda target: (1,) if target == path else ()
+            for _ in range(2):
+                current = refresh()
+                self.assertIs(current, initial)
+                self.assertIs(current.children[0], child)
+                self.assertTrue(child.running)
+                self.assertEqual(dock_stacks._request_icon(controller, child.icon_path, pixels), 208)
+            self.assertEqual(rebuild.call_count, 1)
+            destroy.assert_not_called()
+
+            desktop.cfg["dock_stacks"][0]["members"].append(r"C:\Apps\Tools.exe")
+            updated = refresh()
+            self.assertEqual([c.label for c in updated.children], ["Code", "Tools"])
+            self.assertEqual(rebuild.call_count, 2)
+            self.assertEqual(controller.icons[key], 208)
 
     def test_decorator_badges_and_running_dots_are_painted(self):
         # Keep both frames and their expected colors independent of system and wallpaper updates.

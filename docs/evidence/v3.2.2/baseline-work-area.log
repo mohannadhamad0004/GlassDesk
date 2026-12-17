@@ -1,0 +1,30 @@
+﻿2026-12-17 12:57:09,066 GlassDesk Stack · Orchestrator.inc [dock] composition/host-backdrop
+2026-12-17 12:57:09,069 GlassDesk Stack · WebStorm 2026.2.3 [dock] composition/host-backdrop
+2026-12-17 12:57:09,071 GlassDesk Stack · IntelliJ IDEA 2026.2.2 [dock] composition/host-backdrop
+2026-12-17 12:57:09,075 GlassDesk Stack · Visual Studio Code [dock] composition/host-backdrop
+2026-12-17 12:57:09,077 GlassDesk Stack · Android Studio [dock] composition/host-backdrop
+2026-12-17 12:57:09,098 wm title=GlassDesk Stack · Android Studio msg=0x1a wp=0x2f
+2026-12-17 12:57:09,099 wm title=GlassDesk Stack · Visual Studio Code msg=0x1a wp=0x2f
+2026-12-17 12:57:09,103 wm title=GlassDesk Stack · IntelliJ IDEA 2026.2.2 msg=0x1a wp=0x2f
+2026-12-17 12:57:09,104 wm title=GlassDesk Stack · WebStorm 2026.2.3 msg=0x1a wp=0x2f
+2026-12-17 12:57:09,104 wm title=GlassDesk Stack · Orchestrator.inc msg=0x1a wp=0x2f
+2026-12-17 12:57:09,105 wm title=GlassDesk Island msg=0x1a wp=0x2f
+2026-12-17 12:57:09,108 wm title=GlassDesk Dock msg=0x1a wp=0x2f
+2026-12-17 12:57:09,109 wm title=GlassDesk Recovery msg=0x1a wp=0x2f
+2026-12-17 12:57:09,110 wm title=GlassDesk Dock Handle msg=0x1a wp=0x2f
+2026-12-17 12:57:09,110 wm title=GlassDesk Dock Previews msg=0x1a wp=0x2f
+2026-12-17 12:57:09,110 wm title=GlassDesk Search msg=0x1a wp=0x2f
+2026-12-17 12:57:09,110 wm title=GlassDesk Work Area msg=0x1a wp=0x2f
+2026-12-17 12:57:09,111 wm title=GlassDesk Clock msg=0x1a wp=0x2f
+2026-12-17 12:57:09,111 wm title=GlassDesk Date msg=0x1a wp=0x2f
+2026-12-17 12:57:09,111 wm title=GlassDesk Calendar msg=0x1a wp=0x2f
+2026-12-17 12:57:09,112 wm title=GlassDesk Battery msg=0x1a wp=0x2f
+2026-12-17 12:57:09,112 wm title=GlassDesk Performance msg=0x1a wp=0x2f
+2026-12-17 12:57:09,112 wm title=GlassDesk Network msg=0x1a wp=0x2f
+2026-12-17 12:57:09,113 wm title=GlassDesk Music msg=0x1a wp=0x2f
+2026-12-17 12:57:09,132 layout via update/__call__/callit/poll_hotkeys/display_changed
+2026-12-17 12:57:09,134 GlassDesk Stack · Orchestrator.inc [dock] composition/host-backdrop
+2026-12-17 12:57:09,135 GlassDesk Stack · WebStorm 2026.2.3 [dock] composition/host-backdrop
+2026-12-17 12:57:09,135 GlassDesk Stack · IntelliJ IDEA 2026.2.2 [dock] composition/host-backdrop
+2026-12-17 12:57:09,135 GlassDesk Stack · Visual Studio Code [dock] composition/host-backdrop
+2026-12-17 12:57:09,136 GlassDesk Stack · Android Studio [dock] composition/host-backdrop

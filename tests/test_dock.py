@@ -95,6 +95,53 @@ class DockTests(unittest.TestCase):
             _, y, _, height, _, _ = dock.surface.place.call_args.args
             self.assertEqual(y + round(height * scale), 1032 - round(12 * scale))
 
+    def test_fullscreen_poll_only_hides_summoned_dock_when_auto_hide_is_on(self):
+        from desktop_core import Desktop
+
+        desktop = Desktop.__new__(Desktop)
+        desktop.cfg = dict(dock=True, dock_position="bottom", topmost=True, dock_autohide=False)
+        desktop.summoned, desktop.scale = True, 1
+        desktop.dock_area = (0, 0, 1600, 900)
+        desktop.island_controller = SimpleNamespace(fullscreen=False)
+        desktop.dock_items = Mock(return_value=[])
+        dock = Dock.__new__(Dock)
+        dock.desktop, dock.surface, dock.reveal = desktop, Mock(), Mock()
+        dock.update_icons = dock.dismiss_previews = dock.reset_motion = Mock()
+        for fullscreen in (False, True, False):
+            desktop.island_controller.fullscreen = fullscreen
+            dock.place(320, 56)
+        dock.surface.hide.assert_not_called()
+        self.assertEqual(dock.surface.place.call_count, 3)
+        desktop.island_controller.fullscreen = desktop.cfg["dock_autohide"] = True
+        dock.place(320, 56)
+        dock.surface.hide.assert_called_once()
+
+    def test_display_broadcasts_coalesce_and_unchanged_work_area_skips_layout(self):
+        from desktop_core import Desktop
+
+        desktop = Desktop.__new__(Desktop)
+        desktop.running, desktop.display_timer = True, None
+        desktop.refresh_display, desktop.layout = Mock(), Mock()
+        desktop.root = Mock()
+        desktop.area = desktop.dock_area = desktop.dock_screen = (0, 0, 1600, 900)
+        desktop.scale = 1
+        desktop.widgets = SimpleNamespace(displays=[])
+        for _ in range(2):
+            desktop.surface_event("work_area", None, 0, 0)
+        desktop.root.after.assert_called_once_with(400, desktop.flush_display_events)
+        with patch("desktop_core.v08_widgets._displays", return_value=[]):
+            desktop.flush_display_events()
+        desktop.layout.assert_not_called()
+        desktop.refresh_display.assert_called_once()
+        desktop.surface_event("work_area", None, 0, 0)
+        desktop.surface_event("display", None, 0, 0)
+        desktop.flush_display_events()
+        desktop.layout.assert_called_once()
+        desktop.surface_event("work_area", None, 0, 0)
+        with patch("desktop_core.v08_widgets._displays", return_value=["changed secondary monitor"]):
+            desktop.flush_display_events()
+        self.assertEqual(desktop.layout.call_count, 2)
+
     def test_saved_non_default_metrics(self):
         dock = Dock.__new__(Dock)
         dock.desktop = SimpleNamespace(cfg={"dock_position": "left", "dock_thickness": 75,

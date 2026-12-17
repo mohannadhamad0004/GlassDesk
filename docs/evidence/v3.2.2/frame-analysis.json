@@ -1,0 +1,65 @@
+{
+  "Recording excluding clock": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "GlassDesk Dock": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "GlassDesk Stack \u00b7 Orchestrator.inc": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "GlassDesk Stack \u00b7 WebStorm 2026.2.3": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "GlassDesk Stack \u00b7 IntelliJ IDEA 2026.2.2": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "GlassDesk Stack \u00b7 Visual Studio Code": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "GlassDesk Stack \u00b7 Android Studio": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "Miniature dev": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  },
+  "Miniature moon": {
+    "frames": 17971,
+    "distinct_frames": 1,
+    "duration_seconds": 600.0,
+    "max_frame_interval_ms": 66.67,
+    "frames_different_from_first": 0
+  }
+}

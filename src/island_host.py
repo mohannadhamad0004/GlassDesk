@@ -312,7 +312,7 @@ class IslandHost:
             panel.paint(self, canvas)
 
     def event(self, event, surface, x, y):
-        if event == "display":
+        if event in ("display", "work_area"):
             return self.desktop.surface_event(event, surface, x, y)
         panel = self._panels.get(self._current)
         return panel.event(self, event, x, y) if panel is not None else False

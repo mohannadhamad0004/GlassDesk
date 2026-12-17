@@ -1,0 +1,8 @@
+{
+  "archive": "GlassDesk-v3.2.2-portable.zip",
+  "bytes": 266205775,
+  "sha256": "787c93d15776332f8b16513dbc5c5dd901243d7bb2fec3aa0cbe0834393f3ce3",
+  "crc": "all members passed",
+  "tracked_source_and_contract_files_verified": 106,
+  "build": "Source: 8166fd15ba943fe61798dbf93c5c4991c8d14c2a (working-tree build)\r\nCPython: 3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]"
+}

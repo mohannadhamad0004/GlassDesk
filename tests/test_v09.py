@@ -36,6 +36,66 @@ class ShellFixture:
 
 
 class TaskbarTests(unittest.TestCase):
+    def test_idle_watchdog_sends_one_request_when_explorer_retains_a_different_rect(self):
+        screen = (0, 0, 1920, 1080)
+        dock = (0, 0, 1920, 999)
+        shell = ShellFixture()
+        shell.monitor_areas = Mock(return_value={"A": (screen, screen)})
+        shell.requested_area = Mock(return_value=dock)
+        shell.set_work_area = Mock()  # Successful call, same effective rcWork on the next poll.
+        with TemporaryDirectory() as folder:
+            lease = Lease(shell, Path(folder) / "journal.json")
+            snapshot = lease.enter(ONLY, (310, 42))
+            for _ in range(480):  # Two minutes at the production 250 ms poll interval.
+                lease.update(snapshot)
+            shell.set_work_area.assert_called_once_with(dock)
+            shell.requested_area.return_value = screen
+            lease.update(snapshot)
+            self.assertEqual(shell.set_work_area.call_count, 1)
+            shell.requested_area.return_value = dock
+            lease.update(snapshot)
+            self.assertEqual(shell.set_work_area.call_count, 2)
+            lease.explorer_pid = 1234  # A replacement Explorer needs its own request.
+            lease.update(snapshot)
+            self.assertEqual(shell.set_work_area.call_count, 3)
+
+    def test_native_work_area_writer_rechecks_the_correct_monitor_before_broadcast(self):
+        import ctypes as C
+        from ctypes import wintypes as W
+        import v08_native as native
+
+        for primary, screen in ((True, (0, 0, 1920, 1080)), (False, (-1600, 0, 0, 900))):
+            with self.subTest(primary=primary):
+                writer = object.__new__(taskbar.WindowsTaskbar)
+                writer.n = Mock(Monitor=native.Monitor)
+                desired = (*screen[:3], screen[3] - 80)
+                current = screen
+                def monitor_info(_handle, pointer):
+                    info = C.cast(pointer, C.POINTER(native.Monitor)).contents
+                    info.monitor = W.RECT(*screen)
+                    info.work = W.RECT(*(screen if primary else current))
+                    info.flags = int(primary)
+                    return True
+                def spi(action, _, pointer, flags):
+                    nonlocal current
+                    rect = C.cast(pointer, C.POINTER(W.RECT)).contents
+                    if action == 0x30:
+                        self.assertTrue(primary)
+                        rect.left, rect.top, rect.right, rect.bottom = current
+                        self.assertEqual(flags, 0)
+                    else:
+                        self.assertEqual((action, flags), (0x2F, 2))
+                        current = taskbar.rect_tuple(rect)
+                    return True
+                writer.n.get_monitor.side_effect = monitor_info
+                writer.n.user.SystemParametersInfoW.side_effect = spi
+                for area in (screen, desired, desired, desired):
+                    writer.set_work_area(area)
+                writes = [call for call in writer.n.user.SystemParametersInfoW.call_args_list
+                          if call.args[0] == 0x2F]
+                self.assertEqual(len(writes), 1)
+                self.assertEqual(current, desired)
+
     def test_monitor_work_areas_follow_dock_then_restore_after_parent_exit(self):
         primary = (0, 0, 1920, 1080)
         second = (-1600, -300, 0, 600)
