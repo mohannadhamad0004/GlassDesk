@@ -112,7 +112,8 @@ SSID 3 :
         host.current.return_value = "wifi"
         panel = wifi.create(host)
         host._panels = {panel.id: panel}
-        self.assertEqual(toggles.TogglesPanel.links(SimpleNamespace(host=host)), [("Wi-Fi networks", "wifi")])
+        host.desktop.cfg = {}
+        self.assertTrue(toggles.TogglesPanel._available(SimpleNamespace(host=host), "wifi"))
         factory = self.enterContext(patch.object(wifi, "Worker"))
         worker = factory.return_value
         guest = wlan.Network("Guest", 63)

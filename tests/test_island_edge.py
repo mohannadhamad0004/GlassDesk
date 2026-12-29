@@ -86,6 +86,7 @@ class IslandEdgeTests(unittest.TestCase):
         from island_panels.weather import WeatherPanel
         host = Mock()
         host.desktop.cfg = {"weather_city": "Amman"}
+        host.desktop.widgets = None
         weather = WeatherPanel(host)
         weather.worker = Mock()
         with patch("island_panels.weather.monotonic", return_value=10):
@@ -103,6 +104,6 @@ class IslandEdgeTests(unittest.TestCase):
         values = [{"results": [{"name": "São Paulo", "latitude": -23.55, "longitude": -46.63}]},
                   {"current": {"temperature_2m": 21.8}}]
         with patch("island_panels.weather.urlopen", side_effect=[BytesIO(json.dumps(v).encode()) for v in values]) as fetch:
-            self.assertEqual(temperature("São Paulo"), "São Paulo  22 °C")
+            self.assertEqual(temperature("São Paulo").summary, "São Paulo  22 °C")
         self.assertIn("name=S%C3%A3o+Paulo", fetch.call_args_list[0].args[0])
         self.assertIn("temperature_unit=celsius", fetch.call_args_list[1].args[0])

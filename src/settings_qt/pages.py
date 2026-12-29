@@ -15,20 +15,22 @@ import window_tracker
 WIDGET_SIZES = {
     "Clock": (218, 112), "Date": (212, 104), "Calendar": (268, 218),
     "Battery": (204, 106), "Performance": (228, 152), "Network": (204, 106),
-    "Music": (278, 146),
+    "Music": (278, 146), "Weather": (208, 106), "Timer": (208, 106),
 }
 WIDGET_LIMITS = {"width": (156, 480), "height": (100, 420)}
 APPEARANCE_KEYS = (
     "appearance", "material", "intensity", "opacity", "radius", "theme", "tint",
     "dock_look", "island_look", "running_mark",
-    "dock_glass", "island_glass", "lens_bend", "lens_frost", "lens_width", "lens_light", "graphics_policy",
+    "dock_glass", "island_glass", "widget_glass", "lens_bend", "lens_frost", "lens_width", "lens_light", "graphics_policy",
     "dock_thickness", "dock_icon", "dock_spacing", "dock_transparency", "role_tint",
     "match_wallpaper", "match_wallpaper_overrides",
 )
 
 DESCRIPTIONS = {
-    "dock_glass": "Liquid refracts the wallpaper. Silk adds a colored reflection over the live backdrop. Tune in tray > GlassDesk Studio > Glass.",
+    "dock_glass": "Clear is the brightest and sharpest. Liquid adds more frost. Silk adds a colored reflection over the live backdrop. Tune in tray > GlassDesk Studio > Glass.",
     "island_glass": "Applies to the pill. Solid and high contrast take priority.",
+    "glassEverywhere": "Clear shows the wallpaper brightly through the dock, island and widgets. Liquid adds frost.",
+    "widget_glass": "Match the widgets to the dock and island.",
     "graphics_policy": "Adaptive saves battery. Economy uses the original material.",
     "dock_look": "Studio uses full-size icons on one glass surface. Hover to highlight an app.",
     "island_look": "Choose the original, an artwork player or a single line.",
@@ -60,6 +62,9 @@ DESCRIPTIONS = {
     "dock_spacing": "Set the gap between dock icons.",
     "dock_transparency": "Let more of the desktop through. The tint adapts to keep text legible.",
     "dock": "Show the dock with your apps and shortcuts.",
+    "dock_apps": "Pinned and open grows with every app you open. Icons get smaller when the dock is full.",
+    "dock_count": "Used by Fixed number. The arrow shows the rest.",
+    "dock_previews": "Rest the pointer on an open app to see, switch to or close its windows.",
     "dock_position": "Choose the screen edge where the dock appears.",
     "windows_behind_dock": "Use the entire monitor for maximized windows in GlassDesk Only mode.",
     "dock_autohide": "Hide the dock until you point at its screen edge.",
@@ -73,6 +78,11 @@ DESCRIPTIONS = {
     "island_trigger": "Reveal the control centre at the screen edge or when an alert arrives.",
     "island_hide_ms": "Time the island stays open after the pointer leaves.",
     "weather_city": "Save a city for Open-Meteo. Detect once uses Windows location to find a nearby city offline.",
+    "edge_summon": "Rest the pointer on the dock's screen edge to bring hidden overlays back.",
+    "recovery_button": "Keep a small GD button in the corner that shows and hides the overlays.",
+    "aboutVersion": "Free and open source. Your settings stay on this PC.",
+    "checkUpdates": "Ask GitHub for the latest GlassDesk release.",
+    "projectPage": "Read the release notes, download updates or report a problem.",
     "island_style": "Float away from the edge or attach to the top.",
     "island_edge": "Choose the screen edge where the island appears.",
     "island_align": "Place the island at the start, middle, or end of its edge.",
@@ -118,7 +128,7 @@ DESCRIPTIONS = {
 }
 
 OPTION_LABELS = {
-    **{v:v for v in ("Original","Lighting","Wallpaper","Liquid","Silk","Adaptive","Quality","Economy")},
+    **{v:v for v in ("Clear","Original","Lighting","Wallpaper","Liquid","Silk","Adaptive","Quality","Economy")},
     **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS)},
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
@@ -177,8 +187,9 @@ GROUPS = {
         choice("dock_look", "Dock design", v08_settings.SURFACE_LOOKS, segmented=True),
         choice("island_look", "Island design", v08_settings.SURFACE_LOOKS, segmented=True),
         choice("running_mark", "Running apps", v08_settings.RUNNING_MARKS),
-        choice("dock_glass", "Dock glass", ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")),
-        choice("island_glass", "Island glass", ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")),
+        choice("dock_glass", "Dock glass", v08_settings.GLASS_MODES),
+        choice("island_glass", "Island glass", v08_settings.GLASS_MODES),
+        choice("widget_glass", "Widget glass", v08_settings.GLASS_MODES),
         choice("graphics_policy", "GPU policy", ("Adaptive", "Quality", "Economy")),
     ),
     "dockDimensions": (
@@ -188,6 +199,9 @@ GROUPS = {
     ),
     "dock": (
         toggle("dock", "Show dock"),
+        choice("dock_apps", "Apps in the dock", v09_settings.DOCK_APPS),
+        {**size("dock_count", "Fixed number of apps", 3, 30), "unit": ""},
+        toggle("dock_previews", "Preview windows on hover"),
         choice("dock_position", "Dock edge", v08_settings.EDGES),
         toggle("windows_behind_dock", "Windows go behind the dock"),
         toggle("dock_autohide", "Auto-hide dock"),
@@ -236,6 +250,8 @@ GROUPS = {
     "shortcuts": (
         choice("overlay_hotkey", "Summon shortcut", v08_settings.HOTKEYS),
         toggle("win_tap", "Use the Windows key to show or hide overlays"),
+        toggle("edge_summon", "Open from the screen edge"),
+        toggle("recovery_button", "Show the GD corner button"),
         toggle("dismiss_on_launch", "Dismiss after launching an app in on-demand mode"),
     ),
     "display": (

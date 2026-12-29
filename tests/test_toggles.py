@@ -194,16 +194,19 @@ class TogglePanelTests(unittest.TestCase):
         from v08_media import Playback
         self.host.desktop.cfg["media_enabled"] = True
         panel = self.host.media_panel = Mock()
+        panel.scrub_event.return_value = False
         panel.media.playback = Playback(session=True, playing=True, duration=120, position=30)
         self.show()
         canvas = self.canvas()
-        panel.metadata.assert_called_once()
-        self.assertEqual(panel.control.call_count, 3)
-        self.assertIn("0:30", [call.args[4] for call in canvas.text.call_args_list])
-        self.assertFalse(self.panel.event(self.host, "down", 160, 168))
-        self.assertTrue(self.panel.event(self.host, "down", 160, 168 + 104))
+        panel.paint_player.assert_called_once_with(canvas, 16, toggles.MEDIA_Y, toggles.WIDTH - 32)
+        volume = toggles.SLIDERS[0][3]
+        self.assertFalse(self.panel.event(self.host, "down", 160, volume))
+        self.assertTrue(self.panel.event(self.host, "down", 160, volume + toggles.MEDIA_HEIGHT))
         self.assertEqual(self.panel.drag[0], "volume")
-        self.assertTrue(self.panel.event(self.host, "cancel", 160, 168 + 104))
+        self.assertTrue(self.panel.event(self.host, "cancel", 160, volume + toggles.MEDIA_HEIGHT))
+        panel.scrub_event.return_value = True
+        self.assertTrue(self.panel.event(self.host, "down", 200, 120))
+        self.assertIsNone(self.panel.drag)
 
     def test_right_click_preserves_notification_hit_and_opens_from_expand_control(self):
         surface = self.host.surface
@@ -259,22 +262,23 @@ class TogglePanelTests(unittest.TestCase):
         pointer = self.host.surface.event
         shell = self.host.surface
         midpoint = (toggles.TRACK_X + toggles.TRACK_END) / 2
-        self.assertTrue(pointer("down", shell, midpoint, 168))
-        self.assertTrue(pointer("move", shell, toggles.TRACK_END + 100, 168))
+        volume_y, brightness_y = (row[3] for row in toggles.SLIDERS)
+        self.assertTrue(pointer("down", shell, midpoint, volume_y))
+        self.assertTrue(pointer("move", shell, toggles.TRACK_END + 100, volume_y))
         self.assertEqual(self.panel.drag, ("volume", 1.0))
         volume.assert_not_called()
-        self.assertTrue(pointer("up", shell, toggles.TRACK_END + 100, 168))
+        self.assertTrue(pointer("up", shell, toggles.TRACK_END + 100, volume_y))
         volume.assert_called_once_with(1.0)
-        pointer("down", shell, midpoint, 210)
+        pointer("down", shell, midpoint, brightness_y)
         pointer("cancel", shell, 0, 0)
-        pointer("up", shell, midpoint, 210)
+        pointer("up", shell, midpoint, brightness_y)
         brightness.assert_not_called()
-        pointer("down", shell, midpoint, 210)
-        pointer("up", shell, midpoint, 210)
+        pointer("down", shell, midpoint, brightness_y)
+        pointer("up", shell, midpoint, brightness_y)
         brightness.assert_called_once_with(.5)
         self.brightness.return_value = None
         self.host.hide("toggles")
         self.show()
-        self.assertFalse(pointer("down", shell, midpoint, 210))
+        self.assertFalse(pointer("down", shell, midpoint, brightness_y))
         self.assertIn("Unavailable", [invocation.args[4] for invocation in self.canvas().text.call_args_list])
         brightness.assert_called_once_with(.5)

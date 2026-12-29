@@ -11,6 +11,12 @@ SEARCH_HOTKEYS = {"Ctrl+Alt+F": (3, 0x46), "Ctrl+Alt+K": (3, 0x4B),
                   "Ctrl+Shift+Space": (6, 0x20), "Disabled": None}
 
 
+GLASS_VERSION = 35
+
+# What the dock shows: its pins with everything that is open, a set number of
+# both with the rest behind an arrow, or only the pins.
+DOCK_APPS = ("Pinned and open", "Fixed number", "Pinned only")
+
 ELEMENTS = {
     "dock_browser": "Browser", "dock_files": "Files", "dock_terminal": "Terminal",
     "dock_clock": "Clock", "dock_search": "Search", "dock_badges": "Notification badges",
@@ -54,6 +60,13 @@ def normalize(raw, legacy=False):
     for key in ("search_web", "search_recent"):
         if isinstance(raw.get(key), bool):
             values[key] = raw[key]
+    values["recovery_button"] = raw.get("recovery_button") is True
+    values["edge_summon"] = raw.get("edge_summon") is not False
+    apps = raw.get("dock_apps")
+    values["dock_apps"] = apps if apps in DOCK_APPS else DOCK_APPS[0]
+    count = raw.get("dock_count")
+    values["dock_count"] = max(3, min(30, count)) if type(count) is int else 12
+    values["dock_previews"] = raw.get("dock_previews") is not False
     values["windows_behind_dock"] = raw.get("windows_behind_dock") is True
     values["dock_power"] = raw.get("dock_power") is True
     values["match_wallpaper"] = raw.get("match_wallpaper") is True
@@ -62,6 +75,17 @@ def normalize(raw, legacy=False):
     values["match_wallpaper_overrides"] = {
         key: overrides.get(key) is True for key in ("tint", "accent", "mode")
     }
+    # Clear glass replaces the two standard materials once. Any choice saved by
+    # this version, and the more specific materials, stay as they are.
+    if raw.get("version") == 9 and raw.get("glass_version") != GLASS_VERSION:
+        for key in ("dock_glass", "island_glass"):
+            if raw.get(key, "Original") in ("Original", "Liquid"):
+                values[key] = "Clear"
+        if values["widget_layout"]:
+            # Introduce the new cards beside the ones already on the desktop.
+            for name in ("Weather", "Timer") if values["weather_city"] else ("Timer",):
+                values["widget_layout"].setdefault(name, {"show": True})
+    values["glass_version"] = GLASS_VERSION
     layout = raw.get("stack_layout")
     values["stack_layout"] = layout if layout in ("arc", "v", "grid") else "arc"
     stacks = raw.get("dock_stacks")

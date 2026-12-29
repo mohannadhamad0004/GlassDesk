@@ -8,6 +8,7 @@ from desktop_common import edge_position
 import v08_native as native
 import v08_settings as settings
 import v09_settings
+import v09_taskbar
 
 
 class HotkeyMixin:
@@ -74,7 +75,7 @@ class HotkeyMixin:
     def show_overlays(self):
         ready, self.prepared_layout = self.prepared_layout, None
         if (ready is None or ready[:2] != (self.area, self.scale) or self.island_controller.fullscreen
-                or not self.recovery.visible):
+                or (self.cfg.get("recovery_button", True) and not self.recovery.visible)):
             self.layout(visibility_only=True)
             return
         for surface, placement in ready[2]:
@@ -103,6 +104,7 @@ class HotkeyMixin:
             return
         if perf_counter() >= self.periodic_resume:
             self.poll_windows()
+        self.poll_summon_edge()
         if self.taskbar:
             event = self.taskbar.event()
             if event:
@@ -120,15 +122,39 @@ class HotkeyMixin:
                 self.status = "The fallback shortcut is in use. Use the screen edge button."
         self.root.after(25, self.poll_hotkeys)
 
+    def poll_summon_edge(self):
+        """Resting the pointer on the dock's screen edge opens dismissed overlays."""
+        if getattr(self, "summoned", True) or not self.cfg.get("edge_summon") or not self.cfg["dock"]:
+            self.edge_since = None
+            return
+        left, top, right, bottom = getattr(self, "dock_screen", self.area)
+        x, y = native.cursor()
+        horizontal = self.cfg["dock_position"] in ("top", "bottom")
+        at_edge = {"top": y <= top, "bottom": y >= bottom - 1,
+                   "left": x <= left, "right": x >= right - 1}[self.cfg["dock_position"]]
+        # Keep to the middle half, clear of the corners that apps and Windows use.
+        start, end, value = (left, right, x) if horizontal else (top, bottom, y)
+        quarter = (end - start) / 4
+        inside = left <= x <= right and top <= y <= bottom and start + quarter <= value <= end - quarter
+        if not at_edge or not inside or native.bind(native.user, "GetAsyncKeyState", native.C.c_short, native.I)(1) < 0:
+            self.edge_since = None
+        elif getattr(self, "edge_since", None) is None:
+            self.edge_since = perf_counter()
+        elif perf_counter() - self.edge_since >= .30:
+            self.edge_since = None
+            if self.cfg.get("taskbar_mode") != v09_taskbar.DEFAULT and not native.fullscreen_on(self.dock_screen):
+                self.toggle(perf_counter())
+
     def toggle(self, hotkey_time=None):
         self.cancel_open_timing()
         self.summoned = not self.summoned
         if not self.summoned and self.search_panel:
             self.search_panel.hide()
         if self.summoned:
+            self.root.after(320, self.rescan_windows)
             self.select_display()
             self.island_controller.fullscreen = self.cfg["suppress_fullscreen"] and native.fullscreen_on(self.area)
-        if self.cfg.get("dock_glass") in ("Liquid", "Silk"):
+        if self.cfg.get("dock_glass") in ("Liquid", "Silk", "Clear"):
             self.refresh_optics()
         batch = None
         if self.summoned and hotkey_time is not None and native.Surface._device:

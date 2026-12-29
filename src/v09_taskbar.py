@@ -70,12 +70,22 @@ class ExplorerUnavailable(OSError):
     """The shell or the target tray was replaced during an update."""
 
 
+@dataclass
+class SentArea:
+    request: tuple
+    at: float
+    tries: int = 0
+    held: float = 0
+    prompt: tuple = ()
+
+
 class Lease:
     """Persist the original state before the first mutation, and on new displays."""
 
-    def __init__(self, shell, path):
+    def __init__(self, shell, path, clock=monotonic):
         self.shell = shell
         self.path = path
+        self.clock = clock
         self.explorer_pid = None
         self.sent_areas = {}
 
@@ -161,15 +171,39 @@ class Lease:
                     del self.sent_areas[key]
                 for key, (screen, work) in areas.items():
                     desired = target if self.contains(screen, target) else screen
-                    request = screen, desired
-                    if self.sent_areas.get(key) == request:
-                        continue
-                    self.sent_areas.pop(key, None)
-                    if desired != work:
-                        self.shell.set_work_area(desired)
-                        # Explorer may retain a different effective area even after
-                        # a successful SET. Do not rebroadcast on every watchdog tick.
-                        self.sent_areas[key] = request
+                    self.keep_area(key, (screen, desired), work)
+
+    def keep_area(self, key, request, work):
+        """Ask for the area, and ask again when Explorer takes it back later.
+
+        Explorer reclaims its strip when it restarts, and sometimes after that.
+        An area that was honored and then reclaimed is taken back at once, up to
+        five times in 30 seconds. Requests are broadcast to all apps, so one that
+        is not honored waits longer each time and settles at one a minute.
+        """
+        now, sent = self.clock(), self.sent_areas.get(key)
+        if sent is None or sent.request != request:
+            self.sent_areas.pop(key, None)
+            sent = None
+        if work == request[1]:
+            if sent is not None:
+                sent.held = sent.held or now
+                if now - sent.held > 60:
+                    sent.tries = 0
+            return
+        tries, prompt = 0, ()
+        if sent is not None:
+            tries, prompt = sent.tries + 1, tuple(at for at in sent.prompt if now - at < 30)
+            if sent.held and len(prompt) < 5:
+                tries, prompt = 0, (*prompt, now)
+            elif now - sent.at < (min(30, 1.5 * 2 ** sent.tries) if sent.tries < 4 else 60):
+                return
+            log_event("work-area-reclaimed", work=work, wanted=request[1], tries=sent.tries)
+        if sent is not None and getattr(self.shell, "guarded", False):
+            self.shell.set_work_area(request[1], quiet=True)
+        else:
+            self.shell.set_work_area(request[1])
+        self.sent_areas[key] = SentArea(request, now, tries, prompt=prompt)
 
     @staticmethod
     def contains(screen, area):
@@ -225,6 +259,8 @@ class Lease:
 
 
 class WindowsTaskbar:
+    guarded = True  # Real tray windows, which TrayGuard can watch.
+
     def __init__(self):
         import ctypes as C
         from ctypes import wintypes as W
@@ -256,7 +292,7 @@ class WindowsTaskbar:
         if ready(hwnd, WORK_AREA_READY) and self.n.user.GetWindowRect(W.HWND(hwnd), C.byref(rect)):
             return rect_tuple(rect)
 
-    def set_work_area(self, area):
+    def set_work_area(self, area, quiet=False):
         # Re-read the target monitor at the write boundary, including on restore.
         # SPI_GETWORKAREA returns only the primary monitor's rectangle.
         left, top, right, bottom = area
@@ -271,9 +307,16 @@ class WindowsTaskbar:
             current = W.RECT()
             if not self.n.user.SystemParametersInfoW(0x0030, 0, C.byref(current), 0):
                 raise C.WinError()
-        if rect_tuple(current) == area:
+        before = rect_tuple(current)
+        if before == area:
             return
         rect = W.RECT(*area)
+        if quiet:
+            # Without a broadcast Explorer has nothing to react to, so it keeps still.
+            if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(rect), 0):
+                raise C.WinError()
+            self.expand_windows(before, area)
+            return
         if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(rect), 2):
             raise C.WinError()
         # Explorer may synchronously reapply its hidden tray height in response
@@ -286,9 +329,33 @@ class WindowsTaskbar:
             if not self.n.user.SystemParametersInfoW(0x0030, 0, C.byref(actual), 0):
                 return
         if rect_tuple(actual) != area:
-            quiet = W.RECT(*area)
-            if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(quiet), 0):
+            corrected = W.RECT(*area)
+            if not self.n.user.SystemParametersInfoW(0x002F, 0, C.byref(corrected), 0):
                 raise C.WinError()
+            self.expand_windows(rect_tuple(actual), area)
+
+    def expand_windows(self, before, area):
+        """Give maximized windows the space that Explorer's strip had taken from them."""
+        grown = area[0] <= before[0] and area[1] <= before[1] and area[2] >= before[2] and area[3] >= before[3]
+        if not grown or not hasattr(self, "C"):
+            return
+        n = self.n
+        zoomed = n.bind(n.user, "IsZoomed", n.BOOL, n.P)
+        rect_of = n.bind(n.user, "GetWindowRect", n.BOOL, n.P, C.POINTER(W.RECT))
+        move = n.bind(n.user, "SetWindowPos", n.BOOL, n.P, n.P, n.I, n.I, n.I, n.I, n.U)
+
+        @C.WINFUNCTYPE(n.BOOL, n.P, W.LPARAM)
+        def visit(hwnd, _):
+            rect = W.RECT()
+            if self.is_visible(hwnd) and zoomed(hwnd) and rect_of(hwnd, C.byref(rect)):
+                frame = [edge - old for edge, old in zip(rect_tuple(rect), before)]
+                if all(abs(border) <= 24 for border in frame):
+                    left, top, right, bottom = (new + border for new, border in zip(area, frame))
+                    # Keep the order and focus, and never wait for a busy app.
+                    move(hwnd, None, left, top, right - left, bottom - top, 0x4 | 0x10 | 0x200 | 0x4000)
+            return True
+
+        n.bind(n.user, "EnumWindows", n.BOOL, type(visit), W.LPARAM)(visit, 0)
 
     def owner(self, hwnd):
         pid = self.n.D()
@@ -301,25 +368,25 @@ class WindowsTaskbar:
         return buffer.value
 
     def bars(self):
-        C, n, W = self.C, self.n, self.W
+        n, W = self.n, self.W
         shell_pid = self.owner(self.shell_window())
         if not shell_pid:
             return []
         displays = {handle: name for name, handle in n.display_handles().items()}
         bars = []
-        callback = C.WINFUNCTYPE(n.BOOL, n.P, W.LPARAM)
-
-        @callback
-        def visit(hwnd, _):
-            kind = self.kind(hwnd)
-            if kind in ("Shell_TrayWnd", "Shell_SecondaryTrayWnd") and self.owner(hwnd) == shell_pid:
+        # EnumWindows leaves the taskbar out while the Start menu is open, because
+        # Windows moves it to a higher band. FindWindowEx still returns it.
+        find = n.bind(n.user, "FindWindowExW", n.P, n.P, n.P, W.LPCWSTR, W.LPCWSTR)
+        for kind in ("Shell_TrayWnd", "Shell_SecondaryTrayWnd"):
+            hwnd = None
+            for _ in range(16):
+                hwnd = find(None, hwnd, kind, None)
+                if not hwnd:
+                    break
                 monitor = displays.get(self.monitor_of(hwnd, 2))
-                if monitor:
-                    key = "Shell_TrayWnd" if kind == "Shell_TrayWnd" else f"{kind}|{monitor}"
+                if monitor and self.owner(hwnd) == shell_pid:
+                    key = kind if kind == "Shell_TrayWnd" else f"{kind}|{monitor}"
                     bars.append(Bar(key, hwnd, shell_pid, bool(self.is_visible(hwnd))))
-            return True
-
-        n.bind(n.user, "EnumWindows", n.BOOL, callback, W.LPARAM)(visit, 0)
         return bars
 
     def show(self, bar, visible):
@@ -359,6 +426,56 @@ class WindowsTaskbar:
                     raise ExplorerUnavailable("Explorer replaced the taskbar during a state change.")
                 raise OSError("Explorer did not confirm the taskbar state.")
             sleep(.05)
+
+
+class TrayGuard:
+    """Hide the taskbar as soon as Explorer shows it, instead of at the next poll."""
+
+    CLASSES = ("Shell_TrayWnd", "Shell_SecondaryTrayWnd")
+
+    def __init__(self, shell):
+        self.shell, self.active, self.thread_id = shell, False, 0
+        self.thread = Thread(target=self.run, daemon=True)
+
+    def start(self):
+        self.active = True
+        self.thread.start()
+
+    def run(self):
+        try:
+            user = C.WinDLL("user32")
+            callback = C.WINFUNCTYPE(None, W.HANDLE, W.DWORD, W.HWND, W.LONG, W.LONG, W.DWORD, W.DWORD)
+            name = C.create_unicode_buffer(64)
+            user.GetClassNameW.argtypes = W.HWND, W.LPWSTR, C.c_int
+            user.ShowWindowAsync.argtypes = W.HWND, C.c_int
+            user.SetWinEventHook.restype = W.HANDLE
+            user.SetWinEventHook.argtypes = (W.DWORD, W.DWORD, W.HMODULE, callback, W.DWORD, W.DWORD, W.DWORD)
+            user.UnhookWinEvent.argtypes = W.HANDLE,
+
+            @callback
+            def shown(_hook, _event, hwnd, item, child, _thread, _time):
+                if self.active and hwnd and item == 0 and child == 0:
+                    user.GetClassNameW(hwnd, name, len(name))
+                    if name.value in self.CLASSES:
+                        user.ShowWindowAsync(hwnd, 0)
+
+            self.thread_id = C.WinDLL("kernel32").GetCurrentThreadId()
+            hook = user.SetWinEventHook(0x8002, 0x8002, None, shown, 0, 0, 2)  # EVENT_OBJECT_SHOW, skip own process
+            message = W.MSG()
+            while self.active and user.GetMessageW(C.byref(message), None, 0, 0) > 0:
+                user.DispatchMessageW(C.byref(message))
+            if hook:
+                user.UnhookWinEvent(hook)
+        except (AttributeError, OSError, ValueError) as error:
+            log_event("tray-guard-unavailable", reason=str(error))  # Polling still hides it.
+
+    def stop(self):
+        """Stop first, so recovery can show the taskbar again."""
+        self.active = False
+        if self.thread_id:
+            C.WinDLL("user32").PostThreadMessageW(self.thread_id, 0x12, 0, 0)
+        if self.thread.is_alive():
+            self.thread.join(timeout=1)
 
 
 class SessionHandles:
@@ -453,6 +570,7 @@ def watchdog(mode, dock_hwnd=None):
 
         Thread(target=wait_for_parent, daemon=True).start()
         lease = Lease(WindowsTaskbar(), path)
+        guard = None
         emergency = False
         try:
             # Logon tasks can start before the primary Explorer tray exists.
@@ -470,6 +588,9 @@ def watchdog(mode, dock_hwnd=None):
                     except Empty:
                         pass
             emit("active")
+            if mode == ONLY and getattr(lease.shell, "guarded", False):
+                guard = TrayGuard(lease.shell)
+                guard.start()
             waiting = False
             while True:
                 try:
@@ -493,6 +614,8 @@ def watchdog(mode, dock_hwnd=None):
                         emit("resumed")
                     waiting = False
         finally:
+            if guard:
+                guard.stop()
             try:
                 lease.restore()
             except Exception as error:

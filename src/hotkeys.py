@@ -83,8 +83,15 @@ class Hotkeys:
             handle=set_hook(13,hook,module(None),0)
             if not handle: self.events.put('win_unavailable')
             if self.fallback and not registered: self.events.put('fallback_unavailable')
+            # Windows silently drops a keyboard hook that answers late even a few
+            # times. Then the Windows key opens Start again. Renew it regularly.
+            timer=bind(u,'SetTimer',[W.HWND,C.c_size_t,W.UINT,C.c_void_p],C.c_size_t)(None,0,20000,None)
             while not self.stop.is_set() and u.GetMessageW(C.byref(msg),None,0,0)>0:
-                if msg.message==0x312 and msg.wParam==1: self.events.put('toggle')
+                if msg.message==0x113 and timer and msg.wParam==timer:
+                    if handle and state.pending is None and not state.chord:
+                        renewed=set_hook(13,hook,module(None),0)
+                        if renewed: unhook(handle); handle=renewed
+                elif msg.message==0x312 and msg.wParam==1: self.events.put('toggle')
                 else: u.TranslateMessage(C.byref(msg)); u.DispatchMessageW(C.byref(msg))
         finally:
             if handle: unhook(handle)

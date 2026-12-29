@@ -32,23 +32,22 @@ def compile_shader(entry, profile):
         _release_com(errors)
 
 
-class Init(C.Structure):
-    _fields_ = [("data", P), ("pitch", U), ("slice", U)]
-
-
 class Pass:
     def __init__(self, device):
+        self.device = device
         self.d, self.ctx = device.device, device.context
         self.refs = {}
+        self.shared = self.view = None
         self.size = self.image = None
         try:
             for key, slot, entry, profile in (("vs", 12, b"vertex", b"vs_4_0"),
                                                 ("ps", 15, b"pixel", b"ps_4_0")):
                 code = compile_shader(entry, profile)
                 self.make(key, slot, (P, C.c_size_t, P), code, len(code), None)
-            self.make("constants", 3, (P, P), (U*6)(96, 0, 4, 0, 0, 0), None)
+            self.make("constants", 3, (P, P), (U*6)(112, 0, 4, 0, 0, 0), None)
             # Linear filtering, clamp at the edges. BGRA8 input has one mip.
-            self.make("sampler", 23, (P,), (U*13)(21, 3, 3, 3, 0, 1, 1, 0, 0, 0, 0, 0, 0))
+            # The last value is FLT_MAX, so Clear glass can read the smaller mips.
+            self.make("sampler", 23, (P,), (U*13)(21, 3, 3, 3, 0, 1, 1, 0, 0, 0, 0, 0, 0x7f7fffff))
         except Exception:
             self.close()
             raise
@@ -59,8 +58,42 @@ class Pass:
         _release_com(self.refs.get(name))
         self.refs[name] = obj
 
+    def load_image(self, image):
+        """Share one mipped copy of a wallpaper between every pane that shows it."""
+        iw,ih,pixels = image
+        if len(pixels) != iw*ih*4:
+            raise ValueError("Invalid BGRA source")
+        if not hasattr(self.device, "glass_images"):
+            self.device.glass_images = {}
+        cache = self.device.glass_images
+        key = id(pixels), iw, ih
+        entry = cache.get(key)
+        if entry is None:
+            self.make("upload", 5, (P,P), (U*11)(iw,ih,0,1,87,1,0,0,40,0,1), None)
+            self.make("mipped", 7, (P,P), self.refs["upload"], None)
+            call(self.ctx,48,(P,U,P,P,U,U),self.refs["upload"],0,None,C.cast(pixels,P),iw*4,0)
+            call(self.ctx,54,(P,),self.refs["mipped"])
+            # The entry keeps the pixels alive, so their id cannot be reused.
+            entry = cache[key] = [self.refs.pop("upload"), self.refs.pop("mipped"), pixels, 0]
+        entry[3] += 1
+        self.release_image()
+        self.shared = cache, key
+        return entry[1]
+
+    def release_image(self):
+        if self.shared:
+            cache, key = self.shared
+            self.shared = None
+            entry = cache[key]
+            entry[3] -= 1
+            if not entry[3]:
+                del cache[key]
+                _release_com(entry[1])
+                _release_com(entry[0])
+
     def draw(self, size, scale, radius, pointer, options, image=None, mapping=(0,0,0,0), tile=False,
-             *, liquid=False, frost=3.2, tint=.27, bright=False, pill=False, preview=False):
+             *, liquid=False, frost=3.2, tint=.27, bright=False, pill=False, preview=False,
+             clear=False, covered=0, dye=(.060,.085,.130)):
         w,h = size
         ctx, r = self.ctx, self.refs
         if self.size != size:
@@ -69,20 +102,15 @@ class Pass:
             self.size = size
         if image is not self.image:
             if image:
-                iw,ih,pixels = image
-                if len(pixels) != iw*ih*4:
-                    raise ValueError("Invalid BGRA source")
-                data = Init(C.cast(pixels,P), iw*4, 0)
-                self.make("input", 5, (P,P), (U*11)(iw,ih,1,1,87,1,0,1,8,0,0), C.byref(data))
-                self.make("srv", 7, (P,P), r["input"], None)
+                self.view = self.load_image(image)
             else:
-                for name in ("srv","input"):
-                    _release_com(r.pop(name,None))
+                self.release_image()
+                self.view = None
             self.image = image
         bend, edge, gloss = options
-        params = (F*24)(w,h,scale,radius,*pointer,bend,edge,*mapping,
+        params = (F*28)(w,h,scale,radius,*pointer,bend,edge,*mapping,
                         float(bool(image)),gloss/100,1,int(tile),int(liquid),frost,tint,
-                        int(bright),int(pill),int(preview),0,0)
+                        int(bright),int(pill),int(preview),int(clear),covered,*dye,1)
         call(ctx,48,(P,U,P,P,U,U),r["constants"],0,None,params,0,0)
         call(ctx,44,(U,P),1,(F*6)(0,0,w,h,0,1))
         call(ctx,24,(U,),4)
@@ -90,7 +118,7 @@ class Pass:
         call(ctx,9,(P,P,U),r["ps"],None,0)
         call(ctx,16,(U,U,PP),0,1,C.byref(r["constants"]))
         call(ctx,10,(U,U,PP),0,1,C.byref(r["sampler"]))
-        call(ctx,8,(U,U,PP),0,1,C.byref(r.get("srv",P())))
+        call(ctx,8,(U,U,PP),0,1,C.byref(self.view or P()))
         call(ctx,33,(U,PP,P),1,C.byref(r["view"]),None)
         call(ctx,13,(U,U),3,0)
         call(ctx,33,(U,PP,P),0,None,None)
@@ -123,6 +151,8 @@ class Pass:
             call(self.ctx,15,(P,U),dest,0)
 
     def close(self):
+        self.release_image()
+        self.view = None
         for item in reversed(self.refs.values()):
             _release_com(item)
         self.refs.clear()

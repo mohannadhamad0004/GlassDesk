@@ -20,6 +20,7 @@ ColumnLayout {
 
     ControlFrame {
         Layout.fillWidth: true
+        glassy: true
         // Reserve a full corner diameter while the row delegates are loading.
         implicitHeight: Math.max(2 * radius, body.implicitHeight + 2 * Theme.unit)
         ColumnLayout {

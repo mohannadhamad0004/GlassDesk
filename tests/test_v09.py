@@ -59,6 +59,50 @@ class TaskbarTests(unittest.TestCase):
             lease.update(snapshot)
             self.assertEqual(shell.set_work_area.call_count, 3)
 
+    def test_a_strip_reclaimed_by_explorer_is_taken_back_without_flooding_apps(self):
+        screen, reclaimed = (0, 0, 1920, 1080), (0, 0, 1920, 1032)
+        now, work = [100.0], [reclaimed]
+        shell = ShellFixture()
+        shell.monitor_areas = lambda: {"A": (screen, work[0])}
+        shell.requested_area = Mock(return_value=screen)
+        shell.set_work_area = Mock(side_effect=lambda area: work.__setitem__(0, area))
+        with TemporaryDirectory() as folder, patch.object(taskbar, "log_event"):
+            lease = Lease(shell, Path(folder) / "journal.json", clock=lambda: now[0])
+            snapshot = lease.enter(ONLY, (310, 42))
+            self.assertEqual(work[0], screen)
+
+            def run(seconds, fight=False):
+                for _ in range(int(seconds * 4)):
+                    now[0] += .25
+                    if fight:
+                        work[0] = reclaimed
+                    lease.update(snapshot)
+
+            run(5)
+            self.assertEqual(shell.set_work_area.call_count, 1)
+            work[0] = reclaimed  # Explorer finished restarting a little later.
+            run(5)
+            self.assertEqual((work[0], shell.set_work_area.call_count), (screen, 2))
+            run(120)
+            work[0] = reclaimed
+            run(3)
+            self.assertEqual((work[0], shell.set_work_area.call_count), (screen, 3))
+            for _ in range(3):  # The Windows key pressed a few times in a row
+                work[0] = reclaimed
+                run(.25)
+                self.assertEqual(work[0], screen)
+                run(.5)
+            before = shell.set_work_area.call_count
+            run(120, fight=True)
+            self.assertLessEqual(shell.set_work_area.call_count - before, 8)
+            work[0] = screen
+            run(90)
+            before = shell.set_work_area.call_count
+            for _ in range(60):  # Another program insisting on the strip, even though each request works
+                work[0] = reclaimed
+                run(.5)
+            self.assertLessEqual(shell.set_work_area.call_count - before, 12)
+
     def test_native_work_area_writer_rechecks_the_correct_monitor_before_broadcast(self):
         import ctypes as C
         from ctypes import wintypes as W

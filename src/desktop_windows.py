@@ -6,6 +6,7 @@ import threading
 import tkinter as tk
 
 import app_catalog
+import dock_items
 import platform_api
 import v08_native as native
 import window_tracker
@@ -20,13 +21,14 @@ class WindowsMixin:
         resolved = self.resolved.get(target, target)
         return self.windows_by_path.get(window_tracker.key(resolved), ())
 
-    def scan_windows(self):
+    def scan_windows(self, repeat=True):
         if not self.running:
             return
         if not self.window_pending:
             paths = tuple(item["path"] for item in self.cfg["shortcuts"])
             resolve_paths = paths != self.window_paths
             previous = dict(self.resolved)
+            calls = self.call_controls()
             self.window_paths = paths
             self.window_pending = True
 
@@ -34,19 +36,38 @@ class WindowsMixin:
                 try:
                     resolved = window_tracker.resolve_shortcuts(paths) if resolve_paths else previous
                     windows = window_tracker.enumerate_windows(app_ids=True)
-                    result = resolved, windows, None
+                    names = {window.path: window_tracker.program_name(window.path) for window in windows}
+                    names.update({window.app_id: window_tracker.store_app_name(window.app_id)
+                                  for window in windows if "!" in window.app_id})
+                    result = resolved, windows, names, calls.read(), None
                 except Exception as error:
-                    result = None, None, error
+                    result = None, None, None, None, error
                 self.window_results.put(result)
 
             threading.Thread(target=work, daemon=True).start()
-        self.root.after(1700 if self.dock.visible else 4500, self.scan_windows)
+        if repeat:
+            self.root.after(1200 if self.dock.visible else 4500, self.scan_windows)
+
+    def rescan_windows(self):
+        """Look again right away, for example after closing a window."""
+        self.scan_windows(repeat=False)
+
+    def call_controls(self):
+        if getattr(self, "calls", None) is None:
+            import call_controls
+            self.calls = call_controls.Calls(self.defer, self.calls_changed)
+        return self.calls
+
+    def calls_changed(self):
+        if self.running:
+            self.dock.redraw()
+            self.dock_controller.refresh_calls()
 
     def poll_windows(self):
         if not self.running:
             return
         try:
-            resolved, windows, error = self.window_results.get_nowait()
+            resolved, windows, names, microphone, error = self.window_results.get_nowait()
         except queue.Empty:
             pass
         else:
@@ -63,15 +84,23 @@ class WindowsMixin:
                 redraw = changed and (resolved != self.resolved or
                                       identities(windows) != identities(self.window_list))
                 self.resolved, self.window_list = resolved, windows
+                self.program_names = names
+                calls_moved = self.call_controls().update(microphone, windows)
                 if changed:
                     paths, apps = defaultdict(list), defaultdict(list)
                     for window in windows:
-                        paths[window_tracker.key(window.path)].append(window)
+                        for alias in window_tracker.aliases(window.path):
+                            paths[alias].append(window)
                         if window.app_id:
                             apps[window.app_id.casefold()].append(window)
                     self.windows_by_path, self.windows_by_app = paths, apps
-                    if redraw and (self.dock.visible or self.dock.prepared):
+                    if redraw and dock_items.open_apps_changed(self):
+                        self.dock_controller.refresh_items()
+                    elif redraw and (self.dock.visible or self.dock.prepared):
                         self.dock.redraw()
+                    self.dock_controller.refresh_previews()
+                if calls_moved:
+                    self.calls_changed()
         if self.dock.prepared and self.hidden_dock_icons != len(self.dock_controller.icons):
             self.hidden_dock_icons = len(self.dock_controller.icons)
             self.dock.redraw()

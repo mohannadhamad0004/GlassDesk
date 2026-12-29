@@ -173,9 +173,9 @@ class Desktop(_DockMixin, _IslandMixin, _WindowsMixin, _HotkeyMixin,
     def wallpaper_changed(self):
         if self.running:
             native.invalidate_wallpaper()
-            for pane in (getattr(self,"dock",None),getattr(self,"island",None)):
+            for pane in getattr(self, "surfaces", ()):
                 if getattr(pane,"optical_layer",None):
-                    pane.optics_generation = getattr(pane, "optics_generation", 0) + 1
+                    pane.optics_generation = perf_counter()
             self.layout()
 
     def defer(self, action, *args):

@@ -112,6 +112,10 @@ def main():
     from PySide6.QtGui import QGuiApplication
     app = QGuiApplication([sys.argv[0]])
     app.setApplicationName("GlassDesk Settings")
+    icon = HERE.parent / "assets" / "glassdesk.ico"
+    if icon.is_file():
+        from PySide6.QtGui import QIcon
+        app.setWindowIcon(QIcon(str(icon)))
     engine, window = create_window(app, options.settings, safe=options.safe,
                                    overlay_window=options.overlay_window)
     navigate(window, options.page, options.section, options.review)

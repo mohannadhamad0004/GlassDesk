@@ -61,11 +61,13 @@ class DesktopPolishTests(unittest.TestCase):
         model.window_results = SimpleQueue()
         model.resolved, model.window_list = {}, []
         model.dock = Mock(visible=True, prepared=False)
+        model.dock_controller, model.cfg = Mock(), {}
+        model.calls = Mock(update=Mock(return_value=False))
         for name in ("First tab", "Second tab", "Third tab"):
-            model.window_results.put(({}, [Window(124, 3, "app.exe", name)], None))
+            model.window_results.put(({}, [Window(124, 3, "app.exe", name)], {}, None, None))
             model.poll_windows()
             self.assertEqual(model.app_windows("app.exe")[0].title, name)
         model.dock.redraw.assert_called_once()
-        model.window_results.put(({}, [], None))
+        model.window_results.put(({}, [], {}, None, None))
         model.poll_windows()
         self.assertEqual(model.dock.redraw.call_count, 2)

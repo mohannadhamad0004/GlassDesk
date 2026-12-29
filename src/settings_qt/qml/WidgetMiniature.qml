@@ -51,10 +51,11 @@ ControlFrame {
         }
     }
     FluentIcon {
-        visible: ["Battery", "Network", "Music"].includes(sample.widget)
+        visible: ["Battery", "Network", "Music", "Weather", "Timer"].includes(sample.widget)
         anchors.centerIn: parent
         font.pixelSize: Theme.iconSize + Theme.unit
         color: Theme.focus
-        text: sample.widget === "Battery" ? "\ue858" : sample.widget === "Network" ? "\ue701" : "\ue8d6"
+        text: sample.widget === "Battery" ? "\ue858" : sample.widget === "Network" ? "\ue701"
+              : sample.widget === "Weather" ? "\ue706" : sample.widget === "Timer" ? "\ue916" : "\ue8d6"
     }
 }

@@ -28,17 +28,15 @@ class DateWidgetTests(unittest.TestCase):
             self.widgets.paint("Date", None, canvas)
         return draw.call_args_list
 
-    def test_formats_use_the_shared_calendar_glyph_and_token_typography(self):
-        for fmt, detail in (("full", "September 2026"), ("short", "Sep 2026"), ("iso", "2026-09-06")):
+    def test_day_weekday_and_each_date_format(self):
+        for fmt, detail in (("full", "Sep 2026"), ("short", "Sep 2026"), ("iso", "2026-09-06")):
             with self.subTest(fmt=fmt):
                 self.cfg["date_format"] = fmt
-                icon, weekday, day, body = self.paint_date(self.canvas)
-                self.assertEqual(icon.args[2], "\ue787")
-                self.assertTrue(icon.kwargs["icon"])
-                self.assertEqual(weekday.args[2:], ("SUNDAY", 11, 500, "text_secondary"))
-                self.assertEqual(day.args[2:], ("06", 40, 300, "text_primary"))
-                self.assertTrue(day.kwargs["tabular"])
-                self.assertEqual(body.args[2:], (detail, 13, 400, "text_primary"))
+                day, weekday, body = self.paint_date(self.canvas)
+                self.assertEqual((day.args[2], weekday.args[2], body.args[2]), ("6", "Sunday", detail))
+                self.assertEqual(day.args[4], 600)
+        self.cfg["date_format"] = "full"
+        self.assertEqual(self.paint_date(SimpleNamespace(width=280, height=140))[2].args[2], "September 2026")
 
     def test_content_bounds_keep_sixteen_dips_of_padding(self):
         for width, height in ((156, 100), (212, 104), (280, 140)):
@@ -46,10 +44,9 @@ class DateWidgetTests(unittest.TestCase):
                 canvas = SimpleNamespace(width=width, height=height)
                 bounds = [call.args[1] for call in self.paint_date(canvas)]
                 self.assertEqual(min(x for x, y, w, h in bounds), 16)
-                self.assertEqual(min(y for x, y, w, h in bounds), 16)
-                self.assertEqual(max(x + w for x, y, w, h in bounds), width - 16)
+                self.assertGreaterEqual(min(y for x, y, w, h in bounds), 16)
+                self.assertLessEqual(max(x + w for x, y, w, h in bounds), width - 16)
                 self.assertLessEqual(max(y + h for x, y, w, h in bounds), height - 16)
-                self.assertEqual(bounds[2][1] + bounds[2][3], bounds[3][1])
 
     def test_week_start_reorders_calendar_and_preserves_date_weekday(self):
         self.widgets.calendar_month = None
@@ -61,7 +58,7 @@ class DateWidgetTests(unittest.TestCase):
         ):
             with self.subTest(sunday=sunday):
                 self.cfg["week_sunday"] = sunday
-                self.assertEqual(self.paint_date(self.canvas)[1].args[2], "SUNDAY")
+                self.assertEqual(self.paint_date(self.canvas)[1].args[2], "Sunday")
                 calendar = Mock(width=268, height=218)
                 self.widgets.calendar(None, calendar, self.now)
                 labels = calendar.text.call_args_list

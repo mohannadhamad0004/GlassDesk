@@ -14,11 +14,14 @@ from time import monotonic
 import tkinter as tk
 
 import clock_model
+from focus_timer import FocusTimer
+from media_scrub import Scrubber, paint_track
 import theme
 import v08_native as native
 import v08_settings as settings
 import v08_shell as shell
 from v08_dock import FRAME_MS, Transition, ease, tk_body_font
+import widget_cards
 
 
 with (Path(__file__).resolve().parents[1] / "contracts" / "tokens.json").open(encoding="utf-8") as _tokens_file:
@@ -277,6 +280,8 @@ def _music_artwork(canvas, x, y, size, artwork, radius):
         # PixelOffsetModeHalf places samples at pixel centers inside the exact bounds.
         if not saved or pixel_offset(canvas.graphics, 4):
             return False
+        # High-quality bilinear prefilters a large cover, which stays crisp when small.
+        native.bind(gdip, "GdipSetInterpolationMode", status, ptr, status)(canvas.graphics, 6)
         dimensions = []
         for axis in ("Width", "Height"):
             value = native.U()
@@ -621,6 +626,9 @@ def _widget_text(canvas, bounds, value, size, weight, role, *, tabular=False, ic
     if canvas.graphics:
         try:
             font_size = max(1, size * canvas.scale if icon and center else canvas.px(size))
+            if icon:
+                # A fraction of a pixel too wide would swap the glyph for an ellipsis.
+                font_size = max(1, min(font_size, width))
             rasterize = _cached_widget_pixels if cache else _widget_pixels
             pixels = rasterize(width, height, value, font_size, weight, color, alpha, tabular, icon, center)
             _draw_text_bitmap(canvas, left, top, width, height, pixels)
@@ -771,7 +779,7 @@ def _calendar_clip(canvas, bounds):
 DIMENSIONS = {
     "Clock": (218, 112), "Date": (212, 104), "Calendar": (268, 218),
     "Performance": (228, 152), "Network": (204, 106), "Battery": (204, 106),
-    "Music": (278, 146),
+    "Music": (278, 146), "Weather": (208, 106), "Timer": (208, 106),
 }
 _WIDTH_LIMITS = (156, 480)
 _HEIGHT_LIMITS = (100, 420)
@@ -921,7 +929,8 @@ class Widgets:
         self._network_motion = None
         self._network_timer = None
         self._battery_state = None
-        self.seeking = None
+        self.scrub = Scrubber(lambda: self.desktop.island_controller.media)
+        self.focus_timer = FocusTimer(monotonic)
         self.transport = {}
         self.transport_timer = None
 
@@ -1013,6 +1022,8 @@ class Widgets:
             else:
                 x, y, w, h = self.keep_visible(x, y, w, h, display)
             self.place(name, x, y, w, h, display)
+        elif spot := self.beside_saved(name, saved):
+            self.place(name, *spot)
         else:
             box = self.geometry(name)
             left, top = d.area[:2]
@@ -1020,6 +1031,37 @@ class Widgets:
                            _Display("", d.area, d.area, d.scale))
             self.place(name, left + round(box["x"] * d.scale), top + round(box["y"] * d.scale),
                        box["w"], box["h"], display)
+
+    def beside_saved(self, name, saved):
+        """Line up a new card under (or over) the column the user already arranged."""
+        layout = self.desktop.cfg["widget_layout"]
+        waiting = [new for new in ("Weather", "Timer") if self.shown(new)
+                   and not {"x", "y", "screen_x"} & set(layout.get(new, {}))]
+        if name not in waiting:
+            return None
+        cards = []
+        for other in settings.WIDGETS:
+            entry = layout.get(other, {})
+            display = next((item for item in self.displays if item.device == entry.get("display")), None)
+            if other in waiting or not self.shown(other) or display is None or "screen_x" not in entry:
+                continue
+            w, h = entry.get("w", DIMENSIONS[other][0]), entry.get("h", DIMENSIONS[other][1])
+            cards.append((entry["screen_y"] + round(h * display.scale), entry["screen_y"], entry["screen_x"], w, h,
+                          display))
+        if not cards:
+            return None
+        bottom, _, x, w, h, display = max(cards, key=lambda card: card[0])
+        w = w if DIMENSIONS[name][0] - 20 <= w <= 300 else DIMENSIONS[name][0]
+        h = h if 100 <= h <= 130 else DIMENSIONS[name][1]
+        step = round((h + 12) * display.scale)
+        order = waiting.index(name)
+        y = bottom + round(12 * display.scale) + order * step
+        if bottom + len(waiting) * step > display.work[3]:
+            column = [card for card in cards if card[5] is display and abs(card[2] - x) < round(w * display.scale)]
+            y = min(card[1] for card in column) - (order + 1) * step
+        if y < display.work[1]:
+            return None
+        return x, y, w, h, display
 
     @staticmethod
     def clamp_to_work_area(x, y, w, h, display):
@@ -1072,7 +1114,24 @@ class Widgets:
             self._network_display = display
             self.surfaces["Network"].redraw()
 
+    def update_timer(self):
+        """Advance the focus timer once a second, including while its card is hidden."""
+        timer = getattr(self, "focus_timer", None)
+        if timer is None or not timer.running:
+            return
+        minutes = timer.minutes
+        if timer.expired():
+            self.desktop.status = f"Focus timer finished · {minutes} minutes"
+            native.bind(native.user, "MessageBeep", native.BOOL, native.U)(0x40)
+        if self.visible("Timer"):
+            self.surfaces["Timer"].redraw()
+
+    def timer_action(self, action, *arguments):
+        action(*arguments)
+        self.surfaces["Timer"].redraw()
+
     def tick(self, minute_changed):
+        self.update_timer()
         for name in ("Clock", "Date", "Calendar"):
             if self.visible(name) and (minute_changed or (name == "Clock" and self.desktop.cfg["clock_seconds"])):
                 self.surfaces[name].redraw()
@@ -1235,7 +1294,7 @@ class Widgets:
         opacity = hover.opacity(monotonic(), surface.animation_speed)
         controls_present = hover.visible or opacity > 0
         self.paint(name, surface, canvas, control_inset=_WIDGET_CONTROL_INSET)
-        if not self.locked(name):
+        if controls_present and not self.locked(name):
             end_x, end_y = canvas.width - 7, canvas.height - 7
             grip, _ = _ink("icon")
             for length in (4, 8, 12):
@@ -1256,6 +1315,12 @@ class Widgets:
         )
         color, alpha = _ink("icon")
         fill, fill_alpha = _ink("control_fill_hover")
+        if opacity and name in ("Battery", "Date", "Weather", "Timer"):
+            # These cards use their full width, so the buttons get a plate of their own.
+            width = 2 * size + gap + 8
+            canvas.plate(canvas.width - pad - width + 4, pad - 4, width, size + 8,
+                         "#eef2f8" if theme.mode() == "light" else "#18212e", (size + 8) / 2,
+                         round(225 * opacity))
         for i, (key, icon_name, action) in enumerate(actions):
             x = canvas.width - pad - size - i * (size + gap)
             if interactive:
@@ -1279,28 +1344,30 @@ class Widgets:
         if name == "Clock":
             self.clock(canvas, now)
         elif name == "Date":
-            x, y, width, height = widget_content_rect(canvas)
-            digits, body = _TYPE["clock"], _TYPE["body"]
-            header_height = _SPACE["icon_small"]
-            body_height = header_height + _SPACE["grid"] / 2
-            digit_height = min(digits["size"] + _SPACE["grid"],
-                               max(0, height - header_height - body_height))
             fmt = d.cfg["date_format"]
             if fmt == "iso":
                 detail = clock_model.date_text(now, fmt)
             else:
-                detail = now.strftime("%b %Y" if fmt == "short" else "%B %Y")
-
-            widget_header(canvas, now.strftime("%A"), _CALENDAR_GLYPH, control_inset=control_inset)
-            y += header_height
-            _widget_text(canvas, (x, y, width, digit_height), now.strftime("%d"),
-                         digits["size"], digits["weight"], "text_primary", tabular=digits["tabular"])
-            _widget_text(canvas, (x, y + digit_height, width, body_height), detail,
-                         body["size"], body["weight"], "text_primary")
+                # A long month still fits beside the day number on a narrow card.
+                long_name = fmt != "short" and (len(now.strftime("%B")) < 9 or canvas.width > 220)
+                detail = now.strftime("%B %Y" if long_name else "%b %Y")
+            widget_cards.date(_widget_text, canvas, widget_content_rect(canvas), now, detail)
         elif name == "Calendar":
             self.calendar(surface, canvas, now, control_inset=control_inset)
         elif name == "Music":
             self.music(surface, canvas, control_inset=control_inset)
+        elif name == "Weather":
+            panels = getattr(d.island_controller, "_panels", {})
+            panel = panels.get("weather") if isinstance(panels, dict) else None
+            reading = getattr(panel, "reading", None)
+            bounds = widget_content_rect(canvas)
+            widget_cards.weather(_widget_text, canvas, bounds, reading, getattr(panel, "summary", ""))
+            open_city = ((lambda: d.defer(d.open_settings)) if reading is None else
+                         (lambda: d.defer(d.island_controller.show, "weather")))
+            canvas.hit(bounds[0], bounds[1], min(bounds[3], bounds[2] * .42), bounds[3], open_city, key="weather-open")
+        elif name == "Timer":
+            widget_cards.timer(_widget_text, canvas, widget_content_rect(canvas), self.focus_timer,
+                               getattr(surface, "motion", None), lambda *action: d.defer(self.timer_action, *action))
         else:
             self.system(name, surface, canvas, control_inset=control_inset)
 
@@ -1541,17 +1608,19 @@ class Widgets:
         _widget_text(canvas, artist, data.artist, label["size"], label["weight"], "label", cache=True)
 
         left, top, width, height = track
-        thickness = min(grid / 2, height)
-        track_y = top + (height - thickness) / 2
-        if width and thickness:
-            canvas.plate(left, track_y, width, thickness, detail[0], thickness / 2, detail[1])
+        self.scrub.track = None
+        if width and height:
+            def plate(bounds, color, radius):
+                canvas.plate(*bounds, color[0], radius, color[1])
+
             if data.duration > 0:
-                progress = width * data.elapsed() / data.duration
-                if progress > 0:
-                    accent, alpha = _ink("accent")
-                    canvas.plate(left, track_y, progress, thickness, accent, thickness / 2, alpha)
+                paint_track(plate, self.scrub, left, top + height / 2, width, detail, _ink("text_primary"),
+                            thickness=min(grid, height))
                 if data.seek:
                     canvas.hit(*track, None, key=_MUSIC_TRACK)
+            else:
+                plate((left, top + (height - grid) / 2, width, grid), detail, grid / 2)
+            self.scrub.place(*track)
 
         now, speed = monotonic(), d.cfg["animation_speed"]
         for action, bounds in zip(_TRANSPORT, buttons):
@@ -1560,13 +1629,15 @@ class Widgets:
                 continue
             transition = self.transport.get(action)
             scale, lift = transition.sample(now, speed) if transition else _CONTROL_IDLE
-            if action == "toggle" or lift:
-                fill, alpha = _ink("control_fill_hover") if lift else detail
+            solid = action == "toggle"
+            if solid or lift:
+                fill, alpha = _ink("text_primary" if solid else "control_fill_hover")
                 canvas.plate(x + (w - h * scale) / 2, y + (h - h * scale) / 2 + lift,
-                             h * scale, h * scale, fill, radius, alpha)
+                             h * scale, h * scale, fill, h * scale / 2, alpha)
             glyph = ("pause" if data.playing else "play") if action == "toggle" else action
             _widget_text(canvas, (x, y + lift, w, h), _MUSIC_GLYPHS[glyph], min(icon, w, h) * scale,
-                         body["weight"], "icon", icon=True, center=True, cache=True)
+                         body["weight"], "icon", icon=True, center=True, cache=True,
+                         ink=(theme.glass_tint(), 255) if solid else None)
             canvas.hit(*bounds, lambda action=action: d.defer(media.action, action), key=action)
 
     def music_pointer(self, event, surface, x, y):
@@ -1592,17 +1663,12 @@ class Widgets:
         if changed and self.transport_timer is None:
             d.defer(self.start_transport_animation)
 
-        can_seek = active and data.seek and data.duration > 0
-        if event == "down" and can_seek and hover == _MUSIC_TRACK:
-            self.seeking = hit[0], hit[2]
-            return True
-        if self.seeking is not None and event in ("up", "cancel"):
-            left, right = self.seeking
-            self.seeking = None
-            if event == "up" and can_seek:
-                media.seek(min(1, max(0, (x - left) / (right - left))))
-            return True
-        return False
+        if event == "down" and not active:
+            return False
+        handled, repaint = self.scrub.event(event, x, y)
+        if repaint:
+            surface.redraw()
+        return handled
 
     def start_transport_animation(self):
         if self.transport_timer is None:
@@ -1668,7 +1734,12 @@ class Widgets:
                 self._battery_state = _battery_reading()
             percent, charging, detail = self._battery_state
             x, y, width, height = widget_content_rect(canvas)
-            grid, icon = _SPACE["grid"], _SPACE["icon_small"]
+            if percent is not None:
+                square = widget_cards.battery(_widget_text, canvas, (x, y, width, height), percent, charging, detail,
+                                              _battery_glyph(percent, charging), _LOW_BATTERY_PERCENT)
+                canvas.hit(*square, lambda: d.defer(shell.open_setting, "batterysaver"), key=_BATTERY_SETTINGS)
+                return
+            icon = _SPACE["icon_small"]
             widget_header(canvas, name, _battery_glyph(percent, charging), control_inset=control_inset + icon)
 
             settings_bounds = (x + width - icon - control_inset, y, icon, icon)
@@ -1677,29 +1748,9 @@ class Widgets:
                          settings_ink, icon=True, center=True, cache=True)
             canvas.hit(*settings_bounds, lambda: d.defer(shell.open_setting, "batterysaver"), key=_BATTERY_SETTINGS)
 
-            if percent is None:
-                body = _TYPE["body"]
-                _widget_text(canvas, (x, y + icon, width, height - icon), detail,
-                             body["size"], body["weight"], "text_primary")
-                return
-
-            caption, digits = _TYPE["caption"], _TYPE["clock"]
-            caption_height = icon - grid
-            bar_y = y + height - grid
-            caption_y = bar_y - grid - caption_height
-            _widget_text(canvas, (x, y + icon, width, caption_y - y - icon), f"{percent}%",
-                         digits["size"], digits["weight"], "text_primary", tabular=digits["tabular"])
-            _widget_text(canvas, (x, caption_y, width, caption_height), detail.upper(),
-                         caption["size"], caption["weight"], "text_secondary")
-
-            track, opacity = _ink("control_fill")
-            with _pixel_centered_plates(canvas):
-                canvas.plate(x, bar_y, width, grid, track, grid / 2, opacity)
-                fill = width * percent / 100
-                if canvas.px(fill) > 0:
-                    role = "warning" if percent <= _LOW_BATTERY_PERCENT else "accent"
-                    color, _ = _ink(role)
-                    canvas.plate(x, bar_y, fill, grid, color, grid / 2, _ink("label")[1])
+            body = _TYPE["body"]
+            _widget_text(canvas, (x, y + icon, width, height - icon), detail,
+                         body["size"], body["weight"], "text_primary")
             return
 
         if name == "Performance":

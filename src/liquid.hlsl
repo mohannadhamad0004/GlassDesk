@@ -4,7 +4,8 @@ cbuffer Frame : register(b0) {
     float4 uvMap;
     float useImage; float gloss; float fade; float tiled;
     float liquid; float frost; float tintAmount; float bright;
-    float pill; float preview; float2 reserved;
+    float pill; float preview; float clearGlass; float covered;
+    float4 glassDye;
 };
 Texture2D photo : register(t0);
 SamplerState linearClamp : register(s0);
@@ -87,12 +88,61 @@ float4 liquidPane(float2 p, float2 n, float d) {
     glass=lerp(glass,float4(spec,1),saturate(shine));
     return glass*aa*fade;
 }
+// Clear glass draws the wallpaper itself, so it stays bright and sharp instead
+// of passing through the blurred, tinted host backdrop. When another window is
+// behind the pane, the center returns to the live backdrop.
+float3 softAt(float2 p, float r) {
+    // Mip levels make a wide blur smooth with only nine samples.
+    float w,h;
+    photo.GetDimensions(w,h);
+    float level=max(0,log2(max(1,r*max(uvMap.z*w,uvMap.w*h))));
+    float3 c=0;
+    [unroll] for(int y=-1;y<=1;y++) [unroll] for(int x=-1;x<=1;x++) {
+        float2 uv=uvMap.xy+(p+float2(x,y)*r)*uvMap.zw;
+        c+=photo.SampleLevel(linearClamp,tiled>0?frac(uv):uv,level).rgb*(x==0?2:1)*(y==0?2:1);
+    }
+    return c/16;
+}
+float4 clearPane(float2 p, float2 n, float d) {
+    float aa=saturate(d*scale+.5);
+    if(aa==0) return 0;
+    float2 delta=(light-p)/scale;
+    float spot=exp(-dot(delta,delta)/9800);
+    float top=dot(n,float2(-.5,-.86));
+    float up=saturate(top), down=saturate(-top);
+    float width=max(1,min(.46*min(size.x,size.y)/scale,bevel*1.3));
+    float t=1-saturate(d/width);
+    float2 pos=p-n*(t*t*(2.6-1.6*t)*strength*1.25*scale);
+    float edge=saturate(t*1.4);
+    float4 glass=0;
+    if(useImage>0) {
+        float r=max(.5,frost*scale);
+        float3 c=lerp(softAt(pos,r*.5)*.6+softAt(pos,r*1.7)*.4,sampleAt(pos),edge);
+        float grey=dot(c,1.0/3);
+        c=saturate(grey+(c-grey)*1.4);
+        float peak=max(luma(c),.8*max(c.r,max(c.g,c.b)));
+        // Hold back only the parts of the picture that would hide the text.
+        if(bright>0) c=lerp(c,1,.52*(1-smoothstep(.30,.85,peak))*smoothstep(0,9,d));
+        else c*=lerp(1,min(1,(.46+.30*peak)/max(.001,peak)),smoothstep(0,9,d));
+        c=lerp(c,glassDye.rgb,saturate(tintAmount*(bright>0?.95:.72))*(1-.7*t));
+        float a=preview>0?1:lerp(1,.34*edge,covered);
+        glass=float4(c*a,a);
+    }
+    float rim=exp(-abs(d-.8)/.62)*(.16+.80*pow(up,1.4)+.50*down*down*down+.45*spot);
+    float inner=exp(-abs(d-4.5)/2.6)*(.05+.20*down*down+.12*up*up+.10*spot);
+    float sheen=.07*saturate(1-2*p.y/size.y)+.055*spot;
+    float shade=exp(-abs(d-2.6)/1.2)*.10*(1-up);
+    glass=glass*(1-shade)+float4(.01,.016,.03,1)*shade;
+    float shine=saturate(gloss*1.19*(rim+inner+sheen));
+    return lerp(glass,float4(.97,.99,1,1),min(.95,shine))*aa*fade;
+}
 float4 pixel(float4 position : SV_Position) : SV_Target {
     float2 p=position.xy, q=p-.5*size;
     float2 a=abs(q)-.5*size+radius;
     float d=(radius-length(max(a,0))-min(max(a.x,a.y),0))/scale;
     float2 n=max(a.x,a.y)>0?normalize(max(a,0))*sign(q):
         (a.x>a.y?float2(sign(q.x),0):float2(0,sign(q.y)));
+    if(clearGlass>0) return clearPane(p,n,d);
     if(liquid>0) return liquidPane(p,n,d);
     if(d < -1 || d>bevel+3) return 0;
     float2 delta=(p-light)/scale;

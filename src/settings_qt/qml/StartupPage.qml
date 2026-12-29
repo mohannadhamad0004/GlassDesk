@@ -73,13 +73,13 @@ PageLayout {
             Layout.fillWidth: true
             descriptionKey: "exportSettings"
             label: "Export all preferences"
-            SettingsButton { text: "Export JSON?"; onClicked: exportFile.open() }
+            SettingsButton { text: "Export…"; onClicked: exportFile.open() }
         }
         SettingRow {
             Layout.fillWidth: true
             descriptionKey: "importSettings"
             label: "Import preferences from a file"
-            SettingsButton { text: "Import JSON?"; onClicked: importFile.open() }
+            SettingsButton { text: "Import…"; onClicked: importFile.open() }
         }
     }
     FileDialog {

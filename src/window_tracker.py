@@ -3,6 +3,7 @@ import ctypes as C
 import os
 import ntpath
 import json
+import re
 import subprocess
 import platform
 from dataclasses import dataclass
@@ -22,6 +23,27 @@ def key(path):
     return ntpath.normcase(ntpath.normpath(path)).casefold() if path else ''
 
 
+def aliases(path):
+    """Every path a shortcut to this program can point at.
+
+    Discord, Claude and similar apps run from a versioned app-1.2.3 folder below
+    the program their shortcut starts. Steam's windows belong to its web helper.
+    """
+    found = [key(path)]
+    launcher = re.sub(r'\\app-\d[^\\]*(?=\\[^\\]+$)', '', found[0])
+    if launcher != found[0]:
+        found.append(launcher)
+    root, helper, _ = found[0].partition('\\bin\\cef\\')
+    if helper and found[0].endswith('\\steamwebhelper.exe'):
+        found.append(root + '\\steam.exe')
+    return found
+
+
+def program(path):
+    """One stable identity for a program across its updates."""
+    return aliases(path)[-1]
+
+
 def matches(path, windows):
     target = key(path)
     return [w for w in windows if target and key(w.path) == target]
@@ -38,7 +60,7 @@ def resolve_shortcuts(paths):
     links = [p for p in paths if p.lower().endswith('.lnk')]
     if not WINDOWS or not links:
         return result
-    script = r"""$ErrorActionPreference='SilentlyContinue'; [Console]::InputEncoding=[Text.Encoding]::UTF8; [Console]::OutputEncoding=[Text.Encoding]::UTF8; $paths=ConvertFrom-Json ([Console]::In.ReadToEnd()); $s=New-Object -ComObject WScript.Shell; $out=@{}; foreach($p in $paths){try { $t=$s.CreateShortcut($p).TargetPath; if($t -and $t.EndsWith('.exe',[StringComparison]::OrdinalIgnoreCase)){$out[$p]=$t} }catch{}}; ConvertTo-Json -Compress -InputObject $out"""
+    script = r"""$ErrorActionPreference='SilentlyContinue'; [Console]::InputEncoding=[Text.Encoding]::UTF8; [Console]::OutputEncoding=[Text.Encoding]::UTF8; $paths=ConvertFrom-Json ([Console]::In.ReadToEnd()); $s=New-Object -ComObject WScript.Shell; $out=@{}; foreach($p in $paths){try { $t=$s.CreateShortcut($p).TargetPath; $a=$s.CreateShortcut($p).Arguments; if($t -and $t.EndsWith('\Update.exe',[StringComparison]::OrdinalIgnoreCase) -and $a -match '--processStart[ =]+"?([^"\\/ ]+\.exe)'){$t=(Split-Path $t)+'\'+$Matches[1]}; if($t -and $t.EndsWith('.exe',[StringComparison]::OrdinalIgnoreCase)){$out[$p]=$t} }catch{}}; ConvertTo-Json -Compress -InputObject $out"""
     try:
         proc = subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',script], input=json.dumps(links,ensure_ascii=False).encode('utf-8'), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=8, creationflags=subprocess.CREATE_NO_WINDOW, check=True)
         data = json.loads(proc.stdout.decode('utf-8-sig'))
@@ -93,11 +115,101 @@ def enumerate_windows(app_ids=False):
                     finally: close(p)
                 cache[pid.value]=(path,app_id)
             path, app_id=cache[pid.value]
+            if app_ids and not app_id and path.lower().endswith('\\applicationframehost.exe'):
+                # Store apps share one host process. The window itself names the app.
+                app_id=window_app_id(int(hwnd),pid.value)
             if path: result.append(Window(int(hwnd),pid.value,path,buf.value,app_id))
         except (OSError,ValueError): pass
         return True
     enum=bind(u,'EnumWindows',[type(visit),W.LPARAM],W.BOOL); enum(visit,0)
     return result
+
+
+_window_ids = {}
+
+
+def window_app_id(hwnd, pid):
+    """Read the AppUserModelID that a store app's frame window carries."""
+    if (hwnd, pid) in _window_ids:
+        return _window_ids[hwnd, pid]
+    from bluetooth_audio import _PropertyKey, _PropVariant
+    from system_levels import _com, _com_pointer, _guid, _invoke, _ptr
+    value, app_id = _PropVariant(), ''
+    try:
+        with _com(), _com_pointer() as store:
+            read = C.OleDLL('shell32').SHGetPropertyStoreForWindow
+            read.argtypes = [_ptr, _ptr, _ptr]
+            read(hwnd, _guid('886d8eeb-8cf2-4446-8d02-cdba1dbdcf99'), C.byref(store))
+            identity = _PropertyKey(_guid('9f4c2855-9f79-4b39-a8d0-e1d42de1d5f3'), 5)
+            _invoke(store, 5, (_ptr, _ptr), C.byref(identity), C.byref(value))
+            if value.type == 31 and value.value:  # VT_LPWSTR
+                app_id = C.wstring_at(value.value)
+            C.windll.ole32.PropVariantClear(C.byref(value))
+    except OSError:
+        return ''
+    if len(_window_ids) > 200:
+        _window_ids.clear()
+    _window_ids[hwnd, pid] = app_id
+    return app_id
+
+
+_names = {}
+
+
+def program_name(path):
+    """The name a program gives itself, such as Google Chrome for chrome.exe."""
+    if path not in _names:
+        _names[path] = _file_description(path) or ntpath.splitext(ntpath.basename(path))[0]
+    return _names[path]
+
+
+def store_app_name(app_id):
+    """The Start menu name of a packaged app, such as Terminal."""
+    if app_id not in _names:
+        # Ask the Shell, not WinRT: its objects outlive this short-lived thread and crash the process.
+        from dock_badges import _shell_strings
+        source = 'shell:AppsFolder\\' + app_id
+        # PKEY_ItemNameDisplay
+        found = _shell_strings([source], 'b725f130-47ef-101a-a5f1-02608c9eebac', 10)
+        _names[app_id] = found.get(source, '').strip()[:60]
+    return _names[app_id]
+
+
+def _file_description(path):
+    from ctypes import wintypes as W
+    library = C.windll.version
+    size = bind(library, 'GetFileVersionInfoSizeW', [W.LPCWSTR, C.c_void_p], W.DWORD)(path, None)
+    if not size:
+        return ''
+    data = C.create_string_buffer(size)
+    query = bind(library, 'VerQueryValueW', [C.c_void_p, W.LPCWSTR, C.POINTER(C.c_void_p), C.POINTER(W.UINT)], W.BOOL)
+    found, length = C.c_void_p(), W.UINT()
+    if not bind(library, 'GetFileVersionInfoW', [W.LPCWSTR, W.DWORD, W.DWORD, C.c_void_p], W.BOOL)(path, 0, size, data):
+        return ''
+    if not query(data, '\\VarFileInfo\\Translation', C.byref(found), C.byref(length)) or length.value < 4:
+        return ''
+    language, codepage = (C.c_ushort * 2).from_address(found.value)
+    if not query(data, f'\\StringFileInfo\\{language:04x}{codepage:04x}\\FileDescription', C.byref(found), C.byref(length)):
+        return ''
+    return C.wstring_at(found.value).strip()[:60] if length.value else ''
+
+
+def close_window(window):
+    """Ask a window to close, exactly as the Windows taskbar does. It can still ask to save."""
+    if not same_owner(window):
+        return False
+    from ctypes import wintypes as W
+    post = bind(C.windll.user32, 'PostMessageW', [W.HWND, W.UINT, W.WPARAM, W.LPARAM], W.BOOL)
+    return bool(post(window.hwnd, 0x112, 0xF060, 0))  # WM_SYSCOMMAND, SC_CLOSE
+
+
+def end_task(windows):
+    """Stop the processes behind these windows, including the ones they started."""
+    pids = {window.pid for window in windows if same_owner(window)}
+    for pid in pids:
+        subprocess.run(['taskkill.exe', '/PID', str(pid), '/T', '/F'], capture_output=True, timeout=15,
+                       creationflags=subprocess.CREATE_NO_WINDOW)
+    return bool(pids)
 
 
 def activate(window):

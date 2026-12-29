@@ -30,7 +30,8 @@ ROW_STRIDE = ROW_HEIGHT + GRID
 ROWS_TOP = PAD + FIELD_HEIGHT + SPACE["widget_gap"]
 CHROME_HEIGHT = ROWS_TOP + GRID + ICON + PAD
 PROMPT = "Search apps, files, settings and websites"
-EDIT_X, EDIT_Y, EDIT_WIDTH_INSET, EDIT_HEIGHT = 53, 22, 77, 27
+EDIT_X, EDIT_Y, EDIT_WIDTH_INSET, EDIT_HEIGHT = 53, 22, 105, 27
+FOCUS_POLL_MS = 120
 RESULT_GLYPHS = {"Web": 0xE774, "Windows settings": "settings", "Recent": 0xE81C,
                  "Desktop apps": 0xE71D, "Store apps": 0xE71D}
 
@@ -38,6 +39,13 @@ text_length = n.bind(n.user, "GetWindowTextLengthW", n.I, n.P)
 client_rect = n.bind(n.user, "GetClientRect", n.BOOL, n.P, C.POINTER(W.RECT))
 set_background = n.bind(n.gdi, "SetBkColor", n.D, n.P, n.D)
 invalidate = n.bind(n.user, "InvalidateRect", n.BOOL, n.P, n.P, n.BOOL)
+foreground = n.bind(n.user, "GetForegroundWindow", n.P)
+window_process = n.bind(n.user, "GetWindowThreadProcessId", n.D, n.P, C.POINTER(n.D))
+
+
+def owned(window):
+    process = n.D()
+    return bool(window and window_process(window, C.byref(process)) and process.value == os.getpid())
 
 
 def placement(area, anchor, edge, scale, width, height):
@@ -100,14 +108,21 @@ class SearchPanel:
         self.page_size = 6
         self.row_motion = {}
         self.motion_timer = None
+        self.focus_timer = None
+        self.focus_start = None
+        self.focused = False
 
     def show(self):
         d = self.desktop
         if self.surface.visible:
             self.hide()
             return
-        n.bind(n.user, "SetWindowTextW", n.BOOL, n.P, W.LPCWSTR)(self.edit, "")
-        self.changed("")
+        # The previous query, results and selection stay until the user clears them.
+        if self.query.strip():
+            if not self.indexed and not self.pending and len(self.query.strip()) >= 2 and self.timer is None:
+                self.timer = self.root.after(170, self.request_index)
+        else:
+            self.rebuild()
         if not self.loading and monotonic() >= self.catalog_until:
             self.loading = True
             include_recent = d.cfg["search_recent"]
@@ -116,6 +131,29 @@ class SearchPanel:
         self.position()
         if n.bind(n.user, "SetForegroundWindow", n.BOOL, n.P)(self.surface.hwnd):
             n.bind(n.user, "SetFocus", n.P, n.P)(self.edit)
+            end = text_length(self.edit)
+            self.send(self.edit, 0xB1, end, end)  # EM_SETSEL: leave the caret after the text
+        self.focus_start, self.focused = foreground(), False
+        if self.focus_timer is None:
+            self.focus_timer = self.root.after(FOCUS_POLL_MS, self.watch_focus)
+
+    def watch_focus(self):
+        """Close when the user moves to another app. GlassDesk's own menus keep it open."""
+        self.focus_timer = None
+        if not self.surface.visible:
+            return
+        window = foreground()
+        if owned(window):
+            self.focused = True
+        elif window and (self.focused or window != self.focus_start):
+            self.hide()
+            return
+        self.focus_timer = self.root.after(FOCUS_POLL_MS, self.watch_focus)
+
+    def clear(self):
+        """Empty the query. EN_CHANGE rebuilds the results."""
+        n.bind(n.user, "SetWindowTextW", n.BOOL, n.P, W.LPCWSTR)(self.edit, "")
+        n.bind(n.user, "SetFocus", n.P, n.P)(self.edit)
 
     def position(self):
         d = self.desktop
@@ -154,7 +192,9 @@ class SearchPanel:
         if self.timer is not None:
             self.root.after_cancel(self.timer)
             self.timer = None
-        self.query = ""
+        if self.focus_timer is not None:
+            self.root.after_cancel(self.focus_timer)
+            self.focus_timer = None
 
     def message(self, msg, wp, lp):
         if msg == 0x111 and lp == self.edit and wp >> 16 == 0x300:
@@ -423,6 +463,11 @@ class SearchPanel:
         canvas.icon("search", PAD + 2 * GRID, PAD + (FIELD_HEIGHT - ICON) / 2, ICON, self.color("icon"))
         if isinstance(canvas, n.ContentCanvas):
             self.composite_edit(canvas)
+        if self.query:
+            clear_x = PAD + width - ICON - 2 * GRID
+            canvas.icon("close", clear_x + 2, PAD + (FIELD_HEIGHT - ICON) / 2 + 2, ICON - 4, self.color("icon"))
+            canvas.hit(clear_x - GRID, PAD, ICON + 2 * GRID, FIELD_HEIGHT, lambda: d.defer(self.clear),
+                       key="search-clear")
         if not self.results:
             message = ("Loading installed apps…" if self.loading else
                        "No matching items" if self.query.strip() else "No items to show")

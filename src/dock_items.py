@@ -5,12 +5,15 @@ from dataclasses import dataclass, field
 from functools import cache
 from importlib import import_module
 import logging
+import ntpath
 from pathlib import PureWindowsPath
+import sys
 from urllib.parse import urlsplit
 from weakref import ref
 
 import app_catalog
 from desktop_common import BUILTINS
+import window_tracker
 
 
 @dataclass
@@ -37,6 +40,9 @@ _decorators = []
 _kinds = {}
 _drop_hooks = []
 _dock = None
+PINNED_ONLY = "Pinned only"
+SMALLEST_ICON = 24
+CLOCK_ROOM = 150  # The clock, the padding and the margins at the ends of the dock
 EXTENSIONS = ("dock_stacks", "dock_badges", "dock_power")
 
 
@@ -153,6 +159,82 @@ def _cached_apps(desktop):
     return desktop._dock_apps
 
 
+def windows_for(desktop, source):
+    """Windows of a dock source, also when only its app identity matches."""
+    app_windows = getattr(desktop, "app_windows", None)
+    if not source or app_windows is None:
+        return ()
+    if windows := app_windows(source):
+        return windows
+    try:
+        from dock_badges import windows_for as identified
+    except (ImportError, AttributeError):
+        return ()
+    return identified(desktop, source)
+
+
+def _open_id(window):
+    return f"open:{(window.app_id or window_tracker.program(window.path)).casefold()}"
+
+
+def _open_items(desktop, items):
+    """One item for each open app that has no icon of its own in the dock.
+
+    An open app inside a stack still gets its own icon, as it would be hidden otherwise.
+    """
+    builtins = getattr(getattr(desktop, "dock_controller", None), "builtins", {})
+    shown = {window.hwnd for item in items if item.kind != "stack"
+             for window in windows_for(desktop, _source(item, builtins)) if hasattr(window, "hwnd")}
+    names = getattr(desktop, "program_names", {})
+    own = window_tracker.key(ntpath.dirname(sys.executable))
+    order = desktop.__dict__.setdefault("_dock_open_order", {})
+    found = {}
+    for window in getattr(desktop, "window_list", ()):
+        path = window_tracker.key(window.path)
+        host = path.endswith("\\applicationframehost.exe")
+        if window.hwnd in shown or ntpath.dirname(path) == own or (host and not window.app_id):
+            continue
+        item_id = _open_id(window)
+        if item_id not in found:
+            label = (names.get(window.app_id) or (window.title if host else names.get(window.path))
+                     or PureWindowsPath(window.path).stem)
+            source = app_catalog.APP_PREFIX + window.app_id
+            if not window.app_id or not app_catalog.is_app_id(source):
+                source = window.path
+            found[item_id] = DockItem(item_id, "open", label, ("custom", source), icon_path=source)
+    # Icons keep the order in which the apps were first seen, not the window z-order.
+    for item_id in [key for key in order if key not in found]:
+        del order[item_id]
+    for item_id in found:
+        order.setdefault(item_id, None)
+    return [found[item_id] for item_id in order]
+
+
+def open_apps_changed(desktop):
+    """Whether the dock needs a new layout, because an app opened or closed."""
+    if desktop.cfg.get("dock_apps", PINNED_ONLY) == PINNED_ONLY:
+        return False
+    items = tuple(item.id for item in _open_items(desktop, _cached_apps(desktop)))
+    if items == getattr(desktop, "_dock_open_ids", ()):
+        return False
+    desktop._dock_open_ids = items
+    return True
+
+
+def _fit(desktop, count, span):
+    """The largest icon and gap that show this many items along the edge."""
+    controller = getattr(desktop, "dock_controller", None)
+    base = getattr(controller, "base_metric", None)
+    icon = base("dock_icon") if base else desktop.cfg.get("dock_icon", 30)
+    gap = base("dock_spacing") if base else desktop.cfg.get("dock_spacing", 12)
+    room = span - CLOCK_ROOM
+    for size in range(icon, min(icon, SMALLEST_ICON) - 1, -1):
+        spacing = max(4, round(gap * size / icon))
+        if (size + spacing) * count <= room:
+            break
+    return dict(dock_icon=size, dock_spacing=spacing), int(room // (size + spacing))
+
+
 def _layout_items(desktop):
     items = _cached_apps(desktop).copy()
     left, top, right, bottom = desktop.area
@@ -164,6 +246,17 @@ def _layout_items(desktop):
     controls = int(cfg.get("dock_clock", True)) + int(search) + int(power)
     pitch = max(50, cfg.get("dock_icon", 30) + cfg.get("dock_spacing", 12))
     slots = max(controls + 2, min(13, int((span - 40) // pitch)))
+    mode = cfg.get("dock_apps", PINNED_ONLY)
+    desktop.dock_fit = None
+    if mode != PINNED_ONLY:
+        items += _open_items(desktop, items)
+        wanted = len(items)
+        if mode == "Fixed number":
+            limit = cfg.get("dock_count", 12)
+            wanted = limit + 1 if len(items) > limit else len(items)
+        fit, room = _fit(desktop, wanted + controls, span)
+        desktop.dock_fit = fit
+        slots = max(controls + 2, min(room, wanted + controls))
     if len(items) + controls > slots:
         capacity = slots - controls - 1
         pages = (len(items) + capacity - 1) // capacity
@@ -191,7 +284,7 @@ def build_items(desktop) -> list[DockItem]:
     for item in items:
         for entry in (item, *item.children):
             source = _source(entry, builtins)
-            entry.running = bool(source and app_windows and app_windows(source))
+            entry.running = entry.kind == "open" or bool(source and app_windows and app_windows(source))
             entry.badge = None
     for decorate in tuple(_decorators):
         decorate(items, desktop)

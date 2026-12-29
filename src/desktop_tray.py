@@ -10,7 +10,11 @@ from v08_dock import content_ink, token_color
 
 class TrayMixin:
     def place_recovery(self):
-        if self.island_controller.fullscreen:
+        # The tray icon, shortcuts and screen edge reopen GlassDesk. The button is
+        # a fallback for when Windows refused every one of them.
+        reachable = self.hotkey_registered or (self.cfg["win_tap"] and not self.safe) or not self.cfg["on_demand"]
+        if self.island_controller.fullscreen or not (
+                self.cfg.get("recovery_button", True) or self.safe or not reachable):
             self.recovery.hide()
             return
         x, y = edge_position(self.area, self.scale, 44, 22, "bottom", "end", 8)

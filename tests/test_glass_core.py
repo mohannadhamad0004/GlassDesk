@@ -13,7 +13,9 @@ import v09_settings
 
 class MaterialProfileTests(unittest.TestCase):
     def test_default_radius_and_effective_tint_by_role(self):
-        profile = v09_settings.normalize({})
+        profile = v09_settings.normalize(dict(dock_glass="Original", island_glass="Original", widget_glass="Original"))
+        clear = v09_settings.normalize({})
+        self.assertEqual([settings.surface_style(role, clear)[0] for role in ("dock", "island", "widget")], [26, 28, 24])
         expected = {"dock": (22, 55), "island": (18, 55), "widget": (20, 62),
                     "search": (20, 62), "recovery": (8, 55)}
         for role, values in expected.items():
@@ -26,7 +28,7 @@ class MaterialProfileTests(unittest.TestCase):
                 path = Path(folder) / f"v{version}.json"
                 path.write_text(json.dumps(dict(version=version, opacity=100, intensity=76, unknown="keep")))
                 profile = edition.load(path)
-                self.assertEqual(settings.surface_style("dock", profile), (22, 55))
+                self.assertEqual(settings.surface_style("dock", profile), (26, 55))
                 raw = json.loads(path.read_text())
                 self.assertEqual((raw["opacity"], raw["role_tint"], raw["unknown"]), (62, True, "keep"))
                 with patch.object(settings, "save_normalized", side_effect=AssertionError("repeated migration")):

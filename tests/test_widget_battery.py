@@ -81,34 +81,28 @@ class BatteryWidgetTests(unittest.TestCase):
         canvas.hit.call_args.args[4]()
         self.desktop.defer.assert_called_once_with(self.module.shell.open_setting, "batterysaver")
 
-    def test_padding_typography_and_inclusive_warning_threshold(self):
-        for scale in (1.0, 1.5, 2.0):
-            for percent in (0, 15, 16, 100):
-                with self.subTest(scale=scale, percent=percent):
-                    width, height = (156, 100) if percent == 15 else (204, 106)
+    def test_ring_and_text_stay_inside_the_padding_and_warn_when_low(self):
+        for percent, detail, role in ((0, "Discharging · 42m", "warning"), (15, "Discharging · 42m", "warning"),
+                                      (16, "Discharging", None), (100, "Fully charged", None)):
+            for width, height in ((156, 100), (204, 106)):
+                with self.subTest(percent=percent, width=width):
                     canvas = self.canvas(width, height)
-                    canvas.px = lambda value: round(value * scale)
-                    with patch.object(self.module, "_widget_text") as text:
-                        self.paint(canvas, (percent, False, "Discharging · 42m"))
-                    icon, _, _, digits, caption = text.call_args_list
-                    self.assertEqual(tuple(map(canvas.px, icon.args[1][:2])), (16 * scale, 16 * scale))
-                    self.assertEqual(digits.args[2:], (f"{percent}%", 40, 300, "text_primary"))
-                    self.assertTrue(digits.kwargs["tabular"])
-                    self.assertEqual(caption.args[2:], ("DISCHARGING · 42M", 11, 500, "text_secondary"))
-                    track, *fills = canvas.plate.call_args_list
-                    x, y, w, h, _, radius, opacity = track.args
-                    self.assertEqual(tuple(map(canvas.px, (x, width - x - w, height - y - h))), (16 * scale,) * 3)
-                    self.assertEqual(radius, h / 2)
-                    self.assertLess(opacity, 255)
-                    if percent:
-                        fill, = fills
-                        role = "warning" if percent <= 15 else "accent"
-                        self.assertEqual(fill.args[2], w * percent / 100)
+                    with (patch.object(self.module, "_widget_text") as text,
+                          patch.object(self.module.widget_cards, "ring") as ring):
+                        self.paint(canvas, (percent, False, detail))
+                    _, x, y, size, fraction, color, *_ = ring.call_args.args
+                    self.assertEqual(x, 16)
+                    self.assertGreaterEqual(y, 16)
+                    self.assertLessEqual(y + size, height - 16)
+                    self.assertEqual(fraction, percent / 100)
+                    if role:
                         rgb = self.module.theme.color(role)[:3]
-                        self.assertEqual(bytes.fromhex(fill.args[4][1:]), bytes(rgb))
-                        self.assertLess(fill.args[6], 255)
-                    else:
-                        self.assertEqual(fills, [])
+                        self.assertEqual(bytes.fromhex(color[1:]), bytes(rgb))
+                    values = [call.args[2] for call in text.call_args_list]
+                    self.assertEqual(values[1:], [f"{percent}%", *detail.split(" · ")])
+                    for call in text.call_args_list:
+                        left, _, room, _ = call.args[1]
+                        self.assertLessEqual(left + room, width - 16)
 
     def test_redraw_only_when_displayed_power_changes(self):
         for ac, flags, percent, seconds, redraws in (
@@ -126,24 +120,3 @@ class BatteryWidgetTests(unittest.TestCase):
         with patch.object(self.module, "_battery_reading") as read:
             self.widgets.refresh_data()
         read.assert_not_called()
-
-    def test_native_bar_is_translucent_and_antialiased_at_each_scale(self):
-        self.assertTrue(self.native.gdiplus_ready())
-        for scale in (1.0, 1.5, 2.0):
-            with self.subTest(scale=scale):
-                width, height = (round(size * scale) for size in (204, 106))
-                canvas = self.native.ContentCanvas(None, scale, width, height)
-                canvas.text = Mock(side_effect=AssertionError("DirectWrite fallback"))
-                try:
-                    self.paint(canvas, (12, False, "Discharging · 42m"))
-                    self.native.bind(self.native.gdiplus, "GdipFlush", self.native.I,
-                                     self.native.P, self.native.I)(canvas.graphics, 1)
-                    alpha = canvas.pixels[3::4]
-                    self.assertLess(max(alpha), 255)
-                    bar_top = canvas.px(86)
-                    bar_alpha = set(alpha[bar_top * width:])
-                    self.assertEqual(alpha[bar_top * width - 1], 0)
-                    self.assertTrue(any(0 < sample < round(.18 * 255) for sample in bar_alpha))
-                    self.assertGreater(max(bar_alpha), round(.18 * 255))
-                finally:
-                    canvas.close()

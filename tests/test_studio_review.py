@@ -21,7 +21,7 @@ class Review(unittest.TestCase):
     def test_old_profile(self):
         cfg=settings.normalize({"dock_icon":39,"dock_look":"Studio","dock_thickness":59,
             "dock_transparency":61,"island_look":"Focus","island_levels":True})
-        self.assertEqual((cfg["dock_glass"],cfg["island_glass"]),("Original","Original"))
+        self.assertEqual((cfg["dock_glass"],cfg["island_glass"]),("Clear","Clear"))
         self.assertFalse(cfg["studio_history"] or cfg["stack_previews"])
         self.assertEqual((cfg["dock_thickness"],cfg["dock_icon"],cfg["dock_transparency"]),(59,39,61))
         self.assertTrue(cfg["island_levels"])
@@ -32,7 +32,7 @@ class Review(unittest.TestCase):
         settings.save(cfg,self.profile)
         saved=settings.load(self.profile)
         self.assertEqual([saved[k] for k in cfg],["Wallpaper","Lighting",34,0,24,"Quality"])
-        self.assertEqual(settings.normalize({"dock_glass":[]})["dock_glass"],"Original")
+        self.assertEqual(settings.normalize({"dock_glass":[]})["dock_glass"],"Clear")
 
     def test_profile_history(self):
         for n in range(24):

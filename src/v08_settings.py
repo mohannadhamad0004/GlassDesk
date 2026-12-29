@@ -15,6 +15,9 @@ TINT = TOKENS["glass"]["tint_opacity"]
 DEFAULT_OPACITY = round(100 * TINT["widget"])
 
 
+CLEAR_RADIUS = {"dock": 26, "island": 28, "widget": 24}
+
+
 def surface_style(role, profile):
     radius_key = {"recovery": "control", "search": "widget"}.get(role, role)
     tint_key = {"search": "widget", "recovery": "dock"}.get(role, role)
@@ -31,12 +34,16 @@ def surface_style(role, profile):
                 radius = 18 if role == "dock" else 22
             elif look == "Focus":
                 radius = 32
+        if role in CLEAR_RADIUS and profile.get(f"{role}_glass") == "Clear":
+            radius = max(radius, CLEAR_RADIUS[role])  # A softer corner gives the lens room to bend light.
     return radius, opacity
 
 EDGES = ("top", "bottom", "left", "right")
+GLASS_MODES = ("Clear", "Liquid", "Silk", "Wallpaper", "Lighting", "Original")
 SURFACE_LOOKS = ("Classic", "Studio", "Focus")
 RUNNING_MARKS = ("Auto", "Dot", "Line", "Off")
-WIDGETS = ("Clock", "Date", "Calendar", "Battery", "Performance", "Network", "Music")
+WIDGETS = ("Clock", "Date", "Calendar", "Battery", "Performance", "Network", "Music",
+           "Weather", "Timer")
 HOTKEYS = {"Ctrl+Alt+G": (3, 0x47), "Ctrl+Alt+Space": (3, 0x20), "Ctrl+Shift+F12": (6, 0x7B)}
 DEFAULTS = {
     "appearance": "System",
@@ -50,7 +57,7 @@ DEFAULTS = {
     "tint": "",
     "dock_autohide": False,
     "dock_look": "Classic",
-    "dock_glass": "Original", "island_glass": "Original",
+    "dock_glass": "Clear", "island_glass": "Clear", "widget_glass": "Clear",
     "lens_frost": 32, "lens_bend": 16, "lens_width": 13, "lens_light": 84,
     "graphics_policy": "Adaptive",
     "island_look": "Classic",
@@ -131,8 +138,9 @@ def normalize(raw, legacy=False):
             "appearance": ("System", "Dark", "Light"),
             "material": ("Acrylic", "Blur", "Solid"),
             "dock_look": SURFACE_LOOKS,
-            "dock_glass": ("Original", "Lighting", "Wallpaper", "Liquid", "Silk"),
-            "island_glass": ("Original", "Lighting", "Wallpaper", "Liquid", "Silk"),
+            "dock_glass": GLASS_MODES,
+            "island_glass": GLASS_MODES,
+            "widget_glass": GLASS_MODES,
             "graphics_policy": ("Adaptive", "Quality", "Economy"),
             "island_look": SURFACE_LOOKS,
             "running_mark": RUNNING_MARKS,

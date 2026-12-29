@@ -314,7 +314,7 @@ class _BadgeDecorator:
         builtins = getattr(controller, "builtins", {})
         sources = [(entry, dock_items._source(entry, builtins))
                    for item in items for entry in (item, *item.children)
-                   if entry.kind in ("pin", "builtin")]
+                   if entry.kind in ("pin", "builtin", "open")]
         if not sources or not getattr(desktop, "running", False):
             return
         if self.notifications is None:
@@ -355,13 +355,27 @@ class _BadgeDecorator:
                                if (window_id := getattr(window, "app_id", ""))}
                     if len(app_ids) == 1:
                         app_id = next(iter(app_ids))
-            item.running = bool(windows)
+            item.running = item.kind == "open" or bool(windows)
             item.badge = self.counts.get(app_id, self.family_counts.get(app_id))
         if app_sources:
             self._resolve(desktop, app_sources, self.executables, self.app_executables)
 
 
 _decorate = _BadgeDecorator()
+
+
+def windows_for(desktop, source):
+    """Windows of a pin whose shortcut only names the app, once its identity is known."""
+    if app_catalog.is_app_id(source):
+        app_id = source[len(app_catalog.APP_PREFIX):].casefold()
+        if "!" not in app_id:
+            for identity, windows in getattr(desktop, "windows_by_app", {}).items():
+                if windows and identity.startswith(app_id + "!"):
+                    return windows
+        image = _decorate.executables.get(source)
+        return desktop.app_windows(image) if image else ()
+    app_id = _decorate.shortcuts.get(source)
+    return desktop.app_windows(app_catalog.APP_PREFIX + app_id) if app_id else ()
 
 
 def register():

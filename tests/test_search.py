@@ -192,7 +192,7 @@ class SearchTests(unittest.TestCase):
             with self.subTest(scale=scale), patch.object(panel.surface, "place"):
                 panel.desktop.scale = scale
                 panel.position()
-                width, height = round((524 - 77) * scale), round(27 * scale)
+                width, height = round((524 - search.EDIT_WIDTH_INSET) * scale), round(27 * scale)
                 set_text(panel.edit, "")
                 empty = print_edit(panel, width, height)
                 set_text(panel.edit, "Windows")
@@ -218,7 +218,7 @@ class SearchTests(unittest.TestCase):
                     with patch.object(panel.surface, "place"):
                         panel.desktop.scale = scale
                         panel.position()
-                    width, height = round((524 - 77) * scale), round(27 * scale)
+                    width, height = round((524 - search.EDIT_WIDTH_INSET) * scale), round(27 * scale)
                     set_text(panel.edit, "")
                     set_focus(None)
                     unfocused = print_edit(panel, width, height, paint=True)

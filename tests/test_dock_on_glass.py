@@ -146,10 +146,12 @@ class DockOnGlassTests(unittest.TestCase):
         for scale in (1, 1.5, 1.75, 2):
             canvas = native.ContentCanvas(dc, scale, 200, 80)
             try:
-                with patch.object(native, "font", wraps=native.font) as font:
+                import v08_widgets
+                with patch.object(v08_widgets, "_cached_widget_pixels", wraps=v08_widgets._widget_pixels) as draw:
                     dock.paint_text(canvas, (0, 0, 80, 20), "23:59", "body", (255, 255, 255, 1),
                                     center=True, weight=dock.DOCK_CLOCK_WEIGHT)
-                    font.assert_called_once_with(round(13 * scale), 600, dock.font_family(False))
+                    self.assertEqual(draw.call_args.args[:5],
+                                     (canvas.px(80), canvas.px(20), "23:59", round(13 * scale), 600))
             finally:
                 canvas.close()
 
@@ -160,7 +162,9 @@ class DockOnGlassTests(unittest.TestCase):
         self.addCleanup(native.delete_dc, dc)
         canvas = native.ContentCanvas(dc, 1, 70, 20)
         self.addCleanup(canvas.close)
-        with patch.object(native, "font", wraps=native.font) as font:
+        # The GDI+ fallback, used when DirectWrite cannot draw.
+        with (patch.object(canvas, "crisp_text", return_value=False),
+              patch.object(native, "font", wraps=native.font) as font):
             dock.paint_text(canvas, (0, 0, 70, 20), "12:58 PM", "body", theme.color("text_primary", "dark"),
                             center=True, weight=300)
         family = dock.font_family(False, light=True)

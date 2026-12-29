@@ -37,6 +37,9 @@ def edge_hit(area, scale, edge, align, cursor):
     return x <= cursor[0] < x + width and y <= cursor[1] < y + height
 
 
+CONTROL_PANELS = ("toggles", "shelf", "wifi", "bluetooth", "weather")
+
+
 class EdgeReveal:
     def __init__(self, host):
         self.host = host
@@ -85,7 +88,8 @@ class EdgeReveal:
             if host.surface.visible:
                 x, y, w, h = host.surface.position
                 inside = x <= point[0] < x + w and y <= point[1] < y + h
-            holding = shelf and (shelf.dragging or host.shelf_drag_active())
+            scrubbing = getattr(host._panels.get(host.current()), "scrubbing", None)
+            holding = (shelf and (shelf.dragging or host.shelf_drag_active())) or (scrubbing and scrubbing())
             if trigger or inside or holding:
                 self.deadline = now + cfg.get("island_hide_ms", 700) / 1000
             panel = "shelf" if shelf and (dragging or count) else "toggles"
@@ -99,7 +103,12 @@ class EdgeReveal:
                 self.opened_controls = "shelf"
         host.set_drop_edge(drop_bounds)
         if self.opened_controls and (blocked or now >= self.deadline):
+            # Panels opened from the control center leave together with it.
             host.hide(self.opened_controls)
+            for _ in CONTROL_PANELS:
+                if host.current() not in CONTROL_PANELS:
+                    break
+                host.hide(host.current())
             self.opened_controls = False
         if blocked:
             self.deadline = 0

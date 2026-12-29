@@ -117,7 +117,8 @@ class SettingsMixin:
         if not hasattr(self, "island_controller"):
             return
         import liquid_layer
-        enabled = any(self.cfg.get(k, "Original") != "Original" for k in ("dock_glass", "island_glass"))
+        widgets = list(getattr(getattr(self, "widgets", None), "surfaces", {}).values())
+        enabled = any(self.cfg.get(role + "_glass", "Original") != "Original" for role in liquid_layer.ROLES)
         if not enabled and not getattr(self, "_optical_quality", None):
             return
         fullscreen = self.island_controller.fullscreen
@@ -126,16 +127,21 @@ class SettingsMixin:
         # A manually visible dock should keep its glass even over a full-screen
         # window. Pause pointer animation and leave automatic suppression intact.
         visible = (self.summoned and self.cfg.get("dock") and not self.cfg.get("dock_autohide")
-                   and self.cfg.get("dock_glass") in ("Liquid", "Silk"))
+                   and self.cfg.get("dock_glass") in ("Liquid", "Silk", "Clear"))
         dock = level
         if fullscreen:
             dock = min(level, 1) if visible else 0
         island = level if not fullscreen and self.cfg.get("island_style") != "notch" else 0
-        quality = (dock, island) if enabled else None
+        widget = level if not fullscreen else 0
+        quality = (dock, island, widget, len(widgets)) if enabled else None
         if force or quality != getattr(self, "_optical_quality", None):
             self._optical_quality = quality
             liquid_layer.configure(self.dock, self.cfg, dock)
             liquid_layer.configure(self.island, self.cfg, island)
+            for surface in widgets:
+                liquid_layer.configure(surface, self.cfg, widget)
+        if enabled and getattr(self, "summoned", False):
+            liquid_layer.follow_windows((self.dock, self.island, *widgets))
 
     def settings_receiver(self):
         register = native.bind(native.user, "RegisterWindowMessageW", native.U, native.W.LPCWSTR)

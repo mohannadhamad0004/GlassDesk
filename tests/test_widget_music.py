@@ -136,7 +136,7 @@ class MusicWidgetTests(unittest.TestCase):
 
         self.assertTrue(self.widgets.event("Music", "down", self.surface, middle, y))
         self.assertTrue(self.widgets.event("Music", "cancel", self.surface, 0, 0))
-        self.assertIsNone(self.widgets.seeking)
+        self.assertFalse(self.widgets.scrub.active)
         self.media.seek.assert_not_called()
         self.media.playback = replace(self.media.playback, seek=False)
         self.assertFalse(self.widgets.music_pointer("down", self.surface, middle, y))

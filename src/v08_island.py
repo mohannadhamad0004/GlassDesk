@@ -2,12 +2,13 @@
 
 from collections import deque
 from datetime import datetime
-from functools import cached_property
+from functools import cached_property, partial
 from time import monotonic
 
 import clock_model
 from island_edge import EdgeReveal
 from island_host import IslandHost, Panel
+from media_scrub import Scrubber, paint_track, timestamp
 import platform_api
 import theme
 import v08_media
@@ -27,7 +28,7 @@ COMPACT_ART, EXPANDED_ART = 22, 57  # Media thumbnail sizes specified in L2-2.
 CONTROL = ICON + 2 * GRID
 TRANSPORT = ("previous", "toggle", "next")
 GLYPHS = {"expand": "chevron_down", "collapse": "chevron_up", "hide": "close",
-          "previous": "previous", "play": "play", "pause": "pause", "next": "next",
+          "previous": "previous", "play": "play", "play_solid": "play_solid", "pause": "pause", "next": "next",
           "art": 0xE8D6, "home": "home", "notices": 0xEA8F}
 CONTROL_KEYS = ("expand", "hide", *TRANSPORT, "notices")
 IDLE = (1, 0)
@@ -47,14 +48,17 @@ EXPANDED = (len(METRICS) * (SPACE["dock_icon"] + 3 * ICON + 2 * GRID) + 2 * PAD,
 AUDIO_POINTS = (EXPANDED[0] - 2 * PAD) // (2 * GRID + 2 * BORDER["width"])
 
 
+PLAYER_HEIGHT = 92
+
+
+def on_solid(rgba):
+    """Readable content for a control filled with the text color."""
+    return (16, 24, 36, 1.0) if sum(rgba[:3]) > 382 else (255, 255, 255, 1.0)
+
+
 def metadata_layout(left, right, center, size):
     x = left + size + GAP
     return (x, center - ICON, right - x, ICON), (x, center, right - x, ICON)
-
-
-def timestamp(seconds):
-    minutes, seconds = divmod(int(seconds), 60)
-    return f"{minutes}:{seconds:02d}"
 
 
 class MediaPanel(Panel):
@@ -64,6 +68,10 @@ class MediaPanel(Panel):
 
     def __init__(self, host):
         self.host = host
+
+    @cached_property
+    def scrub(self):
+        return Scrubber(lambda: self.media)
 
     @property
     def desktop(self):
@@ -207,6 +215,8 @@ class MediaPanel(Panel):
     def event(self, host, event, x, y):
         if event == "context":
             return False
+        if self.scrub_event(event, x, y):
+            return True
         surface = self.surface
         hover = None
         if event not in ("leave", "cancel"):
@@ -226,7 +236,18 @@ class MediaPanel(Panel):
             self.animate_controls()
         return False
 
+    def scrubbing(self):
+        return self.scrub.active
+
+    def scrub_event(self, event, x, y):
+        """Let a progress bar take the pointer before the controls around it."""
+        handled, repaint = self.scrub.event(event, x, y)
+        if repaint:
+            self.surface.redraw()
+        return handled
+
     def on_hide(self, host):
+        self.scrub.event("cancel", 0, 0)
         if self.control_timer is not None:
             self.root.after_cancel(self.control_timer)
             self.control_timer = None
@@ -250,6 +271,7 @@ class MediaPanel(Panel):
 
     def paint(self, host, canvas):
         d = self.desktop
+        self.scrub.track = None
         data = self.media.playback if d.cfg["media_enabled"] else v08_media.Playback()
         left, right = PAD, canvas.width - PAD
         now = monotonic()
@@ -298,11 +320,8 @@ class MediaPanel(Panel):
                 if data.session and data.duration > 0 and canvas.height >= 68:
                     start = left + art_size + GAP
                     width = max(0, header_end - start)
-                    y = compact_center + 20
-                    self.plate(canvas, (start, y, width, 3), theme.border()["top"], 1.5)
-                    fill = width * data.elapsed() / data.duration
-                    if fill >= 1:
-                        self.plate(canvas, (start, y, fill, 3), self.ink("accent"), 1.5)
+                    paint_track(partial(self.plate, canvas), self.scrub, start, compact_center + 21, width,
+                                theme.border()["top"], self.ink("accent"), thickness=4)
             else:
                 host.metadata(canvas, left, header_end, compact_center, COMPACT_ART,
                               data, title, artist, "body")
@@ -390,15 +409,14 @@ class MediaPanel(Panel):
     def paint_progress(self, canvas, left, right, data):
         thickness = 2 * BORDER["width"]
         width = right - left
-        track = (left, TRACK_Y, width, thickness)
         accent, accent_alpha = token_color(self.ink("accent"))
-        elapsed = data.elapsed()
+        elapsed = self.scrub.elapsed()
         with _pixel_centered_plates(canvas):
-            self.plate(canvas, track, theme.border()["top"], thickness / 2)
             if data.duration:
-                fill = width * elapsed / data.duration
-                if canvas.px(fill):
-                    canvas.plate(left, TRACK_Y, fill, thickness, accent, thickness / 2, accent_alpha)
+                paint_track(partial(self.plate, canvas), self.scrub, left, TRACK_Y + thickness / 2, width,
+                            theme.border()["top"], self.ink("accent"), thickness=4)
+            else:
+                self.plate(canvas, (left, TRACK_Y, width, thickness), theme.border()["top"], thickness / 2)
         if data.duration:
             time_width = 3 * ICON
             for x, seconds in ((left, elapsed), (right - time_width, data.duration)):
@@ -413,6 +431,52 @@ class MediaPanel(Panel):
                     x = left + index * step
                     canvas.plate(x, TRACK_Y - GRID - h, thickness, h, accent, thickness / 2,
                                  round(accent_alpha * self.ink("label")[3]))
+
+    def paint_player(self, canvas, x, y, width):
+        """The song card in the control centre: large art, transport and a movable time."""
+        data = self.media.playback
+        motion = self.surface.motion
+        ink, primary = self.ink("icon"), self.ink("text_primary")
+        height, art = PLAYER_HEIGHT, PLAYER_HEIGHT - 20
+        self.plate(canvas, (x, y, width, height), (*ink[:3], .13), 22)
+        if not _music_artwork(canvas, x + 10, y + 10, art, self.media.art, 15):
+            self.plate(canvas, (x + 10, y + 10, art, art), (*ink[:3], .14), 15)
+            canvas.icon(GLYPHS["art"], x + 10 + (art - 28) / 2, y + 10 + (art - 28) / 2, 28, ink)
+        right = x + width - 14
+        buttons = right - 116
+        left = x + art + 24
+        fill, _ = token_color(primary)
+        room = buttons - left - 8
+        canvas.text(left, y + 12, room, 22, data.title or "Untitled track", 15, fill, 600)
+        self.host.text(canvas, (left, y + 34, room, 18), data.artist, "label", "text_secondary")
+        for index, action in enumerate(TRANSPORT):
+            key = ("player", action)
+            enabled = getattr(data, action)
+            scale = 1 + (MOTION["press_scale"] - 1) * 3 * motion.press(key)
+            size = 40 * scale if action == "toggle" else 34 * scale
+            center_x, center_y = buttons + 18 + index * 40, y + 32
+            bounds = center_x - size / 2, center_y - size / 2, size, size
+            glyph = ("pause" if data.playing else "play_solid") if action == "toggle" else action
+            color = ink if enabled else (*ink[:3], .38)
+            if action == "toggle" and enabled:
+                self.plate(canvas, bounds, (*primary[:3], .94), size / 2)
+                color = on_solid(primary)
+            elif motion.hover(key) and enabled:
+                self.plate(canvas, bounds, (*ink[:3], .16 * motion.hover(key)), size / 2)
+            extent = 17 * scale
+            canvas.icon(GLYPHS[glyph], center_x - extent / 2, center_y - extent / 2, extent, color)
+            if enabled:
+                canvas.hit(center_x - 20, center_y - 20, 40, 40,
+                           lambda action=action: self.desktop.defer(self.media.action, action), key=key)
+        if data.duration > 0:
+            stamps = (timestamp(self.scrub.elapsed()), timestamp(data.duration))
+            space = 34 if max(map(len, stamps)) < 6 else 48
+            row = y + height - 20
+            for start, stamp in ((left, stamps[0]), (right - space, stamps[1])):
+                self.host.text(canvas, (start, row - 9, space, 18), stamp, "body", "text_secondary",
+                               center=start != left, tabular=True)
+            paint_track(partial(self.plate, canvas), self.scrub, left + space + 6, row,
+                        right - left - 2 * space - 12, (*ink[:3], .28), primary)
 
     def paint_status(self, canvas, left, right, now):
         cpu, ram, gpu, battery, charging, _ = self.samples

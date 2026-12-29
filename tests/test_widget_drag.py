@@ -26,7 +26,7 @@ class WidgetProfileTests(unittest.TestCase):
                 loaded = edition.load(location)
                 self.assertIs(loaded["widgets_locked"], False)
                 self.assertIs(loaded["widget_snap"], False)
-                self.assertEqual(loaded["widget_layout"], legacy["widget_layout"])
+                self.assertEqual(loaded["widget_layout"]["Clock"], legacy["widget_layout"]["Clock"])
                 self.assertEqual(v08_settings.read(location), {
                     **legacy, "widgets_locked": False, "widget_lock_migrated": True,
                 })

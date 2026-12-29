@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QLabel, QStackedWidget, QScrollArea, QLineEdit, QListWidget, QComboBox, QSlider, QFileDialog,
     QMessageBox, QCheckBox, QFontComboBox, QAbstractItemView)
 import v09_settings as settings
+from v08_settings import GLASS_MODES
 import studio_model as m
 from studio_preview import Preview
 from studio_tools import Tools
@@ -23,24 +24,24 @@ QLabel#brand {font:600 21px 'Segoe UI';}
 QLabel#title {font:600 28px 'Segoe UI';}
 QLabel#section {font:600 16px 'Segoe UI';}
 QLabel#small {color:#abb7ca;font-size:13px;}
-QLabel#mint {color:#8ce7d6;font:600 13px 'Segoe UI';}
-QPushButton {border:none;border-radius:7px;background:#2b3342;color:#f3f5ff;padding:8px 14px;font-weight:500;min-height:19px;}
+QLabel#mint {color:#8ab4f8;font:600 13px 'Segoe UI';}
+QPushButton {border:none;border-radius:11px;background:#2b3342;color:#f3f5ff;padding:8px 14px;font-weight:500;min-height:19px;}
 QPushButton:hover {background:#38445a;}
 QPushButton:pressed {background:#46516a;}
-QPushButton#primary {background:#91ead6;color:#092f30;font-weight:600;}
-QPushButton#primary:hover {background:#bcfff2;}
+QPushButton#primary {background:#8ab4f8;color:#0d1726;font-weight:600;}
+QPushButton#primary:hover {background:#b3cffb;}
 QPushButton#nav {background:transparent;color:#bdc7d9;text-align:left;padding:10px 12px;font:500 15px 'Segoe UI';}
-QPushButton#nav:checked {background:#2a4147;color:#a3f4df;}
-QPushButton#nav:hover {background:#273340;}
+QPushButton#nav:checked {background:#26354d;color:#a9c7fa;}
+QPushButton#nav:hover {background:#232b39;}
 QPushButton:disabled {color:#778195;background:#212530;}
-QListWidget,QLineEdit,QComboBox,QSpinBox,QPlainTextEdit {padding:8px 10px;background:#1c222e;border:1px solid #353f50;border-radius:8px;selection-background-color:#315955;}
-QLineEdit:focus,QComboBox:focus,QListWidget:focus {border:1px solid #77cdbc;}
+QListWidget,QLineEdit,QComboBox,QSpinBox,QPlainTextEdit {padding:8px 10px;background:#1c222e;border:1px solid #353f50;border-radius:11px;selection-background-color:#2f4a73;}
+QLineEdit:focus,QComboBox:focus,QListWidget:focus {border:1px solid #8ab4f8;}
 QListWidget::item {padding:8px 4px;border-radius:4px;}
-QListWidget::item:selected {background:#2a494e;color:#cefff5;}
-QComboBox QAbstractItemView {background:#212733;selection-background-color:#385652;}
+QListWidget::item:selected {background:#2a3c58;color:#dbe8ff;}
+QComboBox QAbstractItemView {background:#212733;selection-background-color:#33496b;}
 QSlider::groove:horizontal {height:4px;background:#424c62;border-radius:2px;}
-QSlider::sub-page:horizontal {background:#7ad4c1;border-radius:2px;}
-QSlider::handle:horizontal {background:#b0f3e3;width:15px;margin:-6px 0;border-radius:7px;}
+QSlider::sub-page:horizontal {background:#8ab4f8;border-radius:2px;}
+QSlider::handle:horizontal {background:#cfe0ff;width:15px;margin:-6px 0;border-radius:7px;}
 QSlider {min-width:120px;min-height:26px;}
 QScrollArea {border:none;}
 QScrollBar:vertical {width:7px;background:transparent;}
@@ -48,7 +49,7 @@ QScrollBar::handle:vertical {background:#3c4859;border-radius:3px;}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0;}
 QCheckBox {spacing:9px;min-height:24px;}
 QCheckBox::indicator {width:16px;height:16px;border:1px solid #68778a;border-radius:5px;}
-QCheckBox::indicator:checked {background:#98f1dd;border:4px solid #32615b;width:10px;height:10px;}
+QCheckBox::indicator:checked {background:#8ab4f8;border:4px solid #31486b;width:10px;height:10px;}
 """
 
 def label(text,style="small"):
@@ -240,14 +241,14 @@ class Studio(QWidget,Tools):
 
     def page_glass(self,l):
         l.addWidget(self.sample)
-        modes=["Original","Lighting","Wallpaper","Liquid","Silk"]
-        for key,title,options in (("dock_glass","Dock",modes),("island_glass","Island pill",modes),
+        modes=list(GLASS_MODES)
+        for key,title,options in (("dock_glass","Dock",modes),("island_glass","Island pill",modes),("widget_glass","Widgets",modes),
                                   ("graphics_policy","Performance",["Adaptive","Quality","Economy"])):
             self.preferences[key]=picker(options,self.cfg[key])
             self.preferences[key].currentTextChanged.connect(self.paint_sample)
-        row(l,label("Dock"),self.preferences["dock_glass"],label("Pill"),self.preferences["island_glass"],
-            label("GPU"),self.preferences["graphics_policy"])
-        l.addWidget(label("Liquid refracts your wallpaper. Silk reflects the sample colors over your desktop. Economy turns effects off."))
+        row(l,label("Dock"),self.preferences["dock_glass"],label("Island"),self.preferences["island_glass"],
+            label("Widgets"),self.preferences["widget_glass"],label("GPU"),self.preferences["graphics_policy"])
+        l.addWidget(label("Clear is the brightest and sharpest. Liquid adds more frost. Silk reflects the sample colors over your desktop. Economy turns effects off."))
         for key,title,lo,hi in [("lens_bend","Refraction",0,34),("lens_width","Edge width",3,24),
                     ("lens_frost","Frost",0,90),("lens_light","Highlight",0,160),("dock_transparency","Transparency",35,90)]:
             text=label(title)
@@ -329,7 +330,7 @@ class Studio(QWidget,Tools):
         self.sample.update_cfg({**self.cfg,**self.design()})
 
     def reset_glass(self):
-        self.fill_design(dict(dock_glass="Liquid",island_glass="Liquid",graphics_policy="Adaptive",lens_frost=32,
+        self.fill_design(dict(dock_glass="Clear",island_glass="Clear",widget_glass="Clear",graphics_policy="Adaptive",lens_frost=32,
                          lens_bend=16,lens_width=13,lens_light=84,dock_transparency=61))
 
     def fill_design(self,cfg):
@@ -471,13 +472,14 @@ def main():
     args=parser.parse_args()
     app=QApplication(sys.argv)
     app.setStyle("Fusion")
+    app.setWindowIcon(QIcon(str(Path(__file__).with_name("assets")/"glassdesk.ico")))
     if args.owner and args.settings:
         profile=args.settings
     else:
         profile=Path(__file__).resolve().parents[1]/"ReviewProfile"/"preview.json"
         if not profile.exists():
-            settings.save(dict(dock_look="Studio",island_look="Focus",dock_glass="Liquid",
-                island_glass="Liquid",dock_icon=39,dock_spacing=8,dock_thickness=59,
+            settings.save(dict(dock_look="Studio",island_look="Focus",dock_glass="Clear",
+                island_glass="Clear",dock_icon=39,dock_spacing=8,dock_thickness=59,
                 dock_transparency=61,studio_history=True),profile)
     w=Studio(profile,args.owner,args.page)
     w.show()

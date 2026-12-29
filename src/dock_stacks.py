@@ -227,12 +227,43 @@ def stack_cell(size, scale):
     return max(1, round(size * (1 - .08) / 2 * scale))
 
 
+def folder_cell(size, scale):
+    """Physical pixel width of one icon in a glass folder tile."""
+    return max(1, round(size * .37 * scale))
+
+
+def paint_folder(canvas, item, center, size, ink):
+    """A small glass tile holding up to four evenly spaced icons."""
+    left, top = canvas.px(center[0] - size / 2), canvas.px(center[1] - size / 2)
+    extent = canvas.px(size)
+    unit = canvas.scale
+    canvas.plate(left / unit, top / unit, extent / unit, extent / unit,
+                 "#" + bytes(ink[:3]).hex(), size * .29, 44)
+    if not item.children:
+        glyph = size * .5
+        _paint_icon(canvas, None, center[0] - glyph / 2, center[1] - glyph / 2, glyph, ink)
+        return
+    cell = folder_cell(size, unit)
+    gap = max(1, round((extent - 2 * cell) / 3.2))
+    inset = (extent - 2 * cell - gap) // 2
+    icon = getattr(item, "stack_icon", None)
+    for index, member in enumerate(item.children[:4]):
+        x = left + inset + (index % 2) * (cell + gap)
+        y = top + inset + (index // 2) * (cell + gap)
+        handle = icon(member.icon_path, cell) if icon else None
+        _paint_icon(canvas, member, x / unit, y / unit, cell / unit, ink, handle)
+
+
 def paint_stack(canvas, item, bounds, state):
     from v08_dock import ICON
     import theme
 
     x, y, w, h = bounds
     scale = state["scale"]
+    if "folder" in state:
+        center = x + w / 2, y + h / 2 + state["lift"]
+        paint_folder(canvas, item, center, min(state["folder"], h) * scale, state["ink"])
+        return
     size = min(w, h, ICON) * scale
     x, y = x + (w - size) / 2, y + (h - size) / 2 + state["lift"]
     left_px, top_px = canvas.px(x), canvas.px(y)

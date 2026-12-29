@@ -190,7 +190,7 @@ class DockTests(unittest.TestCase):
 
     def test_size_aware_cache_requests_and_evicts_by_destination(self):
         dock = Dock.__new__(Dock)
-        dock.desktop = SimpleNamespace(cfg={})
+        dock.desktop = SimpleNamespace(cfg={}, defer=Mock())
         dock.surface = SimpleNamespace(visible=False)
         dock.icons, dock.builtins, dock.icon_jobs = {}, {}, set()
 

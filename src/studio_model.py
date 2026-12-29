@@ -15,11 +15,11 @@ import zipfile
 import v08_settings as storage
 
 APPEARANCE = ("appearance","material","theme","tint","radius","animation_speed","opacity",
-              "dock_glass","island_glass","lens_frost","lens_bend","lens_width","lens_light","graphics_policy",
+              "dock_glass","island_glass","widget_glass","lens_frost","lens_bend","lens_width","lens_light","graphics_policy",
               "dock_look","island_look","dock_transparency","match_wallpaper","intensity","role_tint",
               "match_wallpaper_overrides","studio_font")
 DOCK = ("dock","dock_position","dock_align","dock_spacing","dock_icon","dock_thickness",
-        "dock_autohide","running_mark","builtins","shortcuts","dock_stacks","stack_layout",
+        "dock_autohide","dock_apps","dock_count","dock_previews","running_mark","builtins","shortcuts","dock_stacks","stack_layout",
         "dock_browser","dock_files","dock_terminal","dock_clock","dock_search","dock_power","studio_icons")
 WIDGETS = ("widget","widget_layout","widget_snap","clock_face","clock_format","clock_seconds")
 GROUPS = {"Appearance":APPEARANCE,"Dock and pins":DOCK,"Widgets":WIDGETS,
@@ -65,7 +65,7 @@ def select_values(cfg,group):
 def schedule_values(profile,hour):
     path=child(profile,"day.json" if 7<=hour<19 else "night.json")
     data=read(path,{})
-    return {key:data[key] for key in ("dock_glass","island_glass","graphics_policy","lens_frost","lens_bend",
+    return {key:data[key] for key in ("dock_glass","island_glass","widget_glass","graphics_policy","lens_frost","lens_bend",
                 "lens_width","lens_light","dock_transparency") if key in data}
 
 

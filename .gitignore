@@ -1,3 +1,15 @@
 __pycache__/
 *.pyc
 dist/
+try-build.log
+try-build-checks.txt
+Try GlassDesk 3.5.cmd
+Go back to GlassDesk 3.4.cmd
+Check GlassDesk 3.5.cmd
+try-build-render.txt
+try-build-look/
+Look at GlassDesk 3.5.cmd
+try-build-steps.txt
+try-build-errors.txt
+Publish GlassDesk 3.5.cmd
+publish.log

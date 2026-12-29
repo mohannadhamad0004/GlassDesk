@@ -102,6 +102,39 @@ def _device_pixels(source, px):
     return bytes(result)
 
 
+SHARPEN = 72  # 256ths of the difference from the four neighbors
+
+
+def _sharpen(pixels, px):
+    """Restore the fine detail that averaging a large icon down removes.
+
+    Only fully opaque pixels surrounded by opaque ones change, so the smooth
+    contour of the icon keeps its exact coverage.
+    """
+    stride = 4 * px
+    if px < 8:
+        return pixels
+    alpha = pixels[3::4]
+    result = bytearray(pixels)
+    for y in range(1, px - 1):
+        base = y * px
+        for i in range(base + 1, base + px - 1):
+            if alpha[i] == alpha[i - 1] == alpha[i + 1] == alpha[i - px] == alpha[i + px] == 255:
+                j = 4 * i
+                for k in (j, j + 1, j + 2):
+                    value = pixels[k]
+                    change = 4 * value - pixels[k - 4] - pixels[k + 4] - pixels[k - stride] - pixels[k + stride]
+                    if change:
+                        value += (change * SHARPEN) // 1024
+                        result[k] = 0 if value < 0 else 255 if value > 255 else value
+    return bytes(result)
+
+
+def _icon_pixels(source, px):
+    pixels = _device_pixels(source, px)
+    return _sharpen(pixels, px) if max(source[1:]) > 1.3 * px else pixels
+
+
 def load_bitmap(hicon, px, *, extra_large=None):
     """Decode a native HICON with its alpha/mask, then area-filter at most once."""
     import v08_native as n
@@ -151,7 +184,7 @@ def load_bitmap(hicon, px, *, extra_large=None):
                            for y in range(sh)):
                         w, h, original = sw, sh, little
         source = original, w, h
-        return IconBitmap(_device_pixels(source, px), px, source)
+        return IconBitmap(_icon_pixels(source, px), px, source)
 
 
 @contextmanager
@@ -175,9 +208,17 @@ class IconBitmap:
     def __init__(self, pixels, px, source):
         self.pixels, self.px = pixels, px
         self.source = source
+        self.sizes = {}
 
     def pixels_at(self, px):
-        return self.pixels if px == self.px else _device_pixels(self.source, px)
+        if px == self.px:
+            return self.pixels
+        # A hover animation passes through a handful of sizes again and again.
+        if px not in self.sizes:
+            if len(self.sizes) >= 8:
+                self.sizes.clear()
+            self.sizes[px] = _icon_pixels(self.source, px)
+        return self.sizes[px]
 
     @cached_property
     def resource(self):

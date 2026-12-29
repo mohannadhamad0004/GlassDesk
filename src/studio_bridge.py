@@ -82,6 +82,9 @@ def tick(d):
         d.activity_stamp=stamp
         d.activity_rows=model.read(path,[]) if stamp else []
     active=model.activity_text(getattr(d,"activity_rows",[]),now)
+    timer=getattr(getattr(d,"widgets",None),"focus_timer",None)
+    if timer is not None and timer.running:
+        active.append("Focus  "+timer.text())
     child=getattr(d,"studio_process",None)
     if child and child.poll() is None:
         sensor=model.read(model.child(d.path,"sensors.json"),{})

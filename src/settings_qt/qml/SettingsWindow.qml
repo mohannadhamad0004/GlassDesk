@@ -23,7 +23,8 @@ ApplicationWindow {
         { key: "widgets", title: "Widget gallery", icon: "\ue80a", source: "WidgetPage.qml" },
         { key: "clock", title: "Clock", icon: "\ue823", source: "ClockPage.qml" },
         { key: "startup", title: "Startup & Recovery", icon: "\ue72c", source: "StartupPage.qml" },
-        { key: "search", title: "Search & Taskbar", icon: "\ue721", source: "SearchPage.qml", requiresSearch: true }
+        { key: "search", title: "Search & Taskbar", icon: "\ue721", source: "SearchPage.qml", requiresSearch: true },
+        { key: "about", title: "About", icon: "\ue946", source: "AboutPage.qml" }
     ]
     width: Theme.controlHeight * 23
     height: Theme.controlHeight * 20
@@ -133,7 +134,14 @@ ApplicationWindow {
                     anchors.leftMargin: Theme.padding
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Theme.gap
-                    FluentIcon { text: "\ue713"; color: Theme.focus }
+                    Image {
+                        source: "../../assets/glassdesk.png"
+                        width: Theme.iconSize + 2
+                        height: width
+                        sourceSize: Qt.size(64, 64)
+                        mipmap: true
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                     Text {
                         text: window.title
                         anchors.verticalCenter: parent.verticalCenter

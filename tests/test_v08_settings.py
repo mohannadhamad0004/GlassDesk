@@ -10,7 +10,7 @@ import v08_settings as settings
 
 class SettingsTests(unittest.TestCase):
     def test_surface_style_keeps_role_defaults_and_uses_saved_radius(self):
-        defaults = settings.normalize({})
+        defaults = settings.normalize(dict(dock_glass="Original", island_glass="Original", widget_glass="Original"))
         for role in ("dock", "island", "widget"):
             self.assertEqual(settings.surface_style(role, defaults)[0], settings.TOKENS["radius"][role])
             self.assertEqual(settings.surface_style(role, {**defaults, "radius": 30})[0], 30)

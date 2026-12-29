@@ -103,6 +103,34 @@ ScrollView {
             }
         }
 
+        Heading { text: "Glass" }
+        ControlFrame {
+            Layout.fillWidth: true
+            glassy: true
+            implicitHeight: materials.implicitHeight + 2 * Theme.unit
+            ColumnLayout {
+                id: materials
+                anchors.fill: parent
+                anchors.topMargin: Theme.unit
+                anchors.bottomMargin: Theme.unit
+                spacing: 0
+                SettingRow {
+                    Layout.fillWidth: true
+                    label: "Glass everywhere"
+                    descriptionKey: "glassEverywhere"
+                    divider: false
+                    SegmentedControl {
+                        objectName: "glassEverywhere"
+                        options: ["Clear", "Liquid", "Original"]
+                        value: preferences.values.dock_glass === preferences.values.island_glass
+                               && preferences.values.dock_glass === preferences.values.widget_glass
+                               ? preferences.values.dock_glass : ""
+                        onSelected: choice => preferences.setGlass(choice)
+                    }
+                }
+            }
+        }
+
         Heading { text: "Glass surface" }
         ControlFrame {
             Layout.fillWidth: true

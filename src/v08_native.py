@@ -25,7 +25,7 @@ TYPE = TOKENS["type"]
 # Private-use codepoints from the Segoe Fluent Icons font.
 ICON_GLYPHS = {
     "chevron_up": 0xE70E, "chevron_down": 0xE70D, "chevron_left": 0xE76B, "chevron_right": 0xE76C,
-    "close": 0xE8BB, "play": 0xE768, "pause": 0xE769, "next": 0xE893, "previous": 0xE892,
+    "close": 0xE8BB, "play": 0xE768, "play_solid": 0xF5B0, "pause": 0xE769, "next": 0xE893, "previous": 0xE892,
     "search": 0xE721, "calendar": 0xE787, "wifi": 0xE701, "cpu": 0xEEA1, "chip": 0xEEA1,
     "music": 0xEC4F, "settings": 0xE713, "pin": 0xE718, "home": 0xE80F,
     **{f"battery{level}": 0xE850 + level for level in range(10)}, "battery10": 0xE83F,
@@ -693,7 +693,12 @@ class _Window:
         self.tray = NotifyIcon()
         self.tray.size = C.sizeof(self.tray)
         self.tray.hwnd, self.tray.id, self.tray.flags, self.tray.message = self.hwnd, 1, 7, 0x8051
-        self.tray.icon, self.tray.tip = load_icon(None, 32512), "GlassDesk · Desktop overlays"
+        load_image = bind(user, "LoadImageW", P, P, W.LPCWSTR, U, I, I, U)
+        metric = bind(user, "GetSystemMetrics", I, I)
+        icon = str(Path(__file__).with_name("assets") / "glassdesk.ico")
+        self.tray.icon = (load_image(None, icon, 1, metric(49), metric(50), 0x10)  # small icon, from file
+                          or load_icon(None, 32512))
+        self.tray.tip = "GlassDesk"
         return bool(notify(0, C.byref(self.tray)))
 
     def hide(self):
@@ -1219,6 +1224,24 @@ class ContentCanvas(Canvas):
         super().close()
         gdip_delete_image(self.bitmap)
 
+    def text(self, x, y, w, h, value, size, color, weight=400, center=False, icon=False):
+        if icon or not self.crisp_text((x, y, w, h), value, size, weight, color, 255, center):
+            super().text(x, y, w, h, value, size, color, weight, center, icon)
+
+    def crisp_text(self, bounds, value, size, weight, color, opacity, center):
+        """Draw with DirectWrite, which shapes small and semibold type more sharply than GDI+."""
+        left, top, width, height = (self.px(edge) for edge in bounds)
+        if not value or width <= 0 or height <= 0 or not self.graphics:
+            return not value
+        from v08_widgets import _cached_widget_pixels, _draw_text_bitmap
+        try:
+            pixels = _cached_widget_pixels(width, height, value, max(1, self.px(size)), weight, color,
+                                           opacity, False, False, center)
+            _draw_text_bitmap(self, left, top, width, height, pixels)
+        except (OSError, AttributeError):
+            return False
+        return True
+
     def line(self, x, y, xx, yy, color, width=1):
         pen = P()
         if bind(gdiplus, "GdipCreatePen1", I, D, C.c_float, I, C.POINTER(P))(
@@ -1423,7 +1446,8 @@ class Surface(_Window):
     _hide_complete = 0x8052
     card_shape = None
     optics = optical_layer = None
-    pointer_light = False
+    pointer_light = covered = False
+    halo = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1494,6 +1518,12 @@ class Surface(_Window):
             brush = c.create_surface_brush()
             self.texture = _ContentTexture(Surface._device, brush)
             self.face.brush = brush
+            try:
+                # Fractional offsets would resample the text and make it soft.
+                brush.snap_to_pixels = True
+            except (AttributeError, NotImplementedError, OSError):
+                pass  # Windows 10 before version 1903
+            self.halo = self.text_halo(brush)
             self.card.children.insert_at_top(self.face)
             easing = tuple(MOTION["easing"])
             self.easing = c.create_cubic_bezier_easing_function(easing[:2], easing[2:])
@@ -1501,6 +1531,21 @@ class Surface(_Window):
             dwm_attr(self.hwnd, 33, C.byref(I(1)), 4)  # scene supplies its own corners
         except Exception as error:
             self.use_layered(error)
+
+    def text_halo(self, brush):
+        """A soft shadow in the shape of the content, shown only on Clear glass."""
+        try:
+            halo, shadow = self.compositor.create_sprite_visual(), self.compositor.create_drop_shadow()
+            shadow.mask = brush
+            shadow.color = (150, 0, 0, 0)
+            halo.shadow = shadow
+            halo.is_visible = False
+            self.card.children.insert_at_top(halo)
+        except Exception:  # Decoration only, so never lose the composition renderer over it.
+            logging.getLogger(__name__).info("Text shadow unavailable", exc_info=True)
+            return None
+        self.halo_shadow = shadow
+        return halo
 
     def gradient(self, tokens):
         c = self.compositor
@@ -1555,6 +1600,8 @@ class Surface(_Window):
                 self.stroke.stroke_brush = (self.compositor.create_color_brush((255, *bytes.fromhex(contrast_rim[1:])))
                                             if contrast_rim else self.gradient(theme.border(color_mode)))
                 self.sheen.brush = self.gradient(theme.sheen(color_mode))
+                if self.halo is not None:
+                    self.halo_shadow.color = (120, 255, 255, 255) if color_mode == "light" else (150, 0, 0, 0)
                 self.sheen.is_visible = not contrast_rim
                 if radius_changed and self.card_pixels:
                     self.resize_scene(*self.card_pixels)
@@ -1694,6 +1741,10 @@ class Surface(_Window):
         self.card.size = self.geometry.size = size
         self.interaction.center_point = self.root_visual.center_point = (self.margin + width / 2, self.margin + height / 2, 0)
         self.tint.size = self.face.size = self.rim.size = self.mask.size = self.mask_surface.source_size = size
+        if self.halo is not None:
+            self.halo.size = size
+            self.halo_shadow.blur_radius = 6 * scale
+            self.halo_shadow.offset = (0, scale, 0)
         self.sheen.size = (width, height * GLASS["sheen"]["height_fraction"])
         self.geometry.corner_radius = (radius, radius)
         self.rim_geometry.size = (width - border, height - border)
@@ -1723,7 +1774,7 @@ class Surface(_Window):
     def set_hover(self, lifted):
         if lifted != self.lifted:
             self.lifted = lifted
-            self.transform("Offset", (0, MOTION["hover_lift"] * self.scale if lifted else 0, 0))
+            self.transform("Offset", (0, round(MOTION["hover_lift"] * self.scale) if lifted else 0, 0))
 
     def set_press(self, pressing):
         if pressing != self.pressing:

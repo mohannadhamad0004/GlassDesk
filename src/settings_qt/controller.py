@@ -8,10 +8,11 @@ from time import monotonic_ns
 from urllib.parse import urlsplit
 
 from PySide6.QtCore import QObject, Property, Qt, QTimer, QUrl, Signal, Slot
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 import app_catalog
 import dock_stacks
+import updates
 import v08_settings
 import v08_startup
 import v09_settings
@@ -57,6 +58,7 @@ class SettingsController(QObject):
         self.similar = []
         self.review_snapshot = None
         self.hotkey_message = ""
+        self.update_message = ""
         self.jobs = {}
         self._preset_values = None
         self._preset_save = None
@@ -252,6 +254,32 @@ class SettingsController(QObject):
     def searchHotkeyMessage(self):
         return self.hotkey_message
 
+    @Property(str, constant=True)
+    def version(self):
+        return updates.current()
+
+    @Property(str, notify=tasksChanged)
+    def updateMessage(self):
+        return self.update_message
+
+    @Property(bool, notify=tasksChanged)
+    def updateBusy(self):
+        return "update" in self.jobs
+
+    @Slot()
+    def checkUpdates(self):
+        def work():
+            try:
+                return updates.check()
+            except (OSError, ValueError):
+                return "GitHub could not be reached. Try again later."
+
+        self._submit("update", work, lambda message: setattr(self, "update_message", message))
+
+    @Slot()
+    def openProjectPage(self):
+        QDesktopServices.openUrl(QUrl(updates.PROJECT + "/releases"))
+
     @Slot(str, str, result=str)
     def optionLabel(self, key, value):
         return pages.option_label(key, value)
@@ -279,6 +307,12 @@ class SettingsController(QObject):
     @Slot(str, "QVariant")
     def change(self, key, value):
         self._save(lambda: self.store.change(key, value))
+
+    @Slot(str)
+    def setGlass(self, mode):
+        """Give the dock, island and widgets the same material in one save."""
+        keys = ("dock_glass", "island_glass", "widget_glass")
+        self._save(lambda: self.store.update(lambda values: {**values, **dict.fromkeys(keys, mode)}))
 
     @Slot()
     def reload(self):

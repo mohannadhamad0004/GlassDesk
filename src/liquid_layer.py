@@ -1,14 +1,17 @@
 """Opt-in visual for GlassDesk. No windows are captured by this module."""
 import ctypes as C
 from ctypes import wintypes as W
+from functools import lru_cache
 import logging
+import os
 from time import monotonic
 from pathlib import Path
 
 import v08_native as n
 from liquid_gpu import Pass
 
-MODES = ("Original", "Lighting", "Wallpaper", "Liquid", "Silk")
+MODES = ("Original", "Lighting", "Wallpaper", "Liquid", "Silk", "Clear")
+ROLES = ("dock", "island", "widget")
 
 
 def quality(policy, fullscreen, ac, battery):
@@ -28,6 +31,86 @@ def power():
     if read(C.byref(info)):
         return info.ac, info.percentage
     return 255, 255
+
+
+@lru_cache(maxsize=1)
+def window_libraries():
+    # Private handles: other modules bind the shared ones with their own signatures.
+    return C.WinDLL("user32"), C.WinDLL("dwmapi")
+
+
+def desktop_windows():
+    """Return app window rectangles and GlassDesk's own windows, both ranked from the front.
+
+    Only sizes and positions are read, never titles or contents.
+    """
+    apps, own = [], {}
+    pid = n.D()
+    user, dwm = window_libraries()
+    process = n.bind(user, "GetWindowThreadProcessId", n.D, n.P, C.POINTER(n.D))
+    is_visible = n.bind(user, "IsWindowVisible", n.BOOL, n.P)
+    is_minimized = n.bind(user, "IsIconic", n.BOOL, n.P)
+    style = n.bind(user, "GetWindowLongW", W.LONG, n.P, n.I)
+    class_name = n.bind(user, "GetClassNameW", n.I, n.P, W.LPWSTR, n.I)
+    dwm_read = n.bind(dwm, "DwmGetWindowAttribute", n.I, n.P, n.D, n.P, n.D)
+    name = C.create_unicode_buffer(64)
+    this_process = os.getpid()
+    rank = 0
+
+    @C.WINFUNCTYPE(n.BOOL, n.P, W.LPARAM)
+    def visit(hwnd, _):
+        nonlocal rank
+        rank += 1
+        process(hwnd, C.byref(pid))
+        if pid.value == this_process:
+            own[int(hwnd)] = rank
+            return True
+        if not is_visible(hwnd) or is_minimized(hwnd):
+            return True
+        extended = style(hwnd, -20)
+        # Click-through layers and layered tool windows are other overlays.
+        if extended & 0x20 or extended & 0x80080 == 0x80080:
+            return True
+        class_name(hwnd, name, len(name))
+        if name.value in ("Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"):
+            return True
+        hidden = n.D()
+        if dwm_read(hwnd, 14, C.byref(hidden), 4) == 0 and hidden.value:
+            return True  # Cloaked: suspended store apps and other virtual desktops
+        rect = W.RECT()
+        # The extended frame leaves out the invisible resize border.
+        if dwm_read(hwnd, 9, C.byref(rect), C.sizeof(rect)) != 0:
+            return True
+        if rect.right - rect.left > 40 and rect.bottom - rect.top > 40:
+            apps.append((rank, (rect.left, rect.top, rect.right, rect.bottom)))
+        return True
+
+    n.bind(user, "EnumWindows", n.BOOL, type(visit), W.LPARAM)(visit, 0)
+    return apps, own
+
+
+def is_covered(surface, windows):
+    """Whether an app window is behind this pane."""
+    apps, own = windows
+    x, y, w, h = surface.position
+    front = own.get(getattr(surface, "hwnd", None), 0) if surface.visible else 0
+    inset = 6  # A window that only touches the pane is not behind it.
+    return any(rank > front and left < x+w-inset and right > x+inset and top < y+h-inset and bottom > y+inset
+               for rank, (left, top, right, bottom) in apps)
+
+
+def follow_windows(surfaces, windows=None):
+    """Show the live backdrop in Clear panes that currently sit over a window."""
+    panes = [s for s in surfaces if getattr(s, "optics", None) and s.optics[0] == "Clear" and s.position]
+    if not panes:
+        return
+    windows = desktop_windows() if windows is None else windows
+    for surface in panes:
+        covered = is_covered(surface, windows)
+        if covered != surface.covered:
+            surface.covered = covered
+            if surface.visible or surface.prepared:
+                sync(surface)
 
 
 def source(position):
@@ -77,11 +160,22 @@ def silk_source(size, pill):
                          step, height), False)
 
 
+def dye(surface, bright):
+    """The tint chosen in Settings, near white for light glass and dark otherwise."""
+    tint = bytes.fromhex(surface.appearance[0][1:]) if surface.appearance else (15, 22, 33)
+    limit = .90 if bright else .17
+    level = max(1/255, sum(c*w for c, w in zip(tint, (.299, .587, .114))) / 255)
+    if bright:
+        blend = max(0, (limit - level) / max(.001, 1 - level))
+        return tuple(c/255 + (1 - c/255)*blend for c in tint)
+    return tuple(c/255 * min(1, limit/level) for c in tint)
+
+
 class Layer:
     def __init__(self, surface):
         self.parent = surface
-        self.last = None
-        self.stamp = 0
+        self.last = self.checked = None
+        self.stamp = self.checked_at = 0
         self.image = None
         self.gpu = self.texture = self.visual = None
         try:
@@ -90,7 +184,8 @@ class Layer:
             self.texture = n._ContentTexture(n.Surface._device, brush)
             self.visual = surface.compositor.create_sprite_visual()
             self.visual.brush = brush
-            surface.card.children.insert_below(self.visual, surface.face)
+            surface.card.children.insert_below(
+                self.visual, surface.face if surface.halo is None else surface.halo)
         except Exception:
             self.close()
             raise
@@ -100,7 +195,7 @@ class Layer:
         size, scale = s.card_pixels
         options = s.optics
         bright = bool(s.appearance and s.appearance[-1] == "light")
-        key = size,scale,s.radius,options,s.position,getattr(s,"optics_generation",0),bright
+        key = size,scale,s.radius,options,s.position,getattr(s,"optics_generation",0),bright,s.covered,s.appearance and s.appearance[0]
         if self.last == key:
             if point is None or monotonic()-self.stamp < .016:
                 return
@@ -108,13 +203,14 @@ class Layer:
             if options[0] == "Silk":
                 self.image,self.mapping,self.tile = silk_source(size, s.role == "island")
             else:
-                self.image,self.mapping,self.tile = source(s.position if options[0] in ("Wallpaper", "Liquid") else None)
+                self.image,self.mapping,self.tile = source(s.position if options[0] in ("Wallpaper", "Liquid", "Clear") else None)
             self.last = key
         self.stamp = monotonic()
         radius = min(s.radius*scale,min(size)/2)
         self.gpu.draw(size,scale,radius,point or (-999,-999),options[1:4],
                       self.image,self.mapping,self.tile,liquid=options[0] in ("Liquid","Silk"),
-                      frost=options[4],tint=options[5],bright=bright,pill=s.role=="island")
+                      frost=options[4],tint=options[5],bright=bright,pill=s.role=="island",
+                      clear=options[0]=="Clear",covered=int(s.covered),dye=dye(s, bright))
         self.gpu.publish(self.texture)
         self.visual.size = size
         state = options[0], self.image is not None
@@ -140,6 +236,20 @@ def remove(surface):
     if current:
         surface.optical_layer = None
         current.close()
+    legibility(surface, False)
+
+
+def legibility(surface, clear):
+    """Clear glass gets a soft shadow in the shape of its text and icons, and less tint."""
+    if getattr(surface, "clear_look", False) == clear:
+        return
+    surface.clear_look = clear
+    try:
+        surface.tint.opacity = .8 if clear else 1
+        if surface.halo is not None:
+            surface.halo.is_visible = clear
+    except OSError:
+        pass  # The next draw recovers from a lost composition device.
 
 
 def sync(surface, point=None):
@@ -150,7 +260,14 @@ def sync(surface, point=None):
     try:
         if not getattr(surface,"optical_layer",None):
             surface.optical_layer = Layer(surface)
+        if surface.optics[0] == "Clear" and surface.position:
+            # A pane that opens or moves must not show wallpaper over an app.
+            layer, now = surface.optical_layer, monotonic()
+            if surface.position != layer.checked and (not surface.visible or now - layer.checked_at > .1):
+                layer.checked, layer.checked_at = surface.position, now
+                surface.covered = is_covered(surface, desktop_windows())
         surface.optical_layer.render(point)
+        legibility(surface, surface.optics[0] == "Clear")
     except Exception:
         remove(surface)
         surface.failed_optics = surface.optics
@@ -164,6 +281,8 @@ def configure(surface, cfg, level):
     enabled = level and mode in MODES[1:]
     # Match the lab's tint while respecting independent dock transparency.
     opacity = 100 - cfg.get("dock_transparency",61) if surface.role=="dock" else cfg.get("opacity",62)
+    if mode == "Clear" and surface.role != "dock":
+        opacity = min(opacity, 100) * .82
     tint = min(.82, opacity * cfg.get("intensity",76) / 11000)
     opts = (mode, cfg.get("lens_bend",16), cfg.get("lens_width",13), cfg.get("lens_light",84),
             cfg.get("lens_frost",32)/10, tint) if enabled else None

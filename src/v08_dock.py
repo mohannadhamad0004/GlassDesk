@@ -8,6 +8,7 @@ from functools import lru_cache
 from inspect import signature
 from time import monotonic
 import tkinter as tk
+from tkinter import messagebox
 
 import app_catalog
 import clock_model
@@ -39,7 +40,9 @@ FRAME_MS = 16
 DOCK_CLOCK_WEIGHT = 600
 DRAG_THRESHOLD = 6
 DIVIDER_ALPHA = .30
-PREVIEW_CARD_MIN, PREVIEW_CARD_MAX, PREVIEW_LIMIT = 90, 184, 4
+PREVIEW_CARD_MIN, PREVIEW_CARD_MAX, PREVIEW_LIMIT = 90, 184, 6
+PREVIEW_DELAY, PREVIEW_SWITCH = 420, 110  # Milliseconds to open, and to move between apps
+PREVIEW_CLOSE, CALL_ROW = 26, 30
 APP_GLYPHS = {"browser": "\ue774", "files": "\ue8b7", "terminal": "\ue756"}
 SYSTEM_ACTIONS = frozenset(("search", "setup", "power"))
 
@@ -129,6 +132,9 @@ def paint_text(canvas, bounds, value, role, color, center=False, icon=False, siz
     weight = style["weight"] if weight is None else weight
     pixel_size = canvas.px(size)
     ink, opacity = token_color(color)
+    if (family is None and not icon and isinstance(canvas, native.ContentCanvas)
+            and canvas.crisp_text(bounds, value, size, weight, ink, opacity, center)):
+        return
     rect = canvas.rect(*bounds)
     if family is None:
         family = font_family(icon, light=not icon and weight == TYPE["clock"]["weight"])
@@ -197,14 +203,15 @@ def clock_width(clock_format, scale):
 
 
 def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP, *, clock_format="24", scale=1,
-             edge_margin=0):
+             edge_margin=0, compact=False):
     """Size and hit rectangles share one layout at every orientation."""
     actions = [(item.action if isinstance(item, dock_items.DockItem) else item[1])[0] for item in items]
     width = clock_width(clock_format, scale) if "setup" in actions else 0
     if vertical:
         thickness = max(thickness, width + 2 * PADDING)
     thickness += edge_margin
-    offset = PADDING
+    ends = PADDING + (6 if compact else 0)  # Keep the first and last items off the rounded ends.
+    offset = ends
     rectangles = []
     divider = None
     has_apps = False
@@ -215,11 +222,13 @@ def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP, *, cl
         else:
             has_apps = True
         length = width if action == "setup" and not vertical else icon
+        if compact and action in ("power", "search", "dock_page"):
+            length = max(28, round(icon * .74))  # Small glyphs need less room than app icons.
         cross = thickness - 2 * PADDING
         rectangles.append((PADDING, offset, cross, length) if vertical
                           else (offset, PADDING, length, cross))
         offset += length + spacing
-    extent = offset + PADDING - (spacing if rectangles else 0)
+    extent = offset + ends - (spacing if rectangles else 0)
     size = (thickness, extent) if vertical else (extent, thickness)
     return size, rectangles, divider
 
@@ -227,11 +236,20 @@ def geometry(items, vertical, thickness=THICKNESS, icon=ICON, spacing=GAP, *, cl
 def paint_badge(canvas, bounds, count):
     x, y, w, _ = bounds
     diameter = BADGE_DIAMETER
+    label = "99+" if count > 99 else str(count)
     badge = (x + w - diameter + GRID / 2, y - GRID / 2, diameter, diameter)
     red, opacity = token_color(theme.color("warning", "light"))
     canvas.plate(*badge, red, diameter / 2, opacity)
-    paint_text(canvas, badge, "99+" if count > 99 else str(count), "caption",
-               (255, 255, 255, 1), center=True, size=diameter / 2 - BORDER_WIDTH, family="Consolas")
+    paint_text(canvas, badge, label, "caption", (255, 255, 255, 1), center=True, weight=700,
+               size=diameter * (.42 if len(label) > 2 else .58))
+
+
+def paint_call_mark(canvas, center_x, center_y, icon, muted):
+    """A microphone on the lower corner of an app that is in a call."""
+    size = 17
+    x, y = center_x + icon / 2 - size + 4, center_y + icon / 2 - size + 3
+    canvas.plate(x, y, size, size, "#C8322B" if muted else "#1C8A4A", size / 2, 255)
+    canvas.icon("\uec54" if muted else "\ue720", x + 3.5, y + 3.5, 10, (255, 255, 255, 1))
 
 
 def ease(progress):
@@ -368,10 +386,21 @@ class Dock:
         margin = DOCK_EDGE_MARGIN if flush and self.desktop.cfg.get("dock_look") != "Studio" else 0
         return geometry(items, self.vertical, cross,
                         self.icon_size, self.metric("dock_spacing", GAP), edge_margin=margin,
-                        clock_format=self.desktop.cfg.get("clock_format", "24"),
+                        clock_format=self.desktop.cfg.get("clock_format", "24"), compact=self.clear,
                         scale=getattr(self.desktop, "scale", 1))
 
+    @property
+    def clear(self):
+        return self.desktop.cfg.get("dock_glass") == "Clear" and not getattr(self.desktop, "contrast", False)
+
     def metric(self, key, value):
+        fit = getattr(self.desktop, "dock_fit", None)
+        if isinstance(fit, dict) and key in fit:
+            return fit[key]  # Smaller icons keep every open app in view.
+        return self.base_metric(key, value)
+
+    def base_metric(self, key, value=None):
+        value = {"dock_icon": ICON, "dock_spacing": GAP}.get(key) if value is None else value
         # Settings still supplies the pre-token defaults. Keep saved overrides.
         configured = self.desktop.cfg.get(key, DEFAULTS[key])
         return value if configured == DEFAULTS[key] else configured
@@ -393,7 +422,7 @@ class Dock:
             for item in dock_items._cached_apps(self.desktop):
                 if item.kind == "stack" and item.action[1] in visible_stacks:
                     self.icon_keys.update(("custom", child.icon_path) for child in item.children)
-                    if self.desktop.cfg.get("dock_look") == "Studio":
+                    if self.clear or self.desktop.cfg.get("dock_look") == "Studio":
                         miniatures.update(("custom", child.icon_path) for child in item.children[:4])
         replacements = self.desktop.cfg.get("studio_icons", {})
         context = (scale, self.icon_size, tuple(sorted(replacements.items()))) if replacements else (scale, self.icon_size)
@@ -412,8 +441,9 @@ class Dock:
 
         if miniatures:
             # Use exactly the physical pixel size that paint_stack requests.
-            from dock_stacks import stack_cell
-            pixels = stack_cell(min(self.icon_size, ICON), scale)
+            from dock_stacks import folder_cell, stack_cell
+            pixels = (folder_cell(self.icon_size, scale) if self.clear
+                      else stack_cell(min(self.icon_size, ICON), scale))
             for target in sorted(miniatures):
                 self.request_icon(target, pixels)
 
@@ -442,7 +472,11 @@ class Dock:
                     return
                 self.icons[key] = handle
                 if kind != "custom":
+                    known = self.builtins.get(kind)
                     self.builtins[kind] = source
+                    if known != source:
+                        # Its open windows now belong to this icon instead of their own.
+                        self.desktop.defer(self.refresh_items)
                 if self.surface.visible:
                     self.surface.redraw()
 
@@ -548,6 +582,8 @@ class Dock:
                         if windows:
                             self.show_previews(list(windows.values()))
                     self.root.after(480, peek)
+        if event in ("move", "leave", "down", "context"):
+            self.track_preview(event, key if event != "leave" else None, item)
         if event == "down":
             self.set_motion(key, key)
             if item and (item.kind in ("pin", "stack") or dock_items._kind(item)):
@@ -581,6 +617,39 @@ class Dock:
         if event == "context" and key is None:
             self.desktop.defer(self.controls)
             return True
+
+    def windows_of(self, item):
+        if item is None or item.kind not in ("pin", "builtin", "open"):
+            return []
+        return list(dock_items.windows_for(self.desktop, dock_items._source(item, self.builtins)))
+
+    def track_preview(self, event, key, item):
+        """Show an app's windows when the pointer rests on its icon."""
+        if not self.desktop.cfg.get("dock_previews"):
+            return
+        if event == "move" and (self.drag or key == getattr(self, "preview_key", None)):
+            return
+        # Any other event also cancels a preview that is about to open.
+        self.preview_key = key
+        self.preview_request = request = getattr(self, "preview_request", 0) + 1
+        if event != "move":
+            return
+        showing = self.preview.visible
+
+        def open_preview():
+            if (request != self.preview_request or not self.desktop.running or not self.surface.visible
+                    or self.drag or self.open_menu is not None):
+                return
+            if item is not None and item.kind == "stack":
+                return
+            windows = self.windows_of(item)
+            if windows:
+                self.show_previews(windows, key)
+            elif self.preview.visible:
+                self.dismiss_previews()
+
+        if showing or (item is not None and item.kind != "stack"):
+            self.root.after(PREVIEW_SWITCH if showing else PREVIEW_DELAY, open_preview)
 
     def finish_drop(self, source, target, zone):
         if dock_items._handle_drop(self, source, target, zone):
@@ -708,6 +777,7 @@ class Dock:
                 handlers.paint(canvas, item, bounds, {
                     "scale": scale, "lift": lift, "hovered": hovered,
                     "pressed": key == getattr(self, "pressed", None), "dragging": dragging,
+                    **({"folder": self.icon_size, "ink": primary} if self.clear else {}),
                 })
             elif action == "setup":
                 current = datetime.now()
@@ -726,7 +796,7 @@ class Dock:
                 ink = (*primary[:3], 1.0)
                 paint_text(canvas, (x, top, w, line), hour, "body", ink,
                            center=True, size=body, weight=DOCK_CLOCK_WEIGHT, **clock_options)
-                paint_text(canvas, (x, top + line, w, subline), current.strftime("%d %b").upper(),
+                paint_text(canvas, (x, top + line, w, subline), current.strftime("%d %b") if self.clear else current.strftime("%d %b").upper(),
                            "caption", ink, center=True, size=caption, weight=DOCK_CLOCK_WEIGHT, **clock_options)
             else:
                 # Leave Focus free of tile plates, with a little more air between apps.
@@ -737,7 +807,7 @@ class Dock:
                 if handle := self.request_icon(icon_key, canvas.px(size)):
                     canvas.icon(center_x - size / 2, center_y - size / 2, size, handle)
                 else:
-                    if item.kind == "pin":
+                    if item.kind in ("pin", "open"):
                         glyph = "\ue774" if app_catalog.is_web_link(item.icon_path) else "\ue7c3"
                     elif action == "dock_page":
                         glyph = "\ue70d" if self.vertical else "\ue76c"
@@ -761,13 +831,24 @@ class Dock:
                     dot_x, dot_y = center_x - length / 2, y + h
                     if look == "Studio":
                         dot_y += 1
+                    if self.clear:
+                        # Center the mark between the icon and the edge of the glass.
+                        icon_end = y + h / 2 + self.icon_size / 2
+                        dot_y = min((icon_end + canvas.height - depth) / 2, canvas.height - depth - 4)
                     mw, mh = length, depth
-                if not d.contrast and look == "Classic":
+                if self.clear:
+                    accent, accent_alpha = token_color((*primary[:3], .95))
+                elif not d.contrast and look == "Classic":
                     canvas.plate(dot_x - 2, dot_y - 2, mw + 4, mh + 4,
                                  accent, depth / 2 + 2, round(accent_alpha * .16))
                 canvas.plate(dot_x, dot_y, mw, mh, accent, depth / 2, accent_alpha)
             if d.cfg.get("dock_badges", True) and item.badge and item.badge > 0:
                 paint_badge(canvas, bounds, item.badge)
+            calls = getattr(d, "calls", None)
+            if calls and (item.running or item.kind == "open"):
+                path = next((w.path for w in self.windows_of(item) if calls.active(w.path)), None)
+                if path:
+                    paint_call_mark(canvas, center_x, center_y, self.icon_size, calls.is_muted(path))
             canvas.hit(x, y, w, h,
                        lambda item=item, bounds=bounds: d.defer(self.activate_item, item, bounds),
                        lambda item=item, bounds=bounds: d.defer(self.context_item, item, bounds), key)
@@ -808,9 +889,9 @@ class Dock:
         if action == "setup":
             self.controls()
             return
-        windows = self.desktop.app_windows(source)
+        windows = dock_items.windows_for(self.desktop, source)
         if len(windows) > 1:
-            self.show_previews(windows)
+            self.show_previews(windows, getattr(self, "hovered", None))
         elif windows:
             self.desktop.focus_window(windows[0])
         else:
@@ -852,14 +933,24 @@ class Dock:
             menu.add_command(label=f"Open {name}", command=lambda: self.activate_item(item, bounds))
         elif item is None or item.kind != "stack":
             menu.add_command(label=f"Open {name}", command=lambda: self.desktop.launch(*target, new=True))
-        windows = self.desktop.app_windows(source)
+        windows = list(dock_items.windows_for(self.desktop, source))
         if windows:
-            menu.add_command(label="Window previews", command=lambda: self.show_previews(windows))
+            menu.add_command(label="Window previews", command=lambda: self.show_previews(windows, item and item.id))
         for window in windows:
             menu.add_command(label=window.title[:90], command=lambda w=window: self.desktop.focus_window(w))
+        if windows:
+            self.add_call_commands(menu, windows)
+            menu.add_separator()
+            menu.add_command(label="Close window" if len(windows) == 1 else f"Close all {len(windows)} windows",
+                             command=lambda: self.close_windows(windows))
+            if not any(window_tracker.key(w.path).endswith("\\explorer.exe") for w in windows):
+                menu.add_command(label="End task\u2026", command=lambda: self.end_task(name, windows))
         if target[0] == "custom":
             menu.add_separator()
-            menu.add_command(label="Unpin", command=lambda: self.unpin(target[1]))
+            if item is not None and item.kind == "open":
+                menu.add_command(label="Pin to dock", command=lambda: self.pin([{"name": name, "path": target[1]}]))
+            else:
+                menu.add_command(label="Unpin", command=lambda: self.unpin(target[1]))
         if handlers and handlers.context:
             entries = handlers.context(self, item)
             if entries:
@@ -870,6 +961,82 @@ class Dock:
         menu.add_command(label="Pin library…", command=self.library)
         menu.add_command(label="Review similar pins…", command=self.review_pins)
         self.popup(menu)
+
+    def add_call_commands(self, menu, windows):
+        import call_controls
+
+        calls = getattr(self.desktop, "calls", None)
+        if calls is None:
+            return
+        path = next((w.path for w in windows if calls.active(w.path)), None)
+        known = next((w.path for w in windows if call_controls.supported(w.path)), None)
+        path = path or known
+        if path is None:
+            return
+        menu.add_separator()
+        muted = calls.is_muted(path)
+        menu.add_command(label="Unmute microphone" if muted else "Mute microphone",
+                         command=lambda: self.mute_call(path, not muted))
+        if known:
+            menu.add_command(label="Leave call", command=lambda: self.leave_call(path, windows))
+
+    def mute_call(self, path, muted):
+        def done(result):
+            if result is None:
+                self.desktop.status = "The microphone could not be changed."
+
+        self.desktop.calls.set_muted(path, muted, done)
+        self.preview.redraw()
+
+    def leave_call(self, path, windows):
+        def done(left):
+            if not left and windows:
+                # Its Leave button was not reachable, so show the call instead.
+                self.desktop.status = "No Leave button was found. The app is open for you."
+                self.desktop.focus_window(windows[0])
+
+        self.desktop.calls.leave(path, done)
+        self.preview.redraw()
+
+    def refresh_calls(self):
+        if self.preview.visible and self.windows:
+            if (self.preview_call() is not None) != getattr(self, "preview_call_row", False):
+                self.show_previews(list(self.windows), getattr(self, "preview_anchor", None))
+            else:
+                self.preview.redraw()
+
+    def preview_call(self):
+        """The previewed app when it is in a call."""
+        calls = getattr(self.desktop, "calls", None)
+        return next((w.path for w in self.windows if calls.active(w.path)), None) if calls else None
+
+    def close_windows(self, windows):
+        refused = [window for window in windows if not window_tracker.close_window(window)]
+        if refused:
+            self.desktop.status = "Windows did not let GlassDesk close this window."
+        # The app may ask to save first. The next scans show what is still open.
+        for delay in (250, 900):
+            self.root.after(delay, self.desktop.rescan_windows)
+
+    def end_task(self, name, windows):
+        if messagebox.askyesno("End task", f"Stop {name} now? Unsaved work in it will be lost.",
+                               default="no", icon="warning", parent=self.root):
+            self.worker.submit(lambda: window_tracker.end_task(windows),
+                               lambda _result: self.desktop.rescan_windows())
+
+    def refresh_previews(self):
+        """Drop previews of windows that have closed, and pick up new titles."""
+        if not self.preview.visible or not self.windows:
+            return
+        current = {window.hwnd: window for window in self.desktop.window_list}
+        windows = [current[window.hwnd] for window in self.windows if window.hwnd in current]
+        if not windows:
+            self.dismiss_previews()
+        elif len(windows) != len(self.windows):
+            self.show_previews(windows, getattr(self, "preview_anchor", None))
+        elif windows != self.windows:
+            self.windows = windows
+            self.preview.redraw()
 
     def controls(self):
         menu = tk.Menu(self.root, tearoff=False)
@@ -924,9 +1091,10 @@ class Dock:
     def library(self):
         self.desktop.open_settings(page="dock", section="pins")
 
-    def show_previews(self, windows):
+    def show_previews(self, windows, key=None):
         d = self.desktop
         self.dismiss_previews()
+        self.preview_anchor = key
         left, top, right, bottom = d.area
         available = (right - left) / d.scale - 2 * PADDING
         card = max(PREVIEW_CARD_MIN, min(PREVIEW_CARD_MAX, int(available)))
@@ -938,17 +1106,34 @@ class Dock:
         self.preview_title_height = TYPE["body"]["size"] + 2 * GRID
         width = card * len(self.windows) + 2 * PADDING
         height = self.preview_title_y + self.preview_title_height + PADDING
+        call = self.preview_call()
+        self.preview_call_row = call is not None
+        if call:
+            height += CALL_ROW + GRID
+            if key != getattr(self, "preview_call_key", None):
+                self.preview_call_key = key
+                d.calls.refresh(call)
+        else:
+            self.preview_call_key = None
         anchor_x, anchor_y, anchor_w, anchor_h = self.surface.position
         edge = d.cfg["dock_position"]
         w, h = round(width * d.scale), round(height * d.scale)
         gap = round(PADDING * d.scale)
-        x = anchor_x + (anchor_w - w) // 2
+        middle_x, middle_y = anchor_x + anchor_w // 2, anchor_y + anchor_h // 2
+        icon = next((hit for hit in getattr(self.surface, "hits", ()) if key is not None and hit[6] == key), None)
+        if icon:
+            middle_x = anchor_x + round((icon[0] + icon[2]) / 2 * d.scale)
+            middle_y = anchor_y + round((icon[1] + icon[3]) / 2 * d.scale)
+        x = middle_x - w // 2
         y = anchor_y + anchor_h + gap if edge == "top" else anchor_y - h - gap
         if self.vertical:
             x = anchor_x + anchor_w + gap if edge == "left" else anchor_x - w - gap
-            y = anchor_y + (anchor_h - h) // 2
+            y = middle_y - h // 2
         x, y = max(left, min(right - w, x)), max(top, min(bottom - h, y))
         self.preview.place(x, y, width, height, d.scale, True)
+        # Name the window on show, so desktop checks can tell previews apart.
+        native.bind(native.user, "SetPropW", W.BOOL, native.P, W.LPCWSTR, native.P)(
+            self.preview.hwnd, "GlassDesk.PreviewWindow", self.windows[0].hwnd if len(self.windows) == 1 else None)
         origin_x, origin_y = self.preview.content_origin
         for i, window in enumerate(self.windows):
             if not window_tracker.same_owner(window):
@@ -971,11 +1156,48 @@ class Dock:
         card = self.preview_card
         for i, window in enumerate(self.windows):
             x = PADDING + i * card
-            bounds = (x + GRID, self.preview_title_y, card - 2 * GRID, self.preview_title_height)
-            paint_control_plate(surface, canvas, (x, self.preview_title_y, card, self.preview_title_height))
-            paint_text(canvas, bounds, window.title, "body", content_ink(self.desktop, "text_primary"))
-            canvas.hit(x, PADDING, card, self.preview_title_y + self.preview_title_height - PADDING,
+            row, line = self.preview_title_y, self.preview_title_height
+            ink = content_ink(self.desktop, "text_primary")
+            bounds = (x + GRID, row, card - 2 * GRID - PREVIEW_CLOSE, line)
+            paint_control_plate(surface, canvas, (x + 2, row, card - 4, line))
+            paint_text(canvas, bounds, window.title, "body", ink)
+            canvas.hit(x, PADDING, card, row + line - PADDING,
                        lambda window=window: self.desktop.defer(self.focus, window))
+            hwnd = getattr(window, "hwnd", i)
+            left = x + card - PREVIEW_CLOSE - 2
+            hovered = getattr(surface, "hover", None) == ("close", hwnd)
+            if hovered:
+                canvas.plate(left, row, PREVIEW_CLOSE, line, "#C42B1C", GRID, 255)
+            canvas.icon("\ue8bb", left + (PREVIEW_CLOSE - 10) / 2, row + (line - 10) / 2, 10,
+                        (255, 255, 255, 1) if hovered else ink)
+            canvas.hit(left, row, PREVIEW_CLOSE, line,
+                       lambda window=window: self.desktop.defer(self.close_windows, [window]), key=("close", hwnd))
+        if getattr(self, "preview_call_row", False) and (path := self.preview_call()):
+            self.paint_call_row(surface, canvas, path)
+
+    def paint_call_row(self, surface, canvas, path):
+        import call_controls
+
+        calls, ink = self.desktop.calls, content_ink(self.desktop, "text_primary")
+        muted = calls.is_muted(path)
+        windows = list(self.windows)
+        buttons = [("mute", "\uec54" if muted else "\ue720", "Unmute" if muted else "Mute",
+                    lambda: self.mute_call(path, not muted))]
+        if call_controls.supported(path):
+            buttons.append(("leave", "\ue711", "Leave", lambda: self.leave_call(path, windows)))
+        top = self.preview_title_y + self.preview_title_height + GRID
+        width = (canvas.width - 2 * PADDING - GRID * (len(buttons) - 1)) / len(buttons)
+        for index, (key, glyph, label, action) in enumerate(buttons):
+            x = PADDING + index * (width + GRID)
+            strong = key == "leave" or muted
+            paint_control_plate(surface, canvas, (x, top, width, CALL_ROW))
+            if strong or getattr(surface, "hover", None) == key:
+                canvas.plate(x, top, width, CALL_ROW, "#C42B1C" if strong else "#808080", GRID,
+                             255 if getattr(surface, "hover", None) == key else 205 if strong else 70)
+            color = (255, 255, 255, 1) if strong else ink
+            canvas.icon(glyph, x + width / 2 - 34, top + (CALL_ROW - 14) / 2, 14, color)
+            paint_text(canvas, (x + width / 2 - 14, top, width / 2 + 10, CALL_ROW), label, "body", color)
+            canvas.hit(x, top, width, CALL_ROW, lambda action=action: self.desktop.defer(action), key=key)
 
     def focus(self, window):
         self.dismiss_previews()

@@ -209,7 +209,7 @@ class DockItemTests(unittest.TestCase):
         self.assertEqual([item.running for item in items[:3]], [True, False, False])
         with patch.object(dock, "paint_text", wraps=dock.paint_text) as text:
             after = render(controller, 1, 32)
-        self.assertEqual([call.args[2] for call in text.call_args_list if "family" in call.kwargs],
+        self.assertEqual([call.args[2] for call in text.call_args_list if call.kwargs.get("weight") == 700],
                          ["3", "99+"])
         color = theme.color("warning", "light")[:3]
         accent = theme.color("accent")[:3]
