@@ -44,6 +44,7 @@ class EdgeReveal:
     def __init__(self, host):
         self.host = host
         self.visible = False
+        self.edge_active = False
         self.deadline = 0
         self.opened_controls = False
         self.timer = host.root.after(80, self.tick)
@@ -56,12 +57,12 @@ class EdgeReveal:
         cfg = desktop.cfg
         enabled = desktop.running and desktop.summoned and cfg["notch"]
         mode = cfg.get("island_trigger", "Always visible")
-        blocked = not enabled or protected_foreground(desktop.area, desktop.window_list)
+        blocked = True
         now = monotonic()
         drop_bounds = indicator = None
         shelf = host._panels.get("shelf") if cfg.get("island_shelf", True) else None
         count = len(shelf.paths) if shelf else 0
-        if not blocked:
+        if enabled:
             point = native.cursor()
             edge = "top" if host.style() == "notch" else cfg["island_edge"]
             monitor = native.monitor_at(native.W.POINT((desktop.area[0] + desktop.area[2]) // 2,
@@ -71,14 +72,25 @@ class EdgeReveal:
             if native.get_monitor(monitor, ctypes.byref(info)):
                 r = info.monitor
                 area = r.left, r.top, r.right, r.bottom
-            if mode != "Always visible" and "shelf" in host._panels and cfg.get("island_shelf", True):
-                drop_bounds = edge_bounds(area, desktop.scale, edge, cfg["island_align"])
             at_edge = edge_hit(area, desktop.scale, edge, cfg["island_align"], point)
+            # Reading and fullscreen rules suppress passive notifications, not
+            # a deliberate gesture after the user has summoned GlassDesk.
+            manual = (cfg.get("on_demand", False) and mode == "Edge and alerts"
+                      and (at_edge or self.edge_active))
+            blocked = not manual and protected_foreground(desktop.area, desktop.window_list)
+        if not blocked:
+            if mode != "Always visible" and shelf:
+                drop_bounds = edge_bounds(area, desktop.scale, edge, cfg["island_align"])
+            over_shelf = False
             if count and mode != "Always visible":
                 width, height = 38 + 8 * len(str(count)), 22
                 x, y = edge_position(area, desktop.scale, width, height, "top", cfg["island_align"], inset=0)
                 indicator = (x, y, round(width * desktop.scale), round(height * desktop.scale))
-                at_edge |= x <= point[0] < x + indicator[2] and y <= point[1] < y + indicator[3]
+                # The counter is hidden under an open Island. Keep the very
+                # edge available for controls even when the shelf has items.
+                over_shelf = (not self.visible and (not at_edge or mode != "Edge and alerts")
+                              and x <= point[0] < x + indicator[2] and y <= point[1] < y + indicator[3])
+                at_edge |= over_shelf
             pressed = native.bind(native.user, "GetAsyncKeyState", ctypes.c_short, native.I)(1) < 0
             near_top = (area[1] <= point[1] < area[1] + round(24 * desktop.scale)
                         and area[0] <= point[0] < area[2])
@@ -92,7 +104,9 @@ class EdgeReveal:
             holding = (shelf and (shelf.dragging or host.shelf_drag_active())) or (scrubbing and scrubbing())
             if trigger or inside or holding:
                 self.deadline = now + cfg.get("island_hide_ms", 700) / 1000
-            panel = "shelf" if shelf and (dragging or count) else "toggles"
+            if trigger and manual:
+                self.edge_active = True
+            panel = "shelf" if shelf and (dragging or over_shelf) else "toggles"
             if trigger and panel in host._panels and host.current() != panel:
                 self.opened_controls = panel
                 if panel == "shelf":
@@ -102,6 +116,8 @@ class EdgeReveal:
             if mode != "Always visible" and host.current() == "shelf":
                 self.opened_controls = "shelf"
         host.set_drop_edge(drop_bounds)
+        if blocked or now >= self.deadline:
+            self.edge_active = False
         if self.opened_controls and (blocked or now >= self.deadline):
             # Panels opened from the control center leave together with it.
             host.hide(self.opened_controls)

@@ -38,6 +38,99 @@ class IslandEdgeTests(unittest.TestCase):
             self.assertFalse(reveal.visible)
             host.hide.assert_called_once_with("toggles")
 
+    def test_manual_edge_over_pdf_and_fullscreen_with_passive_alerts_hidden(self):
+        from island_edge import EdgeReveal
+        cfg = dict(notch=True, island_edge="top", island_align="center",
+                   island_trigger="Edge and alerts", on_demand=True)
+        desktop = SimpleNamespace(cfg=cfg, running=True, summoned=False, window_list=[],
+                                  area=(0, 0, 1920, 1080), scale=1, place_island=Mock())
+        # A saved file must not redirect a top-edge gesture to the shelf.
+        shelf = SimpleNamespace(paths=["document.txt"], dragging=False)
+        host = Mock(desktop=desktop, _panels={"toggles": object(), "shelf": shelf})
+        host.shelf_drag_active.return_value = False
+        host.style.return_value = "pill"
+        host.current.return_value = "media"
+        host.surface.visible = False
+        edge = EdgeReveal(host)
+
+        def bind(lib, name, *args):
+            if name == "GetAsyncKeyState":
+                return lambda key: 0
+            if name == "GetForegroundWindow":
+                return lambda: 42
+            self.assertEqual(name, "GetWindowTextW")
+            return lambda hwnd, buf, size: setattr(buf, "value", "Lecture.pdf - Chrome")
+
+        with (patch("island_edge.native.bind", side_effect=bind),
+              patch("island_edge.native.fullscreen_on", return_value=False) as fullscreen,
+              patch("island_edge.native.get_monitor", return_value=False),
+              patch("island_edge.native.cursor", return_value=(960, 0)) as cursor,
+              patch("island_edge.monotonic", return_value=1) as now):
+            edge.tick()
+            host.show.assert_not_called()
+            desktop.summoned = True
+            cursor.return_value = (800, 600)
+            edge.notify()
+            edge.tick()
+            self.assertFalse(edge.visible)
+            cursor.return_value = (960, 0)
+            edge.tick()
+            self.assertTrue(edge.visible)
+            host.show.assert_called_once_with("toggles")
+            host.surface.visible = True
+            host.surface.position = (680, 12, 560, 320)
+            cursor.return_value = (950, 80)
+            now.return_value = 3
+            edge.tick()
+            self.assertTrue(edge.visible)
+            fullscreen.return_value = True
+            edge.tick()
+            self.assertTrue(edge.visible and edge.edge_active)
+            desktop.summoned = False
+            edge.tick()
+            self.assertFalse(edge.visible or edge.edge_active)
+            host.surface.visible = False
+            desktop.summoned = True
+            edge.notify()
+            edge.tick()
+            self.assertFalse(edge.visible)
+            cursor.return_value = (960, 0)
+            edge.tick()
+            self.assertTrue(edge.visible and edge.edge_active)
+            self.assertEqual(host.show.call_count, 2)
+            cursor.return_value = (600, 700)
+            now.return_value = 6
+            edge.tick()
+            self.assertFalse(edge.visible or edge.edge_active)
+            fullscreen.return_value = False
+            edge.notify()
+            edge.tick()
+            self.assertFalse(edge.visible)
+            cfg["island_trigger"] = "Alerts only"
+            cursor.return_value = (960, 0)
+            edge.tick()
+            self.assertEqual(host.show.call_count, 2)
+
+    def test_fullscreen_placement_requires_manual_activation(self):
+        from desktop_island import IslandMixin
+        d = IslandMixin()
+        d.cfg = dict(notch=True, island_align="center", on_demand=True)
+        d.dock = SimpleNamespace(visible=True)
+        d.area, d.scale = (0, 0, 1920, 1080), 1
+        d._island_geometry = Mock(return_value=(492, 288, "top", 12))
+        reveal = SimpleNamespace(visible=True, edge_active=False)
+        d.island_controller = SimpleNamespace(fullscreen=True, edge_reveal=reveal)
+        d.island, d.place = Mock(), Mock()
+        d.summoned = True
+        d.place_island()
+        self.assertFalse(d.place.call_args.args[1])
+        reveal.edge_active = True
+        d.place_island()
+        d.place.assert_called_with(d.island, True, 492, 288, "top", "center", 12, topmost=True)
+        d.summoned = False
+        d.place_island()
+        self.assertFalse(d.place.call_args.args[1])
+
     def test_shelf_reappears_after_restart_and_stays_open_through_drag(self):
         from tempfile import TemporaryDirectory
         from island_edge import EdgeReveal

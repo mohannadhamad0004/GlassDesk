@@ -5,6 +5,7 @@ import queue
 from time import perf_counter
 
 from desktop_common import edge_position
+from click_away import ClickAway
 import v08_native as native
 import v08_settings as settings
 import v09_settings
@@ -59,7 +60,7 @@ class HotkeyMixin:
             prepare(self.dock, x, y, w, h, self.cfg["topmost"])
             self.hidden_dock_icons = len(self.dock_controller.icons)
         reveal = getattr(self.island_controller, "edge_reveal", None)
-        if (self.cfg["notch"] and (not reveal or reveal.visible)
+        if (self.cfg["notch"] and (not reveal or (reveal.visible and not getattr(reveal, "edge_active", False)))
                 and not getattr(self.island_controller, "level_popup", False)):
             w, h, edge, inset = self._island_geometry(self.cfg["dock"])
             scale = self.scale * self.cfg.get("island_size", 100) / 100
@@ -105,6 +106,7 @@ class HotkeyMixin:
         if perf_counter() >= self.periodic_resume:
             self.poll_windows()
         self.poll_summon_edge()
+        self.poll_click_away()
         if self.taskbar:
             event = self.taskbar.event()
             if event:
@@ -121,6 +123,20 @@ class HotkeyMixin:
             elif event == "fallback_unavailable":
                 self.status = "The fallback shortcut is in use. Use the screen edge button."
         self.root.after(25, self.poll_hotkeys)
+
+    def poll_click_away(self):
+        """Clicking another window puts GlassDesk away until it is summoned again."""
+        watch = getattr(self, "click_away", None)
+        if (not getattr(self, "summoned", False) or not self.cfg.get("on_demand")
+                or not self.cfg.get("dismiss_on_click")):
+            if watch:
+                watch.reset()
+            return
+        if watch is None:
+            watch = self.click_away = ClickAway()
+        if watch.poll():
+            watch.reset()
+            self.toggle()
 
     def poll_summon_edge(self):
         """Resting the pointer on the dock's screen edge opens dismissed overlays."""

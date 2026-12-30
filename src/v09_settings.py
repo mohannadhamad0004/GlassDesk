@@ -61,7 +61,9 @@ def normalize(raw, legacy=False):
         if isinstance(raw.get(key), bool):
             values[key] = raw[key]
     values["recovery_button"] = raw.get("recovery_button") is True
-    values["edge_summon"] = raw.get("edge_summon") is not False
+    values["dismiss_on_click"] = raw.get("dismiss_on_click") is not False
+    # 3.5.0 turned the screen edge on for everyone. Only a choice made since then counts.
+    values["edge_summon"] = raw.get("edge_summon") is True and "dismiss_on_click" in raw
     apps = raw.get("dock_apps")
     values["dock_apps"] = apps if apps in DOCK_APPS else DOCK_APPS[0]
     count = raw.get("dock_count")

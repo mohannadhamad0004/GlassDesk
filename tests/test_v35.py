@@ -31,10 +31,17 @@ class ProfileTests(unittest.TestCase):
         kept = v09_settings.normalize(dict(version=9, weather_city="Nablus", widget_layout=hidden))["widget_layout"]
         self.assertFalse(kept["Weather"]["show"] or kept["Timer"]["show"])
 
-    def test_gd_button_is_optional_and_the_screen_edge_is_on(self):
+    def test_only_a_shortcut_summons_until_the_screen_edge_is_chosen(self):
         profile = v09_settings.normalize({})
-        self.assertFalse(profile["recovery_button"])
-        self.assertTrue(profile["edge_summon"])
+        self.assertFalse(profile["recovery_button"] or profile["edge_summon"])
+        self.assertTrue(profile["dismiss_on_click"])
+        # 3.5.0 saved the edge as on without asking.
+        profile = v09_settings.normalize(dict(version=9, edge_summon=True))
+        self.assertFalse(profile["edge_summon"])
+        profile["edge_summon"] = True
+        self.assertTrue(v09_settings.normalize(profile)["edge_summon"])
+        profile["dismiss_on_click"] = False
+        self.assertFalse(v09_settings.normalize(profile)["dismiss_on_click"])
 
     def test_every_3_4_setting_survives(self):
         for key in ("lens_frost", "lens_bend", "graphics_policy", "running_mark", "weather_city_id", "studio_icons",

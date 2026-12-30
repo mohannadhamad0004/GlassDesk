@@ -31,6 +31,11 @@ class IslandMixin:
             self.island.place(x, y, w, h, scale, True)
             return
         reveal = getattr(self.island_controller, "edge_reveal", None)
+        manual = (self.cfg.get("on_demand", False) and getattr(reveal, "edge_active", False)
+                  and self.summoned)
+        if manual and self.cfg["notch"] and reveal.visible:
+            self.place(self.island, True, w, h, edge, self.cfg["island_align"], inset, topmost=True)
+            return
         visible = self.cfg["notch"] and not self.island_controller.fullscreen and (not reveal or reveal.visible)
         self.place(self.island, visible,
                    w, h, edge, self.cfg["island_align"], inset)

@@ -1,4 +1,10 @@
-# GlassDesk 0.7 — Independent Panel
+# GlassDesk 3.5.1
+
+[Download the Windows x64 portable release](https://github.com/mohannadhamad0004/GlassDesk/releases/tag/v3.5.1) or read the [update instructions](docs/release-v3.5.1.md).
+
+In on-demand mode with **Edge and alerts**, tap **Windows** and hover at the top center to open the Island over a PDF or maximized app. Click outside GlassDesk to dismiss it.
+
+## Legacy guide for GlassDesk 0.7 — Independent Panel
 
 For the v0.8 portable build, installation instructions, and Windows validation, see [README-v08.md](README-v08.md). The rest of this guide covers v0.7.
 

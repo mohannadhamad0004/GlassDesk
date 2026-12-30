@@ -14,7 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_VERSION = "1.1"
-V3_VERSIONS = ("3.0", "3.2", "3.2.1", "3.2.2", "3.3.0", "3.4.0", "3.5.0")
+V3_VERSIONS = ("3.0", "3.2", "3.2.1", "3.2.2", "3.3.0", "3.4.0", "3.5.0", "3.5.1")
 VERSIONS = ("0.8", "0.9", "1.0", "1.1", *V3_VERSIONS)
 EXCLUDED = {"site-packages", "__pycache__", "test", "tests", "idlelib", "turtledemo", "ensurepip"}
 RUNTIME_PATHS = ".\nDLLs\nLib\nLib/site-packages\n../src\n"
@@ -37,7 +37,8 @@ def compile_launcher(output, version):
                "1.1": ["/define:GLASSDESK11"], "3.0": ["/define:GLASSDESK30"],
                "3.2": ["/define:GLASSDESK32"], "3.2.1": ["/define:GLASSDESK321"],
                "3.2.2": ["/define:GLASSDESK322"], "3.3.0": ["/define:GLASSDESK330"],
-               "3.4.0": ["/define:GLASSDESK340"], "3.5.0": ["/define:GLASSDESK350"]}
+               "3.4.0": ["/define:GLASSDESK340"], "3.5.0": ["/define:GLASSDESK350"],
+               "3.5.1": ["/define:GLASSDESK351"]}
     subprocess.run([str(compiler), "/nologo", "/target:winexe", "/platform:x64", "/optimize+",
                     "/reference:System.Windows.Forms.dll", f"/win32icon:{ROOT / 'src/assets/glassdesk.ico'}", *defines.get(version, []), f"/out:{output}",
                     str(ROOT / "tools/PortableLauncher.cs")], check=True)
@@ -102,7 +103,7 @@ def package(out, source, version=DEFAULT_VERSION):
         docs += ("README-v10.md", "Start-GlassDesk-v10-Safe.cmd")
     if version in ("1.1", *V3_VERSIONS):
         docs += ("README-v11.md", "Start-GlassDesk-v11-Safe.cmd")
-    if version in ("3.4.0", "3.5.0"):
+    if version in ("3.4.0", "3.5.0", "3.5.1"):
         docs += (f"docs/release-v{version}.md",)
     with TemporaryDirectory(prefix="GlassDeskBuild-") as temp:
         staging = Path(temp) / tag

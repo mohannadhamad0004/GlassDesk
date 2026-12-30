@@ -111,6 +111,7 @@ DESCRIPTIONS = {
     "startup_animation": "Animate overlays when GlassDesk opens.",
     "overlay_hotkey": "Choose the shortcut that shows or hides overlays.",
     "win_tap": "Tap the Windows key to toggle overlays.",
+    "dismiss_on_click": "Put summoned overlays away until you summon them again.",
     "dismiss_on_launch": "Hide on-demand overlays after launching an app.",
     "monitor": "Choose the display that hosts the overlays.",
     "suppress_fullscreen": "Hide overlays over full-screen apps.",
@@ -252,6 +253,7 @@ GROUPS = {
         toggle("win_tap", "Use the Windows key to show or hide overlays"),
         toggle("edge_summon", "Open from the screen edge"),
         toggle("recovery_button", "Show the GD corner button"),
+        toggle("dismiss_on_click", "Hide when you click another window"),
         toggle("dismiss_on_launch", "Dismiss after launching an app in on-demand mode"),
     ),
     "display": (
