@@ -82,6 +82,9 @@ class DockPinsTests(unittest.TestCase):
         desktop.cfg = v09_settings.normalize({"builtins": False, "dock": True, "dock_autohide": False})
         desktop.edition.save(desktop.cfg, self.profile)
         desktop.summoned = True
+        desktop.resolved = {}
+        desktop.windows_by_path = {}
+        desktop.window_list = []
         desktop.island_controller = SimpleNamespace(fullscreen=False)
         desktop.search_panel = None
         desktop.area = desktop.dock_area = (0, 0, 1200, 800)
@@ -90,10 +93,12 @@ class DockPinsTests(unittest.TestCase):
         desktop.surfaces = []
         desktop.palette = Mock(return_value=(False, "", 1, 22, False))
         desktop.place_island = Mock()
-        desktop.widgets = Mock()
+        desktop.widgets = Mock(surfaces={})
+        desktop.island = Mock(role="island", visible=False, card_pixels=None, position=(0, 0, 1, 1))
         desktop.place_recovery = Mock()
         desktop.write_settings_runtime = Mock()
-        dock.surface, dock.reveal = Mock(), Mock()
+        desktop.dock = dock.surface = Mock(role="dock", visible=False, card_pixels=None, position=(0, 0, 1, 1))
+        dock.reveal = Mock()
         dock.update_icons = Mock()
 
         pin = {"name": "Calendar", "path": "https://example.org/calendar"}

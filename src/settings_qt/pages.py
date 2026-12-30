@@ -130,7 +130,8 @@ DESCRIPTIONS = {
 
 OPTION_LABELS = {
     **{v:v for v in ("Clear","Original","Lighting","Wallpaper","Liquid","Silk","Adaptive","Quality","Economy")},
-    **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS)},
+    **{label: label for label in (*v08_settings.SURFACE_LOOKS, *v08_settings.RUNNING_MARKS,
+                                  *v09_settings.DOCK_APPS)},
     "top": "Top", "bottom": "Bottom", "left": "Left", "right": "Right",
     "start": "Start", "center": "Center", "end": "End",
     "arc": "Arc", "v": "V", "grid": "Grid",

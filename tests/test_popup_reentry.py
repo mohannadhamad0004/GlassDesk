@@ -125,10 +125,12 @@ def exercise(seconds, modal):
 
         def exercise_hover():
             nonlocal hovered_item
-            if not surface.hits or not querying.is_set():
+            # The clear button precedes results and has no context menu.
+            row = next((hit for hit in surface.hits if hit[6] in search.results), None)
+            if row is None or not querying.is_set():
                 root.after(20, exercise_hover)
                 return
-            left, top, right, bottom, _, _, hovered_item = surface.hits[0]
+            left, top, right, bottom, _, _, hovered_item = row
             x = surface.margin + round((left + right) * surface.scale / 2)
             y = surface.margin + round((top + bottom) * surface.scale / 2)
             point = x | (y << 16)

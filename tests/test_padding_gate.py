@@ -76,6 +76,7 @@ class PaddingGateTests(unittest.TestCase):
 
         panel = search.SearchPanel.__new__(search.SearchPanel)
         panel.desktop = self.desktop
+        panel.query = 'Result'
         panel.results = [Result("Result", "example.exe", "Desktop apps")]
         panel.offset = panel.selected = 0
         panel.page_size = 1
